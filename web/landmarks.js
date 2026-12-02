@@ -64,7 +64,7 @@ export function buildLandmarks(scene) {
   const players = {};
   const mkPlayer = (key, x, z) => { const c = document.createElement('canvas'); c.width = 512; c.height = 1024; drawPlayer(c.getContext('2d'), KITS[key]);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, alphaTest: 0.05, color: '#f2e6d8' })); sp.center.set(0.5, 0.0196); sp.scale.set(0.89, 1.78, 1); sp.position.set(x, 0, z);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, alphaTest: 0.05, color: '#f2e6d8' })); sp.center.set(0.5, 0.0205); sp.scale.set(0.89, 1.78, 1); sp.position.set(x, 0, z);
     const blob = new THREE.Mesh(new THREE.CircleGeometry(0.34, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: 0.32, depthWrite: false })); blob.position.set(x, 0.012, z); blob.scale.z = 0.5;
     const grp = new THREE.Group(); grp.add(sp, blob); grp.visible = false; scene.add(grp); players[key] = grp; };
   mkPlayer('1905', -21 + 0.85, -0.2); mkPlayer('1928', -15 + 0.8, -0.2); mkPlayer('1961', PERSON.x, PERSON.z); mkPlayer('1973', -3 + 0.95, 0.1); mkPlayer('2017', 104 - 0.95, -0.2);
