@@ -8,6 +8,7 @@ const easeOutBack = (x) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * (x
 export async function loadLogos(keys) {
   const L = {};
   await Promise.all(keys.map((k) => new Promise((res, rej) => { const im = new Image(); im.onload = () => { L[k] = im; res(); }; im.onerror = () => rej(new Error('logo ' + k)); im.src = `assets/logos/${k}.png`; })));
+  await new Promise((res) => { const im = new Image(); im.onload = () => { L.__brand = im; res(); }; im.onerror = () => res(); im.src = 'assets/brand/logo.png'; }); // optional channel logo
   return L;
 }
 
@@ -135,6 +136,7 @@ export class Overlay {
     g.strokeStyle = '#fff8ee'; g.lineWidth = 7; g.lineCap = 'round'; g.beginPath(); g.moveTo(x + 62, y + 56); g.lineTo(x + 102, y + 56); g.moveTo(x + 82, y + 36); g.lineTo(x + 82, y + 76); g.stroke();
     g.fillStyle = '#fff8ee'; g.font = '900 54px Inter'; g.fillText('FOLLOW', x + 136, y + 76);
     g.restore();
+    if (this.L.__brand) { g.save(); g.globalAlpha = a; logo(g, this.L.__brand, 540, 660, 240); g.restore(); }
   }
 
   poll(o, a, t0, t) {
@@ -156,6 +158,7 @@ export class Overlay {
     g.fillStyle = BRASS; g.font = '400 196px Anton'; g.fillText(o.l2, 540, 680);
     g.shadowBlur = 12; g.fillStyle = '#fff'; g.font = '800 42px Inter'; g.fillText(o.l3, 540, 760);
     g.restore();
+    if (this.L.__brand) { g.save(); g.globalAlpha = a; logo(g, this.L.__brand, 540, 930, 260); g.restore(); }
   }
 
   source(text, a) {

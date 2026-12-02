@@ -47,3 +47,4 @@ Logo klub adalah merek dagang; dipakai untuk keperluan editorial/informasi. Tang
 - Batas FA £350 = 0,35 keping = 3,5 mm (cincin merah di keping 1905).
 - Batas "£10.000" presiden FA = 10 keping = 10 cm (cincin merah di tumpukan 1928).
 - 6 transfer 2026 ≥ €100 juta: tinggi dihitung dari menara Neymar sendiri (€222 juta = 2.000 m), jadi €100 juta = 900 m. Menara bayangan tidak menyebut nama/biaya pasti; hanya batas bawah "≥ €100 juta".
+- Rekor lama sebelum 1905: £520 (Sunderland membeli kembali Alf Common dari Sheffield United, 1904), jadi £1.000 hampir 2x lipat dalam ~6 bulan: Wikipedia "Alf Common"; Spartacus Educational.

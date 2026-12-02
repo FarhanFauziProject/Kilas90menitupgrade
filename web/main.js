@@ -62,7 +62,7 @@ async function boot() {
     camera.near = Math.min(2, Math.max(0.003, dist * 0.004)); camera.far = 60000; camera.updateProjectionMatrix();
     world.fitShadow(v3.set(...c.sh[0]).clone(), c.sh[1]);
     const sw = (k) => !!(shot.show && shot.show.includes(k));
-    LM.person.visible = sw('person'); LM.monas.visible = sw('monas'); LM.burj.visible = sw('burj'); stacks.fa.visible = sw('fa'); stacks.clegg.visible = sw('clegg'); stacks.ghosts.visible = sw('ghost');
+    LM.person.visible = sw('person'); LM.monas.visible = sw('monas'); LM.burj.visible = sw('burj'); stacks.fa.visible = sw('fa'); stacks.old.visible = sw('old'); stacks.clegg.visible = sw('clegg'); stacks.ghosts.visible = sw('ghost');
     SHARED_PIX.value = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / H;
     world.update(t, camera); stacks.update(t, over);
     bokeh.enabled = !!c.dof; if (c.dof) { bokeh.uniforms.focus.value = c.dof.focus ?? dist; bokeh.uniforms.aperture.value = c.dof.ap; bokeh.uniforms.maxblur.value = c.dof.max; }

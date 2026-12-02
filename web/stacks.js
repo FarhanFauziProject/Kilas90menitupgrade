@@ -124,6 +124,10 @@ export class Stacks {
     this.fa = new THREE.Group(); this.fa.position.set(byKey['1905'].x, BASE_Y + 0.0035, 0);
     { const d = new THREE.Mesh(new THREE.RingGeometry(0.0, R + 0.12, 96).rotateX(-Math.PI / 2), red); this.fa.add(d); const t = new THREE.Mesh(new THREE.TorusGeometry(R + 0.12, 0.004, 8, 96).rotateX(Math.PI / 2), redRing); this.fa.add(t); }
     this.fa.visible = false; scene.add(this.fa);
+    this.old = new THREE.Group(); this.old.position.set(byKey['1905'].x, BASE_Y + 0.0052, 0);
+    { const wm = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false }); const d = new THREE.Mesh(new THREE.RingGeometry(R + 0.004, R + 0.1, 96).rotateX(-Math.PI / 2), wm); this.old.add(d);
+      const t = new THREE.Mesh(new THREE.TorusGeometry(R + 0.1, 0.0035, 8, 96).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffffff' })); this.old.add(t); }
+    this.old.visible = false; scene.add(this.old);
     this.clegg = new THREE.Group(); this.clegg.position.set(byKey['1928'].x, BASE_Y + 10 * UNIT_H, 0);
     { const d = new THREE.Mesh(new THREE.RingGeometry(R + 0.005, R + 0.14, 96).rotateX(-Math.PI / 2), red); this.clegg.add(d); const t = new THREE.Mesh(new THREE.TorusGeometry(R + 0.14, 0.004, 8, 96).rotateX(Math.PI / 2), redRing); this.clegg.add(t); }
     this.clegg.visible = false; scene.add(this.clegg);

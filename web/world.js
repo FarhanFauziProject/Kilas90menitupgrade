@@ -273,8 +273,8 @@ export function buildWorld(scene, renderer) {
     tri([-.5, e, .5], [.5, e, .5], [0, 1, .5]); tri([.5, e, -.5], [-.5, e, -.5], [0, 1, -.5]);
     quad([o, e - .04, .56], [o, e - .04, -.56], [0, 1, -.56], [0, 1, .56]); quad([-o, e - .04, -.56], [-o, e - .04, .56], [0, 1, .56], [0, 1, -.56]);
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.computeVertexNormals(); return g; })();
-  const NH = 30000, NBX = 5000, houses = new THREE.InstancedMesh(houseGeo, bMat, NH), blds = new THREE.InstancedMesh(bGeo, bMat, NBX); const rb = rng(99);
-  const tones = ['#9c9488', '#a99f8f', '#857f76', '#958b7c', '#8f7462', '#a39d93', '#7b766f', '#b0a493'];
+  const NH = 30000, NBX = 5000, houses = new THREE.InstancedMesh(houseGeo, bMat, NH), blds = new THREE.InstancedMesh(bGeo, bMat, NBX * 3); const rb = rng(99);
+  const tones = ['#9c9488', '#a99f8f', '#857f76', '#958b7c', '#8f7462', '#a39d93', '#7b766f', '#b0a493', '#6f8191', '#7d8c96', '#5f7384'];
   const wallTones = ['#e9e2d2', '#d9cfba', '#cfc7b6', '#e3d6bd', '#c9d2cf', '#e6dccb', '#d6c3a8'];
   const GA = 0.3, cg = Math.cos(GA), sg = Math.sin(GA), PX = 13, PZ = 17, used = new Set(); let hi = 0, tries = 0;
   while (hi < NH && tries++ < NH * 6) {
@@ -287,15 +287,21 @@ export function buildWorld(scene, renderer) {
     col.set(wallTones[Math.floor(rb() * wallTones.length)]); col.multiplyScalar(0.9 + rb() * 0.15); houses.setColorAt(hi, col); hi++;
   }
   houses.count = hi; houses.receiveShadow = true; scene.add(houses);
-  let bi = 0;
+  let bi = 0, nI = 0, nX = 0;
   while (bi < NBX) {
     const a = rb() * 6.283, d = 420 + Math.pow(rb(), 1.5) * 6800; const x = Math.cos(a) * d, z = Math.sin(a) * d;
     if (blocked(x, z)) continue;
     const downtown = Math.exp(-((x + 1700) ** 2 + (z + 2600) ** 2) / (2 * 900 ** 2));
     const w = 16 + rb() * 26, dd = 16 + rb() * 26, h = 14 + rb() ** 2.2 * 46 + downtown * (40 + rb() * 170);
     M.compose(new THREE.Vector3(x, -0.05, z), q.setFromEuler(new THREE.Euler(0, -GA, 0)), new THREE.Vector3(w, h, dd)); blds.setMatrixAt(bi, M);
-    col.set(tones[Math.floor(rb() * tones.length)]); col.multiplyScalar(0.92 + rb() * 0.16); blds.setColorAt(bi, col); bi++;
+    col.set(tones[Math.floor(rb() * tones.length)]); col.multiplyScalar(0.92 + rb() * 0.16); blds.setColorAt(bi, col); bi++; nI++;
+    if (h > 26) { // setback crown + roof plant so towers are not plain boxes
+      const k = 0.55 + rb() * 0.2, h2 = h * (0.15 + rb() * 0.2);
+      M.compose(new THREE.Vector3(x, h - 0.05, z), q, new THREE.Vector3(w * k, h2, dd * k)); blds.setMatrixAt(NBX + nX, M); blds.setColorAt(NBX + nX, col); nX++;
+      if (h > 60) { M.compose(new THREE.Vector3(x, h + h2 - 0.05, z), q, new THREE.Vector3(w * k * 0.4, h2 * 0.9, dd * k * 0.4)); blds.setMatrixAt(NBX + nX, M); blds.setColorAt(NBX + nX, col); nX++; }
+    }
   }
+  for (let k = NBX + nX; k < NBX * 3; k++) { M.makeScale(0, 0, 0); blds.setMatrixAt(k, M); }
   blds.castShadow = false; blds.receiveShadow = true; scene.add(blds);
 
   // --- cloud deck (sprites), denser around the tall towers
