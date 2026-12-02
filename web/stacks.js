@@ -8,14 +8,15 @@ export const STACKS = [
   { key: '1928', x: -15, n: 11, fee: '£10.890', player: 'David Jack', from: 'bolton', to: 'arsenal', height: '10,9 cm' },
   { key: '1961', x: -9, n: 152, fee: '£152.000', player: 'Luis Suárez', from: 'barcelona', to: 'inter', height: '1,52 m' },
   { key: '1973', x: -3, n: 922, fee: '£922.000', player: 'Johan Cruyff', from: 'ajax', to: 'barcelona', height: '9,22 m' },
-  { key: '1984', x: 3, n: 5000, fee: '£5 juta', player: 'Diego Maradona', from: 'barcelona', to: 'napoli', height: '50 m' },
-  { key: '1999', x: 9, n: 32000, fee: '£32 juta', player: 'Christian Vieri', from: 'lazio', to: 'inter', height: '320 m' },
-  { key: '2009', x: 15, n: 80000, fee: '£80 juta', player: 'Cristiano Ronaldo', from: 'manutd', to: 'realmadrid', height: '800 m' },
-  { key: '2017', x: 21, n: 200000, fee: '€222 juta', fee2: '£200 juta', player: 'Neymar', from: 'barcelona', to: 'psg', height: '2.000 m' },
+  { key: '1984', x: 12, n: 5000, fee: '£5 juta', player: 'Diego Maradona', from: 'barcelona', to: 'napoli', height: '50 m' },
+  { key: '1999', x: 36, n: 32000, fee: '£32 juta', player: 'Christian Vieri', from: 'lazio', to: 'inter', height: '320 m' },
+  { key: '2009', x: 66, n: 80000, fee: '£80 juta', player: 'Cristiano Ronaldo', from: 'manutd', to: 'realmadrid', height: '800 m' },
+  { key: '2017', x: 104, n: 200000, fee: '€222 juta', fee2: '£200 juta', player: 'Neymar', from: 'barcelona', to: 'psg', height: '2.000 m' },
 ];
 export const byKey = Object.fromEntries(STACKS.map((s) => [s.key, s]));
 export const topY = (n) => BASE_Y + n * UNIT_H;
 
+export const SHARED_PIX = { value: 0.001 };
 const SMALL_MAX = 1200, K_TOP = 70, F_FALL = 48;
 
 function knurlNormal() {
@@ -39,10 +40,13 @@ function faceMaps() { // engraved top face: colour + roughness
 
 function bandMaterial(baseHex, rulerHex) { // column shader: per-piece bands, ruler every 10th, knurled edge
   const m = new THREE.MeshStandardMaterial({ color: baseHex, metalness: 1, roughness: 0.3, envMapIntensity: 1.0 });
-  m.userData.uHeight = { value: 1 };
+  m.userData.uHeight = { value: 1 }; m.userData.uPix = SHARED_PIX;
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uHeight = m.userData.uHeight; sh.uniforms.uRuler = { value: new THREE.Color(rulerHex) };
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uHeight; varying float vH; varying float vAng; varying vec3 vTanV;')
+    sh.uniforms.uHeight = m.userData.uHeight; sh.uniforms.uPix = m.userData.uPix; sh.uniforms.uRuler = { value: new THREE.Color(rulerHex) };
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uHeight; uniform float uPix; varying float vH; varying float vAng; varying vec3 vTanV;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        { vec4 ax = modelViewMatrix * vec4(0.0, position.y, 0.0, 1.0); float wpx = uPix * max(-ax.z, 0.0); float rr = length(position.xz);
+          transformed.xz *= max(1.0, (7.0 * wpx) / max(rr, 1e-4)); }`)
       .replace('#include <project_vertex>', `#include <project_vertex>
         vH = position.y * uHeight; vAng = atan(position.z, position.x);
         vTanV = normalize(normalMatrix * normalize(vec3(-position.z, 0.0, position.x)));`);
@@ -60,6 +64,8 @@ function bandMaterial(baseHex, rulerHex) { // column shader: per-piece bands, ru
         vec3 avg = mix(brass, rul, 0.1);
         float gap = smoothstep(0.0, 0.05, fr) * smoothstep(1.0, 0.93, fr);
         diffuseColor.rgb = mix(avg, piece * mix(0.25, 1.0, gap), aa);`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        totalEmissiveRadiance += mix(brass, rul, 0.1) * 0.55 * (1.0 - aa);`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
         roughnessFactor = mix(0.34, mix(0.33, 0.6, isR) * mix(1.6, 1.0, gap), aa);`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
@@ -113,7 +119,19 @@ export class Stacks {
       this.items.push(it);
     }
     // the 1997 mark on the 1999 tower (Ronaldo, £19.5m -> 195 m)
-    this.mark = new THREE.Mesh(new THREE.TorusGeometry(R + 0.09, 0.03, 16, 96).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#1b1b1d', metalness: 0.6, roughness: 0.35 }));
+    const red = new THREE.MeshBasicMaterial({ color: '#ff3b2f', transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false });
+    const redRing = new THREE.MeshStandardMaterial({ color: '#e4372b', emissive: '#a0180f', roughness: 0.4 });
+    this.fa = new THREE.Group(); this.fa.position.set(byKey['1905'].x, BASE_Y + 0.0035, 0);
+    { const d = new THREE.Mesh(new THREE.RingGeometry(0.0, R + 0.12, 96).rotateX(-Math.PI / 2), red); this.fa.add(d); const t = new THREE.Mesh(new THREE.TorusGeometry(R + 0.12, 0.004, 8, 96).rotateX(Math.PI / 2), redRing); this.fa.add(t); }
+    this.fa.visible = false; scene.add(this.fa);
+    this.clegg = new THREE.Group(); this.clegg.position.set(byKey['1928'].x, BASE_Y + 10 * UNIT_H, 0);
+    { const d = new THREE.Mesh(new THREE.RingGeometry(R + 0.005, R + 0.14, 96).rotateX(-Math.PI / 2), red); this.clegg.add(d); const t = new THREE.Mesh(new THREE.TorusGeometry(R + 0.14, 0.004, 8, 96).rotateX(Math.PI / 2), redRing); this.clegg.add(t); }
+    this.clegg.visible = false; scene.add(this.clegg);
+    this.ghosts = new THREE.Group(); const gm = new THREE.MeshStandardMaterial({ color: '#f4efe6', transparent: true, opacity: 0.55, roughness: 0.6, depthWrite: false });
+    for (let k = 0; k < 6; k++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 900, 32).translate(0, 450 + BASE_Y, 0), gm); c.position.set(116 + k * 14, 0, 0); this.ghosts.add(c); }
+    const band = new THREE.Mesh(new THREE.BoxGeometry(84, 0.6, 0.6), new THREE.MeshBasicMaterial({ color: '#ff3b2f' })); band.position.set(151, 900 + BASE_Y, 0); this.ghosts.add(band);
+    this.ghosts.visible = false; scene.add(this.ghosts);
+    this.mark = new THREE.Mesh(new THREE.TorusGeometry(R + 0.09, 0.03, 16, 96).rotateX(Math.PI / 2), redRing);
     this.mark.position.set(byKey['1999'].x, BASE_Y + 19500 * UNIT_H, 0); this.mark.visible = false; scene.add(this.mark);
     this._m = new THREE.Matrix4(); this._q = new THREE.Quaternion(); this._e = new THREE.Euler(); this._c = new THREE.Color(); this._v = new THREE.Vector3(); this._sc = new THREE.Vector3(1, 1, 1);
   }

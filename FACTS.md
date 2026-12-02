@@ -39,3 +39,11 @@ Mata uang: pound sterling (nilai saat transfer), kecuali Neymar yang juga disebu
 ## Logo
 Logo klub asli dari Wikimedia (file SVG/PNG resmi yang dipakai di artikel Wikipedia klub). Daftar URL: `assets/logos_svg/SOURCES.json`.
 Logo klub adalah merek dagang; dipakai untuk keperluan editorial/informasi. Tanggung jawab pemakaian ada pada pemilik channel.
+
+## Pembanding visual (ronde poles)
+- Monas 132 m, pelataran 45 m di ketinggian 17 m, tugu 115 m, lidah api emas di puncak: Wikipedia "National Monument (Indonesia)"; Okezone (Mar 2026); Google Arts & Culture.
+- Burj Khalifa 828 m (dibangun dengan proporsi: denah Y, kemunduran bertingkat, spire).
+- Orang 1,7 m di samping tumpukan 1961 (1,52 m).
+- Batas FA £350 = 0,35 keping = 3,5 mm (cincin merah di keping 1905).
+- Batas "£10.000" presiden FA = 10 keping = 10 cm (cincin merah di tumpukan 1928).
+- 6 transfer 2026 ≥ €100 juta: tinggi dihitung dari menara Neymar sendiri (€222 juta = 2.000 m), jadi €100 juta = 900 m. Menara bayangan tidak menyebut nama/biaya pasti; hanya batas bawah "≥ €100 juta".

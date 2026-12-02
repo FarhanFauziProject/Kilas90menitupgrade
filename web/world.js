@@ -1,6 +1,8 @@
 // World: golden-hour football pitch in a city park, sky, haze, city, trees, floodlights, cloud deck.
 import * as THREE from 'three';
 import { Sky } from 'three/addons/objects/Sky.js';
+import { ZONES } from './landmarks.js';
+const blocked = (x, z) => ZONES.some(([zx, zz, r]) => (x - zx) ** 2 + (z - zz) ** 2 < r * r);
 
 export function rng(seed) {
   let s = seed >>> 0;
@@ -244,7 +246,7 @@ export function buildWorld(scene, renderer) {
   let ti = 0;
   while (ti < 560) {
     const a = r() * 6.283, d = 64 + r() * 150; const x = Math.cos(a) * d * 1.05, z = Math.sin(a) * d * 1.25;
-    if (Math.abs(x) < 50 && Math.abs(z) < 70) continue;
+    if ((Math.abs(x) < 50 && Math.abs(z) < 70) || blocked(x, z)) continue;
     const sp = new THREE.Sprite(treeMats[Math.floor(r() * 4)]); const hgt = 9 + r() * 8; sp.center.set(0.5, 0.0); sp.scale.set(hgt * 0.68, hgt, 1); sp.position.set(x, -0.05, z); scene.add(sp); ti++;
   }
 
@@ -266,6 +268,7 @@ export function buildWorld(scene, renderer) {
   const tones = ['#9c9488', '#a99f8f', '#857f76', '#958b7c', '#8f7462', '#a39d93', '#7b766f', '#b0a493'];
   while (bi < NB) {
     const a = rb() * 6.283, d = 235 + Math.pow(rb(), 1.35) * 6500; const x = Math.cos(a) * d, z = Math.sin(a) * d;
+    if (blocked(x, z)) continue;
     const downtown = Math.exp(-((x + 1700) ** 2 + (z + 2600) ** 2) / (2 * 900 ** 2));
     const house = bi < 19000;
     const w = house ? 6 + rb() * 9 : 14 + rb() * 30, dd = house ? 7 + rb() * 10 : 14 + rb() * 30, h = house ? 3.5 + rb() * 5 : 8 + rb() ** 2.2 * 40 + downtown * (40 + rb() * 170);
@@ -281,13 +284,15 @@ export function buildWorld(scene, renderer) {
     const m = new THREE.SpriteMaterial({ map: cloudTex[Math.floor(rc() * 4)], color: new THREE.Color().setHSL(0.09, 0.45, 0.9 + rc() * 0.08), transparent: true, depthWrite: false, fog: true, opacity: op });
     const sp = new THREE.Sprite(m); sp.position.set(x, y, z); sp.scale.set(s, s * 0.55, 1); sp.userData = { base: op, s, x0: x, z0: z }; scene.add(sp); clouds.push(sp);
   };
-  for (let i = 0; i < 520; i++) { const a = rc() * 6.283, d = Math.sqrt(rc()) * 2600; addCloud(21 + Math.cos(a) * d, 1010 + rc() * 230, Math.sin(a) * d, 220 + rc() * 360, 0.72); }
+  for (let i = 0; i < 520; i++) { const a = rc() * 6.283, d = Math.sqrt(rc()) * 2600; addCloud(70 + Math.cos(a) * d, 1010 + rc() * 230, Math.sin(a) * d, 220 + rc() * 360, 0.72); }
   for (let i = 0; i < 380; i++) { const a = rc() * 6.283, d = 2600 + rc() * 9000; addCloud(Math.cos(a) * d, 1000 + rc() * 300, Math.sin(a) * d, 500 + rc() * 900, 0.9); }
+  for (let i = 0; i < 260; i++) { const a = rc() * 6.283, d = 300 + Math.sqrt(rc()) * 3200; addCloud(70 + Math.cos(a) * d, 1255 + rc() * 120, Math.sin(a) * d, 260 + rc() * 420, 0.95); }
   W.clouds = clouds;
   const seaTex = cloudSeaTexture(); seaTex.repeat.set(9, 9);
-  for (const [y, op, off] of [[1150, 0.9, 0], [1235, 0.55, 0.37]]) {
+  { const base = new THREE.Mesh(new THREE.PlaneGeometry(36000, 36000).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#efe6da', transparent: true, opacity: 0.82, depthWrite: false, side: THREE.FrontSide, fog: false })); base.position.y = 1120; base.renderOrder = 0; scene.add(base); }
+  for (const [y, op, off] of [[1150, 1.0, 0], [1235, 0.8, 0.37]]) {
     const st = seaTex.clone(); st.needsUpdate = true; st.offset.set(off, off * 0.7);
-    const sea = new THREE.Mesh(new THREE.PlaneGeometry(36000, 36000).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: st, color: '#fff6ea', transparent: true, opacity: op, depthWrite: false, side: THREE.FrontSide, fog: false }));
+    const sea = new THREE.Mesh(new THREE.PlaneGeometry(36000, 36000).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: st, color: '#ffffff', transparent: true, opacity: op, depthWrite: false, side: THREE.FrontSide, fog: false }));
     sea.position.y = y; sea.renderOrder = 1; scene.add(sea);
   }
 

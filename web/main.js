@@ -5,8 +5,9 @@ import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { buildWorld } from './world.js';
-import { Stacks, STACKS, byKey, BASE_Y, UNIT_H } from './stacks.js';
+import { Stacks, STACKS, byKey, BASE_Y, UNIT_H, SHARED_PIX } from './stacks.js';
 import { Overlay, loadLogos } from './overlay.js';
+import { buildLandmarks } from './landmarks.js';
 import { SHOTS, TOTAL_SEC, PLAN, OVERLAYS, subtitleCues } from './shots.js';
 
 const W = 1080, H = 1920;
@@ -26,7 +27,7 @@ async function boot() {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(40, W / H, 0.01, 60000);
   LOG('renderer'); const world = buildWorld(scene, renderer); LOG('world');
-  const stacks = new Stacks(scene); stacks.setPlan(PLAN); LOG('stacks');
+  const LM = buildLandmarks(scene); const stacks = new Stacks(scene); stacks.setPlan(PLAN); LOG('stacks');
 
   const rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 });
   const composer = new EffectComposer(renderer, rt); composer.setPixelRatio(1); composer.setSize(W, H);
@@ -60,6 +61,9 @@ async function boot() {
     camera.position.set(...c.pos); camera.lookAt(...c.tgt); camera.fov = c.fov; const dist = camera.position.distanceTo(v3.set(...c.tgt));
     camera.near = Math.min(2, Math.max(0.003, dist * 0.004)); camera.far = 60000; camera.updateProjectionMatrix();
     world.fitShadow(v3.set(...c.sh[0]).clone(), c.sh[1]);
+    const sw = (k) => !!(shot.show && shot.show.includes(k));
+    LM.monas.visible = sw('monas'); LM.burj.visible = sw('burj'); stacks.fa.visible = sw('fa'); stacks.clegg.visible = sw('clegg'); stacks.ghosts.visible = sw('ghost');
+    SHARED_PIX.value = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / H;
     world.update(t, camera); stacks.update(t, over);
     bokeh.enabled = !!c.dof; if (c.dof) { bokeh.uniforms.focus.value = c.dof.focus ?? dist; bokeh.uniforms.aperture.value = c.dof.ap; bokeh.uniforms.maxblur.value = c.dof.max; }
     finish.uniforms.uTime.value = t;
