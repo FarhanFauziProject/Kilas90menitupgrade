@@ -135,7 +135,7 @@ export class Stacks {
     for (let k = 0; k < 6; k++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 900, 32).translate(0, 450 + BASE_Y, 0), gm); c.position.set(116 + k * 14, 0, 0); this.ghosts.add(c); }
     const band = new THREE.Mesh(new THREE.BoxGeometry(84, 0.6, 0.6), new THREE.MeshBasicMaterial({ color: '#ff3b2f' })); band.position.set(151, 900 + BASE_Y, 0); this.ghosts.add(band);
     this.ghosts.visible = false; scene.add(this.ghosts);
-    this.mark = new THREE.Mesh(new THREE.TorusGeometry(R + 0.09, 0.03, 16, 96).rotateX(Math.PI / 2), redRing);
+    this.mark = new THREE.Mesh(new THREE.TorusGeometry(2.2, 0.14, 16, 96).rotateX(Math.PI / 2), redRing);
     this.mark.position.set(byKey['1999'].x, BASE_Y + 19500 * UNIT_H, 0); this.mark.visible = false; scene.add(this.mark);
     this._m = new THREE.Matrix4(); this._q = new THREE.Quaternion(); this._e = new THREE.Euler(); this._c = new THREE.Color(); this._v = new THREE.Vector3(); this._sc = new THREE.Vector3(1, 1, 1);
   }

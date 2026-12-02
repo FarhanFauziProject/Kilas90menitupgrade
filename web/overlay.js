@@ -169,7 +169,7 @@ export class Overlay {
   toplabel(anchor, text, sub, a) { // height reading that rides on the top of a growing stack
     if (a <= 0.001 || !anchor || !anchor.on) return; const g = this.g; g.save(); g.globalAlpha = a;
     g.font = '400 64px Anton'; const w = Math.max(g.measureText(text).width, (g.font = '700 26px JBM', g.measureText(sub || '').width)) + 48, h = sub ? 124 : 88;
-    let x = anchor.x + 40, y = anchor.y - h - 20; if (x + w > SAFE.x1) x = anchor.x - 40 - w; x = clamp(x, SAFE.x0, SAFE.x1 - w); y = clamp(y, SAFE.y0 + 50, SAFE.y1 - h - 220);
+    let x = anchor.x + 40, y = anchor.y - h - 20; if (x + w > SAFE.x1) x = anchor.x - 40 - w; x = clamp(x, SAFE.x0, SAFE.x1 - w); y = clamp(y, 800, SAFE.y1 - h - 220);
     this.leader(anchor, x < anchor.x ? x + w : x, y + h / 2, 1);
     plate(g, x, y, w, h, 'rgba(20,20,22,0.72)', 16);
     g.fillStyle = '#fff'; g.font = '400 64px Anton'; g.fillText(text, x + 24, y + 70);
