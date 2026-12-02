@@ -60,13 +60,13 @@ export function buildLandmarks(scene) {
   scene.add(b);
 
   // person, 1.70 m, standing beside the 1961 stack (dark silhouette, human proportions)
-  const skin = new THREE.MeshStandardMaterial({ color: '#1f2328', roughness: 0.85 });
+  const skin = new THREE.MeshBasicMaterial({ color: '#15181c' });
   const p = new THREE.Group(); p.position.set(PERSON.x, 0, PERSON.z); p.rotation.y = -0.35;
   const limb = (r0, r1, len, x, y, z, rz = 0, rx = 0) => { const g = new THREE.CylinderGeometry(r1, r0, len, 14).translate(0, -len / 2, 0); const o = new THREE.Mesh(g, skin); o.position.set(x, y, z); o.rotation.set(rx, 0, rz); o.castShadow = true; p.add(o); };
   limb(0.075, 0.05, 0.86, -0.1, 0.9, 0); limb(0.075, 0.05, 0.86, 0.1, 0.9, 0);               // legs
   const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.15, 0.62, 18), skin); torso.position.y = 1.2; torso.scale.z = 0.6; torso.castShadow = true; p.add(torso);
   const hip = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 10), skin); hip.position.y = 0.9; hip.scale.set(1, 0.6, 0.65); p.add(hip);
-  limb(0.05, 0.035, 0.62, -0.23, 1.47, 0, 0.12); limb(0.05, 0.035, 0.62, 0.23, 1.47, 0, -0.12);  // arms
+  limb(0.05, 0.035, 0.62, -0.23, 1.47, 0, 0.1, 0.12); limb(0.05, 0.035, 0.34, 0.23, 1.47, 0, -0.5, -0.3); limb(0.04, 0.032, 0.3, 0.39, 1.18, 0.1, -2.3, -0.2);  // arms
   const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.1, 10), skin); neck.position.y = 1.55; p.add(neck);
   const head = new THREE.Mesh(new THREE.SphereGeometry(0.095, 24, 16), skin); head.position.y = 1.6 + 0.005; head.scale.set(0.85, 1.05, 0.95); head.castShadow = true; p.add(head);
   for (const x of [-0.1, 0.1]) { const f = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.05, 0.24), skin); f.position.set(x, 0.025, 0.05); p.add(f); }
