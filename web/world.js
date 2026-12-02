@@ -193,7 +193,23 @@ export function buildWorld(scene, renderer) {
   const hemi = new THREE.HemisphereLight('#b4c8ee', '#5d5134', 0.55); scene.add(hemi);
 
   // --- ground layers
-  const city = new THREE.Mesh(new THREE.PlaneGeometry(24000, 24000).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: cityGroundTexture(), roughness: 0.95 }));
+  const cityMat = new THREE.MeshStandardMaterial({ map: cityGroundTexture(), roughness: 0.95 });
+  cityMat.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWPc;').replace('#include <project_vertex>', '#include <project_vertex>\nvWPc = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWPc;')
+      .replace('#include <map_fragment>', `#include <map_fragment>
+        { float cgA = ${Math.cos(0.3).toFixed(5)}, sgA = ${Math.sin(0.3).toFixed(5)};
+          vec2 g = vec2(vWPc.x * cgA + vWPc.z * sgA, -vWPc.x * sgA + vWPc.z * cgA) / vec2(13.0, 17.0) + 0.5;
+          vec2 blk = floor(g / vec2(7.0, 5.0)); vec2 loc = g - blk * vec2(7.0, 5.0);
+          vec2 fw = fwidth(g); float aaS = clamp(1.0 - max(fw.x, fw.y) * 0.9, 0.0, 1.0);
+          float road = max(1.0 - smoothstep(0.0, fw.x + 0.02, abs(loc.x - 0.5) - 0.34), 1.0 - smoothstep(0.0, fw.y + 0.02, abs(loc.y - 0.5) - 0.26));
+          float hb = fract(sin(dot(blk, vec2(12.9898, 78.233))) * 43758.5453);
+          vec3 plot = mix(vec3(0.52, 0.50, 0.40), vec3(0.40, 0.47, 0.30), step(0.72, hb)) * (0.9 + 0.2 * fract(hb * 5.0));
+          vec3 st = mix(plot, vec3(0.30, 0.30, 0.31), road);
+          vec3 avg = mix(vec3(0.49, 0.48, 0.38), vec3(0.30, 0.30, 0.31), 0.22);
+          diffuseColor.rgb = mix(diffuseColor.rgb * 0.5 + avg * 0.5, st, aaS * 0.9); }`);
+  };
+  const city = new THREE.Mesh(new THREE.PlaneGeometry(24000, 24000).rotateX(-Math.PI / 2), cityMat);
   city.position.y = -0.08; city.receiveShadow = true; scene.add(city);
   const parkMat = new THREE.MeshStandardMaterial({ map: parkTexture(), roughness: 0.96 }); addDetail(parkMat, detail, 1.7, 1, 40);
   const park = new THREE.Mesh(new THREE.PlaneGeometry(420, 420).rotateX(-Math.PI / 2), parkMat); park.position.y = -0.03; park.receiveShadow = true; scene.add(park);
@@ -259,11 +275,11 @@ export function buildWorld(scene, renderer) {
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWPb; varying vec3 vNb;')
       .replace('#include <map_fragment>', `#include <map_fragment>
         if (abs(vNb.y) < 0.5) { float fl = fract(vWPb.y / 3.3); float cx = fract((abs(vNb.x) > 0.5 ? vWPb.z : vWPb.x) / 2.8);
-          float win = step(0.35, fl) * step(fl, 0.75) * step(0.3, cx) * step(cx, 0.7); float aa = clamp(1.0 - fwidth(vWPb.y / 3.3) * 1.2, 0.0, 1.0);
-          diffuseColor.rgb *= mix(1.0, mix(0.9, 0.38, win), aa); }
+          float win = step(0.35, fl) * step(fl, 0.75) * step(0.3, cx) * step(cx, 0.7); float aa = clamp(1.0 - max(fwidth(vWPb.y / 3.3), fwidth((abs(vNb.x) > 0.5 ? vWPb.z : vWPb.x) / 2.8)) * 2.2, 0.0, 1.0);
+          diffuseColor.rgb *= mix(0.83, mix(0.92, 0.36, win), aa); }
         else { vec2 cell = floor(vWPb.xz / 23.0); float hh = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
           vec3 roof = hh < 0.7 ? vec3(0.50, 0.24, 0.15) : hh < 0.8 ? vec3(0.32, 0.31, 0.30) : vec3(0.55, 0.53, 0.5); diffuseColor.rgb = roof * (0.85 + 0.3 * fract(hh * 7.0)); }`)
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * vec3(0.30, 0.27, 0.25);');
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * vec3(0.46, 0.38, 0.31);');
   };
   // houses: gabled roofs, laid out on a street grid (rows of plots, a road every few plots); towers stay boxes further out
   const houseGeo = (() => { const e = 0.62, o = 0.56, v = [];
@@ -273,35 +289,47 @@ export function buildWorld(scene, renderer) {
     tri([-.5, e, .5], [.5, e, .5], [0, 1, .5]); tri([.5, e, -.5], [-.5, e, -.5], [0, 1, -.5]);
     quad([o, e - .04, .56], [o, e - .04, -.56], [0, 1, -.56], [0, 1, .56]); quad([-o, e - .04, -.56], [-o, e - .04, .56], [0, 1, .56], [0, 1, -.56]);
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.computeVertexNormals(); return g; })();
-  const NH = 30000, NBX = 5000, houses = new THREE.InstancedMesh(houseGeo, bMat, NH), blds = new THREE.InstancedMesh(bGeo, bMat, NBX * 3); const rb = rng(99);
-  const tones = ['#9c9488', '#a99f8f', '#857f76', '#958b7c', '#8f7462', '#a39d93', '#7b766f', '#b0a493', '#6f8191', '#7d8c96', '#5f7384'];
-  const wallTones = ['#e9e2d2', '#d9cfba', '#cfc7b6', '#e3d6bd', '#c9d2cf', '#e6dccb', '#d6c3a8'];
-  const GA = 0.3, cg = Math.cos(GA), sg = Math.sin(GA), PX = 13, PZ = 17, used = new Set(); let hi = 0, tries = 0;
+  const NH = 30000, NBX = 9000, houses = new THREE.InstancedMesh(houseGeo, bMat, NH), blds = new THREE.InstancedMesh(bGeo, bMat, NBX); const rb = rng(99);
+  const tones = ['#d8cdb8', '#cfc3ad', '#e0d6c4', '#c7b9a0', '#d2c2a6', '#bfb4a2', '#c9a98c', '#b9c0bd'];
+  const wallTones = ['#e9e2d2', '#d9cfba', '#cfc7b6', '#e3d6bd', '#e6dccb', '#d6c3a8', '#dcd3c2'];
+  const GA = 0.3, cg = Math.cos(GA), sg = Math.sin(GA), PX = 13, PZ = 17, used = new Set();
+  const toWorld = (gx, gz) => [gx * cg - gz * sg, gx * sg + gz * cg];
+  const downtownAt = (x, z) => Math.exp(-((x + 1700) ** 2 + (z + 2600) ** 2) / (2 * 900 ** 2));
+  const isTowerBlock = (bx, bz) => { const [x, z] = toWorld((bx * 7 + 3.5) * PX, (bz * 5 + 2.5) * PZ); const d = Math.hypot(x, z); if (d < 330) return false; return hash(bx * 7919 + bz * 104729, 5) < 0.05 + 0.75 * downtownAt(x, z) + (d > 900 ? 0.04 : 0); };
+  // long golden-hour shadows as ground decals (buildings are outside the sun's shadow map)
+  const sdx = -SUN_DIR.x / Math.hypot(SUN_DIR.x, SUN_DIR.z), sdz = -SUN_DIR.z / Math.hypot(SUN_DIR.x, SUN_DIR.z), sAng = Math.atan2(sdx, sdz);
+  const shGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), NS = NH + NBX;
+  const shadows = new THREE.InstancedMesh(shGeo, new THREE.MeshBasicMaterial({ color: '#2a2433', transparent: true, opacity: 0.3, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), NS); let si = 0;
+  const qs = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, sAng, 0));
+  const addShadow = (x, z, wid, h, cap) => { const L = Math.min(cap, h * 3.2); M.compose(new THREE.Vector3(x + sdx * L / 2, -0.03, z + sdz * L / 2), qs, new THREE.Vector3(wid, 1, L)); shadows.setMatrixAt(si++, M); };
+  let hi = 0, tries = 0;
   while (hi < NH && tries++ < NH * 6) {
     const a = rb() * 6.283, d = 235 + Math.pow(rb(), 1.25) * 5200; const gx0 = Math.cos(a) * d, gz0 = Math.sin(a) * d;
     const ix = Math.round(gx0 / PX), iz = Math.round(gz0 / PZ); if (((ix % 7) + 7) % 7 === 0 || ((iz % 5) + 5) % 5 === 0) continue;
+    if (isTowerBlock(Math.floor(ix / 7), Math.floor(iz / 5))) continue;
     const key = ix * 100003 + iz; if (used.has(key)) continue; used.add(key);
-    const gx = ix * PX, gz = iz * PZ, x = gx * cg - gz * sg, z = gx * sg + gz * cg; if (Math.hypot(x, z) < 230 || blocked(x, z)) continue;
-    const w = 8 + rb() * 3.5, dd = 10 + rb() * 5, h = 5.5 + rb() * 3.5 + (rb() < 0.25 ? 3 : 0);
-    M.compose(new THREE.Vector3(x, -0.05, z), q.setFromEuler(new THREE.Euler(0, -GA + (rb() < 0.3 ? Math.PI / 2 : 0), 0)), new THREE.Vector3(w, h, dd)); houses.setMatrixAt(hi, M);
+    const [x, z] = toWorld(ix * PX, iz * PZ); if (Math.hypot(x, z) < 230 || blocked(x, z)) continue;
+    const w = 8 + rb() * 3, dd = 10 + rb() * 4.5, h = 5.5 + rb() * 3.5 + (rb() < 0.25 ? 3 : 0);
+    M.compose(new THREE.Vector3(x, -0.05, z), q.setFromEuler(new THREE.Euler(0, -GA, 0)), new THREE.Vector3(w, h, dd)); houses.setMatrixAt(hi, M);
     col.set(wallTones[Math.floor(rb() * wallTones.length)]); col.multiplyScalar(0.9 + rb() * 0.15); houses.setColorAt(hi, col); hi++;
+    addShadow(x, z, 11, h * 0.75, 16);
   }
   houses.count = hi; houses.receiveShadow = true; scene.add(houses);
-  let bi = 0, nI = 0, nX = 0;
-  while (bi < NBX) {
-    const a = rb() * 6.283, d = 420 + Math.pow(rb(), 1.5) * 6800; const x = Math.cos(a) * d, z = Math.sin(a) * d;
-    if (blocked(x, z)) continue;
-    const downtown = Math.exp(-((x + 1700) ** 2 + (z + 2600) ** 2) / (2 * 900 ** 2));
-    const w = 16 + rb() * 26, dd = 16 + rb() * 26, h = 14 + rb() ** 2.2 * 46 + downtown * (40 + rb() * 170);
-    M.compose(new THREE.Vector3(x, -0.05, z), q.setFromEuler(new THREE.Euler(0, -GA, 0)), new THREE.Vector3(w, h, dd)); blds.setMatrixAt(bi, M);
-    col.set(tones[Math.floor(rb() * tones.length)]); col.multiplyScalar(0.92 + rb() * 0.16); blds.setColorAt(bi, col); bi++; nI++;
-    if (h > 26) { // setback crown + roof plant so towers are not plain boxes
-      const k = 0.55 + rb() * 0.2, h2 = h * (0.15 + rb() * 0.2);
-      M.compose(new THREE.Vector3(x, h - 0.05, z), q, new THREE.Vector3(w * k, h2, dd * k)); blds.setMatrixAt(NBX + nX, M); blds.setColorAt(NBX + nX, col); nX++;
-      if (h > 60) { M.compose(new THREE.Vector3(x, h + h2 - 0.05, z), q, new THREE.Vector3(w * k * 0.4, h2 * 0.9, dd * k * 0.4)); blds.setMatrixAt(NBX + nX, M); blds.setColorAt(NBX + nX, col); nX++; }
+  let bi = 0; const qg = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -GA, 0));
+  const putBox = (x, y, z, w, h, dd) => { if (bi >= NBX) return; M.compose(new THREE.Vector3(x, y, z), qg, new THREE.Vector3(w, h, dd)); blds.setMatrixAt(bi, M); blds.setColorAt(bi, col); bi++; };
+  for (let bx = -60; bx <= 60; bx++) for (let bz = -64; bz <= 64; bz++) {
+    if (!isTowerBlock(bx, bz)) continue;
+    const cgx = (bx * 7 + 3.5) * PX, cgz = (bz * 5 + 2.5) * PZ; const [cx0, cz0] = toWorld(cgx, cgz); if (Math.hypot(cx0, cz0) > 6500) continue;
+    const dt = downtownAt(cx0, cz0), two = rb() < 0.6;
+    for (let k = 0; k < (two ? 2 : 1); k++) {
+      const [x, z] = toWorld(cgx + (two ? (k ? 20 : -20) : 0), cgz + (rb() - 0.5) * 8); if (blocked(x, z)) continue;
+      const w = two ? 26 + rb() * 8 : 40 + rb() * 24, dd = 34 + rb() * 22, h = 18 + rb() ** 2 * 50 + dt * (40 + rb() * 170);
+      col.set(tones[Math.floor(rb() * tones.length)]); col.multiplyScalar(0.92 + rb() * 0.14);
+      putBox(x, -0.05, z, w, h, dd); addShadow(x, z, Math.max(w, dd) * 0.95, h, 140);
+      if (h > 30) { const kk = 0.55 + rb() * 0.2, h2 = h * (0.15 + rb() * 0.2); putBox(x, h - 0.05, z, w * kk, h2, dd * kk); if (h > 70) putBox(x, h + h2 - 0.05, z, w * kk * 0.4, h2 * 0.9, dd * kk * 0.4); }
     }
   }
-  for (let k = NBX + nX; k < NBX * 3; k++) { M.makeScale(0, 0, 0); blds.setMatrixAt(k, M); }
+  blds.count = bi; shadows.count = si; shadows.renderOrder = -1; scene.add(shadows);
   blds.castShadow = false; blds.receiveShadow = true; scene.add(blds);
 
   // --- cloud deck (sprites), denser around the tall towers
