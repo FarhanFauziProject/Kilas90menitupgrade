@@ -1,5 +1,6 @@
 // Screen-space typography: readings pinned to objects, hero numbers, verdict, quote, stamp, CTA, poll, subtitles, source line.
 const INK = '#1c1d20', PAPER = 'rgba(247,242,233,0.90)', ACCENT = '#e4572e', BRASS = '#f2c76a';
+import { KITS, drawShirt } from './players.js';
 export const SAFE = { x0: 60, x1: 1000, y0: 244, y1: 1440 };
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -51,8 +52,10 @@ export class Overlay {
     g.fillStyle = 'rgba(28,29,32,0.62)'; g.font = '700 30px JBM'; g.textBaseline = 'alphabetic'; g.fillText(o.year, x + 34, y + 56);
     if (o.tag) { g.textAlign = 'right'; g.font = '500 26px JBM'; g.fillText(o.tag, x + w - 34, y + 56); g.textAlign = 'left'; }
     logo(g, this.L[o.from], x + 130, y + 148, 132); arrow(g, x + 238, x + 362, y + 148); logo(g, this.L[o.to], x + 470, y + 148, 132);
-    g.fillStyle = INK; fit(g, o.name, '800 44px Inter', w - 68); g.fillText(o.name, x + 34, y + 268);
-    g.fillStyle = INK; fit(g, o.fee, '400 110px Anton', w - 68); g.fillText(o.fee, x + 34, y + 388);
+    const kit = KITS[o.kit]; const tw = kit ? w - 68 - 170 : w - 68;
+    g.fillStyle = INK; fit(g, o.name, '800 44px Inter', tw); g.fillText(o.name, x + 34, y + 268);
+    g.fillStyle = INK; fit(g, o.fee, '400 110px Anton', tw); g.fillText(o.fee, x + 34, y + 388);
+    if (kit) drawShirt(g, x + w - 112, y + 232, 168, kit);
     if (o.extra) { g.fillStyle = 'rgba(28,29,32,0.62)'; g.font = '500 28px JBM'; g.fillText(o.extra, x + 34, y + 440); }
     g.restore();
   }

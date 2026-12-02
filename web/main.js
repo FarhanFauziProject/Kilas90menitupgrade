@@ -62,7 +62,7 @@ async function boot() {
     camera.near = Math.min(2, Math.max(0.003, dist * 0.004)); camera.far = 60000; camera.updateProjectionMatrix();
     world.fitShadow(v3.set(...c.sh[0]).clone(), c.sh[1]);
     const sw = (k) => !!(shot.show && shot.show.includes(k));
-    LM.person.visible = sw('person'); LM.monas.visible = sw('monas'); LM.burj.visible = sw('burj'); stacks.fa.visible = sw('fa'); stacks.old.visible = sw('old'); stacks.clegg.visible = sw('clegg'); stacks.ghosts.visible = sw('ghost');
+    for (const k in LM.players) LM.players[k].visible = sw('p' + k) || (k === '1961' && sw('person')); LM.monas.visible = sw('monas'); LM.burj.visible = sw('burj'); stacks.fa.visible = sw('fa'); stacks.old.visible = sw('old'); stacks.clegg.visible = sw('clegg'); stacks.ghosts.visible = sw('ghost');
     SHARED_PIX.value = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / H;
     world.update(t, camera); stacks.update(t, over);
     bokeh.enabled = !!c.dof; if (c.dof) { bokeh.uniforms.focus.value = c.dof.focus ?? dist; bokeh.uniforms.aperture.value = c.dof.ap; bokeh.uniforms.maxblur.value = c.dof.max; }
@@ -79,7 +79,7 @@ async function boot() {
         const s = o.custom || o.base; let fee = s.fee, tag = s.tag || s.height, extra = null;
         if (o.count && o.base) { const n = Math.floor(count(o.base.key) + 1e-6); if (n < o.base.n) { fee = fmtMoney(n * 1000); tag = fmtH(n * UNIT_H); } else { fee = o.base.fee; tag = o.base.height; } }
         if (o.base && o.base.fee2) extra = `= ${o.base.fee2} · 200.000 keping`;
-        ov.reading({ year: o.custom ? s.year : s.key, from: s.from, to: s.to, name: s.player || s.name, fee, tag, extra, x: o.x, y: o.y }, a, anc);
+        ov.reading({ kit: o.custom ? '1997' : s.key, year: o.custom ? s.year : s.key, from: s.from, to: s.to, name: s.player || s.name, fee, tag, extra, x: o.x, y: o.y }, a, anc);
       } else if (o.type === 'quote') ov.quote(o, a);
       else if (o.type === 'stamp') ov.stamp(o, o.t0, t);
       else if (o.type === 'verdict') ov.verdict(o, a, o.t0, t);

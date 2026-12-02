@@ -1,9 +1,10 @@
 // Scale references built to real proportions: Monas (132 m), Burj Khalifa (828 m), a 1.7 m person.
 import * as THREE from 'three';
+import { KITS, drawPlayer } from './players.js';
 
 export const MONAS = { x: 62, z: -85, h: 132 };
 export const BURJ = { x: -110, z: -150, h: 828 };
-export const PERSON = { x: -9 + 0.75, z: -0.05, h: 1.7 };
+export const PERSON = { x: -9 + 0.8, z: -0.05, h: 1.75 };
 export const ZONES = [[MONAS.x, MONAS.z, 45], [BURJ.x, BURJ.z, 80], [66, 0, 8], [104, 0, 8], [151, 0, 50]];
 
 const sq = (wBottom, wTop, h) => new THREE.CylinderGeometry(wTop / Math.SQRT2, wBottom / Math.SQRT2, h, 4, 1).rotateY(Math.PI / 4);
@@ -59,17 +60,14 @@ export function buildLandmarks(scene) {
   const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 6, 168, 12), new THREE.MeshStandardMaterial({ color: '#c9d1d6', roughness: 0.2, metalness: 1 })); spire.position.y = 660 + 84; spire.castShadow = true; b.add(spire);
   scene.add(b);
 
-  // person, 1.70 m, standing beside the 1961 stack (dark silhouette, human proportions)
-  const skin = new THREE.MeshBasicMaterial({ color: '#15181c' });
-  const p = new THREE.Group(); p.position.set(PERSON.x, 0, PERSON.z); p.rotation.y = -0.35;
-  const limb = (r0, r1, len, x, y, z, rz = 0, rx = 0) => { const g = new THREE.CylinderGeometry(r1, r0, len, 14).translate(0, -len / 2, 0); const o = new THREE.Mesh(g, skin); o.position.set(x, y, z); o.rotation.set(rx, 0, rz); o.castShadow = true; p.add(o); };
-  limb(0.075, 0.05, 0.86, -0.1, 0.9, 0); limb(0.075, 0.05, 0.86, 0.1, 0.9, 0);               // legs
-  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.15, 0.62, 18), skin); torso.position.y = 1.2; torso.scale.z = 0.6; torso.castShadow = true; p.add(torso);
-  const hip = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 10), skin); hip.position.y = 0.9; hip.scale.set(1, 0.6, 0.65); p.add(hip);
-  limb(0.05, 0.035, 0.62, -0.23, 1.47, 0, 0.1, 0.12); limb(0.05, 0.035, 0.34, 0.23, 1.47, 0, -0.5, -0.3); limb(0.04, 0.032, 0.3, 0.39, 1.18, 0.1, -2.3, -0.2);  // arms
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.1, 10), skin); neck.position.y = 1.55; p.add(neck);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.095, 24, 16), skin); head.position.y = 1.6 + 0.005; head.scale.set(0.85, 1.05, 0.95); head.castShadow = true; p.add(head);
-  for (const x of [-0.1, 0.1]) { const f = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.05, 0.24), skin); f.position.set(x, 0.025, 0.05); p.add(f); }
-  scene.add(p);
-  return { monas: m, burj: b, person: p };
+  // players: back-view figures in club colours with the name on the shirt, 1.75 m, beside their stacks
+  const players = {};
+  const mkPlayer = (key, x, z) => { const c = document.createElement('canvas'); c.width = 512; c.height = 1024; drawPlayer(c.getContext('2d'), KITS[key]);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, alphaTest: 0.05, color: '#f2e6d8' })); sp.center.set(0.5, 0.0196); sp.scale.set(0.89, 1.78, 1); sp.position.set(x, 0, z);
+    const blob = new THREE.Mesh(new THREE.CircleGeometry(0.34, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: 0.32, depthWrite: false })); blob.position.set(x, 0.012, z); blob.scale.z = 0.5;
+    const grp = new THREE.Group(); grp.add(sp, blob); grp.visible = false; scene.add(grp); players[key] = grp; };
+  mkPlayer('1905', -21 + 0.85, -0.2); mkPlayer('1928', -15 + 0.8, -0.2); mkPlayer('1961', PERSON.x, PERSON.z); mkPlayer('1973', -3 + 0.95, 0.1); mkPlayer('2017', 104 - 0.95, -0.2);
+  const p = players['1961'];
+  return { monas: m, burj: b, person: p, players };
 }

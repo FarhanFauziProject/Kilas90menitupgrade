@@ -48,3 +48,4 @@ Logo klub adalah merek dagang; dipakai untuk keperluan editorial/informasi. Tang
 - Batas "£10.000" presiden FA = 10 keping = 10 cm (cincin merah di tumpukan 1928).
 - 6 transfer 2026 ≥ €100 juta: tinggi dihitung dari menara Neymar sendiri (€222 juta = 2.000 m), jadi €100 juta = 900 m. Menara bayangan tidak menyebut nama/biaya pasti; hanya batas bawah "≥ €100 juta".
 - Rekor lama sebelum 1905: £520 (Sunderland membeli kembali Alf Common dari Sheffield United, 1904), jadi £1.000 hampir 2x lipat dalam ~6 bulan: Wikipedia "Alf Common"; Spartacus Educational.
+- Figur pemain: manekin dari belakang dengan warna klub + nama (tanpa wajah/foto). Nomor punggung hanya yang diketahui: Cruyff 9 (Barcelona), Maradona 10 (Napoli), Vieri 32 (Inter 1999-2000, Wikipedia musim Inter), Ronaldo 10 (Inter 1997-98), C. Ronaldo 9 (Real Madrid 2009-10), Neymar 10 (PSG). Era 1905-1961 tanpa nomor.
