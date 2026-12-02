@@ -103,9 +103,9 @@ def main():
             lst = os.path.join(OUT, 'parts.txt'); open(lst, 'w').write(''.join(f"file '{os.path.basename(x)}'\n" for x in parts))
             silent = os.path.join(OUT, 'video_noaudio.mp4')
             subprocess.check_call([ffmpeg(), '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', lst, '-c', 'copy', silent])
-            mix = os.path.join(ROOT, 'audio', 'mix.wav')
+            mix = next((os.path.join(ROOT, 'audio', n) for n in ('mix.wav', 'mix.m4a') if os.path.exists(os.path.join(ROOT, 'audio', n))), '')
             final = os.path.join(OUT, 'video.mp4')
-            if os.path.exists(mix):
+            if mix:
                 subprocess.check_call([ffmpeg(), '-v', 'error', '-y', '-i', silent, '-i', mix, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', final])
             else:
                 shutil.copy(silent, final)

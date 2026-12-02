@@ -1,5 +1,6 @@
 // Timeline: shots (camera), stack building plan, readings and VO lines with subtitle chunks.
 import { byKey } from './stacks.js';
+import { TIMING } from './timing.js';
 
 const [x1, x2, x3, x4, x5, x6, x7, x8] = ['1905', '1928', '1961', '1973', '1984', '1999', '2009', '2017'].map((k) => byKey[k].x);
 const L = (a, b, u) => a + (b - a) * u;
@@ -11,12 +12,14 @@ const ALL = { '1905': 1, '1928': 11, '1961': 152, '1973': 922, '1984': 5000, '19
 
 // cam(u, H): H(key) = y of the stack's top (m). Returns pos, tgt, fov, dof, sh: [centre, radius] for the sun shadow.
 export const SHOTS = [
-  { id: 'S01', dur: 3.0, over: { '1905': 1 }, cam: (u) => ({ pos: L3([x1 - 0.18, 0.56, 1.36], [x1 - 0.14, 0.5, 1.18], io(u)), tgt: [x1, 0.115, 0], fov: 34, dof: { ap: 0.006, max: 0.011 }, sh: [[x1, 0.1, 0], 1.2] }) },
+  { id: 'S01', dur: 2.4, over: { '1905': 1 }, cam: (u) => ({ pos: L3([x1 - 0.2, 0.64, 1.52], [x1 - 0.16, 0.58, 1.38], io(u)), tgt: [x1, 0.115, 0], fov: 34, dof: { ap: 0.006, max: 0.011 }, sh: [[x1, 0.1, 0], 1.2] }) },
+  { id: 'S01b', dur: 1.6, over: { '1905': 1 }, cam: (u) => ({ pos: L3([x1 + 0.4, 0.205, 0.66], [x1 + 0.34, 0.19, 0.57], u), tgt: [x1, 0.124, 0], fov: 32, dof: { ap: 0.008, max: 0.012 }, sh: [[x1, 0.1, 0], 1.0] }) },
   { id: 'S02', dur: 2.2, over: ALL, cam: (u) => ({ pos: orb(x8, 0, 16, L(0.55, 0.78, u), L(2004, 2002.5, u)), tgt: [x8, 1993, 0], fov: 52, sh: [[x8, 1990, 0], 40] }) },
   { id: 'S03', dur: 2.3, cam: (u) => ({ pos: L3([x1 - 3.4, 0.45, 4.3], [x1 - 2.4, 0.4, 3.7], io(u)), tgt: [x1 + 7, 0.3, -0.6], fov: 40, dof: { ap: 0.0012, max: 0.005 }, sh: [[x1 + 4, 0.1, 0], 9] }) },
   { id: 'S04', dur: 2.3, cam: (u) => ({ pos: L3([x1 + 0.95, 0.66, 1.5], [x1 + 0.78, 0.58, 1.28], io(u)), tgt: [x1, 0.14, 0], fov: 36, dof: MED, sh: [[x1, 0.1, 0], 1.4] }) },
   { id: 'S05', dur: 1.3, cam: (u) => ({ pos: L3([x1 + 0.09, 0.9, 0.38], [x1 + 0.07, 0.83, 0.33], u), tgt: [x1, 0.129, 0.01], fov: 34, dof: { ap: 0.004, max: 0.008 }, sh: [[x1, 0.1, 0], 1.0] }) },
-  { id: 'S06', dur: 2.8, cam: (u) => ({ pos: orb(x1, 0, 1.7, L(0.32, 0.62, u), 0.62), tgt: [x1, 0.2, 0], fov: 36, dof: MED, sh: [[x1, 0.1, 0], 1.6] }) },
+  { id: 'S06', dur: 1.4, cam: (u) => ({ pos: L3([x1 + 0.3, 1.55, 2.2], [x1 + 0.42, 1.95, 2.6], io(u)), tgt: [x1 + 3, 0.1, -0.2], fov: 40, sh: [[x1 + 3, 0.1, 0], 6] }) },
+  { id: 'S06b', dur: 2.8, cam: (u) => ({ pos: orb(x1, 0, 1.7, L(0.32, 0.62, u), 0.62), tgt: [x1, 0.2, 0], fov: 36, dof: MED, sh: [[x1, 0.1, 0], 1.6] }) },
   { id: 'S07', dur: 2.2, cam: (u) => ({ pos: L3([x1 - 0.95, 0.19, 1.05], [x1 - 0.82, 0.18, 0.93], u), tgt: [x1, 0.15, 0], fov: 32, dof: MACRO, sh: [[x1, 0.1, 0], 1.6] }) },
   { id: 'S08', dur: 2.0, cam: (u) => ({ pos: L3([x2 - 2.3, 0.36, 1.7], [x2 - 0.75, 0.3, 1.3], io(u)), tgt: L3([x2 - 0.8, 0.2, 0], [x2, 0.19, 0], io(u)), fov: 36, dof: MED, sh: [[x2 - 0.5, 0.1, 0], 2.4] }) },
   { id: 'S09', dur: 2.4, cam: (u) => ({ pos: L3([x2 + 0.5, 0.2, 0.62], [x2 + 0.46, 0.27, 0.56], io(u)), tgt: L3([x2, 0.16, 0], [x2, 0.19, 0], io(u)), fov: 32, dof: { ap: 0.006, max: 0.01 }, sh: [[x2, 0.15, 0], 1.0] }) },
@@ -39,17 +42,20 @@ export const SHOTS = [
   { id: 'S26', dur: 1.3, cam: (u) => ({ pos: L3([x1 - 2.5, 0.35, 0.5], [x1 - 2.36, 0.345, 0.47], u), tgt: [x1 + 7.45, 1.4, -0.55], fov: 50, dof: { ap: 0.003, max: 0.012, focus: 2.5 }, sh: [[x1, 0.1, 0], 1.6] }) },
   { id: 'S27', dur: 2.2, cam: (u) => ({ pos: orb(x8, 0, 22, L(-0.5, -0.15, u), 2004), tgt: [x8, 1996, 0], fov: 50, sh: [[x8, 1995, 0], 30] }) },
   { id: 'S28', dur: 2.6, cam: (u) => ({ pos: L3([x8 + 7, 2042, 9], [x8 + 6, 2036, 8], u), tgt: [x8 - 2, 1400, -3], fov: 50, sh: [[x8, 1990, 0], 40] }) },
+  { id: 'S28b', dur: 2.0, cam: (u) => ({ pos: L3([x8 - 10, 2026, 13], [x8 - 9, 2023, 12], u), tgt: [x8, 1988, 0], fov: 52, sh: [[x8, 1990, 0], 30] }) },
   { id: 'S29', dur: 2.6, cam: (u) => ({ pos: L3([x8 + 12, 1968, 15], [x8 + 10.5, 1974, 13], u), tgt: [x8, 2001, 0], fov: 54, sh: [[x8, 1990, 0], 30] }) },
   { id: 'S30', dur: 5.8, cam: (u) => ({ pos: orb(x8, 0, 30, L(0.9, 1.3, u), L(2012, 2008, u)), tgt: [x8, 1990, 0], fov: 52, sh: [[x8, 1990, 0], 40] }) },
+  { id: 'S30b', dur: 3.0, cam: (u) => ({ pos: L3([x8 - 14, 2003, 10], [x8 - 12, 2006, 8.5], u), tgt: [x8, 1997, 0], fov: 50, sh: [[x8, 1990, 0], 30] }) },
   { id: 'S31', dur: 1.2, cam: (u) => ({ pos: L3([x1 - 2.9, 0.4, 0.6], [x1 - 2.86, 0.4, 0.59], u), tgt: [x1 + 7.2, 1.9, -0.7], fov: 52, dof: { ap: 0.003, max: 0.012, focus: 2.9 }, sh: [[x1, 0.1, 0], 1.6] }) },
 ];
+for (const s of SHOTS) if (TIMING && TIMING.durs[s.id]) s.dur = TIMING.durs[s.id];
 let acc = 0; for (const s of SHOTS) { s.t0 = acc; acc += s.dur; s.t1 = acc; }
 export const TOTAL_SEC = acc;
 const S = Object.fromEntries(SHOTS.map((s) => [s.id, s]));
 export const at = (id, u) => S[id].t0 + u * S[id].dur;
 
 export const PLAN = {
-  '1905': { t0: at('S04', 0.55) - 0.5, t1: at('S04', 0.55), mode: 'drop' },
+  '1905': { t0: at('S04', 0.3) - 0.5, t1: at('S04', 0.3), mode: 'drop' },
   '1928': { t0: at('S08', 0.15), t1: at('S08', 0.85), mode: 'feed' },
   '1961': { t0: at('S11', 0.05), t1: at('S11', 0.8), mode: 'feed' },
   '1973': { t0: at('S13', 0.05), t1: at('S13', 0.92), mode: 'feed' },
@@ -63,12 +69,12 @@ const top = (k) => (H) => [byKey[k].x, H(k), 0];
 const R = (k) => byKey[k];
 // overlays: [type, fromShot, u0, toShot, u1, params]
 export const OVERLAYS = [
-  ['mini', 'S01', 0.22, 'S01', 0.98, { lines: ['1905 · Alf Common', '1 keping = £1.000'], big: '£1.000', x: 120, y: 330 }],
-  ['bracket', 'S01', 0.35, 'S01', 0.98, { top: [x1 + 0.06, 0.1293, 0.193], bot: [x1 + 0.06, 0.12, 0.193], label: '1 cm' }],
+  ['mini', 'S01', 0.12, 'S01b', 0.98, { lines: ['1905 · Alf Common', '1 keping = £1.000'], big: '£1.000', x: 120, y: 330 }],
+  ['bracket', 'S01b', 0.15, 'S01b', 0.98, { top: [x1 + 0.104, 0.1293, 0.171], bot: [x1 + 0.104, 0.12, 0.171], label: '1 cm' }],
   ['mini', 'S02', 0.12, 'S02', 0.98, { lines: ['2017 · Neymar', '€222 juta'], big: '2 km', x: 120, y: 330, anc: () => [x8, 2000.12, 0] }],
   ['cta', 'S03', 0.04, 'S03', 0.98, {}],
-  ['reading', 'S04', 0.58, 'S05', 0.98, { key: '1905', y: 312, x: 420, anc: () => [x1, 0.13, 0.12] }],
-  ['quote', 'S06', 0.1, 'S07', 0.98, { who: 'FA · 1908', text: 'Batas harga transfer: £350.', y: 312 }],
+  ['reading', 'S04', 0.34, 'S05', 0.98, { key: '1905', y: 312, x: 420, anc: () => [x1, 0.13, 0.12] }],
+  ['quote', 'S06b', 0.06, 'S07', 0.98, { who: 'FA · 1908', text: 'Batas harga transfer: £350.', y: 312 }],
   ['stamp', 'S07', 0.22, 'S07', 0.98, { text: 'DIBATALKAN', sub: '3 BULAN KEMUDIAN', y: 760 }],
   ['reading', 'S08', 0.3, 'S09', 0.98, { key: '1928', y: 312, x: 420, count: true, anc: top('1928') }],
   ['tag', 'S09', 0.35, 'S09', 0.98, { text: 'keping ke-10 = penggaris', anc: () => [x2 + 0.134, 0.215, 0.148] }],
@@ -88,9 +94,9 @@ export const OVERLAYS = [
   ['verdict', 'S25', 0.08, 'S26', 0.98, { big: '200.000×', cap: '£1.000 → £200 juta', y: 312 }],
   ['mini', 'S27', 0.1, 'S27', 0.98, { lines: ['Rekor Neymar sejak 2017'], big: '9 TAHUN', x: 120, y: 330 }],
   ['quote', 'S28', 0.06, 'S29', 0.98, { who: 'Musim panas 2026', text: '6 transfer di atas €100 juta. Semuanya masih di bawah €222 juta.', y: 312, foot: 'Sumber: FootballTransfers (Nov 2026)' }],
-  ['poll', 'S30', 0.03, 'S30', 0.99, { q: 'Siapa pecahkan rekor ini duluan?', opts: [{ k: 'A', t: 'Real Madrid', at: 1.3 }, { k: 'B', t: 'Klub Liga Inggris', at: 2.4 }, { k: 'C', t: 'Klub Arab Saudi', at: 3.5 }] }],
+  ['poll', 'S30', 0.03, 'S30b', 0.99, { q: 'Siapa pecahkan rekor ini duluan?', opts: [{ k: 'A', t: 'Real Madrid', at: TIMING.poll[0] - 0.15 }, { k: 'B', t: 'Klub Liga Inggris', at: TIMING.poll[1] - 0.15 }, { k: 'C', t: 'Klub Arab Saudi', at: TIMING.poll[2] - 0.15 }] }],
   ['title', 'S31', 0.0, 'S31', 1.0, { l1: 'DARI £1.000 KE', l2: '£200 JUTA', l3: 'Rekor transfer dunia, 1905–2017' }],
-  ['source', 'S03', 0.3, 'S30', 0.99, { text: 'Sumber: Wikipedia · FourFourTwo · Arsenal.com · FootballTransfers' }],
+  ['source', 'S03', 0.3, 'S30b', 0.99, { text: 'Sumber: Wikipedia · FourFourTwo · Arsenal.com · FootballTransfers' }],
 ].map(([type, a, ua, b, ub, p]) => ({ type, t0: at(a, ua), t1: at(b, ub), ...p, base: p.key ? R(p.key) : null }));
 
 // VO lines. vo = text for the voice (numbers in words), chunks = [subtitle text (max 3 words), spoken word count]
@@ -120,5 +126,5 @@ export function subtitleCues(wordTimes) {
     const a = S[ln.from].t0 + 0.12, b = S[ln.to].t1 - 0.12, total = ln.chunks.reduce((p, c) => p + c[1], 0); let acc2 = 0;
     for (const [txt, n] of ln.chunks) { const c0 = a + (b - a) * (acc2 / total); acc2 += n; const c1 = a + (b - a) * (acc2 / total); cues.push({ t0: c0, t1: c1, text: txt }); }
   }
-  if (wordTimes) return wordTimes; return cues;
+  if (TIMING && TIMING.cues) return TIMING.cues; if (wordTimes) return wordTimes; return cues;
 }

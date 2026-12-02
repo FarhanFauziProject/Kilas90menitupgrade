@@ -20,5 +20,5 @@ Push hasil cek dengan:
 `git add qa/...; git -c user.name=Farhan -c user.email=farhan@users.noreply.github.com commit -m "QA: ..."; git push`
 
 ## Aturan
-- Render hanya di laptop ini (GPU). Jangan commit `out/` atau file VO.
+- Render hanya di laptop ini (GPU). Jangan commit `out/`. Suara final (VO + SFX) ada di `audio/mix.m4a` dan otomatis ditempel oleh `render.py video`.
 - Kalau error: baca pesan terakhir, perbaiki yang jelas (mis. `pip install playwright pillow`), kalau tidak jelas laporkan potongan error ke Farhan untuk diteruskan ke Claude di claude.ai.
