@@ -1,0 +1,24 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:'Inter';font-weight:500;src:url(fonts/inter-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:700;src:url(fonts/inter-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:800;src:url(fonts/inter-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:900;src:url(fonts/inter-latin-900-normal.woff2) format('woff2')}
+@font-face{font-family:'JBM';font-weight:500;src:url(fonts/jetbrains-mono-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'JBM';font-weight:700;src:url(fonts/jetbrains-mono-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Anton';font-weight:400;src:url(fonts/anton-latin-400-normal.woff2) format('woff2')}
+html,body{margin:0;background:#000;overflow:hidden}
+canvas{display:block}
+#gl,#ov{position:absolute;left:-99999px;top:0}
+</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/addons/"}}</script>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<canvas id="gl" width="1080" height="1920"></canvas>
+<canvas id="ov" width="1080" height="1920"></canvas>
+<script>window.addEventListener('error',e=>{window.err=String(e.message)+' @'+(e.filename||'')+':'+(e.lineno||'');console.log('ERR '+window.err)});
+window.addEventListener('unhandledrejection',e=>{window.err='promise: '+String(e.reason&&e.reason.stack||e.reason);console.log('ERR '+window.err)});</script>
+<script type="module" src="main.js"></script>
+</body></html>

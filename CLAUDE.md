@@ -1,0 +1,24 @@
+# Rekor Transfer — panduan untuk Claude Code di laptop Farhan
+
+Kamu asisten render di laptop Farhan (Windows, RTX 4050). Farhan bicara bahasa Indonesia santai; jawab singkat dan JALANKAN perintahnya sendiri.
+
+## Proyek
+- Video vertikal 1080×1920 "Dari £1.000 ke £200 Juta" (rekor transfer dunia 1905–2017), gaya data-physical: 1 keping = £1.000 = 1 cm.
+- Engine three.js di `web/`, dirender lewat Chrome + Playwright (`render.py`). Desain dan isi video dikerjakan Claude di claude.ai lalu di-push ke GitHub; di laptop kamu hanya menjalankan dan melapor.
+- Jangan ubah file di `web/` kecuali Farhan minta jelas.
+
+## Perintah
+| Farhan bilang | Jalankan |
+|---|---|
+| update / tarik | `git pull` |
+| storyboard / cek | `python render.py sheet --gpu`, lalu salin `out\storyboard.jpg` ke `qa\storyboard.jpg`, commit, push |
+| lembar per detik | `python render.py contact --gpu`, lalu salin `out\contact.jpg` ke `qa\contact.jpg`, commit, push |
+| render / render penuh | `python render.py video --gpu --fps 60` → `out\video.mp4` |
+| cek GPU | buka Chrome, `chrome://gpu` harus NVIDIA |
+
+Push hasil cek dengan:
+`git add qa/...; git -c user.name=Farhan -c user.email=farhan@users.noreply.github.com commit -m "QA: ..."; git push`
+
+## Aturan
+- Render hanya di laptop ini (GPU). Jangan commit `out/` atau file VO.
+- Kalau error: baca pesan terakhir, perbaiki yang jelas (mis. `pip install playwright pillow`), kalau tidak jelas laporkan potongan error ke Farhan untuk diteruskan ke Claude di claude.ai.

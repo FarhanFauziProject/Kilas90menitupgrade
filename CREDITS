@@ -1,0 +1,8 @@
+Kredit aset pihak ketiga
+
+- three.js (MIT) — https://threejs.org
+- Font: Inter (SIL OFL 1.1), JetBrains Mono (SIL OFL 1.1), Anton (SIL OFL 1.1) — via @fontsource (npm)
+- Logo klub: file resmi dari Wikimedia/Wikipedia (lihat assets/logo_sources.json). Logo adalah merek dagang milik klub masing-masing; dipakai untuk keperluan editorial/informasi. Tanggung jawab pemakaian ada pada pemilik channel.
+- Metode gaya: Lemo-Opuscar "data-physical" (MIT) — hanya tata bahasa visual, tidak ada aset yang disalin.
+- Lapangan, kota, pohon, awan, langit: dibuat prosedural di kode (tanpa aset luar).
+- Data: lihat FACTS.md.

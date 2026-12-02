@@ -1,0 +1,6 @@
+REKOR TRANSFER — cara pakai di laptop
+
+1. Sekali saja: pip install playwright pillow   (Chrome sudah terpasang dari project FortuneFolly)
+2. Storyboard (1 gambar per cut): klik STORYBOARD.bat  -> hasil di out\storyboard.jpg dan otomatis di-push ke qa\
+3. Video penuh 60 fps: klik RENDER.bat  -> out\video.mp4
+   VO belum ada; setelah VO jadi, taruh di audio\ (lihat audio\README.txt).
