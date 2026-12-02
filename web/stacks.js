@@ -131,8 +131,8 @@ export class Stacks {
     this.clegg = new THREE.Group(); this.clegg.position.set(byKey['1928'].x, BASE_Y + 10 * UNIT_H, 0);
     { const d = new THREE.Mesh(new THREE.RingGeometry(R + 0.005, R + 0.14, 96).rotateX(-Math.PI / 2), red); this.clegg.add(d); const t = new THREE.Mesh(new THREE.TorusGeometry(R + 0.14, 0.004, 8, 96).rotateX(Math.PI / 2), redRing); this.clegg.add(t); }
     this.clegg.visible = false; scene.add(this.clegg);
-    this.ghosts = new THREE.Group(); const gm = new THREE.MeshStandardMaterial({ color: '#f4efe6', transparent: true, opacity: 0.55, roughness: 0.6, depthWrite: false });
-    for (let k = 0; k < 6; k++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 900, 32).translate(0, 450 + BASE_Y, 0), gm); c.position.set(116 + k * 14, 0, 0); this.ghosts.add(c); }
+    this.ghosts = new THREE.Group(); const gm = bandMaterial('#cfd6dc', '#8b949c');
+    for (let k = 0; k < 6; k++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 1, 32, 1).translate(0, 0.5, 0), gm); c.scale.y = 900; c.position.y = BASE_Y; gm.userData.uHeight.value = 900; c.position.x = 116 + k * 14; this.ghosts.add(c); }
     const band = new THREE.Mesh(new THREE.BoxGeometry(84, 0.6, 0.6), new THREE.MeshBasicMaterial({ color: '#ff3b2f' })); band.position.set(151, 900 + BASE_Y, 0); this.ghosts.add(band);
     this.ghosts.visible = false; scene.add(this.ghosts);
     this.mark = new THREE.Mesh(new THREE.TorusGeometry(2.2, 0.14, 16, 96).rotateX(Math.PI / 2), redRing);
