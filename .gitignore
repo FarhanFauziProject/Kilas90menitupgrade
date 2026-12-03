@@ -3,3 +3,5 @@ __pycache__/
 *.tmp.mp4
 audio/*.mp3
 audio/*.wav
+.mcp.json
+.claude/settings.local.json
