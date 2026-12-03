@@ -12,12 +12,22 @@ New-Item -ItemType Directory -Force out, qa | Out-Null
 $doneFile = 'out\.agen_done'
 $script:selfHash = (Get-FileHash $PSCommandPath).Hash
 function Log($m) { $l = '[{0}] {1}' -f (Get-Date -Format 'HH:mm:ss'), $m; Write-Host $l; Add-Content -Path 'out\agen.log' -Value $l }
+function Sinkron() {
+  # never get stuck: drop any half-finished rebase/merge and follow GitHub exactly (results are always pushed right away)
+  git rebase --abort 2>$null; git merge --abort 2>$null
+  git fetch -q origin main 2>$null; git reset -q --hard origin/main
+}
 function Kirim($msg, $files) {
-  git add -- $files
-  git -c user.name=Farhan -c user.email=farhan@users.noreply.github.com commit -q -m $msg
-  git pull --rebase --quiet origin main
-  git push --quiet
-  if (-not $?) { Log 'Push gagal, coba lagi...'; git pull --rebase --quiet origin main; git push --quiet }
+  foreach ($try in 1..3) {
+    $keep = @{}; foreach ($f in $files) { if (Test-Path $f) { $keep[$f] = [IO.File]::ReadAllBytes((Resolve-Path $f)) } }
+    Sinkron
+    foreach ($f in $keep.Keys) { New-Item -ItemType Directory -Force (Split-Path $f -Parent) | Out-Null; [IO.File]::WriteAllBytes((Join-Path (Get-Location) $f), $keep[$f]) }
+    git add -- $files
+    git -c user.name=Farhan -c user.email=farhan@users.noreply.github.com commit -q -m $msg
+    git push -q origin HEAD:main
+    if ($?) { return }
+    Log "Push gagal (percobaan $try), coba lagi..."; Start-Sleep 5
+  }
 }
 function Status($id, $job, $state) {
   [ordered]@{ id = $id; job = $job; status = $state; waktu = (Get-Date -Format s) } | ConvertTo-Json | Set-Content 'qa\agen_status.json' -Encoding UTF8
@@ -31,7 +41,7 @@ while ($true) {
     $done = if (Test-Path $doneFile) { (Get-Content $doneFile -Raw).Trim() } else { '' }
     if ($j.id -and $done -ne $j.id) {
       Log "Tugas baru dari Claude: $($j.job) $($j.proyek) ($($j.id))"
-      git pull --rebase --quiet
+      Sinkron
       if ((Get-FileHash $PSCommandPath).Hash -ne $script:selfHash) {
         Log 'Agen diperbarui, membuka ulang...'; $script:mutex.ReleaseMutex()
         Start-Process powershell -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $PSCommandPath; exit

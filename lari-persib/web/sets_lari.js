@@ -13,7 +13,7 @@ const tmc = {}; const col = (c) => tmc[c] || (tmc[c] = toon({ color: c }));
 const noInk = (m) => { m.userData.noInk = true; return m; };
 const R = (geo, mat, x, y, z, P, rx = 0, ry = 0, rz = 0, cast = true) => { const m = add(geo, mat, x, y, z, P, cast); m.rotation.set(rx, ry, rz); return m; };
 const finish = (G, u0) => { G.update = (st, f) => { if (u0) u0(st || {}, f || 0); }; return G; };
-const sun = (G, pos, k = 1.8, ext = 30, far = 400) => { const s = new THREE.DirectionalLight('#fff1d6', k); s.position.set(...pos); s.castShadow = true; s.shadow.mapSize.set(2048, 2048); Object.assign(s.shadow.camera, { left: -ext, right: ext, top: ext, bottom: -ext, near: 1, far }); s.shadow.bias = -0.0008; s.shadow.normalBias = 0.05; G.add(s); G.add(s.target); return s; };
+const sun = (G, pos, k = 1.8, ext = 30, far = 400, ms = 2048) => { const s = new THREE.DirectionalLight('#ffe8c6', k); s.position.set(...pos); s.castShadow = true; s.shadow.mapSize.set(ms, ms); Object.assign(s.shadow.camera, { left: -ext, right: ext, top: ext, bottom: -ext, near: 1, far }); s.shadow.bias = -0.0006; s.shadow.normalBias = 0.08; G.add(s); G.add(s.target); return s; };
 export const INK = '#1c120e';
 
 // ---------- labels: screen-size pills that always face the camera (hidden in the ink pass) ----------
@@ -70,25 +70,57 @@ const seatTex = (crowd) => ctex(4096, 256, (g, W, H) => {
   // sections like the photos: mostly blue, a few yellow / orange blocks low on the sides
   const N = 64; for (let i = 0; i < N; i++) { const x = i * W / N; const blk = [6, 13, 27, 38, 45, 58].includes(i) ? (i % 2 ? '#f2b928' : '#e8902a') : '#2d5fb5'; g.fillStyle = blk; g.fillRect(x, 0, W / N, H); g.fillStyle = 'rgba(20,30,60,.35)'; g.fillRect(x, 0, 3, H); }
   for (let y = 0; y < H; y += 8) { g.fillStyle = 'rgba(10,20,40,.28)'; g.fillRect(0, y, W, 2); }
+  { const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, 'rgba(8,12,30,.30)'); gr.addColorStop(0.6, 'rgba(8,12,30,.06)'); gr.addColorStop(1, 'rgba(255,255,255,.05)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
   if (crowd) for (let i = 0; i < 30000; i++) { const x = rnd() * W, y = rnd() * H; g.fillStyle = rnd() < 0.86 ? ['#1f4fa8', '#2a63c4', '#173a80'][i % 3] : ['#f4f1e8', '#e8c39a', '#3a2a20'][i % 3]; g.fillRect(x, y, 4, 5); g.fillStyle = ['#e2a982', '#c98d6b', '#8d5a3c'][i % 3]; g.fillRect(x + 0.5, y - 2.5, 3, 3); }
 }, [1, 1]);
 const facadeTex = () => ctex(2048, 256, (g, W, H) => { const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#2a3a52'); gr.addColorStop(1, '#4b6280'); g.fillStyle = gr; g.fillRect(0, 0, W, H); for (let x = 0; x < W; x += 64) { g.fillStyle = 'rgba(200,210,220,.5)'; g.fillRect(x, 0, 3, H); } for (let y = 0; y < H; y += 64) { g.fillStyle = 'rgba(200,210,220,.35)'; g.fillRect(0, y, W, 2); } for (let i = 0; i < 40; i++) { g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(rnd() * W, 0, 30 + rnd() * 60, H); } }, [10, 1]);
 const roofTex = () => ctex(2048, 256, (g, W, H) => { const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#c9d0d6'); gr.addColorStop(1, '#aeb6be'); g.fillStyle = gr; g.fillRect(0, 0, W, H); for (let x = 0; x < W; x += 64) { g.fillStyle = 'rgba(80,90,104,.35)'; g.fillRect(x, 0, 4, H); } for (let y = 0; y < H; y += 64) { g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(0, y, W, 3); } }, [10, 1]);
 const grassT = () => grassFine([60, 60], '#79a650');
-const sawahT = () => ctex(2048, 2048, (g, w, h) => { const cs = ['#86b54a', '#9cc458', '#77a83f', '#aac76a', '#6f9c3a', '#8fbb55', '#b3c46c'];
-  g.fillStyle = '#8ab350'; g.fillRect(0, 0, w, h);
-  for (let y = 0; y < h; y += 110) { let x = (y / 110 % 2) * 40; const off = (rnd() - 0.5) * 30; while (x < w) { const pw = 120 + rnd() * 160, ph = 104 + rnd() * 10; g.fillStyle = cs[Math.floor(rnd() * cs.length)];
-      g.beginPath(); g.moveTo(x + rnd() * 8, y + off * 0.1); g.lineTo(x + pw - rnd() * 8, y + off * 0.1 + rnd() * 6); g.lineTo(x + pw - rnd() * 8, y + ph); g.lineTo(x + rnd() * 8, y + ph - rnd() * 6); g.closePath(); g.fill(); x += pw; } }
-  blotch(g, w, h, 120, 220, ['rgba(60,110,40,.16)', 'rgba(220,220,140,.12)', 'rgba(40,90,40,.14)']);
-  for (let i = 0; i < 40000; i++) { g.fillStyle = rnd() < 0.5 ? 'rgba(30,70,25,.14)' : 'rgba(230,240,170,.10)'; g.fillRect(rnd() * w, rnd() * h, 2, 3); }
-  g.strokeStyle = 'rgba(214,200,150,.55)'; g.lineWidth = 4; for (let y = 0; y < h; y += 110) { g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= w; x += 64) g.lineTo(x, y + Math.sin(x * 0.01 + y) * 4); g.stroke(); }
-  for (let k = 0; k < 14; k++) { const x = rnd() * w, y = rnd() * h, r = 30 + rnd() * 60; blotch(g, 0, 0, 0, 0, []); g.fillStyle = 'rgba(40,85,35,.75)'; for (let j = 0; j < 30; j++) { g.beginPath(); g.arc(x + (rnd() - 0.5) * r * 2, y + (rnd() - 0.5) * r, 8 + rnd() * 14, 0, 7); g.fill(); } }
-}, [14, 14]);
+const sawahT = () => ctex(2048, 2048, (g, W, H) => {
+  const N = 14, cs = W / N, J = [];
+  const hsh = (i, j, k) => { const x = Math.sin((i % N) * 127.1 + (j % N) * 311.7 + k * 74.7) * 43758.5453; return x - Math.floor(x); };
+  const P = (i, j) => [i * cs + (hsh(i, j, 1) - 0.5) * cs * 0.55, j * cs + (hsh(i, j, 2) - 0.5) * cs * 0.55];
+  const pal = ['#7fae48', '#8fbb52', '#9cc35a', '#6d9c3e', '#a9c463', '#b8c46a', '#c9c27a', '#86ad4e', '#94b9a6', '#7c9e8c'];
+  g.fillStyle = '#86ad4e'; g.fillRect(0, 0, W, H);
+  const poly = (pts, fill, stroke) => { for (const ox of [-W, 0, W]) for (const oy of [-H, 0, H]) { g.beginPath(); pts.forEach(([x, y], k) => (k ? g.lineTo(x + ox, y + oy) : g.moveTo(x + ox, y + oy))); g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = 3; g.stroke(); } } };
+  const villages = new Set(['3,4', '9,2', '6,10', '12,8', '1,12']);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const a0 = P(i, j), a1 = P(i + 1, j), a2 = P(i + 1, j + 1), a3 = P(i, j + 1);
+    if (villages.has(i + ',' + j)) {
+      poly([a0, a1, a2, a3], '#5f7f3e');
+      const cx = (a0[0] + a2[0]) / 2, cy = (a0[1] + a2[1]) / 2;
+      for (let k = 0; k < 70; k++) { const x = cx + (rnd() - 0.5) * cs * 0.8, y = cy + (rnd() - 0.5) * cs * 0.8; g.fillStyle = ['#3f6a34', '#4c7a3a', '#365c2e'][k % 3]; g.beginPath(); g.arc(x, y, 6 + rnd() * 9, 0, 7); g.fill(); }
+      for (let k = 0; k < 46; k++) { const x = cx + (rnd() - 0.5) * cs * 0.7, y = cy + (rnd() - 0.5) * cs * 0.7, w = 7 + rnd() * 9, h = 6 + rnd() * 7; g.fillStyle = ['#c0603a', '#b5522f', '#d2774a', '#9b9a96', '#d9d2c4'][k % 5]; g.fillRect(x, y, w, h); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x, y + h - 2, w, 2); }
+      continue;
+    }
+    // split the plot into 1-3 strips along its longer side
+    const n = 1 + Math.floor(hsh(i, j, 3) * 3), split = hsh(i, j, 4) < 0.5;
+    for (let k = 0; k < n; k++) {
+      const t0 = k / n, t1 = (k + 1) / n, L = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+      const pts = split ? [L(a0, a1, t0), L(a0, a1, t1), L(a3, a2, t1), L(a3, a2, t0)] : [L(a0, a3, t0), L(a1, a2, t0), L(a1, a2, t1), L(a0, a3, t1)];
+      const c = pal[Math.floor(hsh(i * 3 + k, j, 5) * pal.length)];
+      poly(pts, c);
+      // crop rows inside the plot
+      g.save(); g.beginPath(); pts.forEach(([x, y], q) => (q ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.clip();
+      const ang = hsh(i, j + k, 6) * Math.PI, cx = (pts[0][0] + pts[2][0]) / 2, cy = (pts[0][1] + pts[2][1]) / 2;
+      g.strokeStyle = 'rgba(40,70,25,.16)'; g.lineWidth = 1.5; for (let r = -cs; r < cs; r += 6) { g.beginPath(); g.moveTo(cx + Math.cos(ang) * -cs - Math.sin(ang) * r, cy + Math.sin(ang) * -cs + Math.cos(ang) * r); g.lineTo(cx + Math.cos(ang) * cs - Math.sin(ang) * r, cy + Math.sin(ang) * cs + Math.cos(ang) * r); g.stroke(); }
+      g.restore();
+      poly(pts, null, 'rgba(214,200,150,.55)');
+    }
+  }
+  // irrigation channels and a small river
+  for (let k = 0; k < 5; k++) { g.strokeStyle = k ? 'rgba(80,120,120,.55)' : 'rgba(70,110,125,.8)'; g.lineWidth = k ? 4 : 9; let x = rnd() * W, y = 0; g.beginPath(); g.moveTo(x, y); while (y < H) { y += 40; x += Math.sin(y * 0.01 + k) * 18; g.lineTo(x, y); } g.stroke(); }
+  blotch(g, W, H, 90, 260, ['rgba(60,100,40,.16)', 'rgba(230,225,160,.12)', 'rgba(30,70,40,.14)']);
+  for (let i = 0; i < 50000; i++) { g.fillStyle = rnd() < 0.5 ? 'rgba(30,70,25,.12)' : 'rgba(230,240,170,.09)'; g.fillRect(rnd() * W, rnd() * H, 2, 3); }
+}, [5, 5]);
+// big soft light/dark patches over the whole countryside (breaks the repeat of the field texture)
+const macroT = () => ctex(1024, 1024, (g, W, H) => { g.clearRect(0, 0, W, H); blotch(g, W, H, 70, 180, ['rgba(20,50,20,.32)', 'rgba(255,250,200,.20)', 'rgba(40,70,30,.25)', 'rgba(200,190,120,.18)']); }, [1, 1]);
 
 export function gbla() {
   const G = new THREE.Group(); G.name = 'gbla';
   // land around: rice fields far, grass + parking near
   R(new THREE.PlaneGeometry(9000, 9000), toon({ map: sawahT() }), 0, -0.05, 0, G, -Math.PI / 2, 0, 0, false);
+  { const m = R(new THREE.PlaneGeometry(9000, 9000), new THREE.MeshBasicMaterial({ map: macroT(), transparent: true, depthWrite: false }), 0, -0.02, 0, G, -Math.PI / 2, 0, 0, false); m.userData.ndSkip = true; m.renderOrder = 1; }
   R(new THREE.CircleGeometry(330, 64), toon({ map: grassT() }), 0, 0.0, 0, G, -Math.PI / 2, 0, 0, false).scale.set(1.25, 1, 1);
   for (const [x, z, w, d] of [[-210, 40, 90, 150], [205, -30, 80, 170], [0, 215, 230, 60]]) { add(box(w, 0.06, d), col('#5d6166'), x, 0.03, z, G, false); for (let i = -w / 2 + 4; i < w / 2; i += 5) add(box(0.25, 0.07, d - 8), col('#e6e2d6'), x + i, 0.04, z, G, false); }
   add(box(2400, 0.08, 22), col('#4d5156'), 0, 0.04, -330, G, false); add(box(22, 0.08, 2400), col('#4d5156'), 380, 0.04, 0, G, false);
@@ -156,9 +188,9 @@ export function gbla() {
     const c = new THREE.CatmullRomCurve3(pts); const m = noInk(add(new THREE.TubeGeometry(c, 300, 0.35, 6), glow(['#ffd23a', '#7fd0ff', '#ffffff', '#ffb02e', '#9fe07a'][k % 5]), 0, 0, 0, G, false)); paths.push(m); }
   const ballT = ctex(256, 128, (g, w, h) => { g.fillStyle = '#f6f6f2'; g.fillRect(0, 0, w, h); g.fillStyle = '#1c1c1c'; for (const [x, y] of [[40, 40], [128, 70], [210, 36], [90, 110], [170, 112], [0, 100], [256, 100]]) { g.beginPath(); for (let i = 0; i < 5; i++) { const a = i * 1.2566 - 1.57; g.lineTo(x + Math.cos(a) * 18, y + Math.sin(a) * 18); } g.fill(); } });
   const ball = add(new THREE.SphereGeometry(0.11, 20, 14), toon({ map: ballT }), 0, 0.11, 0, G);
-  sun(G, [-90, 140, 110], 2.0, 140, 500);
+  sun(G, [-130, 150, 190], 3.3, 260, 900, 4096);
   const sunL = G.children.find((c) => c.isDirectionalLight);
-  G.userData.groundY = 0.07; Object.assign(G.userData, { look: { hemi: ['#f6efe0', '#6a7a5a', 1.12], fog: ['#cfdeea', 600, 6000], inkFar: 4000, sky: true, skyCols: [[0.86, 0.92, 0.97], [0.32, 0.55, 0.88]], noDust: true, sat: 1.12, gain: '#ffffff' } });
+  G.userData.groundY = 0.07; Object.assign(G.userData, { look: { hemi: ['#dfe8f4', '#55603f', 0.62], fog: ['#cfdeea', 600, 6000], inkFar: 4000, sky: true, skyCols: [[0.84, 0.91, 0.97], [0.24, 0.50, 0.88]], clouds: 0.55, noDust: true, sat: 1.12, gain: '#ffffff' } });
   return finish(G, (st) => {
     board.set(JSON.stringify(st.board || {}), st.board || { big: '0-0', logo: true });
     lowM.material.map = upM.material.map = st.crowd === false ? seatsL : crowdL;
@@ -166,7 +198,7 @@ export function gbla() {
     if (lp > 0) lineHead.position.copy(lineCurve.getPointAt(Math.min(1, lp)));
     const pp = st.paths ?? 0; paths.forEach((m, i) => { m.visible = pp > 0; m.geometry.setDrawRange(0, Math.floor(m.geometry.index.count * Math.min(1, pp) / 36) * 36); });
     ball.visible = !!st.ball; if (st.ball) { ball.position.set(...st.ball); ball.rotation.set(st.ball[0] * 3, 0, -st.ball[2] * 3); }
-    if (sunL && st.shadowAt) { sunL.target.position.set(...st.shadowAt); sunL.position.set(st.shadowAt[0] - 90, 140, st.shadowAt[2] + 110); }
+    if (sunL && st.shadowAt) { sunL.target.position.set(...st.shadowAt); sunL.position.set(st.shadowAt[0] - 130, 150, st.shadowAt[2] + 190); }
   });
 }
 
@@ -237,8 +269,8 @@ export function peta(DATA) {
   const gapL1 = label(gap1, '±31 KM LAGI', { bg: '#ffffff', h: 0.055 }), gapL2 = label(gap2, '±290 KM LAGI', { bg: '#ffffff', h: 0.055 });
   { const [x0, z0] = proj(...PLACES.stop1), [x1, z1] = proj(...PLACES.monas); gapL1.position.set((x0 + x1) / 2, 3, (z0 + z1) / 2); }
   { const [x0, z0] = proj(...PLACES.stop2), [x1, z1] = proj(...PLACES.jayapura); gapL2.position.set((x0 + x1) / 2, 6, (z0 + z1) / 2); }
-  const sn = sun(G, [proj(...PLACES.gbla)[0] - 300, 500, proj(...PLACES.gbla)[1] + 300], 1.6, 400, 3000);
-  Object.assign(G.userData, { look: { hemi: ['#f8f2e4', '#7a8a7a', 1.2], fog: ['#d6e8f0', 3000, 26000], inkFar: 9000, sky: true, skyCols: [[0.9, 0.94, 0.97], [0.38, 0.6, 0.9]], noDust: true, sat: 1.1, gain: '#ffffff' } });
+  const sn = sun(G, [proj(...PLACES.gbla)[0] - 300, 500, proj(...PLACES.gbla)[1] + 300], 2.1, 400, 3000, 4096);
+  Object.assign(G.userData, { look: { hemi: ['#f4f2ea', '#6f8070', 0.92], fog: ['#d6e8f0', 3000, 26000], inkFar: 9000, sky: true, skyCols: [[0.86, 0.92, 0.97], [0.30, 0.56, 0.90]], clouds: 0.58, noDust: true, sat: 1.1, gain: '#ffffff' } });
   return finish(G, (st) => {
     const ps = st.pinS || 1; for (const k in marks) { const pk = st.pinK && st.pinK[k] !== undefined ? st.pinK[k] : 1, bo = pk <= 0 ? 0 : pk < 0.6 ? 1.25 * Math.sin((pk / 0.6) * Math.PI / 2) : 1.25 - 0.25 * Math.min(1, (pk - 0.6) / 0.4); const vis = (!st.marks || st.marks.includes(k)) && bo > 0.01; marks[k].visible = vis; marks[k].scale.setScalar(Math.max(0.001, bo) * (k === 'gbla' && st.gblaS ? st.gblaS : ps * (k === 'monas' ? 1.6 : k === 'gbla' ? 2.2 : 1))); marks[k].position.y = 1.6 + (1 - Math.min(1, pk / 0.6)) * ps * 1.2; labels[k].visible = vis && (!st.labels || st.labels.includes(k)); const ws = marks[k].scale.x, lh = (st.lblH || 0.034) / ws; labels[k].scale.set(lh * labels[k].userData.asp, lh, 1); }
     for (const [L, p] of [[L1, st.l1 ?? 0], [L2, st.l2 ?? 0]]) { L.m.visible = p > 0; L.head.visible = p > 0 && p < 0.995; L.g.setDrawRange(0, Math.floor(L.g.index.count * Math.min(1, p) / 60) * 60); if (p > 0) L.head.position.copy(L.c.getPointAt(Math.min(1, p))); }
@@ -278,8 +310,10 @@ export function ganti() {
   });
   const wb = grp(G, 0, 1.95, -7.0); add(box(4.6, 2.7, 0.08), col('#9aa3ab'), 0, 0, -0.05, wb); noInk(R(new THREE.PlaneGeometry(4.4, 2.5), toon({ map: wbT }), 0, 0, 0.0, wb, 0, 0, 0, false)); add(box(4.6, 0.08, 0.2), col('#9aa3ab'), 0, -1.38, 0.08, wb);
   wb.position.set(0, 2.2, -6.2);
-  const lamp = new THREE.PointLight('#fff4e0', 18, 14, 1.6); lamp.position.set(0, 3.6, -3); G.add(lamp);
+  const lamp = new THREE.PointLight('#fff4e0', 7, 16, 1.4); lamp.position.set(0, 2.9, -3.2); G.add(lamp);
+  // ceiling light panels (the room light has a visible source)
+  for (const [x, z] of [[-3.5, -4.5], [0, -4.5], [3.5, -4.5], [-3.5, -1], [0, -1], [3.5, -1]]) { add(box(1.6, 0.06, 0.45), col('#c9ced4'), x, 3.95, z, G, false); noInk(add(box(1.45, 0.02, 0.32), glow('#fffaf0'), x, 3.91, z, G, false)); }
   sun(G, [3, 9, 6], 0.9, 10, 40);
-  Object.assign(G.userData, { look: { hemi: ['#f4f0e8', '#3a4a6a', 1.25], fog: ['#1a2a4a', 20, 60], sky: false, noDust: false, sat: 1.12, gain: '#ffffff' } });
+  Object.assign(G.userData, { look: { hemi: ['#f4f0e8', '#3a4a6a', 1.05], fog: ['#1a2a4a', 20, 60], sky: false, noDust: false, sat: 1.12, gain: '#ffffff' } });
   return finish(G, (st) => { wbT.set(JSON.stringify(st.wb || {}), st.wb || {}); });
 }
