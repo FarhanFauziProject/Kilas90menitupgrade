@@ -1,0 +1,32 @@
+{
+ "monas": {
+  "title": "File:Jakarta - National Monument.jpg",
+  "license": "CC BY 4.0",
+  "author": "Indies1",
+  "page": "https://commons.wikimedia.org/wiki/File:Jakarta_-_National_Monument.jpg"
+ },
+ "dubai": {
+  "title": "File:Dubai Skyline mit Burj Khalifa (18241030269).jpg",
+  "license": "CC BY 2.0",
+  "author": "Tim Reckmann from Hamm, Deutschland",
+  "page": "https://commons.wikimedia.org/wiki/File:Dubai_Skyline_mit_Burj_Khalifa_(18241030269).jpg"
+ },
+ "cloud_a": {
+  "title": "File:Summer above the clouds (Unsplash).jpg",
+  "license": "CC0",
+  "author": "Liane Metzler liane",
+  "page": "https://commons.wikimedia.org/wiki/File:Summer_above_the_clouds_(Unsplash).jpg"
+ },
+ "cloud_b": {
+  "title": "File:Sunset looking down on the clouds (399985041).jpg",
+  "license": "CC BY 2.0",
+  "author": "Tony Hisgett from Birmingham, UK",
+  "page": "https://commons.wikimedia.org/wiki/File:Sunset_looking_down_on_the_clouds_(399985041).jpg"
+ },
+ "stadium_01": {
+  "title": "stadium_01 (HDRI)",
+  "license": "CC0",
+  "author": "Poly Haven",
+  "page": "https://polyhaven.com/a/stadium_01"
+ }
+}

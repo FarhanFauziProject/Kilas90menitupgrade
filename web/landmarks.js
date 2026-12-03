@@ -1,73 +1,80 @@
-// Scale references built to real proportions: Monas (132 m), Burj Khalifa (828 m), a 1.7 m person.
+// Scale references modelled in 3D from reference photos and published dimensions.
+// Monas (Jakarta): 132 m total. Cup-shaped platform ("cawan") 45 m wide at 17 m, obelisk to 115 m, top deck, gold flame.
+// Burj Khalifa (Dubai): 828 m. Y-shaped plan (three wings around a hexagonal core), wings step back in a spiral, silver glass with vertical fins, spire.
 import * as THREE from 'three';
-import { KITS, drawPlayer } from './players.js';
 
-export const MONAS = { x: 62, z: -85, h: 132 };
-export const BURJ = { x: -110, z: -150, h: 828 };
-export const PERSON = { x: -9 + 0.8, z: -0.05, h: 1.75 };
-export const ZONES = [[MONAS.x, MONAS.z, 45], [BURJ.x, BURJ.z, 80], [66, 0, 8], [104, 0, 8], [151, 0, 50]];
+export const MONAS = { x: 70, z: -30, h: 132 };
+export const BURJ = { x: -120, z: -60, h: 828 };
 
-const sq = (wBottom, wTop, h) => new THREE.CylinderGeometry(wTop / Math.SQRT2, wBottom / Math.SQRT2, h, 4, 1).rotateY(Math.PI / 4);
+function marble(rep, tint) {
+  const L = new THREE.TextureLoader();
+  const ld = (n, srgb) => { const t = L.load('assets/env/marble_' + n + '.jpg'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
+  return new THREE.MeshStandardMaterial({ map: ld('diffuse', true), normalMap: ld('nor_gl'), roughnessMap: ld('rough'), color: tint || '#fbf7ee', roughness: 0.6, normalScale: new THREE.Vector2(0.5, 0.5) });
+}
+// square frustum (4-sided cylinder turned so the faces line up with the axes)
+const sq = (wB, wT, h) => new THREE.CylinderGeometry(wT / Math.SQRT2, wB / Math.SQRT2, h, 4, 1).rotateY(Math.PI / 4);
 
-function facade(mat, floor, fin) {
+function buildMonas() {
+  const g = new THREE.Group(); g.position.set(MONAS.x, 0, MONAS.z);
+  const add = (geo, mat, y) => { const o = new THREE.Mesh(geo, mat); o.position.y = y; o.castShadow = o.receiveShadow = true; g.add(o); return o; };
+  add(sq(100, 100, 0.5), marble([20, 20], '#c9c2b4'), 0.25);                    // plaza
+  // cup: wide base, narrow waist, flaring out to the 45 m platform at 17 m (profile traced from photos)
+  const prof = [[0, 0], [36, 0], [36, 1.6], [29, 2.6], [21, 5], [17.6, 8.5], [18.6, 12], [23.5, 15.2], [31.8, 16.6], [31.8, 17.6], [0, 17.6]].map(([r, y]) => new THREE.Vector2(r, y));
+  const cup = new THREE.LatheGeometry(prof, 4); cup.rotateY(Math.PI / 4); cup.computeVertexNormals(); add(cup, marble([5, 2]), 0);
+  add(sq(10.6, 7.4, 96.6), marble([2, 16]), 17.6 + 48.3);                      // obelisk, tapering
+  add(sq(7.4, 11.4, 2.6), marble([3, 1]), 114.2 + 1.3);                         // top viewing deck
+  add(sq(11.4, 11.4, 0.8), marble([3, 1]), 117.0);
+  add(sq(4.2, 3.2, 1.4), marble([1, 1]), 118.1);
+  const gold = new THREE.MeshStandardMaterial({ color: '#f2c14e', roughness: 0.22, metalness: 1.0, emissive: '#4a2e00', emissiveIntensity: 0.6 });
+  const fp = [[0, 0], [2.4, 0], [3.0, 1.6], [2.6, 3.4], [3.3, 5.2], [2.6, 7.6], [2.0, 9.4], [1.1, 11.4], [0.35, 12.8], [0, 13.2]].map(([r, y]) => new THREE.Vector2(r, y));
+  const flame = new THREE.LatheGeometry(fp, 64);
+  { const p = flame.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); const a = Math.atan2(z, x); const k = 1 + 0.18 * Math.sin(a * 5 + y * 0.9) * Math.min(1, y / 3); p.setXYZ(i, x * k, y, z * k); } flame.computeVertexNormals(); }
+  add(flame, gold, 118.8);
+  return g;
+}
+
+function glassFacade(mat) {
+  const cx = BURJ.x.toFixed(1), cz = BURJ.z.toFixed(1);
   mat.onBeforeCompile = (sh) => {
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWPf; varying vec3 vNf;')
-      .replace('#include <project_vertex>', '#include <project_vertex>\nvWPf = (modelMatrix * vec4(transformed,1.0)).xyz; vNf = normalize(mat3(modelMatrix) * objectNormal);');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWPf; varying vec3 vNf;')
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWf; varying vec3 vNf;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvWf = (modelMatrix * vec4(transformed, 1.0)).xyz; vNf = normalize(mat3(modelMatrix) * objectNormal);');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWf; varying vec3 vNf;')
       .replace('#include <map_fragment>', `#include <map_fragment>
-        if (abs(vNf.y) < 0.5) { float a = fract(vWPf.y / ${floor.toFixed(2)}); float b = fract((vWPf.x + vWPf.z) / ${fin.toFixed(2)});
-          float l = step(0.88, a) + step(0.9, b); float aa = clamp(1.0 - fwidth(vWPf.y / ${floor.toFixed(2)}) * 1.5, 0.0, 1.0);
-          diffuseColor.rgb *= mix(1.0, mix(1.0, 0.62, clamp(l, 0.0, 1.0)), aa); }`);
+        if (abs(vNf.y) < 0.6) {
+          float u = (vWf.x - ${cx}) * 0.8 + (vWf.z - ${cz}) * 0.8;
+          float fin = smoothstep(0.8, 0.95, fract(u)); float fl = smoothstep(0.88, 0.97, fract(vWf.y / 4.0));
+          float aa = clamp(1.0 - fwidth(u) * 1.4, 0.0, 1.0), ab = clamp(1.0 - fwidth(vWf.y / 4.0) * 1.6, 0.0, 1.0);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93, 0.94, 0.96), fin * aa * 0.7 + 0.1 * (1.0 - aa));
+          diffuseColor.rgb *= 1.0 - fl * ab * 0.22; }`);
   };
   return mat;
 }
 
-export function buildLandmarks(scene) {
-  const marble = new THREE.MeshStandardMaterial({ color: '#ece7dc', roughness: 0.45, metalness: 0.0 });
-  const gold = new THREE.MeshStandardMaterial({ color: '#f0bf4c', roughness: 0.22, metalness: 1.0 });
+function wingShape(L, w) { // from the core outward, rounded tip
+  const s = new THREE.Shape(); s.moveTo(0, -w / 2); s.lineTo(L - w / 2, -w / 2); s.absarc(L - w / 2, 0, w / 2, -Math.PI / 2, Math.PI / 2, false); s.lineTo(0, w / 2); s.lineTo(0, -w / 2); return s;
+}
 
-  // Monas: 45 m square platform at 17 m, 115 m obelisk, golden flame on top (total 132 m)
-  const m = new THREE.Group(); m.position.set(MONAS.x, 0, MONAS.z);
-  const add = (geo, mat, y) => { const o = new THREE.Mesh(geo, mat); o.position.y = y; o.castShadow = o.receiveShadow = true; m.add(o); return o; };
-  add(sq(80, 80, 0.6), marble, 0.3);                       // plaza
-  add(sq(30, 45, 16), marble, 8.6);                        // the "cawan" (cup) widening upward
-  add(sq(46, 46, 1.2), marble, 17.2);                      // platform lip at 17 m
-  add(sq(8.2, 6.0, 97), marble, 17.8 + 48.5);             // obelisk
-  add(sq(6.0, 10.5, 2.6), marble, 115.6);                 // top viewing cup
-  const prof = [[0, 0], [2.6, 0], [3.1, 1.6], [2.7, 3.4], [3.2, 5.2], [2.5, 7.6], [1.9, 9.6], [1.0, 11.8], [0.35, 13.6], [0, 14.2]].map(([r, y]) => new THREE.Vector2(r, y));
-  const flame = new THREE.LatheGeometry(prof, 48);
-  { const p = flame.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); const a = Math.atan2(z, x); const k = 1 + 0.16 * Math.sin(a * 5 + y * 0.9) * Math.min(1, y / 3); p.setXYZ(i, x * k, y, z * k); } flame.computeVertexNormals(); }
-  add(flame, gold, 117.0);
-  scene.add(m);
-
-  // Burj Khalifa: Y-shaped plan, three wings stepping back in a spiral, central core and spire (828 m)
-  const glass = facade(new THREE.MeshStandardMaterial({ color: '#aebdc8', roughness: 0.16, metalness: 0.85 }), 4.2, 1.6);
-  const b = new THREE.Group(); b.position.set(BURJ.x, 0, BURJ.z);
-  const core = new THREE.Mesh(new THREE.CylinderGeometry(10, 16, 600, 6), glass); core.position.y = 300; core.castShadow = true; b.add(core);
+function buildBurj() {
+  const g = new THREE.Group(); g.position.set(BURJ.x, 0, BURJ.z);
+  const glass = glassFacade(new THREE.MeshStandardMaterial({ color: '#b9c6cf', roughness: 0.2, metalness: 0.65, envMapIntensity: 1.3 }));
+  const core = new THREE.Mesh(new THREE.CylinderGeometry(12, 17, 600, 6), glass); core.position.y = 300; core.castShadow = true; g.add(core);
+  // three wings, each stepping back 9 times; the steps are staggered between wings so they climb in a spiral
   for (let w = 0; w < 3; w++) {
-    const ang = (w / 3) * Math.PI * 2 + 0.3;
-    let y0 = 0;
+    const ang = (w / 3) * Math.PI * 2 + 0.35; let y0 = 0;
     for (let j = 0; j < 9; j++) {
-      const y1 = 45 + j * 60 + w * 20, L = 50 - j * 4.6, wd = 24 - j * 1.1;
-      const seg = new THREE.Mesh(new THREE.BoxGeometry(L, y1 - y0, wd), glass);
-      seg.position.set(Math.cos(ang) * L / 2, (y0 + y1) / 2, -Math.sin(ang) * L / 2); seg.rotation.y = ang; seg.castShadow = seg.receiveShadow = true; b.add(seg);
-      const cap = new THREE.Mesh(new THREE.CylinderGeometry(wd / 2, wd / 2, y1 - y0, 20, 1, false, 0, Math.PI), glass);
-      cap.position.set(Math.cos(ang) * L, (y0 + y1) / 2, -Math.sin(ang) * L); cap.rotation.y = ang - Math.PI / 2; b.add(cap);
-      y0 = y1;
+      const y1 = 40 + j * 58 + w * 19, L = Math.max(60 - j * 5.4, 18), wd = Math.max(27 - j * 1.6, 12);
+      const geo = new THREE.ExtrudeGeometry(wingShape(L, wd), { depth: y1 - y0, bevelEnabled: false, curveSegments: 16 });
+      geo.rotateX(-Math.PI / 2); geo.translate(0, y0, 0); geo.rotateY(ang); geo.computeVertexNormals();
+      const m = new THREE.Mesh(geo, glass); m.castShadow = m.receiveShadow = true; g.add(m); y0 = y1;
     }
   }
-  const crown = new THREE.Mesh(new THREE.CylinderGeometry(6, 10, 60, 6), glass); crown.position.y = 630; b.add(crown);
-  const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 6, 168, 12), new THREE.MeshStandardMaterial({ color: '#c9d1d6', roughness: 0.2, metalness: 1 })); spire.position.y = 660 + 84; spire.castShadow = true; b.add(spire);
-  scene.add(b);
+  for (const [a, b, r0, r1] of [[600, 640, 12, 10], [640, 668, 9.5, 7.5], [668, 690, 7, 5.6]]) { const m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, b - a, 6), glass); m.position.y = (a + b) / 2; m.castShadow = true; g.add(m); }
+  const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 4.6, 138, 16), new THREE.MeshStandardMaterial({ color: '#d4dade', roughness: 0.25, metalness: 1 })); sp.position.y = 690 + 69; sp.castShadow = true; g.add(sp);
+  const pod = new THREE.Mesh(new THREE.CylinderGeometry(80, 82, 6, 48), new THREE.MeshStandardMaterial({ color: '#b8b2a6', roughness: 0.8 })); pod.position.y = 3; pod.receiveShadow = true; g.add(pod);
+  return g;
+}
 
-  // players: back-view figures in club colours with the name on the shirt, 1.75 m, beside their stacks
-  const players = {};
-  const mkPlayer = (key, x, z) => { const c = document.createElement('canvas'); c.width = 512; c.height = 1024; drawPlayer(c.getContext('2d'), KITS[key]);
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, alphaTest: 0.05, color: '#f2e6d8' })); sp.center.set(0.5, 0.0205); sp.scale.set(0.89, 1.78, 1); sp.position.set(x, 0, z);
-    const blob = new THREE.Mesh(new THREE.CircleGeometry(0.34, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: 0.32, depthWrite: false })); blob.position.set(x, 0.012, z); blob.scale.z = 0.5;
-    const grp = new THREE.Group(); grp.add(sp, blob); grp.visible = false; scene.add(grp); players[key] = grp; };
-  mkPlayer('1905', -21 + 0.85, -0.2); mkPlayer('1928', -15 + 0.8, -0.2); mkPlayer('1961', PERSON.x, PERSON.z); mkPlayer('1973', -3 + 0.95, 0.1); mkPlayer('2017', 104 - 0.95, -0.2);
-  const p = players['1961'];
-  return { monas: m, burj: b, person: p, players };
+export function buildLandmarks(scene) {
+  const monas = buildMonas(), burj = buildBurj(); monas.visible = burj.visible = false; scene.add(monas, burj);
+  return { monas, burj };
 }

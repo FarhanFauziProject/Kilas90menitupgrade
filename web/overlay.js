@@ -60,6 +60,18 @@ export class Overlay {
     g.restore();
   }
 
+  strip(o, a) {
+    if (a <= 0.001) return; const g = this.g, x = SAFE.x0, w = SAFE.x1 - SAFE.x0, h = 176, y = 300 + (1 - a) * 16; g.save(); g.globalAlpha = a;
+    plate(g, x, y, w, h); const kit = KITS[o.kit];
+    logo(g, this.L[o.from], x + 62, y + 62, 84); arrow(g, x + 112, x + 152, y + 62); logo(g, this.L[o.to], x + 204, y + 62, 84);
+    g.fillStyle = 'rgba(28,29,32,0.62)'; g.font = '700 26px JBM'; g.fillText(o.year + (o.tag ? ' · ' + o.tag : ''), x + 26, y + 150);
+    const tx = x + 270, tw = w - 270 - (kit ? 150 : 24);
+    g.fillStyle = INK; fit(g, o.name, '800 38px Inter', tw); g.fillText(o.name, tx, y + 58);
+    fit(g, o.fee, '400 92px Anton', tw); g.fillText(o.fee, tx, y + 150);
+    if (kit) drawShirt(g, x + w - 76, y + 28, 120, kit);
+    g.restore();
+  }
+
   // compact reading: small lines + one big value
   mini(o, a, anchor) {
     if (a <= 0.001) return; const g = this.g; g.save(); g.font = '400 150px Anton'; const bw = g.measureText(o.big).width; g.font = '700 30px JBM'; const lw = Math.max(...o.lines.map((l) => g.measureText(l).width));
@@ -180,9 +192,9 @@ export class Overlay {
     g.restore();
   }
 
-  tag(text, anchor, a) { // small dark label pinned to one piece
+  tag(text, anchor, a, side) { // small dark label pinned to one piece
     if (a <= 0.001 || !anchor || !anchor.on) return; const g = this.g; g.save(); g.globalAlpha = a; g.font = '700 30px JBM';
-    const w = g.measureText(text).width + 40, h = 60; let x = anchor.x + 70, y = anchor.y + 90; if (x + w > SAFE.x1) x = anchor.x - 70 - w; x = clamp(x, SAFE.x0, SAFE.x1 - w); y = clamp(y, SAFE.y0, 1120);
+    const w = g.measureText(text).width + 40, h = 60; let x = side === 'left' ? anchor.x - 70 - w : anchor.x + 70, y = anchor.y + (side === 'left' ? -30 : 60); if (x + w > SAFE.x1) x = anchor.x - 70 - w; if (x < SAFE.x0) x = anchor.x + 70; x = clamp(x, SAFE.x0, SAFE.x1 - w); y = clamp(y, this.tagMinY || 480, 1120);
     this.leader(anchor, x < anchor.x ? x + w : x, y + h / 2, 1);
     plate(g, x, y, w, h, 'rgba(20,20,22,0.78)', 14); g.fillStyle = '#fff'; g.fillText(text, x + 20, y + 40); g.restore();
   }

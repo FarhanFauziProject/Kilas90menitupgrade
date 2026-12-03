@@ -16,6 +16,8 @@ GPU = '--gpu' in ARGS
 FPS = int(ARGS[ARGS.index('--fps') + 1]) if '--fps' in ARGS else 30
 ARGS = [a for i, a in enumerate(ARGS) if a not in ('--gpu', '--fps') and not (i > 0 and ARGS[i - 1] == '--fps')]
 MODE = ARGS[0] if ARGS else 'sheet'
+ONLY = set(sys.argv[sys.argv.index('--only') + 1].split(',')) if '--only' in sys.argv else None
+ARGS = [a for a in ARGS if a != '--only' and not (ONLY and a == ','.join(sorted(ONLY))) and not (ONLY and set(a.split(',')) == ONLY)]
 
 handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=WEB)
 handler.log_message = lambda *a: None
@@ -92,6 +94,8 @@ def main():
             for s in shots:
                 n0, n1 = round(s['t0'] * FPS), round(s['t1'] * FPS)
                 part = os.path.join(OUT, f"part_{s['id']}.mp4"); tmp = part + '.tmp.mp4'
+                if ONLY is not None and s['id'] not in ONLY and os.path.exists(part):
+                    parts.append(part); continue
                 ff = subprocess.Popen([ffmpeg(), '-v', 'error', '-y', '-f', 'image2pipe', '-framerate', str(FPS), '-c:v', 'mjpeg', '-i', '-',
                                        '-c:v', 'libx264', '-crf', '16', '-preset', 'medium' if GPU else 'veryfast', '-pix_fmt', 'yuv420p', '-r', str(FPS), tmp], stdin=subprocess.PIPE)
                 t0 = time.time()

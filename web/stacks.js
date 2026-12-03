@@ -1,21 +1,22 @@
 // Stacks of brass pieces: 1 piece = £1,000, 1 cm thick. Every 10th piece is dark gunmetal (the ruler).
 import * as THREE from 'three';
-import { canvas, texFrom, hash, rng } from './world.js';
+import { canvas, texFrom, hash, rng } from './util.js';
 
 export const UNIT_H = 0.01, COIN_H = 0.0093, R = 0.20, PLINTH_H = 0.12, PL = 0.8, BASE_Y = PLINTH_H;
 export const STACKS = [
-  { key: '1905', x: -21, n: 1, fee: '£1.000', player: 'Alf Common', from: 'sunderland', to: 'middlesbrough', height: '1 cm' },
-  { key: '1928', x: -15, n: 11, fee: '£10.890', player: 'David Jack', from: 'bolton', to: 'arsenal', height: '10,9 cm' },
-  { key: '1961', x: -9, n: 152, fee: '£152.000', player: 'Luis Suárez', from: 'barcelona', to: 'inter', height: '1,52 m' },
-  { key: '1973', x: -3, n: 922, fee: '£922.000', player: 'Johan Cruyff', from: 'ajax', to: 'barcelona', height: '9,22 m' },
-  { key: '1984', x: 12, n: 5000, fee: '£5 juta', player: 'Diego Maradona', from: 'barcelona', to: 'napoli', height: '50 m' },
-  { key: '1999', x: 36, n: 32000, fee: '£32 juta', player: 'Christian Vieri', from: 'lazio', to: 'inter', height: '320 m' },
-  { key: '2009', x: 66, n: 80000, fee: '£80 juta', player: 'Cristiano Ronaldo', from: 'manutd', to: 'realmadrid', height: '800 m' },
-  { key: '2017', x: 104, n: 200000, fee: '€222 juta', fee2: '£200 juta', player: 'Neymar', from: 'barcelona', to: 'psg', height: '2.000 m' },
+  { key: '1905', x: -2.4, n: 1, fee: '£1.000', player: 'Alf Common', from: 'sunderland', to: 'middlesbrough', height: '1 cm' },
+  { key: '1928', x: -0.8, n: 11, fee: '£10.890', player: 'David Jack', from: 'bolton', to: 'arsenal', height: '10,9 cm' },
+  { key: '1961', x: 0.8, n: 152, fee: '£152.000', player: 'Luis Suárez (Spanyol)', from: 'barcelona', to: 'inter', height: '1,52 m' },
+  { key: '1973', x: 2.4, n: 922, fee: '£922.000', player: 'Johan Cruyff', from: 'ajax', to: 'barcelona', height: '9,22 m' },
+  { key: '1984', x: 4.4, n: 5000, fee: '£5 juta', player: 'Diego Maradona', from: 'barcelona', to: 'napoli', height: '50 m' },
+  { key: '1999', x: 6.0, n: 32000, fee: '£32 juta', player: 'Christian Vieri', from: 'lazio', to: 'inter', height: '320 m' },
+  { key: '2009', x: 7.6, n: 80000, fee: '£80 juta', player: 'Cristiano Ronaldo', from: 'manutd', to: 'realmadrid', height: '800 m' },
+  { key: '2017', x: 9.2, n: 200000, fee: '€222 juta', fee2: '£200 juta', player: 'Neymar', from: 'barcelona', to: 'psg', height: '2.000 m' },
 ];
 export const byKey = Object.fromEntries(STACKS.map((s) => [s.key, s]));
 export const topY = (n) => BASE_Y + n * UNIT_H;
 
+export const GHOST_X = (k) => 30 + k * 26;
 export const SHARED_PIX = { value: 0.001 };
 const SMALL_MAX = 1200, K_TOP = 70, F_FALL = 48;
 
@@ -84,14 +85,14 @@ export class Stacks {
   constructor(scene) {
     this.scene = scene; this.items = [];
     const face = faceMaps(), knurl = knurlNormal();
-    const side = new THREE.MeshStandardMaterial({ color: '#dcb45f', metalness: 1, roughness: 0.3, normalMap: knurl, normalScale: new THREE.Vector2(0.6, 0.6) });
-    const top = new THREE.MeshStandardMaterial({ color: '#dcb45f', metalness: 1, roughness: 1, map: face.map, roughnessMap: face.rough });
+    const side = new THREE.MeshStandardMaterial({ color: '#d19a3a', metalness: 1, roughness: 0.3, normalMap: knurl, normalScale: new THREE.Vector2(0.6, 0.6) });
+    const top = new THREE.MeshStandardMaterial({ color: '#d19a3a', metalness: 1, roughness: 1, map: face.map, roughnessMap: face.rough });
     const sideR = new THREE.MeshStandardMaterial({ color: '#5d554c', metalness: 1, roughness: 0.38, normalMap: knurl, normalScale: new THREE.Vector2(0.6, 0.6) });
     const topR = new THREE.MeshStandardMaterial({ color: '#5d554c', metalness: 1, roughness: 1, map: face.map, roughnessMap: face.rough });
     knurl.repeat.set(1, 1);
     const coinGeo = new THREE.CylinderGeometry(R, R, COIN_H, 96, 1);
     this.mats = { side, top, sideR, topR };
-    const stoneC = (() => { const c = canvas(512, 512), g = c.getContext('2d'), r = rng(8); g.fillStyle = '#272624'; g.fillRect(0, 0, 512, 512); for (let i = 0; i < 14000; i++) { const v = 26 + r() * 40; g.fillStyle = `rgba(${v + 6},${v + 5},${v},0.55)`; g.fillRect(r() * 512, r() * 512, 1 + r(), 1 + r()); } return c; })();
+    const stoneC = (() => { const c = canvas(512, 512), g = c.getContext('2d'), r = rng(8); g.fillStyle = '#1e1a16'; g.fillRect(0, 0, 512, 512); for (let i = 0; i < 14000; i++) { const v = 26 + r() * 40; g.fillStyle = `rgba(${v + 6},${v + 5},${v},0.55)`; g.fillRect(r() * 512, r() * 512, 1 + r(), 1 + r()); } return c; })();
     const stone = new THREE.MeshStandardMaterial({ map: texFrom(stoneC), roughness: 0.62, metalness: 0.0 });
 
     for (const s of STACKS) {
@@ -112,7 +113,7 @@ export class Stacks {
       it.brass = new THREE.InstancedMesh(coinGeo, [side, top, top], cap); it.ruler = new THREE.InstancedMesh(coinGeo, [sideR, topR, topR], Math.ceil(cap / 10) + 8);
       for (const m of [it.brass, it.ruler]) { m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(m.instanceMatrix.count * 3).fill(1), 3); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.count = 0; it.grp.add(m); }
       if (s.n > SMALL_MAX) {
-        it.colMat = bandMaterial('#dcb45f', '#5d554c');
+        it.colMat = bandMaterial('#d19a3a', '#5d554c');
         it.col = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 1, 128, 1, true).translate(0, 0.5, 0), it.colMat);
         it.col.position.y = BASE_Y; it.col.castShadow = it.col.receiveShadow = true; it.col.visible = false; it.grp.add(it.col);
       }
@@ -132,8 +133,8 @@ export class Stacks {
     { const d = new THREE.Mesh(new THREE.RingGeometry(R + 0.005, R + 0.14, 96).rotateX(-Math.PI / 2), red); this.clegg.add(d); const t = new THREE.Mesh(new THREE.TorusGeometry(R + 0.14, 0.004, 8, 96).rotateX(Math.PI / 2), redRing); this.clegg.add(t); }
     this.clegg.visible = false; scene.add(this.clegg);
     this.ghosts = new THREE.Group(); const gm = bandMaterial('#cfd6dc', '#8b949c');
-    for (let k = 0; k < 6; k++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 1, 32, 1).translate(0, 0.5, 0), gm); c.scale.y = 900; c.position.y = BASE_Y; gm.userData.uHeight.value = 900; c.position.x = 116 + k * 14; this.ghosts.add(c); }
-    const band = new THREE.Mesh(new THREE.BoxGeometry(84, 0.6, 0.6), new THREE.MeshBasicMaterial({ color: '#ff3b2f' })); band.position.set(151, 900 + BASE_Y, 0); this.ghosts.add(band);
+    for (let k = 0; k < 6; k++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 1, 32, 1).translate(0, 0.5, 0), gm); c.scale.y = 900; c.position.y = BASE_Y; gm.userData.uHeight.value = 900; c.position.x = GHOST_X(k); this.ghosts.add(c); }
+    const band = new THREE.Mesh(new THREE.BoxGeometry(GHOST_X(5) - GHOST_X(0) + 30, 2.4, 2.4), new THREE.MeshBasicMaterial({ color: '#ff3b2f', fog: false })); band.position.set((GHOST_X(0) + GHOST_X(5)) / 2, 900 + BASE_Y, 0); this.ghosts.add(band);
     this.ghosts.visible = false; scene.add(this.ghosts);
     this.mark = new THREE.Mesh(new THREE.TorusGeometry(2.2, 0.14, 16, 96).rotateX(Math.PI / 2), redRing);
     this.mark.position.set(byKey['1999'].x, BASE_Y + 19500 * UNIT_H, 0); this.mark.visible = false; scene.add(this.mark);
