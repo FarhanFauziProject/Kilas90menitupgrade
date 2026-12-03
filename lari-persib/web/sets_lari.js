@@ -126,6 +126,8 @@ export function gbla() {
   // the ten players' paths on the pitch (top view) that knot into one line
   const paths = []; for (let k = 0; k < 10; k++) { const pts = []; let x = -40 + k * 8.5, z = -25 + (k % 5) * 12; for (let i = 0; i < 26; i++) { pts.push(new THREE.Vector3(x, 0.25, z)); x = THREE.MathUtils.clamp(x + (rnd() - 0.5) * 30, -50, 50); z = THREE.MathUtils.clamp(z + (rnd() - 0.5) * 26, -32, 32); }
     const c = new THREE.CatmullRomCurve3(pts); const m = noInk(add(new THREE.TubeGeometry(c, 300, 0.35, 6), glow(['#ffd23a', '#7fd0ff', '#ffffff', '#ffb02e', '#9fe07a'][k % 5]), 0, 0, 0, G, false)); paths.push(m); }
+  const ballT = ctex(256, 128, (g, w, h) => { g.fillStyle = '#f6f6f2'; g.fillRect(0, 0, w, h); g.fillStyle = '#1c1c1c'; for (const [x, y] of [[40, 40], [128, 70], [210, 36], [90, 110], [170, 112], [0, 100], [256, 100]]) { g.beginPath(); for (let i = 0; i < 5; i++) { const a = i * 1.2566 - 1.57; g.lineTo(x + Math.cos(a) * 18, y + Math.sin(a) * 18); } g.fill(); } });
+  const ball = add(new THREE.SphereGeometry(0.11, 20, 14), toon({ map: ballT }), 0, 0.11, 0, G);
   sun(G, [-90, 140, 110], 2.0, 140, 500);
   const sunL = G.children.find((c) => c.isDirectionalLight);
   Object.assign(G.userData, { look: { hemi: ['#f6efe0', '#6a7a5a', 1.12], fog: ['#cfdeea', 600, 6000], sky: true, skyCols: [[0.86, 0.92, 0.97], [0.32, 0.55, 0.88]], noDust: true, sat: 1.12, gain: '#ffffff' } });
@@ -135,6 +137,7 @@ export function gbla() {
     const lp = st.line ?? 0; lineM.visible = lineHead.visible = lp > 0; lineGeo.setDrawRange(0, Math.floor(lineGeo.index.count * Math.min(1, lp) / 60) * 60);
     if (lp > 0) lineHead.position.copy(lineCurve.getPointAt(Math.min(1, lp)));
     const pp = st.paths ?? 0; paths.forEach((m, i) => { m.visible = pp > 0; m.geometry.setDrawRange(0, Math.floor(m.geometry.index.count * Math.min(1, pp) / 36) * 36); });
+    ball.visible = !!st.ball; if (st.ball) { ball.position.set(...st.ball); ball.rotation.set(st.ball[0] * 3, 0, -st.ball[2] * 3); }
     if (sunL && st.shadowAt) { sunL.target.position.set(...st.shadowAt); sunL.position.set(st.shadowAt[0] - 90, 140, st.shadowAt[2] + 110); }
   });
 }
@@ -188,7 +191,7 @@ export function peta(DATA) {
   const sn = sun(G, [proj(...PLACES.gbla)[0] - 300, 500, proj(...PLACES.gbla)[1] + 300], 1.6, 400, 3000);
   Object.assign(G.userData, { look: { hemi: ['#f8f2e4', '#7a8a7a', 1.2], fog: ['#d6e8f0', 3000, 26000], sky: true, skyCols: [[0.9, 0.94, 0.97], [0.38, 0.6, 0.9]], noDust: true, sat: 1.1, gain: '#ffffff' } });
   return finish(G, (st) => {
-    const ps = st.pinS || 1; for (const k in marks) { const vis = !st.marks || st.marks.includes(k); marks[k].visible = vis; marks[k].scale.setScalar(ps * (k === 'monas' ? 1.6 : k === 'gbla' ? 2.2 : 1)); labels[k].visible = vis && (!st.labels || st.labels.includes(k)); const ws = marks[k].scale.x, lh = (st.lblH || 0.034) / ws; labels[k].scale.set(lh * labels[k].userData.asp, lh, 1); }
+    const ps = st.pinS || 1; for (const k in marks) { const pk = st.pinK && st.pinK[k] !== undefined ? st.pinK[k] : 1, bo = pk <= 0 ? 0 : pk < 0.6 ? 1.25 * Math.sin((pk / 0.6) * Math.PI / 2) : 1.25 - 0.25 * Math.min(1, (pk - 0.6) / 0.4); const vis = (!st.marks || st.marks.includes(k)) && bo > 0.01; marks[k].visible = vis; marks[k].scale.setScalar(Math.max(0.001, bo) * ps * (k === 'monas' ? 1.6 : k === 'gbla' ? 2.2 : 1)); marks[k].position.y = 1.6 + (1 - Math.min(1, pk / 0.6)) * ps * 4; labels[k].visible = vis && (!st.labels || st.labels.includes(k)); const ws = marks[k].scale.x, lh = (st.lblH || 0.034) / ws; labels[k].scale.set(lh * labels[k].userData.asp, lh, 1); }
     for (const [L, p] of [[L1, st.l1 ?? 0], [L2, st.l2 ?? 0]]) { L.m.visible = L.head.visible = p > 0; L.g.setDrawRange(0, Math.floor(L.g.index.count * Math.min(1, p) / 60) * 60); if (p > 0) L.head.position.copy(L.c.getPointAt(Math.min(1, p))); }
     gap1.visible = !!st.gap1; gap2.visible = !!st.gap2;
     if (st.sunAt) { sn.target.position.set(st.sunAt[0], 0, st.sunAt[1]); sn.position.set(st.sunAt[0] - (st.sunExt || 300), (st.sunExt || 300) * 1.6, st.sunAt[1] + (st.sunExt || 300)); Object.assign(sn.shadow.camera, { left: -(st.sunExt || 300), right: st.sunExt || 300, top: st.sunExt || 300, bottom: -(st.sunExt || 300), far: (st.sunExt || 300) * 8 }); sn.shadow.camera.updateProjectionMatrix(); }
@@ -214,7 +217,7 @@ export function ganti() {
     const shirt = ctex(128, 128, (g, w, h) => { g.fillStyle = '#1f4fa8'; g.beginPath(); g.moveTo(30, 10); g.lineTo(98, 10); g.lineTo(124, 36); g.lineTo(104, 54); g.lineTo(98, 46); g.lineTo(98, 124); g.lineTo(30, 124); g.lineTo(30, 46); g.lineTo(24, 54); g.lineTo(4, 36); g.closePath(); g.fill(); g.lineWidth = 5; g.strokeStyle = INK; g.stroke(); g.fillStyle = '#fff'; g.font = '900 52px Anton, Arial Black'; g.textAlign = 'center'; g.fillText(String(nums[i]), 64, 96); });
     const sm = R(new THREE.PlaneGeometry(0.8, 0.8), new THREE.MeshToonMaterial({ map: shirt, transparent: true, alphaTest: 0.5 }), 0, 1.0, 0.32, lk, 0, 0, 0, false); sm.userData.noInk = false;
     add(box(0.9, 0.3, 0.05), col('#f4f1e8'), 0, 2.15, 0.31, lk); }
-  for (const z of [-5.9, -2.0]) { add(box(10, 0.08, 0.5), col('#b08458'), 0, 0.48, z, G); for (const x of [-4.5, 0, 4.5]) add(box(0.08, 0.46, 0.4), col('#4a2e1a'), x, 0.23, z, G); }
+  for (const z of [-1.2]) { add(box(10, 0.08, 0.5), col('#b08458'), 0, 0.48, z, G); for (const x of [-4.5, 0, 4.5]) add(box(0.08, 0.46, 0.4), col('#4a2e1a'), x, 0.23, z, G); }
   // whiteboard: 34 match tiles, ticked off (st.ticks), with a big caption (st.wb)
   const wbT = liveTex(1600, 900, (g, w, h, s) => {
     g.fillStyle = '#f7f7f2'; g.fillRect(0, 0, w, h); g.strokeStyle = '#9aa3ab'; g.lineWidth = 16; g.strokeRect(8, 8, w - 16, h - 16);

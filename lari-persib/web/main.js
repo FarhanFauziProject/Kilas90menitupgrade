@@ -189,7 +189,7 @@ function poll(k, sel) {
     g.fillStyle = INK; g.textAlign = 'left'; g.fillText(t, -220, 6); g.restore(); });
   g.restore();
 }
-function follow(k) { const kk = Math.max(0, Math.min(1, k)); if (kk <= 0) return; g.save(); g.translate(W / 2 + 70, 940); g.scale(popK(kk), popK(kk));
+function follow(k) { const kk = Math.max(0, Math.min(1, k)); if (kk <= 0) return; g.save(); g.translate(W / 2 + 70, 1060); g.scale(popK(kk), popK(kk));
   g.fillStyle = '#e2342b'; g.strokeStyle = INK; g.lineWidth = 10; g.beginPath(); g.roundRect(-200, -62, 400, 124, 62); g.fill(); g.stroke(); g.fillStyle = '#fff'; g.font = '900 74px Anton'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('+ FOLLOW', 0, 6);
   if (LOGO) { const s = 170; g.drawImage(LOGO, -200 - 30 - s, -s * LOGO.height / LOGO.width / 2, s, s * LOGO.height / LOGO.width); } g.restore(); }
 function source(text) { g.save(); g.font = '700 30px Manrope'; g.textAlign = 'center'; g.textBaseline = 'middle'; const tw = g.measureText(text).width; g.fillStyle = 'rgba(12,16,28,.78)'; g.beginPath(); g.roundRect(W / 2 - tw / 2 - 20, 1490 - 24, tw + 40, 48, 12); g.fill(); g.fillStyle = '#e9eef6'; g.fillText(text, W / 2, 1491); g.restore(); }
