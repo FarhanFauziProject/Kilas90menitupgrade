@@ -176,6 +176,10 @@ export class Overlay {
     if (this.L.__brand) { g.save(); g.globalAlpha = a; logo(g, this.L.__brand, 540, 930, 260); g.restore(); }
   }
 
+  brandCorner(a) { // Kilas90Menit logo, top-left corner (house style), above the source line
+    if (a <= 0.001 || !this.L.__brand) return; const g = this.g; g.save(); g.globalAlpha = a; g.shadowColor = 'rgba(0,0,0,0.45)'; g.shadowBlur = 14; logo(g, this.L.__brand, 92, 118, 132); g.restore();
+  }
+
   source(text, a) {
     if (a <= 0.001) return; const g = this.g; g.save(); g.globalAlpha = a * 0.9; g.font = '500 21px JBM'; const w = g.measureText(text).width + 28;
     g.fillStyle = 'rgba(15,15,16,0.42)'; rr(g, SAFE.x0, 248, w, 38, 10); g.fill(); g.fillStyle = 'rgba(255,255,255,0.86)'; g.fillText(text, SAFE.x0 + 14, 274); g.restore();

@@ -15,10 +15,13 @@ Kamu asisten render di laptop Farhan (Windows, RTX 4050). Farhan bicara bahasa I
 | lembar per detik | `python render.py contact --gpu`, lalu salin `out\contact.jpg` ke `qa\contact.jpg`, commit, push |
 | render / render penuh | `python render.py video --gpu --fps 60` → `out\video.mp4` |
 | cek GPU | buka Chrome, `chrome://gpu` harus NVIDIA |
+| posting | ikuti `POSTING.md` (Zernio: `zernio2` = Facebook + YouTube, `zernio1` = Instagram + TikTok, sama seperti di repo Kilas90Menit) |
 
 Push hasil cek dengan:
 `git add qa/...; git -c user.name=Farhan -c user.email=farhan@users.noreply.github.com commit -m "QA: ..."; git push`
 
 ## Aturan
+- Logo Kilas90Menit ada di `web/assets/brand/logo.png` (dari repo Kilas90Menit). Jangan diganti.
+- Jangan posting tanpa Farhan bilang "posting" untuk video ini.
 - Render hanya di laptop ini (GPU). Jangan commit `out/`. Suara final (VO + SFX) ada di `audio/mix.m4a` dan otomatis ditempel oleh `render.py video`.
 - Kalau error: baca pesan terakhir, perbaiki yang jelas (mis. `pip install playwright pillow`), kalau tidak jelas laporkan potongan error ke Farhan untuk diteruskan ke Claude di claude.ai.

@@ -115,6 +115,7 @@ async function boot() {
         g.beginPath(); g.moveTo(p.x - (q.x - p.x) * 0.08, p.y - (q.y - p.y) * 0.08); g.lineTo(p.x + (q.x - p.x) * 1.08 * k, p.y + (q.y - p.y) * 1.08 * k); g.stroke(); g.restore(); }
     }
     for (const q of cues) if (t >= q.t0 && t < q.t1) ov.subtitle(q.text, q.t0, t);
+    if (shot.id !== 'S31' && !OVERLAYS.some((o) => o.type === 'cta' && t >= o.t0 && t <= o.t1)) ov.brandCorner(1);
     g2.drawImage(ovc, 0, 0);
     return shot.id;
   }
