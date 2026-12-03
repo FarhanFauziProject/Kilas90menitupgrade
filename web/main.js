@@ -37,8 +37,8 @@ async function boot() {
   let world = '';
   const setWorld = (w) => { if (w === world) return; world = w; const pl = w === 'plain';
     stage.sky.visible = stage.patch.visible = stage.catcher.visible = !pl; plain.group.visible = pl;
-    scene.environment = pl ? plain.env : stadiumEnv; scene.environmentRotation.set(0, pl ? 0 : Math.PI / 2, 0); scene.environmentIntensity = pl ? 1.0 : 0.85;
-    scene.fog = pl ? plain.fog : null; stage.sunDir.copy(pl ? PLAIN_SUN : SUN_DIR); stage.sun.intensity = pl ? 2.6 : 1.9;
+    scene.environment = pl ? plain.env : stadiumEnv; scene.environmentRotation.set(0, pl ? 0 : Math.PI / 2, 0); scene.environmentIntensity = pl ? 0.45 : 0.85;
+    scene.fog = pl ? plain.fog : null; stage.sunDir.copy(pl ? PLAIN_SUN : SUN_DIR); stage.sun.intensity = pl ? 3.2 : 1.9; stage.sun.color.set(pl ? '#fff1de' : '#ffd9a8');
     renderer.toneMapping = pl ? THREE.ACESFilmicToneMapping : THREE.ReinhardToneMapping; renderer.toneMappingExposure = pl ? PLAIN_EXP : EXPOSURE; };
 
   const rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: LITE ? 0 : 4 });
