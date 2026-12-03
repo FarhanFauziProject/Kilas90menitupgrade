@@ -94,7 +94,7 @@ export function buildShots({ C, PLACES, proj }) {
     const w = run(t, -0.1, 1.1, [G0[0] + (S1[0] - G0[0]) * 0.16, G0[1] + (S1[1] - G0[1]) * 0.16], [G0[0] + (S1[0] - G0[0]) * 0.98, G0[1] + (S1[1] - G0[1]) * 0.98], { step: 10, lift: 2 });
     const dx = S1[0] - G0[0], dz = S1[1] - G0[1], pr = clamp(((w.x - G0[0]) * dx + (w.z - G0[1]) * dz) / (dx * dx + dz * dz) - 0.01);
     return { set: 'peta', state: { ...javaSun, pinS: 3, l1: Math.max(0.2, pr), marks: ['gbla', 'purwakarta', 'bekasi', 'monas'], labels: t < 0.5 ? ['purwakarta'] : ['purwakarta', 'bekasi'] },
-      cam: { pos: [w.x - dirJ[1] * 46 - dirJ[0] * 26, 22, w.z + dirJ[0] * 46 - dirJ[1] * 26], look: [w.x + dirJ[0] * 3, 12, w.z + dirJ[1] * 3], fov: 48 },
+      cam: { pos: [w.x - dirJ[1] * 70 - dirJ[0] * 40, 34, w.z + dirJ[0] * 70 - dirJ[1] * 40], look: [w.x - dirJ[0] * 8, 9, w.z - dirJ[1] * 8], fov: 46 },
       actors: [{ o: { ...CAST.gel, expr: 'determined' }, x: w.x, z: w.z, gait: w, s: 13, y: 1.6, blob: false }] }; });
   // 14 "Berhenti di sini," — the line stops, pin 100 KM
   shot('S14', 0.9, (t, lf) => ({ set: 'peta', state: { ...javaSun, pinS: 3, l1: 1, marks: ['monas', 'stop1', 'bekasi'], labels: [] }, flash: Math.max(0, 0.5 - t * 3),
@@ -106,7 +106,7 @@ export function buildShots({ C, PLACES, proj }) {
     ov: { pills: [{ text: '±31 KM LAGI', y: 400, k: seg(t, 0.15, 1), bg: '#ffffff' }] } }));
   // 16 "Tapi itu baru satu laga." — back in the stadium: the scoreboard says 1 of 34
   shot('S16', 2.15, (t, lf) => ({ set: 'gbla', state: { board: { big: '1 / 34', logo: true, size: 260 } }, shake: t < 0.1 ? 1 : 0,
-    cam: mv([-64, 16, 18], [-70, 19, 9], [...BOARD], [...BOARD], t, { lf, fov: 40 }) }));
+    cam: mv([-62, 22, 16], [-68, 22, 8], [BOARD[0], BOARD[1] + 1, BOARD[2]], [BOARD[0], BOARD[1] + 1, BOARD[2]], t, { lf, fov: 38 }) }));
   // 17 "Semusim ada tiga puluh empat." — the locker-room whiteboard fills up, 34 ticks
   shot('S17', 2.4, (t, lf) => ({ set: 'ganti', state: { wb: { ticks: Math.round(34 * ease.io(seg(t, 0.05, 0.9))) } },
     cam: mv([1.4, 1.6, 0.2], [0.7, 1.7, -0.6], [0.2, 1.9, -6.2], [0.2, 2.0, -6.2], t, { lf, fov: 48 }),
@@ -120,11 +120,13 @@ export function buildShots({ C, PLACES, proj }) {
   const S2 = P('stop2'), JY = P('jayapura'), SB = P('surabaya'), MK = P('makassar'), AB = P('ambon');
   const indoSun = (c) => ({ sunAt: c, sunExt: 1400 });
   const segOf = (q) => { const dx = S2[0] - G0[0], dz = S2[1] - G0[1]; return clamp(((q[0] - G0[0]) * dx + (q[1] - G0[1]) * dz) / (dx * dx + dz * dz)); };
-  const fly = (id, dur, A, B, lbl) => shot(id, dur, (t, lf) => { const p = lerp(segOf(A) - 0.06, segOf(B) + 0.03, t), hx = G0[0] + (S2[0] - G0[0]) * p, hz = G0[1] + (S2[1] - G0[1]) * p;
+  const fly = (id, dur, A, B, lbl, view) => shot(id, dur, (t, lf) => { const p = lerp(segOf(A) - 0.06, segOf(B) + 0.03, t), hx = G0[0] + (S2[0] - G0[0]) * p, hz = G0[1] + (S2[1] - G0[1]) * p;
     return { set: 'peta', state: { ...indoSun([hx, hz]), pinS: 26, l2: p, marks: ['gbla', 'surabaya', 'makassar', 'ambon', 'jayapura'], labels: ['gbla', 'surabaya', 'makassar', 'ambon', 'jayapura'].filter((k) => segOf(P(k)) <= p + 0.02) },
-      cam: mv([hx - 380, 420, hz + 300], [hx - 320, 400, hz + 270], [hx + 160, 0, hz - 40], [hx + 190, 0, hz - 45], t, { lf, fov: 46, ease: (x) => x }),
+      cam: view === 'chase' ? { pos: [hx - 260, 150, hz + 70], look: [hx + 260, 0, hz - 50], fov: 50 }
+        : view === 'top' ? { pos: [hx - 40, 900, hz + 380], look: [hx + 60, 0, hz - 20], fov: 44 }
+        : mv([hx - 60, 260, hz + 520], [hx - 10, 250, hz + 500], [hx + 60, 0, hz - 20], [hx + 90, 0, hz - 25], t, { lf, fov: 46, ease: (x) => x }),
       ov: { counters: [{ v: Math.round(3400 * p / 10) * 10, dec: 0, y: 420, size: 120, k: 1 }] } }; });
-  fly('S19', 1.2, SB, SB, 'SURABAYA'); fly('S20', 1.15, MK, MK, 'MAKASSAR'); fly('S21', 0.95, AB, AB, 'AMBON');
+  fly('S19', 1.2, SB, SB, 'SURABAYA', 'chase'); fly('S20', 1.15, MK, MK, 'MAKASSAR', 'top'); fly('S21', 0.95, AB, AB, 'AMBON', 'side');
   // 22 "dan berhenti di tanah Papua." — the line lands, pin 3.400 KM
   shot('S22', 1.8, (t, lf) => ({ set: 'peta', state: { ...indoSun(S2), pinS: 26, l2: lerp(0.93, 1, ease.out(seg(t, 0, 0.4))), marks: ['stop2', 'jayapura'], labels: ['stop2'] }, flash: t > 0.35 && t < 0.45 ? 0.4 : 0,
     cam: mv([S2[0] - 520, 420, S2[1] + 380], [S2[0] - 430, 380, S2[1] + 320], [S2[0], 0, S2[1]], [S2[0] + 20, 0, S2[1]], t, { lf, fov: 44 }),

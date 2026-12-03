@@ -69,12 +69,12 @@ def main():
         elif MODE in ('sheet', 'contact'):
             if MODE == 'sheet':
                 jobs = []
+                us = [float(x) for x in os.environ.get('SHEET_U', '0.12,0.5,0.88').split(',')]
                 for s in shots:
-                    u = float(os.environ.get('SHEET_U', '0.72'))
-                    jobs.append((s['t0'] + (s['t1'] - s['t0']) * u, s['id']))
+                    for u in us: jobs.append((s['t0'] + (s['t1'] - s['t0']) * u, s['id']))
             else:
                 jobs = [(t + 0.5, None) for t in range(int(total))]
-            tw, th = 360, 640; cols = 8 if MODE == 'sheet' else 10
+            tw, th = 300, 533; cols = 12 if MODE == 'sheet' else 10
             tiles = []
             try:
                 font = ImageFont.truetype(os.path.join(WEB, 'fonts', 'jetbrains-mono-latin-700-normal.woff2'), 22)
