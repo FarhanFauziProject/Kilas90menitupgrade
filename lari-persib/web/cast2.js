@@ -229,7 +229,7 @@ export function person(g, o) {
   const legs = o.legs || {}, LL = legs.L || {}, LR = legs.R || {};
   let reach = REST_V;
   for (const Lg of [LL, LR]) if ((Lg.up || 0) < 3) { const h2 = (Lg.f || 0) ** 2 + (Lg.x || 0) ** 2; reach = Math.min(reach, Math.sqrt(Math.max(0, REACH * REACH - h2))); }
-  const drop = REST_V - reach, crouch = o.crouch || 0;
+  const drop = Math.min(34, REST_V - reach), crouch = o.crouch || 0; // long running strides must not sink the whole body off the card
   const lc = [legChain(-1, LL, th, drop, crouch), legChain(1, LR, th, drop, crouch)].sort((a, b) => a.depth - b.depth);
   const robe = outfit === 'robe';
   const sideK = Math.abs(sinD(th)) > 0.35;

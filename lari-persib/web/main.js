@@ -81,13 +81,13 @@ const rtDof = new THREE.WebGLRenderTarget(SW, SH, { type: THREE.HalfFloatType })
 const fsCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), fsGeo = new THREE.PlaneGeometry(2, 2);
 const fs = (mat) => { const s = new THREE.Scene(); s.add(new THREE.Mesh(fsGeo, mat)); return s; };
 const VS = `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`;
-const inkU = { col: { value: rtColor.texture }, nd: { value: rtNd.texture }, res: { value: new THREE.Vector2(SW, SH) }, px: { value: 2.0 * SS }, sat: { value: 1.1 }, vig: { value: 0.22 }, gain: { value: new THREE.Color('#ffffff') }, fade: { value: 0 }, flash: { value: 0 }, kmin: { value: 1.0 }, ss: { value: SS } };
-const inkScene = fs(new THREE.ShaderMaterial({ uniforms: inkU, vertexShader: VS, fragmentShader: `uniform sampler2D col, nd; uniform vec2 res; uniform float px, sat, vig, fade, flash, kmin, ss; uniform vec3 gain; varying vec2 vUv;
+const inkU = { col: { value: rtColor.texture }, nd: { value: rtNd.texture }, res: { value: new THREE.Vector2(SW, SH) }, px: { value: 2.0 * SS }, sat: { value: 1.1 }, vig: { value: 0.22 }, gain: { value: new THREE.Color('#ffffff') }, fade: { value: 0 }, flash: { value: 0 }, kmin: { value: 1.0 }, ss: { value: SS }, inkFar: { value: 1e9 } };
+const inkScene = fs(new THREE.ShaderMaterial({ uniforms: inkU, vertexShader: VS, fragmentShader: `uniform sampler2D col, nd; uniform vec2 res; uniform float px, sat, vig, fade, flash, kmin, ss, inkFar; uniform vec3 gain; varying vec2 vUv;
   float edgeAt(vec2 uv, float r){ vec4 c = texture2D(nd, uv); if (dot(c.rgb,c.rgb) < .01) return 0.; float d = c.a; vec3 n = c.rgb*2.-1.; float e = 0.; float rr = r*clamp(7./d,kmin,1.3); float q = rr/(2.*ss);
     for (int i=0;i<16;i++){ float a = float(i)*.785398 + (i>7?.39:0.); float k = i>7?.5:1.; vec2 o = vec2(cos(a),sin(a))*rr*k/res; vec4 s = texture2D(nd, uv+o); float ds = s.a; bool card = dot(s.rgb,s.rgb) < .01;
       if (card && ds > 0.) continue; if (card) ds = 1e6; vec3 ns = s.rgb*2.-1.;
       float rel = (ds-d)/d; float de = smoothstep(.006*q,.02*q,rel); if (!card && dot(n,ns) > .97) de *= smoothstep(.08,.2,rel); e = max(e, de); if (!card && abs(ds-d)/d < .06) e = max(e, smoothstep(.88,.72,dot(n,ns))*.9); }
-    return e; }
+    return e * (1. - smoothstep(inkFar*.6, inkFar, d)); }
   void main(){ vec3 c = texture2D(col, vUv).rgb; float e = edgeAt(vUv, px); c = mix(c, vec3(.014,.01,.012), e);
     float l = dot(c, vec3(.299,.587,.114)); c = mix(vec3(l), c, sat); c *= gain; vec2 q = vUv-.5; c *= 1. - vig*dot(q,q)*2.4; c = mix(c, vec3(1.), flash); c *= 1. - fade; gl_FragColor = vec4(c,1.); }` }));
 const dofU = { src: { value: rtInk.texture }, nd: { value: rtNd.texture }, res: { value: new THREE.Vector2(SW, SH) }, focus: { value: 5 }, cinf: { value: 0 } };
@@ -135,14 +135,14 @@ function renderState(st, f) {
   acts.forEach((a, i) => {
     const cd = cards[i] || (cards[i] = new Card());
     cd.draw(keyOf(a), a); cd.mesh.visible = true; const s = a.s || 1; cd.mesh.scale.set(s, s, s);
-    cd.mesh.position.set(a.x, (a.y || 0) + (a.bob || 0), a.z); cd.mesh.rotation.set(0, Math.atan2(camera.position.x - a.x, camera.position.z - a.z), 0);
-    cd.blob.visible = a.blob !== false; cd.blob.position.set(a.x, (a.y || 0) + 0.02 * s, a.z); cd.blob.scale.set(0.9 * s, 0.5 * s, 1);
+    const gy = a.y === undefined ? (set.userData.groundY || 0) : 0; cd.mesh.position.set(a.x, (a.y || 0) + gy + 0.012 * s + (a.bob || 0), a.z); cd.mesh.rotation.set(0, Math.atan2(camera.position.x - a.x, camera.position.z - a.z), 0);
+    cd.blob.visible = a.blob !== false; cd.blob.position.set(a.x, (a.y || 0) + gy + 0.015 * s, a.z); cd.blob.scale.set(0.9 * s, 0.5 * s, 1);
   });
   renderer.setRenderTarget(rtColor); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(scene, camera);
   const fog = scene.fog; scene.fog = null; renderer.shadowMap.autoUpdate = false;
   swapForNd(true); renderer.setRenderTarget(rtNd); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, camera); swapForNd(false);
   scene.fog = fog; renderer.shadowMap.autoUpdate = true;
-  inkU.sat.value = L.sat; inkU.gain.value.set(st.gain || L.gain); inkU.fade.value = st.fade || 0; inkU.flash.value = st.flash || 0; inkU.px.value = (st.ink ?? L.ink ?? 3.3) * SS;
+  inkU.sat.value = L.sat; inkU.gain.value.set(st.gain || L.gain); inkU.fade.value = st.fade || 0; inkU.flash.value = st.flash || 0; inkU.px.value = (st.ink ?? L.ink ?? 3.3) * SS; inkU.inkFar.value = L.inkFar || 1e9;
   renderer.setRenderTarget(rtInk); renderer.render(inkScene, fsCam);
   dofU.focus.value = st.dof?.lock ? st.dof.focus : autoFocus(st, acts); dofU.cinf.value = (st.dof?.cinf ?? 0) * SS;
   renderer.setRenderTarget(rtDof); renderer.render(dofScene, fsCam);
@@ -203,7 +203,7 @@ function poll(k, sel) {
 function follow(k) { const kk = Math.max(0, Math.min(1, k)); if (kk <= 0) return; g.save(); g.translate(W / 2 + 70, 1060); g.scale(popK(kk), popK(kk));
   g.fillStyle = '#e2342b'; g.strokeStyle = INK; g.lineWidth = 10; g.beginPath(); g.roundRect(-200, -62, 400, 124, 62); g.fill(); g.stroke(); g.fillStyle = '#fff'; g.font = '900 74px Anton'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('+ FOLLOW', 0, 6);
   if (LOGO) { const s = 170; g.drawImage(LOGO, -200 - 30 - s, -s * LOGO.height / LOGO.width / 2, s, s * LOGO.height / LOGO.width); } g.restore(); }
-function source(text) { g.save(); g.font = '700 30px Manrope'; g.textAlign = 'center'; g.textBaseline = 'middle'; const tw = g.measureText(text).width; g.fillStyle = 'rgba(12,16,28,.78)'; g.beginPath(); g.roundRect(W / 2 - tw / 2 - 20, 1490 - 24, tw + 40, 48, 12); g.fill(); g.fillStyle = '#e9eef6'; g.fillText(text, W / 2, 1491); g.restore(); }
+function source(text, y = 1490) { g.save(); g.font = '700 30px Manrope'; g.textAlign = 'center'; g.textBaseline = 'middle'; const tw = g.measureText(text).width; g.fillStyle = 'rgba(12,16,28,.78)'; g.beginPath(); g.roundRect(W / 2 - tw / 2 - 20, y - 24, tw + 40, 48, 12); g.fill(); g.fillStyle = '#e9eef6'; g.fillText(text, W / 2, y + 1); g.restore(); }
 function drawOverlay(st, t, shot) {
   g.clearRect(0, 0, W, H);
   const o = st.ov || {};
@@ -212,7 +212,7 @@ function drawOverlay(st, t, shot) {
   for (const c of o.counters || []) counter(c);
   if (o.poll !== undefined) poll(o.poll);
   if (o.follow !== undefined) follow(o.follow);
-  if (o.source) source(o.source);
+  if (o.source) source(o.source, o.sourceY);
   if (!o.noSub) subtitle(t);
   if (LOGO && !o.noLogo) { g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 14; const s = 128; g.drawImage(LOGO, 92 - s / 2, 118 - s * LOGO.height / LOGO.width / 2, s, s * LOGO.height / LOGO.width); g.restore(); }
   ovT.needsUpdate = true; renderer.autoClear = false; renderer.render(ovScene, fsCam); renderer.autoClear = true;
@@ -229,7 +229,7 @@ async function boot() {
   await fonts(); LOGO = await img('assets/logo_kilas.png'); PERSIB = await img('assets/persib.png'); LOG('fonts, logos');
   const DATA = await (await fetch('peta.json')).json();
   try { const ws = await (await fetch('words.json')).json(); WORDS = chunkWords(ws); } catch (e) { WORDS = []; }
-  SETS = { gbla: SL.gbla(), peta: SL.peta(DATA), ganti: SL.ganti() };
+  SETS = { gbla: SL.gbla(), peta: SL.peta(DATA), ganti: SL.ganti() }; window.SETS = SETS; window.CARDS = () => cards;
   for (const k in SETS) { SETS[k].visible = false; scene.add(SETS[k]); }
   hemi = new THREE.HemisphereLight('#ffffff', '#444444', 1); scene.add(hemi);
   scene.fog = new THREE.Fog('#c9b9a6', 22, 70);

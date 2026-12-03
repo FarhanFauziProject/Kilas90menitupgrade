@@ -102,7 +102,7 @@ export function gbla() {
   // pitch, run-off, track
   R(new THREE.PlaneGeometry(105, 68), toon({ map: pitchTex() }), 0, 0.06, 0, G, -Math.PI / 2, 0, 0, false);
   const inner = new THREE.Shape(); { const N = 160; for (let i = 0; i <= N; i++) { const [x, z] = oval(i / N, 0); i ? inner.lineTo(x, z) : inner.moveTo(x, z); } }
-  { const gi = new THREE.ShapeGeometry(inner, 4); const uv = gi.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 12, uv.getY(i) / 12); R(gi, toon({ map: grassFine([1, 1]) }), 0, 0.04, 0, G, Math.PI / 2, 0, 0, false); }
+  { const gi = new THREE.ShapeGeometry(inner, 4); const uv = gi.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 12, uv.getY(i) / 12); R(gi, toon({ map: grassFine([1, 1]), side: THREE.DoubleSide }), 0, 0.04, 0, G, Math.PI / 2, 0, 0, false); }
   { const tt = ctex(2048, 64, (g, W, H) => { g.fillStyle = '#c24a38'; g.fillRect(0, 0, W, H); for (let i = 0; i < 9000; i++) { g.fillStyle = rnd() < 0.5 ? 'rgba(90,20,15,.18)' : 'rgba(240,150,120,.14)'; g.fillRect(rnd() * W, rnd() * H, 2, 2); } }, [24, 1]); add(ringGeo(220, [{ d: 0, y: 0.05 }, { d: RT2 - RT1, y: 0.05 }]), toon({ map: tt, side: THREE.DoubleSide }), 0, 0, 0, G, false); }
   for (let l = 0; l <= 8; l++) add(ringGeo(220, [{ d: l * 1.22 - 0.03, y: 0.07 }, { d: l * 1.22 + 0.03, y: 0.07 }]), glow('#f2efe6'), 0, 0, 0, G, false).userData.ndSkip = true;
   add(ringGeo(220, [{ d: RT2 - RT1, y: 0.05 }, { d: RT2 - RT1 + 5, y: 0.05 }]), toon({ map: grassFine([40, 1]), side: THREE.DoubleSide }), 0, 0, 0, G, false);
@@ -158,7 +158,7 @@ export function gbla() {
   const ball = add(new THREE.SphereGeometry(0.11, 20, 14), toon({ map: ballT }), 0, 0.11, 0, G);
   sun(G, [-90, 140, 110], 2.0, 140, 500);
   const sunL = G.children.find((c) => c.isDirectionalLight);
-  Object.assign(G.userData, { look: { hemi: ['#f6efe0', '#6a7a5a', 1.12], fog: ['#cfdeea', 600, 6000], sky: true, skyCols: [[0.86, 0.92, 0.97], [0.32, 0.55, 0.88]], noDust: true, sat: 1.12, gain: '#ffffff' } });
+  G.userData.groundY = 0.07; Object.assign(G.userData, { look: { hemi: ['#f6efe0', '#6a7a5a', 1.12], fog: ['#cfdeea', 600, 6000], inkFar: 4000, sky: true, skyCols: [[0.86, 0.92, 0.97], [0.32, 0.55, 0.88]], noDust: true, sat: 1.12, gain: '#ffffff' } });
   return finish(G, (st) => {
     board.set(JSON.stringify(st.board || {}), st.board || { big: '0-0', logo: true });
     lowM.material.map = upM.material.map = st.crowd === false ? seatsL : crowdL;
@@ -187,14 +187,18 @@ function extrudeAll(rings, h, mats, P, pick, grow = 0) {
   for (const k in by) { const geo = new THREE.ExtrudeGeometry(by[k], { depth: h, bevelEnabled: false, curveSegments: 1 }); geo.rotateX(-Math.PI / 2); const m = add(geo, mats[k], 0, 0, 0, P, false); m.receiveShadow = true; }
 }
 function miniMonas(P, s) { const g = grp(P); g.scale.setScalar(s); add(box(1.6, 0.35, 1.6), col('#efeae0'), 0, 0.17, 0, g); add(new THREE.CylinderGeometry(0.3, 0.45, 3.2, 4, 1).rotateY(Math.PI / 4), col('#f4f1ea'), 0, 1.95, 0, g); add(box(0.55, 0.12, 0.55), col('#efeae0'), 0, 3.6, 0, g); add(new THREE.ConeGeometry(0.2, 0.55, 10), col('#f0bd45'), 0, 3.93, 0, g); return g; }
-function miniGbla(P, s) { // GBLA in miniature: silver shell roof with an oval opening, dark glass band, blue seats, red track, green pitch
+let PITCH_T = null; const pitchOnce = () => PITCH_T || (PITCH_T = pitchTex());
+function miniGbla(P, s) { // GBLA in miniature: silver shell roof (radial seams) over an oval bowl, dark glass band, blue seats, red track, striped pitch
   const g = grp(P); g.scale.setScalar(s);
-  const ring = (rIn, rOut, yIn, yOut, mat, sx = 1.25) => { const geo = new THREE.LatheGeometry([new THREE.Vector2(rIn, yIn), new THREE.Vector2((rIn + rOut) / 2, Math.max(yIn, yOut) + 0.06), new THREE.Vector2(rOut, yOut)], 48); const m = add(geo, mat, 0, 0, 0, g); m.scale.set(sx, 1, 1); return m; };
-  add(new THREE.CylinderGeometry(1.32, 1.36, 0.42, 48, 1, true), toon({ color: '#34465e' }), 0, 0.21, 0, g).scale.set(1.25, 1, 1);
-  ring(0.62, 1.42, 0.12, 0.42, toon({ color: '#2d5fb5', side: THREE.DoubleSide }));
-  ring(0.86, 1.5, 0.6, 0.36, toon({ color: '#c3cad1', side: THREE.DoubleSide }));
-  add(new THREE.CylinderGeometry(0.66, 0.66, 0.04, 40), col('#c24a38'), 0, 0.1, 0, g).scale.set(1.25, 1, 1);
-  add(box(1.0, 0.03, 0.62), col('#5aa846'), 0, 0.125, 0, g);
+  const roofT = ctex(1024, 64, (c, w, h) => { const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#e4e8ec'); gr.addColorStop(1, '#b9c1c9'); c.fillStyle = gr; c.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 16) { c.fillStyle = 'rgba(90,100,112,.35)'; c.fillRect(x, 0, 2, h); } }, [1, 1]);
+  const seatT = ctex(1024, 64, (c, w, h) => { const N = 48; for (let i = 0; i < N; i++) { c.fillStyle = [5, 17, 29, 41].includes(i) ? '#f2b928' : [6, 30].includes(i) ? '#e8902a' : '#2d5fb5'; c.fillRect(i * w / N, 0, w / N + 1, h); } for (let y = 0; y < h; y += 6) { c.fillStyle = 'rgba(10,20,50,.3)'; c.fillRect(0, y, w, 2); } }, [1, 1]);
+  const ring = (rIn, rOut, yIn, yOut, mat, mid = 0.06) => { const geo = new THREE.LatheGeometry([new THREE.Vector2(rIn, yIn), new THREE.Vector2((rIn + rOut) / 2, Math.max(yIn, yOut) + mid), new THREE.Vector2(rOut, yOut)], 64); const m = add(geo, mat, 0, 0, 0, g); m.scale.set(1.25, 1, 1); return m; };
+  const glassT = ctex(512, 32, (c, w, h) => { c.fillStyle = '#34465e'; c.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 12) { c.fillStyle = 'rgba(200,210,220,.45)'; c.fillRect(x, 0, 2, h); } }, [1, 1]);
+  add(new THREE.CylinderGeometry(1.32, 1.36, 0.42, 64, 1, true), toon({ map: glassT }), 0, 0.21, 0, g).scale.set(1.25, 1, 1);
+  ring(0.62, 1.42, 0.12, 0.42, toon({ map: seatT, side: THREE.DoubleSide }), 0.02);
+  ring(0.9, 1.5, 0.58, 0.34, toon({ map: roofT, side: THREE.DoubleSide }), 0.07);
+  add(new THREE.CylinderGeometry(0.66, 0.66, 0.04, 48), col('#c24a38'), 0, 0.1, 0, g).scale.set(1.25, 1, 1);
+  R(new THREE.PlaneGeometry(1.0, 0.65), toon({ map: pitchOnce() }), 0, 0.125, 0, g, -Math.PI / 2, 0, 0, false);
   return g; }
 function pin(P, c = '#e2342b') { const g = grp(P); add(new THREE.ConeGeometry(0.28, 1.1, 14), col(c), 0, 0.55, 0, g).rotation.x = Math.PI; add(new THREE.SphereGeometry(0.42, 16, 12), col(c), 0, 1.35, 0, g); add(new THREE.SphereGeometry(0.15, 10, 8), col('#f4f1e8'), 0.12, 1.48, 0.3, g); return g; }
 const seaT = () => ctex(1024, 1024, (g, w, h) => { g.fillStyle = '#4f9fcc'; g.fillRect(0, 0, w, h); blotch(g, w, h, 80, 160, ['rgba(30,90,150,.18)', 'rgba(120,200,230,.14)']); for (let i = 0; i < 2600; i++) { g.strokeStyle = `rgba(235,250,255,${0.22 * rnd()})`; g.lineWidth = 2; const x = rnd() * w, y = rnd() * h, r = 4 + rnd() * 6; g.beginPath(); g.arc(x, y, r, Math.PI * 1.2, Math.PI * 1.8); g.stroke(); } }, [60, 60]);
@@ -207,11 +211,13 @@ export function peta(DATA) {
   extrudeAll(DATA.indo, 0.05, { 0: noInk(toon({ color: '#8fd0e4' })) }, G, null, 9); G.children[G.children.length - 1].position.y = -0.2;
   extrudeAll(DATA.land, 0.6, { 0: toon({ map: landT('#cdbf8e') }) }, G);
   const greens = ['#8cc06a', '#7fb35e', '#98c873', '#86b864', '#a3cf7a'];
-  const gm = greens.map((c) => toon({ map: landT(c) })); extrudeAll(DATA.indo, 1.6, gm, G, (r, i) => i % greens.length);
-  const volM = toon({ map: landT('#6f9a52') });
+  const gm = [toon({ map: landT('#8cbd68') })]; extrudeAll(DATA.indo, 1.6, gm, G, () => 0);
+  const volGeo = (() => { const pts = []; for (let i = 0; i <= 24; i++) { const r = 1 - i / 24 * 0.93, y = Math.pow(1 - r, 1.7) * 1.0 / Math.pow(0.93, 1.7); pts.push(new THREE.Vector2(Math.max(0.07, r), y)); } pts.push(new THREE.Vector2(0.03, 0.9)); const g = new THREE.LatheGeometry(pts, 48);
+    const pa = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), z = pa.getZ(i), a = Math.atan2(z, x), k = 1 + 0.06 * Math.sin(a * 5) + 0.04 * Math.sin(a * 11 + 1); pa.setX(i, x * k); pa.setZ(i, z * k); uv.setXY(i, 0.5, Math.min(1, pa.getY(i))); } g.computeVertexNormals(); return g; })();
+  const volM = toon({ map: ctex(64, 512, (g, w, h) => { const gr = g.createLinearGradient(0, h, 0, 0); gr.addColorStop(0, '#6f9a52'); gr.addColorStop(0.55, '#7d9a58'); gr.addColorStop(0.8, '#9a8f6a'); gr.addColorStop(1, '#8a7c66'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }) });
   // a few volcano cones on Java and mountains on Papua for relief
   for (const [lon, lat, s] of [[107.61, -6.76, 18], [106.98, -6.72, 20], [108.4, -7.15, 16], [110.44, -7.54, 22], [112.95, -7.94, 24], [107.73, -7.2, 15], [137.2, -4.0, 40], [139.0, -4.1, 44], [140.3, -4.4, 34], [120.2, -2.6, 30], [121.4, -1.6, 26]]) {
-    const [x, z] = proj(lon, lat); const m = add(new THREE.ConeGeometry(s, s * 0.32, 24, 3), volM, x, 1.6 + s * 0.16, z, G, false); m.rotation.y = rnd(); }
+    const [x, z] = proj(lon, lat); const m = add(volGeo, volM, x, 1.55, z, G, false); m.scale.set(s, s * 0.34, s * (0.8 + rnd() * 0.3)); m.rotation.y = rnd() * 6; }
   // landmarks, pins, labels (scaled per shot through st.pinS)
   const marks = {}, labels = {};
   const put = (k, o) => { const [x, z] = proj(...PLACES[k]); o.position.set(x, 1.6, z); marks[k] = o; };
@@ -221,9 +227,10 @@ export function peta(DATA) {
   for (const k in LBL) labels[k] = label(marks[k], LBL[k], { bg: k.startsWith('stop') ? '#ffd23a' : '#ffffff', h: 0.045 });
   for (const k in labels) labels[k].position.y = k === 'gbla' ? 0.75 : k === 'monas' ? 4.3 : 1.85;
   // lines: one match (GBLA -> 100 km point) and one season (GBLA -> 3,400 km point)
-  const mkLine = (a, b, r, lift) => { const [x0, z0] = proj(...PLACES[a]), [x1, z1] = proj(...PLACES[b]); const pts = []; for (let i = 0; i <= 120; i++) { const t = i / 120; pts.push(new THREE.Vector3(x0 + (x1 - x0) * t, 2.2 + Math.sin(Math.PI * t) * lift, z0 + (z1 - z0) * t)); }
+  const sst = (a, b, x) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
+  const mkLine = (a, b, r, lift, hop) => { const [x0, z0] = proj(...PLACES[a]), [x1, z1] = proj(...PLACES[b]); const len = Math.hypot(x1 - x0, z1 - z0), N = hop ? 600 : 120, pts = []; for (let i = 0; i <= N; i++) { const t = i / N, dk = t * len, hy = hop ? hop[0] * sst(hop[1], hop[2], dk) * (1 - sst(hop[3], hop[4], dk)) : 0; pts.push(new THREE.Vector3(x0 + (x1 - x0) * t, 2.2 + Math.max(Math.sin(Math.PI * t) * lift, hy), z0 + (z1 - z0) * t)); }
     const c = new THREE.CatmullRomCurve3(pts), g = new THREE.TubeGeometry(c, 600, r, 10), m = add(g, glow('#ffd23a'), 0, 0, 0, G, false); noInk(m); const head = noInk(add(new THREE.SphereGeometry(r * (r < 1 ? 1.3 : 2.2), 16, 12), glow('#fff4b0'), 0, 0, 0, G, false)); return { c, g, m, head }; };
-  const L1 = mkLine('gbla', 'stop1', 0.45, 1.5), L2 = mkLine('gbla', 'stop2', 7, 30);
+  const L1 = mkLine('gbla', 'stop1', 0.45, 1.5, [3.4, 0.4, 4.0, 9.5, 18]), L2 = mkLine('gbla', 'stop2', 7, 30);
   // dashed gap to the goal that was not reached (stop1 -> Monas, stop2 -> Jayapura)
   const mkGap = (a, b, r) => { const [x0, z0] = proj(...PLACES[a]), [x1, z1] = proj(...PLACES[b]); const g = grp(G); const n = 14; for (let i = 0; i < n; i += 1) { if (i % 2) continue; const t0 = i / n, t1 = (i + 1) / n, p = new THREE.Vector3(x0 + (x1 - x0) * t0, 2.3, z0 + (z1 - z0) * t0), q = new THREE.Vector3(x0 + (x1 - x0) * t1, 2.3, z0 + (z1 - z0) * t1); const m = noInk(add(cyl(r, r, p.distanceTo(q), 8), glow('#ffffff'), (p.x + q.x) / 2, 2.3, (p.z + q.z) / 2, g, false)); m.lookAt(q); m.rotateX(Math.PI / 2); } return g; };
   const gap1 = mkGap('stop1', 'monas', 0.3), gap2 = mkGap('stop2', 'jayapura', 4);
@@ -231,10 +238,10 @@ export function peta(DATA) {
   { const [x0, z0] = proj(...PLACES.stop1), [x1, z1] = proj(...PLACES.monas); gapL1.position.set((x0 + x1) / 2, 3, (z0 + z1) / 2); }
   { const [x0, z0] = proj(...PLACES.stop2), [x1, z1] = proj(...PLACES.jayapura); gapL2.position.set((x0 + x1) / 2, 6, (z0 + z1) / 2); }
   const sn = sun(G, [proj(...PLACES.gbla)[0] - 300, 500, proj(...PLACES.gbla)[1] + 300], 1.6, 400, 3000);
-  Object.assign(G.userData, { look: { hemi: ['#f8f2e4', '#7a8a7a', 1.2], fog: ['#d6e8f0', 3000, 26000], sky: true, skyCols: [[0.9, 0.94, 0.97], [0.38, 0.6, 0.9]], noDust: true, sat: 1.1, gain: '#ffffff' } });
+  Object.assign(G.userData, { look: { hemi: ['#f8f2e4', '#7a8a7a', 1.2], fog: ['#d6e8f0', 3000, 26000], inkFar: 9000, sky: true, skyCols: [[0.9, 0.94, 0.97], [0.38, 0.6, 0.9]], noDust: true, sat: 1.1, gain: '#ffffff' } });
   return finish(G, (st) => {
-    const ps = st.pinS || 1; for (const k in marks) { const pk = st.pinK && st.pinK[k] !== undefined ? st.pinK[k] : 1, bo = pk <= 0 ? 0 : pk < 0.6 ? 1.25 * Math.sin((pk / 0.6) * Math.PI / 2) : 1.25 - 0.25 * Math.min(1, (pk - 0.6) / 0.4); const vis = (!st.marks || st.marks.includes(k)) && bo > 0.01; marks[k].visible = vis; marks[k].scale.setScalar(Math.max(0.001, bo) * ps * (k === 'monas' ? 1.6 : k === 'gbla' ? 2.2 : 1)); marks[k].position.y = 1.6 + (1 - Math.min(1, pk / 0.6)) * ps * 1.2; labels[k].visible = vis && (!st.labels || st.labels.includes(k)); const ws = marks[k].scale.x, lh = (st.lblH || 0.034) / ws; labels[k].scale.set(lh * labels[k].userData.asp, lh, 1); }
-    for (const [L, p] of [[L1, st.l1 ?? 0], [L2, st.l2 ?? 0]]) { L.m.visible = L.head.visible = p > 0; L.g.setDrawRange(0, Math.floor(L.g.index.count * Math.min(1, p) / 60) * 60); if (p > 0) L.head.position.copy(L.c.getPointAt(Math.min(1, p))); }
+    const ps = st.pinS || 1; for (const k in marks) { const pk = st.pinK && st.pinK[k] !== undefined ? st.pinK[k] : 1, bo = pk <= 0 ? 0 : pk < 0.6 ? 1.25 * Math.sin((pk / 0.6) * Math.PI / 2) : 1.25 - 0.25 * Math.min(1, (pk - 0.6) / 0.4); const vis = (!st.marks || st.marks.includes(k)) && bo > 0.01; marks[k].visible = vis; marks[k].scale.setScalar(Math.max(0.001, bo) * (k === 'gbla' && st.gblaS ? st.gblaS : ps * (k === 'monas' ? 1.6 : k === 'gbla' ? 2.2 : 1))); marks[k].position.y = 1.6 + (1 - Math.min(1, pk / 0.6)) * ps * 1.2; labels[k].visible = vis && (!st.labels || st.labels.includes(k)); const ws = marks[k].scale.x, lh = (st.lblH || 0.034) / ws; labels[k].scale.set(lh * labels[k].userData.asp, lh, 1); }
+    for (const [L, p] of [[L1, st.l1 ?? 0], [L2, st.l2 ?? 0]]) { L.m.visible = p > 0; L.head.visible = p > 0 && p < 0.995; L.g.setDrawRange(0, Math.floor(L.g.index.count * Math.min(1, p) / 60) * 60); if (p > 0) L.head.position.copy(L.c.getPointAt(Math.min(1, p))); }
     gap1.visible = !!st.gap1; gap2.visible = !!st.gap2; gapL1.visible = gapL2.visible = !!st.gapLbl;
     if (st.sunAt) { sn.target.position.set(st.sunAt[0], 0, st.sunAt[1]); sn.position.set(st.sunAt[0] - (st.sunExt || 300), (st.sunExt || 300) * 1.6, st.sunAt[1] + (st.sunExt || 300)); Object.assign(sn.shadow.camera, { left: -(st.sunExt || 300), right: st.sunExt || 300, top: st.sunExt || 300, bottom: -(st.sunExt || 300), far: (st.sunExt || 300) * 8 }); sn.shadow.camera.updateProjectionMatrix(); }
   });
