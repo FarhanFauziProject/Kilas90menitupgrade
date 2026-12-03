@@ -31,7 +31,7 @@ export function buildShots({ C, PLACES, proj }) {
 
   const S = [];
   const shot = (id, dur, fn) => S.push({ id, dur, fn });
-  const X = 52.5, BOARD = [-108.5, 22, 0];
+  const X = 52.5, BOARD = [-108.5, 22, 0], OX = -20;
 
   // 1 "Satu laga Persib." — GBLA full house, kick-off, slow push in; cover title
   shot('S01', 1.55, (t, lf) => ({ set: 'gbla', state: { board: { big: '0-0', logo: true } },
@@ -53,7 +53,7 @@ export function buildShots({ C, PLACES, proj }) {
     ov: { pills: [{ text: '10 PEMAIN', y: 380, k: seg(t, 0.05, 1) }] } }));
   // 5 "sampai mana?" — outside: the line shoots out of the stadium towards the north-west
   shot('S05', 1.1, (t, lf) => ({ set: 'gbla', state: { line: lerp(0.02, 0.55, ease.out(t)) },
-    cam: mv([150, 95, 260], [130, 120, 230], [-20, 30, 0], [-120, 60, -80], t, { lf, fov: 50 }) }));
+    cam: mv([230, 150, 300], [205, 170, 270], [-10, 10, 0], [-90, 40, -60], t, { lf, fov: 50 }) }));
   // 6 "Tebak dulu, Purwakarta," — the map: GBLA, then pin A
   const G0 = P('gbla'), MN = P('monas'), PW = P('purwakarta'), BK = P('bekasi'), S1 = P('stop1');
   const dirJ = [(MN[0] - G0[0]) / 131, (MN[1] - G0[1]) / 131];          // unit-ish vector GBLA -> Monas on the map
@@ -64,22 +64,22 @@ export function buildShots({ C, PLACES, proj }) {
     ov: { pills: [{ text: 'A. PURWAKARTA', y: 1460, k: seg(t, 0.3, 1), bg: '#ffffff', size: 76 }] } }));
   // 7 "Bekasi, atau Monas?" — pins B and C
   shot('S07', 1.65, (t, lf) => ({ set: 'peta', state: { ...javaSun, pinS: 4, marks: ['gbla', 'purwakarta', 'bekasi', 'monas'], pinK: { bekasi: seg(t, 0.0, 0.3), monas: seg(t, 0.45, 0.8) }, labels: t < 0.5 ? ['gbla', 'purwakarta', 'bekasi'] : ['gbla', 'purwakarta', 'bekasi', 'monas'] },
-    cam: mv(behind(PW, 40, 48, -8), behind(PW, 20, 42, -10), [BK[0], 0, BK[1]], [MN[0], 2, MN[1]], t, { lf, fov: 44 }),
+    cam: mv(behind(PW, 30, 60, -8), behind(PW, 14, 52, -10), [BK[0], 0, BK[1]], [MN[0], 2, MN[1]], t, { lf, fov: 44 }),
     ov: { pills: [{ text: 'B. BEKASI', y: 1400, k: seg(t, 0.0, 1), bg: '#ffffff', size: 76, tilt: 0.03 }, { text: 'C. MONAS', y: 1540, k: seg(t, 0.45, 1), bg: '#ffffff', size: 76 }] } }));
   // 8 "Bek tengah lari sekitar sembilan kilometer." — the centre-back shuttles in front of his goal; meter runs to 9,2
   shot('S08', 2.55, (t, lf) => { const w = t < 0.5 ? run(t, 0, 0.5, [-44, -3.5], [-41.5, 3], { yaw1: -90 }) : run(t, 0.5, 1, [-41.5, 3], [-44, -3]); const v = 9.2 * ease.out(seg(t, 0.05, 0.85));
-    return { set: 'gbla', cam: mv([-38, 1.7, 8.5], [-39, 1.6, 7.5], [-42.5, 1.3, 0], [-42.5, 1.3, 0], t, { lf, fov: 46 }),
+    return { set: 'gbla', cam: { pos: [lerp(-39.5, -40.5, t), 1.45, w.z * 0.35 + 5.6], look: [w.x, 0.85, w.z * 0.7], fov: 46 },
       actors: [{ o: { ...CAST.bek, expr: 'determined' }, x: w.x, z: w.z, gait: w }, { o: { ...CAST.kiper }, x: -51, z: 0.5, yaw: 90 }], dof: { cinf: 4 },
       ov: { counters: [{ v, dec: 1, label: 'BEK TENGAH', y: 420, k: seg(t, 0, 0.6) }], source: 'Rata-rata 31 liga (CIES Football Observatory)' } }; });
   // 9 "Gelandang, hampir sebelas." — the midfielder covers the centre circle; meter to 10,6
-  shot('S09', 1.95, (t, lf) => { const w = run(t, -0.05, 1.05, [12, -9], [-6, 8]); const v = 10.6 * ease.out(seg(t, 0.0, 0.8));
-    return { set: 'gbla', cam: { pos: [w.x + 2.2, 1.3, w.z + 6.2], look: [w.x - 0.3, 1.05, w.z], fov: 44 },
+  shot('S09', 1.95, (t, lf) => { const w = run(t, -0.05, 1.05, [-14, -13], [-27, 5]); const v = 10.6 * ease.out(seg(t, 0.0, 0.8));
+    return { set: 'gbla', cam: { pos: [w.x + 1.7, 1.25, w.z + 4.4], look: [w.x - 0.3, 1.0, w.z], fov: 44 },
       actors: [{ o: { ...CAST.gel, expr: 'determined', sweat: lf * 0.04 }, x: w.x, z: w.z, gait: w }], dof: { cinf: 4 },
       ov: { counters: [{ v, dec: 1, label: 'GELANDANG', y: 420, k: seg(t, 0, 0.5) }] } }; });
   // 10 "Jumlahkan semua pemain," — the ten line up at the halfway line
-  shot('S10', 1.4, (t, lf) => ({ set: 'gbla', cam: mv([0, 2.4, 9.5], [0, 2.5, 8.3], [0, 1.3, -0.8], [0, 1.25, -0.8], t, { lf, fov: 48 }),
+  shot('S10', 1.4, (t, lf) => ({ set: 'gbla', cam: mv([OX, 2.4, 9.5], [OX, 2.5, 8.3], [OX, 1.3, -0.8], [OX, 1.25, -0.8], t, { lf, fov: 48 }),
     actors: TEAM.map((k, i) => { const g = [{ L: R.cross(-1), R: R.cross(1) }, { R: AK(t, 1, [[0.2, R.rest()], [0.4, R.point(1, 10)], [1, R.point(1, 10)]]) }, { L: R.hips(-1), R: R.hips(1) }, null, { R: AK(t, 1, [[0.35, R.rest()], [0.55, R.wave(1, lf * 0.5)], [1, R.wave(1, lf * 0.5)]]) }][i % 5];
-      return { o: { ...CAST[k], expr: ['smile', 'determined', 'grin', 'smug', 'excited'][i % 5], ...(g ? { arms: g, busy: true } : {}) }, x: -2.4 + (i % 5) * 1.2 + (i >= 5 ? 0.6 : 0), z: i >= 5 ? -1.6 : 0, lookCam: 0.8 }; }),
+      return { o: { ...CAST[k], expr: ['smile', 'determined', 'grin', 'smug', 'excited'][i % 5], ...(g ? { arms: g, busy: true } : {}) }, x: OX - 2.4 + (i % 5) * 1.2 + (i >= 5 ? 0.6 : 0), z: i >= 5 ? -1.6 : 0, lookCam: 0.8 }; }),
     ov: { pills: [{ text: '10 PEMAIN = ?', y: 400, k: seg(t, 0.1, 1) }] } }));
   // 11 "rata-rata hampir 100 km. Satu laga." — the scoreboard adds it up
   shot('S11', 3.75, (t, lf) => { const v = Math.round(99.9 * ease.out(seg(t, 0.05, 0.55))); return { set: 'gbla', state: { board: { big: `±${v} KM`, sub: '1 LAGA · 10 PEMAIN', logo: true, size: 200 } },
@@ -88,7 +88,7 @@ export function buildShots({ C, PLACES, proj }) {
     ov: { source: 'Perkiraan dari rata-rata 31 liga (CIES). Liga Indonesia belum diukur.' } }; });
   // 12 "Tarik lurus dari GBLA." — on the map: the line leaves the little GBLA
   shot('S12', 2.5, (t, lf) => ({ set: 'peta', state: { ...javaSun, pinS: 2.2, l1: lerp(0.0, 0.22, ease.in(t)), marks: ['gbla', 'purwakarta', 'bekasi', 'monas'], labels: ['gbla'] },
-    cam: mv(behind(G0, 16, 14, 6), behind(G0, 10, 11, 4), [G0[0], 1.5, G0[1]], [G0[0] + dirJ[0] * 26, 0, G0[1] + dirJ[1] * 26], t, { lf, fov: 46 }) }));
+    cam: mv(behind(G0, 22, 18, 8), behind(G0, 15, 14, 6), [G0[0], 1.5, G0[1]], [G0[0] + dirJ[0] * 26, 0, G0[1] + dirJ[1] * 26], t, { lf, fov: 46 }) }));
   // 13 "Lewat Purwakarta, masuk Bekasi." — a giant Persib runner pulls the line across West Java
   shot('S13', 2.35, (t, lf) => { const p = lerp(0.22, 0.92, t), hx = G0[0] + (S1[0] - G0[0]) * p, hz = G0[1] + (S1[1] - G0[1]) * p;
     const w = run(t, -0.1, 1.1, [G0[0] + (S1[0] - G0[0]) * 0.16, G0[1] + (S1[1] - G0[1]) * 0.16], [G0[0] + (S1[0] - G0[0]) * 0.98, G0[1] + (S1[1] - G0[1]) * 0.98], { step: 10, lift: 2 });
@@ -97,25 +97,25 @@ export function buildShots({ C, PLACES, proj }) {
       cam: { pos: [w.x - dirJ[1] * 70 - dirJ[0] * 40, 34, w.z + dirJ[0] * 70 - dirJ[1] * 40], look: [w.x - dirJ[0] * 8, 9, w.z - dirJ[1] * 8], fov: 46 },
       actors: [{ o: { ...CAST.gel, expr: 'determined' }, x: w.x, z: w.z, gait: w, s: 13, y: 1.6, blob: false }] }; });
   // 14 "Berhenti di sini," — the line stops, pin 100 KM
-  shot('S14', 0.9, (t, lf) => ({ set: 'peta', state: { ...javaSun, pinS: 3, l1: 1, marks: ['monas', 'stop1', 'bekasi'], labels: [] }, flash: Math.max(0, 0.5 - t * 3),
-    cam: mv(behind(S1, 14, 12, 8), behind(S1, 11, 10, 7), [S1[0], 2, S1[1]], [S1[0], 2.5, S1[1]], t, { lf, fov: 44 }),
+  shot('S14', 0.9, (t, lf) => ({ set: 'peta', state: { ...javaSun, pinS: 2, l1: 1, marks: ['monas', 'stop1', 'bekasi'], labels: [] }, flash: Math.max(0, 0.5 - t * 3),
+    cam: mv(behind(S1, 26, 18, 10), behind(S1, 21, 15, 8), [S1[0], 2.5, S1[1]], [S1[0], 3, S1[1]], t, { lf, fov: 44 }),
     ov: { counters: [{ text: '100 KM', y: 420, k: seg(t, 0, 0.5) }] } }));
   // 15 "tiga puluh satu kilometer lagi, sudah Monas." — look ahead to Monas over the dashed gap
-  shot('S15', 2.4, (t, lf) => ({ set: 'peta', state: { ...javaSun, pinS: 3, l1: 1, gap1: true, marks: ['monas', 'stop1', 'bekasi'], labels: ['stop1', 'monas'] },
-    cam: mv(behind(S1, 18, 16, 10), behind(S1, 12, 13, 8), [MN[0] * 0.6 + S1[0] * 0.4, 2, MN[1] * 0.6 + S1[1] * 0.4], [MN[0] * 0.7 + S1[0] * 0.3, 2, MN[1] * 0.7 + S1[1] * 0.3], t, { lf, fov: 46 }),
+  shot('S15', 2.4, (t, lf) => ({ set: 'peta', state: { ...javaSun, pinS: 2, l1: 1, gap1: true, marks: ['monas', 'stop1', 'bekasi'], labels: ['stop1', 'monas'] },
+    cam: mv(behind(S1, 26, 22, 12), behind(S1, 20, 19, 10), [MN[0] * 0.5 + S1[0] * 0.5, 3, MN[1] * 0.5 + S1[1] * 0.5], [MN[0] * 0.55 + S1[0] * 0.45, 3, MN[1] * 0.55 + S1[1] * 0.45], t, { lf, fov: 50 }),
     ov: { pills: [{ text: '±31 KM LAGI', y: 400, k: seg(t, 0.15, 1), bg: '#ffffff' }] } }));
   // 16 "Tapi itu baru satu laga." — back in the stadium: the scoreboard says 1 of 34
   shot('S16', 2.15, (t, lf) => ({ set: 'gbla', state: { board: { big: '1 / 34', logo: true, size: 260 } }, shake: t < 0.1 ? 1 : 0,
     cam: mv([-62, 22, 16], [-68, 22, 8], [BOARD[0], BOARD[1] + 1, BOARD[2]], [BOARD[0], BOARD[1] + 1, BOARD[2]], t, { lf, fov: 38 }) }));
   // 17 "Semusim ada tiga puluh empat." — the locker-room whiteboard fills up, 34 ticks
   shot('S17', 2.4, (t, lf) => ({ set: 'ganti', state: { wb: { ticks: Math.round(34 * ease.io(seg(t, 0.05, 0.9))) } },
-    cam: mv([1.4, 1.6, 0.2], [0.7, 1.7, -0.6], [0.2, 1.9, -6.2], [0.2, 2.0, -6.2], t, { lf, fov: 48 }),
-    actors: [{ o: { ...CAST.gel, expr: 'determined', arms: { R: { ik: [80 + 14 * Math.sin(lf * 0.9), 330 + 10 * Math.cos(lf * 1.7), 170], pole: [1, 0.7, -0.1], hand: 'grip' }, L: { ik: [-60 + 14 * Math.sin(lf * 0.9), 330 + 10 * Math.cos(lf * 1.7), 170], pole: [-1, 0.7, -0.1], hand: 'grip' } }, busy: true, propR: PEN, propL: PEN }, x: 1.0, z: -5.7, yaw: 125 }, { o: { ...CAST.bek, expr: 'thinking', arms: { R: R.chin(1) }, busy: true }, x: -0.45, z: -3.3, yaw: -160 }] }));
+    cam: mv([0.5, 1.45, -0.5], [0.35, 1.5, -0.9], [0.0, 1.7, -6.2], [0.0, 1.75, -6.2], t, { lf, fov: 50 }),
+    actors: [{ o: { ...CAST.gel, expr: 'determined', arms: { R: { ik: [80 + 14 * Math.sin(lf * 0.9), 330 + 10 * Math.cos(lf * 1.7), 170], pole: [1, 0.7, -0.1], hand: 'grip' }, L: { ik: [-60 + 14 * Math.sin(lf * 0.9), 330 + 10 * Math.cos(lf * 1.7), 170], pole: [-1, 0.7, -0.1], hand: 'grip' } }, busy: true, propR: PEN, propL: PEN }, x: 0.55, z: -5.55, yaw: 150 }, { o: { ...CAST.bek, expr: 'thinking', arms: { R: R.chin(1) }, busy: true }, x: -1.05, z: -4.1, yaw: -150 }] }));
   // 18 "Tiga ribu empat ratus kilometer." — the big number, the players react
   shot('S18', 1.5, (t, lf) => ({ set: 'ganti', state: { wb: { ticks: 34, big: '3.400 KM' } }, shake: t < 0.15 ? 1.2 : 0,
-    cam: mv([0, 1.55, 0.6], [0, 1.6, 0.2], [0, 1.9, -6.2], [0, 1.95, -6.2], t, { lf, fov: 52 }),
+    cam: mv([0, 1.05, 1.3], [0, 1.1, 0.8], [0, 2.05, -6.2], [0, 2.1, -6.2], t, { lf, fov: 48 }),
     actors: ['gel', 'bek', 'striker'].map((k, i) => { const up = AK(t, 1, [[0.06, R.rest()], [0.18, R.cheer()], [1, R.cheer()]]), upL = AK(t, -1, [[0.06, R.rest()], [0.18, R.cheer()], [1, R.cheer()]]);
-      return { o: { ...CAST[k], expr: t < 0.08 ? 'neutral' : 'shock', crouch: t < 0.1 ? 40 * Math.sin(t / 0.1 * Math.PI) : 0, sweat: lf * 0.05 + i * 0.3, arms: i === 1 ? { L: R.facepalm(-1), R: R.facepalm(1) } : { L: upL, R: up }, busy: true }, x: [-0.8, 0.85, 0.05][i], z: [-2.6, -2.8, -3.7][i], lookCam: 0.6, bob: t > 0.1 && t < 0.3 ? Math.sin((t - 0.1) / 0.2 * Math.PI) * 0.18 : 0 }; }), }));
+      return { o: { ...CAST[k], expr: t < 0.08 ? 'neutral' : 'shock', crouch: t < 0.1 ? 40 * Math.sin(t / 0.1 * Math.PI) : 0, sweat: lf * 0.05 + i * 0.3, arms: i === 1 ? { L: R.facepalm(-1), R: R.facepalm(1) } : { L: upL, R: up }, busy: true }, x: [-0.85, 0.85, 0.0][i], z: [-3.0, -3.1, -3.9][i], lookCam: 0.6, bob: t > 0.1 && t < 0.3 ? Math.sin((t - 0.1) / 0.2 * Math.PI) * 0.18 : 0 }; }), }));
   // 19-21 "Lewat Surabaya, lewat Makassar, lewat Ambon," — the season line crosses Indonesia
   const S2 = P('stop2'), JY = P('jayapura'), SB = P('surabaya'), MK = P('makassar'), AB = P('ambon');
   const indoSun = (c) => ({ sunAt: c, sunExt: 1400 });
@@ -128,24 +128,24 @@ export function buildShots({ C, PLACES, proj }) {
       ov: { counters: [{ v: Math.round(3400 * p / 10) * 10, dec: 0, y: 420, size: 120, k: 1 }] } }; });
   fly('S19', 1.2, SB, SB, 'SURABAYA', 'chase'); fly('S20', 1.15, MK, MK, 'MAKASSAR', 'top'); fly('S21', 0.95, AB, AB, 'AMBON', 'side');
   // 22 "dan berhenti di tanah Papua." — the line lands, pin 3.400 KM
-  shot('S22', 1.8, (t, lf) => ({ set: 'peta', state: { ...indoSun(S2), pinS: 26, l2: lerp(0.93, 1, ease.out(seg(t, 0, 0.4))), marks: ['stop2', 'jayapura'], labels: ['stop2'] }, flash: t > 0.35 && t < 0.45 ? 0.4 : 0,
+  shot('S22', 1.8, (t, lf) => ({ set: 'peta', state: { ...indoSun(S2), pinS: 26, l2: lerp(0.93, 1, ease.out(seg(t, 0, 0.4))), marks: ['stop2', 'jayapura'], labels: [] }, flash: t > 0.35 && t < 0.45 ? 0.4 : 0,
     cam: mv([S2[0] - 520, 420, S2[1] + 380], [S2[0] - 430, 380, S2[1] + 320], [S2[0], 0, S2[1]], [S2[0] + 20, 0, S2[1]], t, { lf, fov: 44 }),
     ov: { counters: [{ text: '3.400 KM', y: 420, k: seg(t, 0.3, 0.8) }], pills: [] } }));
   // 23 "Kurang sedikit lagi, Jayapura." — the dashed gap to Jayapura
-  shot('S23', 2.05, (t, lf) => ({ set: 'peta', state: { ...indoSun(JY), pinS: 26, l2: 1, gap2: true, marks: ['stop2', 'jayapura'], labels: ['stop2', 'jayapura'] },
+  shot('S23', 2.05, (t, lf) => ({ set: 'peta', state: { ...indoSun(JY), pinS: 26, l2: 1, gap2: true, marks: ['stop2', 'jayapura'], labels: ['jayapura'] },
     cam: mv([S2[0] - 260, 260, S2[1] + 260], [S2[0] - 120, 220, S2[1] + 230], [JY[0], 0, JY[1]], [JY[0], 0, JY[1]], t, { lf, fov: 42 }),
     ov: { pills: [{ text: '±290 KM LAGI', y: 400, k: seg(t, 0.15, 1), bg: '#ffffff' }] } }));
   // 24 "Menurut kamu, siapa yang paling capek di lapangan?" — three exhausted players, hands on knees
-  const tired = (k, x, z, lbl) => ({ x: x * 0.42, o: { ...CAST[k], expr: 'wince', crouch: 95, lean: 30, sweat: 0, mouthOpen: 1, arms: { L: { ik: [-78, 860, 90], pole: [-1, 0.2, -0.5], hand: 'open' }, R: { ik: [78, 860, 90], pole: [1, 0.2, -0.5], hand: 'open' } }, busy: true }, z, lookCam: 0.4, lbl });
-  shot('S24', 2.55, (t, lf) => ({ set: 'gbla', cam: mv([0, 1.05, 6.4], [0, 1.1, 5.6], [0, 0.55, 0], [0, 0.6, 0], t, { lf, fov: 48 }),
+  const tired = (k, x, z, lbl) => ({ x: OX + x * 0.56, yaw: x < 0 ? 55 : x > 0 ? -55 : 30, o: { ...CAST[k], expr: 'wince', crouch: 95, lean: 34, sweat: 0, mouthOpen: 1, arms: { L: { ik: [-78, 860, 90], pole: [-1, 0.2, -0.5], hand: 'open' }, R: { ik: [78, 860, 90], pole: [1, 0.2, -0.5], hand: 'open' } }, busy: true }, z, lookCam: 0.4, lbl });
+  shot('S24', 2.55, (t, lf) => ({ set: 'gbla', cam: mv([OX, 1.05, 6.4], [OX, 1.1, 5.6], [OX, 0.55, 0], [OX, 0.6, 0], t, { lf, fov: 48 }),
     actors: [tired('gel', -1.9, 0.3), tired('sayap', 0, -0.5), tired('striker', 1.9, 0.3)].map((a, i) => ({ ...a, o: { ...a.o, sweat: lf * 0.05 + i * 0.3, breathe: Math.sin(lf * 0.5 + i) } })), dof: { cinf: 3 },
     ov: { pills: [{ text: 'SIAPA PALING CAPEK?', y: 400, k: seg(t, 0.15, 1), size: 84 }] } }));
   // 25 "Gelandang, bek sayap, atau striker?" — poll
-  shot('S25', 2.5, (t, lf) => ({ set: 'gbla', cam: mv([0, 1.1, 6.0], [0, 1.1, 5.7], [0, 0.4, 0], [0, 0.4, 0], t, { lf, fov: 48 }),
+  shot('S25', 2.5, (t, lf) => ({ set: 'gbla', cam: mv([OX, 1.1, 6.0], [OX, 1.1, 5.7], [OX, 0.4, 0], [OX, 0.4, 0], t, { lf, fov: 48 }),
     actors: [tired('gel', -1.9, 0.3), tired('sayap', 0, -0.5), tired('striker', 1.9, 0.3)].map((a, i) => ({ ...a, o: { ...a.o, sweat: lf * 0.05 + i * 0.3 } })), dof: { cinf: 6 }, gain: '#c9cbd6',
     ov: { poll: Math.min(1, t * 1.6) } }));
   // 26 "Tulis di komentar." — poll stays, FOLLOW
-  shot('S26', 2.6, (t, lf) => ({ set: 'gbla', cam: mv([0, 1.1, 5.7], [0, 1.1, 5.5], [0, 0.4, 0], [0, 0.4, 0], t, { lf, fov: 48 }),
+  shot('S26', 2.6, (t, lf) => ({ set: 'gbla', cam: mv([OX, 1.1, 5.7], [OX, 1.1, 5.5], [OX, 0.4, 0], [OX, 0.4, 0], t, { lf, fov: 48 }),
     actors: [tired('gel', -1.9, 0.3), tired('sayap', 0, -0.5), tired('striker', 1.9, 0.3)], dof: { cinf: 6 }, gain: '#c9cbd6',
     ov: { poll: 1, follow: seg(t, 0.25, 0.8) } }));
   return S;

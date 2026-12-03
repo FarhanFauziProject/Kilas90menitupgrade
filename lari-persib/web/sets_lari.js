@@ -60,12 +60,12 @@ const pitchTex = () => ctex(2100, 1360, (g, W, H) => {
 });
 const seatTex = (crowd) => ctex(4096, 256, (g, W, H) => {
   // sections like the photos: mostly blue, a few yellow / orange blocks low on the sides
-  const N = 64; for (let i = 0; i < N; i++) { const x = i * W / N; const blk = [5, 6, 13, 26, 27, 37, 38, 45, 58].includes(i) ? (i % 2 ? '#f2b928' : '#e8902a') : '#2d5fb5'; g.fillStyle = blk; g.fillRect(x, 0, W / N, H); g.fillStyle = 'rgba(20,30,60,.35)'; g.fillRect(x, 0, 3, H); }
+  const N = 64; for (let i = 0; i < N; i++) { const x = i * W / N; const blk = [6, 13, 27, 38, 45, 58].includes(i) ? (i % 2 ? '#f2b928' : '#e8902a') : '#2d5fb5'; g.fillStyle = blk; g.fillRect(x, 0, W / N, H); g.fillStyle = 'rgba(20,30,60,.35)'; g.fillRect(x, 0, 3, H); }
   for (let y = 0; y < H; y += 8) { g.fillStyle = 'rgba(10,20,40,.28)'; g.fillRect(0, y, W, 2); }
-  if (crowd) for (let i = 0; i < 26000; i++) { const x = rnd() * W, y = rnd() * H; g.fillStyle = rnd() < 0.82 ? ['#1f4fa8', '#2a63c4', '#173a80'][i % 3] : ['#f4f1e8', '#e8c39a', '#3a2a20'][i % 3]; g.fillRect(x, y, 4, 5); g.fillStyle = ['#e2a982', '#c98d6b', '#8d5a3c'][i % 3]; g.fillRect(x + 0.5, y - 2.5, 3, 3); }
+  if (crowd) for (let i = 0; i < 30000; i++) { const x = rnd() * W, y = rnd() * H; g.fillStyle = rnd() < 0.86 ? ['#1f4fa8', '#2a63c4', '#173a80'][i % 3] : ['#f4f1e8', '#e8c39a', '#3a2a20'][i % 3]; g.fillRect(x, y, 4, 5); g.fillStyle = ['#e2a982', '#c98d6b', '#8d5a3c'][i % 3]; g.fillRect(x + 0.5, y - 2.5, 3, 3); }
 }, [1, 1]);
-const facadeTex = () => ctex(2048, 256, (g, W, H) => { g.fillStyle = '#d9dde0'; g.fillRect(0, 0, W, H); for (let x = 0; x < W; x += 32) { g.fillStyle = '#9ea7ae'; g.fillRect(x, 0, 6, H); } g.fillStyle = '#2d5fb5'; g.fillRect(0, H * 0.72, W, 20); for (let x = 12; x < W; x += 64) { g.fillStyle = 'rgba(40,60,80,.55)'; g.fillRect(x, H * 0.3, 24, 40); } }, [8, 1]);
-const roofTex = () => ctex(2048, 128, (g, W, H) => { g.fillStyle = '#b8c0c6'; g.fillRect(0, 0, W, H); for (let x = 0; x < W; x += 24) { g.fillStyle = 'rgba(80,90,100,.35)'; g.fillRect(x, 0, 3, H); } }, [10, 1]);
+const facadeTex = () => ctex(2048, 256, (g, W, H) => { const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#2a3a52'); gr.addColorStop(1, '#4b6280'); g.fillStyle = gr; g.fillRect(0, 0, W, H); for (let x = 0; x < W; x += 64) { g.fillStyle = 'rgba(200,210,220,.5)'; g.fillRect(x, 0, 3, H); } for (let y = 0; y < H; y += 64) { g.fillStyle = 'rgba(200,210,220,.35)'; g.fillRect(0, y, W, 2); } for (let i = 0; i < 40; i++) { g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(rnd() * W, 0, 30 + rnd() * 60, H); } }, [10, 1]);
+const roofTex = () => ctex(2048, 256, (g, W, H) => { const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#c9d0d6'); gr.addColorStop(1, '#aeb6be'); g.fillStyle = gr; g.fillRect(0, 0, W, H); for (let x = 0; x < W; x += 64) { g.fillStyle = 'rgba(80,90,104,.35)'; g.fillRect(x, 0, 4, H); } for (let y = 0; y < H; y += 64) { g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(0, y, W, 3); } }, [10, 1]);
 const grassT = () => ctex(256, 256, (g, w, h) => { g.fillStyle = '#7aa452'; g.fillRect(0, 0, w, h); for (let i = 0; i < 3000; i++) { g.fillStyle = `rgba(${rnd() < 0.5 ? '60,110,40' : '150,190,90'},${0.35 * rnd()})`; g.fillRect(rnd() * w, rnd() * h, 2, 4); } }, [200, 200]);
 const sawahT = () => ctex(512, 512, (g, w, h) => { const cs = ['#8fbf4a', '#a9cc5a', '#7fae3e', '#b9c96a', '#6f9c3a']; for (let y = 0; y < h; y += 64) for (let x = 0; x < w; x += 96) { g.fillStyle = cs[Math.floor(rnd() * cs.length)]; g.fillRect(x, y, 96, 64); g.strokeStyle = '#d8c79a'; g.lineWidth = 3; g.strokeRect(x, y, 96, 64); } }, [30, 30]);
 
@@ -78,7 +78,9 @@ export function gbla() {
   add(box(2400, 0.08, 22), col('#4d5156'), 0, 0.04, -330, G, false); add(box(22, 0.08, 2400), col('#4d5156'), 380, 0.04, 0, G, false);
   for (let i = 0; i < 160; i++) { const a = rnd() * Math.PI * 2, r = 250 + rnd() * 160, x = Math.cos(a) * r * 1.2, z = Math.sin(a) * r; if (Math.abs(z + 330) < 20 || Math.abs(x - 380) < 20) continue; const t = grp(G, x, 0, z); add(cyl(0.5, 0.7, 4, 6), col('#5a3d26'), 0, 2, 0, t); add(new THREE.IcosahedronGeometry(3.2 + rnd() * 2, 0), col(rnd() < 0.5 ? '#3f7a3c' : '#4f8f46'), 0, 6.5, 0, t); }
   // mountains to the north-east (Manglayang, Palasari) and south
-  for (let i = 0; i < 22; i++) { const a = (i / 22) * Math.PI * 2 + rnd() * 0.25, d = 4600 + rnd() * 1400, r = 700 + rnd() * 700, h = 260 + rnd() * 380; const m = add(new THREE.SphereGeometry(1, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), toon({ color: ['#5f8a5a', '#6a9466', '#58805a', '#739c6c'][i % 4] }), Math.cos(a) * d, -2, Math.sin(a) * d, G, false); m.scale.set(r, h, r * (0.7 + rnd() * 0.5)); m.rotation.y = rnd() * 3; }
+  // mountains (photo: Manglayang + Palasari to the north-east, hazy blue ridges): low cones in a few ranges
+  for (let i = 0; i < 46; i++) { const a = (i / 46) * Math.PI * 2 + rnd() * 0.12, d = 3800 + rnd() * 2200, r = 500 + rnd() * 700, h = 160 + rnd() * 520 * (Math.abs(Math.sin(a - 0.6)) + 0.35);
+    const m = add(new THREE.ConeGeometry(1, 1, 9, 1), toon({ color: ['#7d98a8', '#8aa3b2', '#7590a2', '#93abb8'][i % 4], flatShading: true }), Math.cos(a) * d, h / 2 - 4, Math.sin(a) * d, G, false); m.scale.set(r, h, r * (0.6 + rnd() * 0.5)); m.rotation.y = rnd() * 3; }
   // pitch, run-off, track
   R(new THREE.PlaneGeometry(105, 68), toon({ map: pitchTex() }), 0, 0.06, 0, G, -Math.PI / 2, 0, 0, false);
   const inner = new THREE.Shape(); { const N = 160; for (let i = 0; i <= N; i++) { const [x, z] = oval(i / N, 0); i ? inner.lineTo(x, z) : inner.moveTo(x, z); } }
@@ -98,16 +100,24 @@ export function gbla() {
   const upper = []; for (let j = 0; j <= 16; j++) upper.push({ d: RW + 33 + j * 2.0, y: 17.5 + j * 1.05 });
   add(ringGeo(240, [{ d: RW + 30.6, y: 15.7 }, { d: RW + 33, y: 15.7 }, { d: RW + 33, y: 17.5 }]), col('#d9d4c6'), 0, 0, 0, G);
   const upM = add(ringGeo(240, upper), toon({ map: seatsL, side: THREE.DoubleSide }), 0, 0, 0, G);
-  add(ringGeo(240, [{ d: RW + 65, y: 34.6 }, { d: RW + 66, y: 40 }]), col('#cfd4d8'), 0, 0, 0, G);
-  // roof: dark underside facing in, light grey top, wavy edge (the GBLA silhouette)
-  const wave = (u) => 2.6 * Math.sin(u * Math.PI * 2 * 8);
-  const roofRows = [{ d: RW + 28, y: 41 }, { d: RW + 47, y: 44 }, { d: RW + 67, y: 41 }];
-  const under = add(ringGeo(240, roofRows, (u, r) => wave(u) * (r.d < RW + 40 ? 1 : 0.4)), toon({ color: '#33373e', side: THREE.BackSide }), 0, 0, 0, G);
-  const topR = add(ringGeo(240, roofRows.map((r) => ({ ...r, y: r.y + 0.8 })), (u, r) => wave(u) * (r.d < RW + 40 ? 1 : 0.4)), toon({ map: roofTex(), side: THREE.FrontSide }), 0, 0, 0, G);
-  // roof edge truss and facade
-  add(ringGeo(240, [{ d: RW + 28, y: 40.2 }, { d: RW + 28, y: 41.9 }], (u) => wave(u)), col('#e6e9ec'), 0, 0, 0, G);
-  add(ringGeo(240, [{ d: RW + 72, y: 0 }, { d: RW + 67, y: 41 }]), toon({ map: facadeTex(), side: THREE.DoubleSide }), 0, 0, 0, G);
-  for (let i = 0; i < 48; i++) { const u = i / 48, [x0, z0] = oval(u, RW + 74), [x1, z1] = oval(u, RW + 66); const p = new THREE.Vector3(x0, 0, z0), q = new THREE.Vector3(x1, 42, z1), m = add(cyl(0.6, 0.9, p.distanceTo(q), 8), col('#f2f2ee'), (x0 + x1) / 2, 21, (z0 + z1) / 2, G); m.lookAt(q); m.rotateX(Math.PI / 2); }
+  add(ringGeo(240, [{ d: RW + 65, y: 34.6 }, { d: RW + 66, y: 38 }]), col('#cfd4d8'), 0, 0, 0, G);
+  // roof (photos: one silver-grey shell over the whole bowl, dark underside with silver ribs, wavy inner edge,
+  // outer eave that curves down low over a recessed dark-glass facade)
+  const wave = (u) => 1.6 * Math.sin(u * Math.PI * 2 * 2) + 0.8 * Math.sin(u * Math.PI * 2 * 6 + 0.7);
+  const roofRows = [{ d: RW + 26, y: 38.5 }, { d: RW + 34, y: 42.5 }, { d: RW + 46, y: 45 }, { d: RW + 58, y: 44 }, { d: RW + 70, y: 39 }, { d: RW + 80, y: 30 }, { d: RW + 84, y: 22 }];
+  const wk = (r) => (r.d <= RW + 26 ? 1 : r.d <= RW + 34 ? 0.4 : 0);
+  add(ringGeo(240, roofRows, (u, r) => wave(u) * wk(r)), toon({ color: '#3a3f47', side: THREE.BackSide }), 0, 0, 0, G);
+  add(ringGeo(240, roofRows.map((r) => ({ ...r, y: r.y + 0.7 })), (u, r) => wave(u) * wk(r)), toon({ map: roofTex(), side: THREE.FrontSide }), 0, 0, 0, G);
+  // inner edge band (light truss line seen from the pitch)
+  add(ringGeo(240, [{ d: RW + 26, y: 37.6 }, { d: RW + 26, y: 39.3 }], (u) => wave(u)), col('#e6e9ec'), 0, 0, 0, G);
+  // silver ribs under the roof
+  for (let i = 0; i < 64; i++) { const u = i / 64, [x0, z0] = oval(u, RW + 26), [x1, z1] = oval(u, RW + 66); const p = new THREE.Vector3(x0, 38.1 + wave(u), z0), q = new THREE.Vector3(x1, 40.3, z1); const m = add(cyl(0.22, 0.22, p.distanceTo(q), 5), col('#9aa3ab'), (p.x + q.x) / 2, (p.y + q.y) / 2, (p.z + q.z) / 2, G, false); m.lookAt(q); m.rotateX(Math.PI / 2); }
+  // facade: dark blue-grey glass under the eave, slim steel posts
+  add(ringGeo(240, [{ d: RW + 74, y: 0 }, { d: RW + 74, y: 4 }]), col('#d8dbd6'), 0, 0, 0, G);
+  add(ringGeo(240, [{ d: RW + 74, y: 4 }, { d: RW + 71, y: 36 }]), toon({ map: facadeTex(), side: THREE.DoubleSide }), 0, 0, 0, G);
+  for (let i = 0; i < 40; i++) { const u = i / 40, [x0, z0] = oval(u, RW + 74.4), [x1, z1] = oval(u, RW + 80.5); const p = new THREE.Vector3(x0, 0, z0), q = new THREE.Vector3(x1, 29.5, z1), m = add(cyl(0.45, 0.6, p.distanceTo(q), 8), col('#c9cdd1'), (x0 + x1) / 2, 14.75, (z0 + z1) / 2, G); m.lookAt(q); m.rotateX(Math.PI / 2); }
+  // entrance stairs / podium ring
+  add(ringGeo(240, [{ d: RW + 74, y: 4 }, { d: RW + 86, y: 4 }, { d: RW + 96, y: 0.05 }]), col('#cfcabd'), 0, 0, 0, G);
   // scoreboard behind the west goal, on top of the lower tier
   const sb = grp(G, -L2 - RT1 - RW - 12, 22, 0, Math.PI / 2);
   add(box(24, 13, 1.2), col('#2b2f35'), 0, 0, -0.7, sb); for (const s of [-1, 1]) add(box(1, 22, 1), col('#2b2f35'), s * 8, -11, -1, sb);
@@ -158,7 +168,15 @@ function extrudeAll(rings, h, mats, P, pick) {
   for (const k in by) { const geo = new THREE.ExtrudeGeometry(by[k], { depth: h, bevelEnabled: false, curveSegments: 1 }); geo.rotateX(-Math.PI / 2); const m = add(geo, mats[k], 0, 0, 0, P, false); m.receiveShadow = true; }
 }
 function miniMonas(P, s) { const g = grp(P); g.scale.setScalar(s); add(box(1.6, 0.35, 1.6), col('#efeae0'), 0, 0.17, 0, g); add(new THREE.CylinderGeometry(0.3, 0.45, 3.2, 4, 1).rotateY(Math.PI / 4), col('#f4f1ea'), 0, 1.95, 0, g); add(box(0.55, 0.12, 0.55), col('#efeae0'), 0, 3.6, 0, g); add(new THREE.ConeGeometry(0.2, 0.55, 10), col('#f0bd45'), 0, 3.93, 0, g); return g; }
-function miniGbla(P, s) { const g = grp(P); g.scale.setScalar(s); add(new THREE.CylinderGeometry(1.25, 1.45, 0.5, 40, 1, true), toon({ color: '#d9dde0', side: THREE.FrontSide }), 0, 0.25, 0, g); add(new THREE.CylinderGeometry(1.2, 0.95, 0.45, 40, 1, true), toon({ color: '#2d5fb5', side: THREE.BackSide }), 0, 0.3, 0, g).scale.set(1.15, 1, 1); const r = add(new THREE.TorusGeometry(1.15, 0.22, 6, 40), col('#b8c0c6'), 0, 0.55, 0, g); r.rotation.x = Math.PI / 2; r.scale.set(1.15, 1, 1); add(new THREE.CylinderGeometry(0.95, 0.95, 0.05, 32), col('#5aa846'), 0, 0.08, 0, g).scale.set(1.2, 1, 1); g.children[0].scale.set(1.15, 1, 1); return g; }
+function miniGbla(P, s) { // GBLA in miniature: silver shell roof with an oval opening, dark glass band, blue seats, red track, green pitch
+  const g = grp(P); g.scale.setScalar(s);
+  const ring = (rIn, rOut, yIn, yOut, mat, sx = 1.25) => { const geo = new THREE.LatheGeometry([new THREE.Vector2(rIn, yIn), new THREE.Vector2((rIn + rOut) / 2, Math.max(yIn, yOut) + 0.06), new THREE.Vector2(rOut, yOut)], 48); const m = add(geo, mat, 0, 0, 0, g); m.scale.set(sx, 1, 1); return m; };
+  add(new THREE.CylinderGeometry(1.32, 1.36, 0.42, 48, 1, true), toon({ color: '#34465e' }), 0, 0.21, 0, g).scale.set(1.25, 1, 1);
+  ring(0.62, 1.42, 0.12, 0.42, toon({ color: '#2d5fb5', side: THREE.DoubleSide }));
+  ring(0.86, 1.5, 0.6, 0.36, toon({ color: '#c3cad1', side: THREE.DoubleSide }));
+  add(new THREE.CylinderGeometry(0.66, 0.66, 0.04, 40), col('#c24a38'), 0, 0.1, 0, g).scale.set(1.25, 1, 1);
+  add(box(1.0, 0.03, 0.62), col('#5aa846'), 0, 0.125, 0, g);
+  return g; }
 function pin(P, c = '#e2342b') { const g = grp(P); add(new THREE.ConeGeometry(0.28, 1.1, 14), col(c), 0, 0.55, 0, g).rotation.x = Math.PI; add(new THREE.SphereGeometry(0.42, 16, 12), col(c), 0, 1.35, 0, g); add(new THREE.SphereGeometry(0.15, 10, 8), col('#f4f1e8'), 0.12, 1.48, 0.3, g); return g; }
 const seaT = () => ctex(512, 512, (g, w, h) => { g.fillStyle = '#6cb6d9'; g.fillRect(0, 0, w, h); for (let i = 0; i < 1600; i++) { g.strokeStyle = `rgba(255,255,255,${0.12 * rnd()})`; g.lineWidth = 2; const x = rnd() * w, y = rnd() * h; g.beginPath(); g.arc(x, y, 6, Math.PI * 1.15, Math.PI * 1.85); g.stroke(); } }, [80, 80]);
 
@@ -180,7 +198,7 @@ export function peta(DATA) {
   for (const k in LBL) labels[k] = label(marks[k], LBL[k], { bg: k.startsWith('stop') ? '#ffd23a' : '#ffffff', h: 0.045 });
   // lines: one match (GBLA -> 100 km point) and one season (GBLA -> 3,400 km point)
   const mkLine = (a, b, r, lift) => { const [x0, z0] = proj(...PLACES[a]), [x1, z1] = proj(...PLACES[b]); const pts = []; for (let i = 0; i <= 120; i++) { const t = i / 120; pts.push(new THREE.Vector3(x0 + (x1 - x0) * t, 2.2 + Math.sin(Math.PI * t) * lift, z0 + (z1 - z0) * t)); }
-    const c = new THREE.CatmullRomCurve3(pts), g = new THREE.TubeGeometry(c, 600, r, 10), m = add(g, glow('#ffd23a'), 0, 0, 0, G, false); noInk(m); const head = noInk(add(new THREE.SphereGeometry(r * 2.2, 16, 12), glow('#fff4b0'), 0, 0, 0, G, false)); return { c, g, m, head }; };
+    const c = new THREE.CatmullRomCurve3(pts), g = new THREE.TubeGeometry(c, 600, r, 10), m = add(g, glow('#ffd23a'), 0, 0, 0, G, false); noInk(m); const head = noInk(add(new THREE.SphereGeometry(r * (r < 1 ? 1.3 : 2.2), 16, 12), glow('#fff4b0'), 0, 0, 0, G, false)); return { c, g, m, head }; };
   const L1 = mkLine('gbla', 'stop1', 0.45, 1.5), L2 = mkLine('gbla', 'stop2', 7, 30);
   // dashed gap to the goal that was not reached (stop1 -> Monas, stop2 -> Jayapura)
   const mkGap = (a, b, r) => { const [x0, z0] = proj(...PLACES[a]), [x1, z1] = proj(...PLACES[b]); const g = grp(G); const n = 14; for (let i = 0; i < n; i += 1) { if (i % 2) continue; const t0 = i / n, t1 = (i + 1) / n, p = new THREE.Vector3(x0 + (x1 - x0) * t0, 2.3, z0 + (z1 - z0) * t0), q = new THREE.Vector3(x0 + (x1 - x0) * t1, 2.3, z0 + (z1 - z0) * t1); const m = noInk(add(cyl(r, r, p.distanceTo(q), 8), glow('#ffffff'), (p.x + q.x) / 2, 2.3, (p.z + q.z) / 2, g, false)); m.lookAt(q); m.rotateX(Math.PI / 2); } return g; };
@@ -193,7 +211,7 @@ export function peta(DATA) {
   return finish(G, (st) => {
     const ps = st.pinS || 1; for (const k in marks) { const pk = st.pinK && st.pinK[k] !== undefined ? st.pinK[k] : 1, bo = pk <= 0 ? 0 : pk < 0.6 ? 1.25 * Math.sin((pk / 0.6) * Math.PI / 2) : 1.25 - 0.25 * Math.min(1, (pk - 0.6) / 0.4); const vis = (!st.marks || st.marks.includes(k)) && bo > 0.01; marks[k].visible = vis; marks[k].scale.setScalar(Math.max(0.001, bo) * ps * (k === 'monas' ? 1.6 : k === 'gbla' ? 2.2 : 1)); marks[k].position.y = 1.6 + (1 - Math.min(1, pk / 0.6)) * ps * 1.2; labels[k].visible = vis && (!st.labels || st.labels.includes(k)); const ws = marks[k].scale.x, lh = (st.lblH || 0.034) / ws; labels[k].scale.set(lh * labels[k].userData.asp, lh, 1); }
     for (const [L, p] of [[L1, st.l1 ?? 0], [L2, st.l2 ?? 0]]) { L.m.visible = L.head.visible = p > 0; L.g.setDrawRange(0, Math.floor(L.g.index.count * Math.min(1, p) / 60) * 60); if (p > 0) L.head.position.copy(L.c.getPointAt(Math.min(1, p))); }
-    gap1.visible = !!st.gap1; gap2.visible = !!st.gap2;
+    gap1.visible = !!st.gap1; gap2.visible = !!st.gap2; gapL1.visible = gapL2.visible = !!st.gapLbl;
     if (st.sunAt) { sn.target.position.set(st.sunAt[0], 0, st.sunAt[1]); sn.position.set(st.sunAt[0] - (st.sunExt || 300), (st.sunExt || 300) * 1.6, st.sunAt[1] + (st.sunExt || 300)); Object.assign(sn.shadow.camera, { left: -(st.sunExt || 300), right: st.sunExt || 300, top: st.sunExt || 300, bottom: -(st.sunExt || 300), far: (st.sunExt || 300) * 8 }); sn.shadow.camera.updateProjectionMatrix(); }
   });
 }
@@ -217,7 +235,7 @@ export function ganti() {
     const shirt = ctex(128, 128, (g, w, h) => { g.fillStyle = '#1f4fa8'; g.beginPath(); g.moveTo(30, 10); g.lineTo(98, 10); g.lineTo(124, 36); g.lineTo(104, 54); g.lineTo(98, 46); g.lineTo(98, 124); g.lineTo(30, 124); g.lineTo(30, 46); g.lineTo(24, 54); g.lineTo(4, 36); g.closePath(); g.fill(); g.lineWidth = 5; g.strokeStyle = INK; g.stroke(); g.fillStyle = '#fff'; g.font = '900 52px Anton, Arial Black'; g.textAlign = 'center'; g.fillText(String(nums[i]), 64, 96); });
     const sm = R(new THREE.PlaneGeometry(0.8, 0.8), new THREE.MeshToonMaterial({ map: shirt, transparent: true, alphaTest: 0.5 }), 0, 1.0, 0.32, lk, 0, 0, 0, false); sm.userData.noInk = false;
     add(box(0.9, 0.3, 0.05), col('#f4f1e8'), 0, 2.15, 0.31, lk); }
-  for (const z of [-1.2]) { add(box(10, 0.08, 0.5), col('#b08458'), 0, 0.48, z, G); for (const x of [-4.5, 0, 4.5]) add(box(0.08, 0.46, 0.4), col('#4a2e1a'), x, 0.23, z, G); }
+  for (const z of [3.5]) { add(box(10, 0.08, 0.5), col('#b08458'), 0, 0.48, z, G); for (const x of [-4.5, 0, 4.5]) add(box(0.08, 0.46, 0.4), col('#4a2e1a'), x, 0.23, z, G); }
   // whiteboard: 34 match tiles, ticked off (st.ticks), with a big caption (st.wb)
   const wbT = liveTex(1600, 900, (g, w, h, s) => {
     g.fillStyle = '#f7f7f2'; g.fillRect(0, 0, w, h); g.strokeStyle = '#9aa3ab'; g.lineWidth = 16; g.strokeRect(8, 8, w - 16, h - 16);
@@ -225,7 +243,7 @@ export function ganti() {
     const n = s.ticks || 0; for (let i = 0; i < 34; i++) { const c = i % 9, r = Math.floor(i / 9), x = 130 + c * 150, y = 200 + r * 160; g.strokeStyle = '#1c120e'; g.lineWidth = 6; g.strokeRect(x, y, 120, 120);
       g.fillStyle = '#1c120e'; g.font = '700 40px Anton, Arial Black'; g.fillText(String(i + 1), x + 60, y + 74);
       if (i < n) { g.strokeStyle = '#e2342b'; g.lineWidth = 12; g.beginPath(); g.moveTo(x + 18, y + 64); g.lineTo(x + 50, y + 100); g.lineTo(x + 106, y + 20); g.stroke(); } }
-    if (s.big) { g.save(); g.translate(w / 2, h * 0.6); g.rotate(-0.06); g.fillStyle = '#ffd23a'; g.strokeStyle = '#1c120e'; g.lineWidth = 12; g.font = '900 200px Anton, Arial Black'; const tw = g.measureText(s.big).width; g.beginPath(); g.roundRect(-tw / 2 - 40, -150, tw + 80, 230, 30); g.fill(); g.stroke(); g.fillStyle = '#1c120e'; g.fillText(s.big, 0, 50); g.restore(); }
+    if (s.big) { g.save(); g.translate(w / 2, h * 0.36); g.rotate(-0.06); g.fillStyle = '#ffd23a'; g.strokeStyle = '#1c120e'; g.lineWidth = 12; g.font = '900 200px Anton, Arial Black'; const tw = g.measureText(s.big).width; g.beginPath(); g.roundRect(-tw / 2 - 40, -150, tw + 80, 230, 30); g.fill(); g.stroke(); g.fillStyle = '#1c120e'; g.fillText(s.big, 0, 50); g.restore(); }
   });
   const wb = grp(G, 0, 1.95, -7.0); add(box(4.6, 2.7, 0.08), col('#9aa3ab'), 0, 0, -0.05, wb); noInk(R(new THREE.PlaneGeometry(4.4, 2.5), toon({ map: wbT }), 0, 0, 0.0, wb, 0, 0, 0, false)); add(box(4.6, 0.08, 0.2), col('#9aa3ab'), 0, -1.38, 0.08, wb);
   wb.position.set(0, 2.2, -6.2);
