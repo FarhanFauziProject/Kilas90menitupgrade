@@ -49,15 +49,23 @@ function ringGeo(N, rows, fn) { // rows: list of {d, y}; builds a band around th
   for (let j = 0; j < rows.length - 1; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i, b = a + N + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
 }
-const pitchTex = () => ctex(2100, 1360, (g, W, H) => {
-  for (let i = 0; i < 14; i++) { g.fillStyle = i % 2 ? '#4f9a3c' : '#5aa846'; g.fillRect(i * W / 14, 0, W / 14 + 1, H); }
-  for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(${rnd() < 0.5 ? '40,90,30' : '120,180,90'},${0.18 * rnd()})`; g.fillRect(rnd() * W, rnd() * H, 2, 5); }
-  const k = W / 105, L = (x, y) => [x * k, y * k]; g.strokeStyle = '#f4f6ee'; g.lineWidth = 0.14 * k;
+const blades = (g, W, H, n, sc = 1) => { for (let i = 0; i < n; i++) { const x = rnd() * W, y = rnd() * H, l = (3 + rnd() * 6) * sc; g.strokeStyle = rnd() < 0.5 ? `rgba(28,72,22,${0.22 * rnd()})` : `rgba(170,215,120,${0.2 * rnd()})`; g.lineWidth = 1.2 * sc; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (rnd() - 0.5) * 2 * sc, y - l); g.stroke(); } };
+const blotch = (g, W, H, n, r0, cols) => { for (let i = 0; i < n; i++) { const x = rnd() * W, y = rnd() * H, r = r0 * (0.5 + rnd()); const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, cols[i % cols.length]); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; for (const dx of [-W, 0, W]) for (const dy of [-H, 0, H]) { g.save(); g.translate(dx, dy); g.fillRect(x - r, y - r, r * 2, r * 2); g.restore(); } } };
+const pitchTex = () => { const t = ctex(4096, 2652, (g, W, H) => {
+  g.fillStyle = '#4f9d3d'; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 18; i++) { g.fillStyle = i % 2 ? 'rgba(255,255,230,.075)' : 'rgba(10,40,10,.07)'; g.fillRect(i * W / 18, 0, W / 18 + 1, H); }
+  for (let j = 0; j < 12; j++) { g.fillStyle = j % 2 ? 'rgba(255,255,230,.035)' : 'rgba(10,40,10,.035)'; g.fillRect(0, j * H / 12, W, H / 12 + 1); }
+  blotch(g, W, H, 140, 160, ['rgba(120,170,60,.10)', 'rgba(20,60,20,.10)', 'rgba(150,160,80,.07)']);
+  blades(g, W, H, 90000, 1.6);
+  const k = W / 105, L = (x, y) => [x * k, y * k];
+  for (const s of [0, 1]) { const gx = s ? 99 : 6; const gr = g.createRadialGradient(...L(gx, 34), 0, ...L(gx, 34), 7 * k); gr.addColorStop(0, 'rgba(150,130,80,.35)'); gr.addColorStop(1, 'rgba(150,130,80,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
+  g.strokeStyle = 'rgba(248,250,242,.95)'; g.lineWidth = 0.13 * k; g.lineJoin = 'round';
   g.strokeRect(...L(0.5, 0.5), 104 * k, 67 * k); g.beginPath(); g.moveTo(...L(52.5, 0.5)); g.lineTo(...L(52.5, 67.5)); g.stroke();
-  g.beginPath(); g.arc(...L(52.5, 34), 9.15 * k, 0, 7); g.stroke();
+  g.beginPath(); g.arc(...L(52.5, 34), 9.15 * k, 0, 7); g.stroke(); g.fillStyle = '#f8faf2'; g.beginPath(); g.arc(...L(52.5, 34), 0.25 * k, 0, 7); g.fill();
   for (const s of [0, 1]) { const x0 = s ? 104.5 - 16.5 : 0.5; g.strokeRect(...L(x0, 34 - 20.16), 16.5 * k, 40.32 * k); const x1 = s ? 104.5 - 5.5 : 0.5; g.strokeRect(...L(x1, 34 - 9.16), 5.5 * k, 18.32 * k);
-    g.beginPath(); g.arc(...L(s ? 104.5 - 11 : 11.5, 34), 9.15 * k, s ? Math.PI * 0.705 : -Math.PI * 0.295, s ? Math.PI * 1.295 : Math.PI * 0.295); g.stroke(); }
-});
+    g.beginPath(); g.arc(...L(s ? 104.5 - 11 : 11.5, 34), 9.15 * k, s ? Math.PI * 0.705 : -Math.PI * 0.295, s ? Math.PI * 1.295 : Math.PI * 0.295); g.stroke(); g.beginPath(); g.arc(...L(s ? 93.5 : 11.5, 34), 0.22 * k, 0, 7); g.fill(); }
+}); t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; return t; };
+const grassFine = (rep, base = '#5aa846') => ctex(1024, 1024, (g, W, H) => { g.fillStyle = base; g.fillRect(0, 0, W, H); blotch(g, W, H, 60, 120, ['rgba(120,170,60,.12)', 'rgba(20,60,20,.12)']); blades(g, W, H, 26000, 1.3); }, rep);
 const seatTex = (crowd) => ctex(4096, 256, (g, W, H) => {
   // sections like the photos: mostly blue, a few yellow / orange blocks low on the sides
   const N = 64; for (let i = 0; i < N; i++) { const x = i * W / N; const blk = [6, 13, 27, 38, 45, 58].includes(i) ? (i % 2 ? '#f2b928' : '#e8902a') : '#2d5fb5'; g.fillStyle = blk; g.fillRect(x, 0, W / N, H); g.fillStyle = 'rgba(20,30,60,.35)'; g.fillRect(x, 0, 3, H); }
@@ -66,8 +74,16 @@ const seatTex = (crowd) => ctex(4096, 256, (g, W, H) => {
 }, [1, 1]);
 const facadeTex = () => ctex(2048, 256, (g, W, H) => { const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#2a3a52'); gr.addColorStop(1, '#4b6280'); g.fillStyle = gr; g.fillRect(0, 0, W, H); for (let x = 0; x < W; x += 64) { g.fillStyle = 'rgba(200,210,220,.5)'; g.fillRect(x, 0, 3, H); } for (let y = 0; y < H; y += 64) { g.fillStyle = 'rgba(200,210,220,.35)'; g.fillRect(0, y, W, 2); } for (let i = 0; i < 40; i++) { g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(rnd() * W, 0, 30 + rnd() * 60, H); } }, [10, 1]);
 const roofTex = () => ctex(2048, 256, (g, W, H) => { const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#c9d0d6'); gr.addColorStop(1, '#aeb6be'); g.fillStyle = gr; g.fillRect(0, 0, W, H); for (let x = 0; x < W; x += 64) { g.fillStyle = 'rgba(80,90,104,.35)'; g.fillRect(x, 0, 4, H); } for (let y = 0; y < H; y += 64) { g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(0, y, W, 3); } }, [10, 1]);
-const grassT = () => ctex(256, 256, (g, w, h) => { g.fillStyle = '#7aa452'; g.fillRect(0, 0, w, h); for (let i = 0; i < 3000; i++) { g.fillStyle = `rgba(${rnd() < 0.5 ? '60,110,40' : '150,190,90'},${0.35 * rnd()})`; g.fillRect(rnd() * w, rnd() * h, 2, 4); } }, [200, 200]);
-const sawahT = () => ctex(512, 512, (g, w, h) => { const cs = ['#8fbf4a', '#a9cc5a', '#7fae3e', '#b9c96a', '#6f9c3a']; for (let y = 0; y < h; y += 64) for (let x = 0; x < w; x += 96) { g.fillStyle = cs[Math.floor(rnd() * cs.length)]; g.fillRect(x, y, 96, 64); g.strokeStyle = '#d8c79a'; g.lineWidth = 3; g.strokeRect(x, y, 96, 64); } }, [30, 30]);
+const grassT = () => grassFine([60, 60], '#79a650');
+const sawahT = () => ctex(2048, 2048, (g, w, h) => { const cs = ['#86b54a', '#9cc458', '#77a83f', '#aac76a', '#6f9c3a', '#8fbb55', '#b3c46c'];
+  g.fillStyle = '#8ab350'; g.fillRect(0, 0, w, h);
+  for (let y = 0; y < h; y += 110) { let x = (y / 110 % 2) * 40; const off = (rnd() - 0.5) * 30; while (x < w) { const pw = 120 + rnd() * 160, ph = 104 + rnd() * 10; g.fillStyle = cs[Math.floor(rnd() * cs.length)];
+      g.beginPath(); g.moveTo(x + rnd() * 8, y + off * 0.1); g.lineTo(x + pw - rnd() * 8, y + off * 0.1 + rnd() * 6); g.lineTo(x + pw - rnd() * 8, y + ph); g.lineTo(x + rnd() * 8, y + ph - rnd() * 6); g.closePath(); g.fill(); x += pw; } }
+  blotch(g, w, h, 120, 220, ['rgba(60,110,40,.16)', 'rgba(220,220,140,.12)', 'rgba(40,90,40,.14)']);
+  for (let i = 0; i < 40000; i++) { g.fillStyle = rnd() < 0.5 ? 'rgba(30,70,25,.14)' : 'rgba(230,240,170,.10)'; g.fillRect(rnd() * w, rnd() * h, 2, 3); }
+  g.strokeStyle = 'rgba(214,200,150,.55)'; g.lineWidth = 4; for (let y = 0; y < h; y += 110) { g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= w; x += 64) g.lineTo(x, y + Math.sin(x * 0.01 + y) * 4); g.stroke(); }
+  for (let k = 0; k < 14; k++) { const x = rnd() * w, y = rnd() * h, r = 30 + rnd() * 60; blotch(g, 0, 0, 0, 0, []); g.fillStyle = 'rgba(40,85,35,.75)'; for (let j = 0; j < 30; j++) { g.beginPath(); g.arc(x + (rnd() - 0.5) * r * 2, y + (rnd() - 0.5) * r, 8 + rnd() * 14, 0, 7); g.fill(); } }
+}, [14, 14]);
 
 export function gbla() {
   const G = new THREE.Group(); G.name = 'gbla';
@@ -79,15 +95,17 @@ export function gbla() {
   for (let i = 0; i < 160; i++) { const a = rnd() * Math.PI * 2, r = 250 + rnd() * 160, x = Math.cos(a) * r * 1.2, z = Math.sin(a) * r; if (Math.abs(z + 330) < 20 || Math.abs(x - 380) < 20) continue; const t = grp(G, x, 0, z); add(cyl(0.5, 0.7, 4, 6), col('#5a3d26'), 0, 2, 0, t); add(new THREE.IcosahedronGeometry(3.2 + rnd() * 2, 0), col(rnd() < 0.5 ? '#3f7a3c' : '#4f8f46'), 0, 6.5, 0, t); }
   // mountains to the north-east (Manglayang, Palasari) and south
   // mountains (photo: Manglayang + Palasari to the north-east, hazy blue ridges): low cones in a few ranges
-  for (let i = 0; i < 46; i++) { const a = (i / 46) * Math.PI * 2 + rnd() * 0.12, d = 3800 + rnd() * 2200, r = 500 + rnd() * 700, h = 160 + rnd() * 520 * (Math.abs(Math.sin(a - 0.6)) + 0.35);
-    const m = add(new THREE.ConeGeometry(1, 1, 9, 1), toon({ color: ['#7d98a8', '#8aa3b2', '#7590a2', '#93abb8'][i % 4], flatShading: true }), Math.cos(a) * d, h / 2 - 4, Math.sin(a) * d, G, false); m.scale.set(r, h, r * (0.6 + rnd() * 0.5)); m.rotation.y = rnd() * 3; }
+  { const mt = toon({ map: ctex(512, 512, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#9fb6c2'); gr.addColorStop(0.45, '#7f9d8e'); gr.addColorStop(1, '#5f8660'); g.fillStyle = gr; g.fillRect(0, 0, w, h); blotch(g, w, h, 60, 60, ['rgba(40,80,50,.25)', 'rgba(200,220,230,.15)']); }), fog: true });
+    for (let i = 0; i < 46; i++) { const a = (i / 46) * Math.PI * 2 + rnd() * 0.12, d = 3800 + rnd() * 2200, r = 600 + rnd() * 800, h = 160 + rnd() * 460 * (Math.abs(Math.sin(a - 0.6)) + 0.35);
+      const geo = new THREE.ConeGeometry(1, 1, 28, 6); const pa = geo.attributes.position; for (let j = 0; j < pa.count; j++) { const y = pa.getY(j) + 0.5, f = 1 + (rnd() - 0.5) * 0.12 * (1 - y); pa.setX(j, pa.getX(j) * f * (1 - 0.25 * y * y)); pa.setZ(j, pa.getZ(j) * f * (1 - 0.25 * y * y)); pa.setY(j, pa.getY(j) - 0.12 * y * y); } geo.computeVertexNormals();
+      const m = add(geo, mt, Math.cos(a) * d, h / 2 - 6, Math.sin(a) * d, G, false); m.scale.set(r, h, r * (0.6 + rnd() * 0.5)); m.rotation.y = rnd() * 3; noInk(m); } }
   // pitch, run-off, track
   R(new THREE.PlaneGeometry(105, 68), toon({ map: pitchTex() }), 0, 0.06, 0, G, -Math.PI / 2, 0, 0, false);
   const inner = new THREE.Shape(); { const N = 160; for (let i = 0; i <= N; i++) { const [x, z] = oval(i / N, 0); i ? inner.lineTo(x, z) : inner.moveTo(x, z); } }
-  R(new THREE.ShapeGeometry(inner, 4), col('#5aa846'), 0, 0.04, 0, G, Math.PI / 2, 0, 0, false);
-  add(ringGeo(220, [{ d: 0, y: 0.05 }, { d: RT2 - RT1, y: 0.05 }]), toon({ color: '#c24a38', side: THREE.DoubleSide }), 0, 0, 0, G, false);
+  { const gi = new THREE.ShapeGeometry(inner, 4); const uv = gi.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 12, uv.getY(i) / 12); R(gi, toon({ map: grassFine([1, 1]) }), 0, 0.04, 0, G, Math.PI / 2, 0, 0, false); }
+  { const tt = ctex(2048, 64, (g, W, H) => { g.fillStyle = '#c24a38'; g.fillRect(0, 0, W, H); for (let i = 0; i < 9000; i++) { g.fillStyle = rnd() < 0.5 ? 'rgba(90,20,15,.18)' : 'rgba(240,150,120,.14)'; g.fillRect(rnd() * W, rnd() * H, 2, 2); } }, [24, 1]); add(ringGeo(220, [{ d: 0, y: 0.05 }, { d: RT2 - RT1, y: 0.05 }]), toon({ map: tt, side: THREE.DoubleSide }), 0, 0, 0, G, false); }
   for (let l = 0; l <= 8; l++) add(ringGeo(220, [{ d: l * 1.22 - 0.03, y: 0.07 }, { d: l * 1.22 + 0.03, y: 0.07 }]), glow('#f2efe6'), 0, 0, 0, G, false).userData.ndSkip = true;
-  add(ringGeo(220, [{ d: RT2 - RT1, y: 0.05 }, { d: RT2 - RT1 + 5, y: 0.05 }]), toon({ color: '#5aa846', side: THREE.DoubleSide }), 0, 0, 0, G, false);
+  add(ringGeo(220, [{ d: RT2 - RT1, y: 0.05 }, { d: RT2 - RT1 + 5, y: 0.05 }]), toon({ map: grassFine([40, 1]), side: THREE.DoubleSide }), 0, 0, 0, G, false);
   // goals
   for (const s of [-1, 1]) { const gg = grp(G, s * 52.5, 0, 0, s > 0 ? Math.PI : 0); for (const z of [-3.66, 3.66]) add(cyl(0.07, 0.07, 2.44, 8), col('#f4f6ee'), 0, 1.22, z, gg); R(cyl(0.07, 0.07, 7.32, 8), col('#f4f6ee'), 0, 2.44, 0, gg, Math.PI / 2);
     const net = R(new THREE.PlaneGeometry(7.32, 2.44), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.35, side: THREE.DoubleSide }), -1.6, 1.22, 0, gg, 0, Math.PI / 2, 0, false); net.userData.ndSkip = true; }
@@ -162,9 +180,10 @@ export const PLACES = {
   surabaya: [112.7508, -7.2492], makassar: [119.4327, -5.1477], ambon: [128.1814, -3.6954], jayapura: [140.7167, -2.5333], stop2: [138.1452, -2.9306],
   bandung: [107.6191, -6.9175], cirebon: [108.5523, -6.7063],
 };
+function growRing(ring, km) { let cx = 0, cy = 0; ring.forEach(([a, b]) => { cx += a; cy += b; }); cx /= ring.length; cy /= ring.length; let r = 0; ring.forEach(([a, b]) => { r = Math.max(r, Math.hypot((a - cx) * 110.9, (b - cy) * 110.6)); }); const k = 1 + km / Math.max(r, 4); return ring.map(([a, b]) => [cx + (a - cx) * k, cy + (b - cy) * k]); }
 function shapeOf(ring) { const s = new THREE.Shape(); ring.forEach(([lon, lat], i) => { const [x, z] = proj(lon, lat); i ? s.lineTo(x, -z) : s.moveTo(x, -z); }); return s; }
-function extrudeAll(rings, h, mats, P, pick) {
-  const by = {}; rings.forEach((r, i) => { const k = pick ? pick(r, i) : 0; (by[k] || (by[k] = [])).push(shapeOf(r)); });
+function extrudeAll(rings, h, mats, P, pick, grow = 0) {
+  const by = {}; rings.forEach((r, i) => { const k = pick ? pick(r, i) : 0; (by[k] || (by[k] = [])).push(shapeOf(grow ? growRing(r, grow) : r)); });
   for (const k in by) { const geo = new THREE.ExtrudeGeometry(by[k], { depth: h, bevelEnabled: false, curveSegments: 1 }); geo.rotateX(-Math.PI / 2); const m = add(geo, mats[k], 0, 0, 0, P, false); m.receiveShadow = true; }
 }
 function miniMonas(P, s) { const g = grp(P); g.scale.setScalar(s); add(box(1.6, 0.35, 1.6), col('#efeae0'), 0, 0.17, 0, g); add(new THREE.CylinderGeometry(0.3, 0.45, 3.2, 4, 1).rotateY(Math.PI / 4), col('#f4f1ea'), 0, 1.95, 0, g); add(box(0.55, 0.12, 0.55), col('#efeae0'), 0, 3.6, 0, g); add(new THREE.ConeGeometry(0.2, 0.55, 10), col('#f0bd45'), 0, 3.93, 0, g); return g; }
@@ -178,17 +197,21 @@ function miniGbla(P, s) { // GBLA in miniature: silver shell roof with an oval o
   add(box(1.0, 0.03, 0.62), col('#5aa846'), 0, 0.125, 0, g);
   return g; }
 function pin(P, c = '#e2342b') { const g = grp(P); add(new THREE.ConeGeometry(0.28, 1.1, 14), col(c), 0, 0.55, 0, g).rotation.x = Math.PI; add(new THREE.SphereGeometry(0.42, 16, 12), col(c), 0, 1.35, 0, g); add(new THREE.SphereGeometry(0.15, 10, 8), col('#f4f1e8'), 0.12, 1.48, 0.3, g); return g; }
-const seaT = () => ctex(512, 512, (g, w, h) => { g.fillStyle = '#6cb6d9'; g.fillRect(0, 0, w, h); for (let i = 0; i < 1600; i++) { g.strokeStyle = `rgba(255,255,255,${0.12 * rnd()})`; g.lineWidth = 2; const x = rnd() * w, y = rnd() * h; g.beginPath(); g.arc(x, y, 6, Math.PI * 1.15, Math.PI * 1.85); g.stroke(); } }, [80, 80]);
+const seaT = () => ctex(1024, 1024, (g, w, h) => { g.fillStyle = '#4f9fcc'; g.fillRect(0, 0, w, h); blotch(g, w, h, 80, 160, ['rgba(30,90,150,.18)', 'rgba(120,200,230,.14)']); for (let i = 0; i < 2600; i++) { g.strokeStyle = `rgba(235,250,255,${0.22 * rnd()})`; g.lineWidth = 2; const x = rnd() * w, y = rnd() * h, r = 4 + rnd() * 6; g.beginPath(); g.arc(x, y, r, Math.PI * 1.2, Math.PI * 1.8); g.stroke(); } }, [60, 60]);
+const landT = (base) => ctex(1024, 1024, (g, w, h) => { g.fillStyle = base; g.fillRect(0, 0, w, h); blotch(g, w, h, 160, 90, ['rgba(40,90,30,.22)', 'rgba(200,210,120,.16)', 'rgba(70,120,50,.18)', 'rgba(150,120,70,.10)']); for (let i = 0; i < 20000; i++) { g.fillStyle = rnd() < 0.5 ? 'rgba(30,70,25,.16)' : 'rgba(210,230,150,.12)'; g.fillRect(rnd() * w, rnd() * h, 2, 2); } }, [1 / 160, 1 / 160]);
 
 export function peta(DATA) {
   const G = new THREE.Group(); G.name = 'peta';
   R(new THREE.PlaneGeometry(30000, 30000), toon({ map: seaT() }), 0, -0.3, 0, G, -Math.PI / 2, 0, 0, false);
-  extrudeAll(DATA.land, 0.6, { 0: col('#e0d3a8') }, G);
+  extrudeAll(DATA.land, 0.05, { 0: noInk(toon({ color: '#8fd0e4' })) }, G, null, 9); G.children[G.children.length - 1].position.y = -0.22;
+  extrudeAll(DATA.indo, 0.05, { 0: noInk(toon({ color: '#8fd0e4' })) }, G, null, 9); G.children[G.children.length - 1].position.y = -0.2;
+  extrudeAll(DATA.land, 0.6, { 0: toon({ map: landT('#cdbf8e') }) }, G);
   const greens = ['#8cc06a', '#7fb35e', '#98c873', '#86b864', '#a3cf7a'];
-  const gm = greens.map((c) => col(c)); extrudeAll(DATA.indo, 1.6, gm, G, (r, i) => i % greens.length);
+  const gm = greens.map((c) => toon({ map: landT(c) })); extrudeAll(DATA.indo, 1.6, gm, G, (r, i) => i % greens.length);
+  const volM = toon({ map: landT('#6f9a52') });
   // a few volcano cones on Java and mountains on Papua for relief
   for (const [lon, lat, s] of [[107.61, -6.76, 18], [106.98, -6.72, 20], [108.4, -7.15, 16], [110.44, -7.54, 22], [112.95, -7.94, 24], [107.73, -7.2, 15], [137.2, -4.0, 40], [139.0, -4.1, 44], [140.3, -4.4, 34], [120.2, -2.6, 30], [121.4, -1.6, 26]]) {
-    const [x, z] = proj(lon, lat); const m = add(new THREE.ConeGeometry(s, s * 0.32, 8, 1), toon({ color: '#6f9a52', flatShading: true }), x, 1.6 + s * 0.16, z, G, false); m.rotation.y = rnd(); }
+    const [x, z] = proj(lon, lat); const m = add(new THREE.ConeGeometry(s, s * 0.32, 24, 3), volM, x, 1.6 + s * 0.16, z, G, false); m.rotation.y = rnd(); }
   // landmarks, pins, labels (scaled per shot through st.pinS)
   const marks = {}, labels = {};
   const put = (k, o) => { const [x, z] = proj(...PLACES[k]); o.position.set(x, 1.6, z); marks[k] = o; };
@@ -196,6 +219,7 @@ export function peta(DATA) {
   for (const k of ['purwakarta', 'bekasi', 'surabaya', 'makassar', 'ambon', 'jayapura', 'stop1', 'stop2', 'bandung']) put(k, pin(G, k.startsWith('stop') ? '#ffd23a' : k === 'jayapura' ? '#1f4fa8' : '#e2342b'));
   const LBL = { gbla: 'GBLA', monas: 'MONAS', purwakarta: 'PURWAKARTA', bekasi: 'BEKASI', surabaya: 'SURABAYA', makassar: 'MAKASSAR', ambon: 'AMBON', jayapura: 'JAYAPURA', stop1: '100 KM', stop2: '3.400 KM', bandung: 'BANDUNG' };
   for (const k in LBL) labels[k] = label(marks[k], LBL[k], { bg: k.startsWith('stop') ? '#ffd23a' : '#ffffff', h: 0.045 });
+  for (const k in labels) labels[k].position.y = k === 'gbla' ? 0.75 : k === 'monas' ? 4.3 : 1.85;
   // lines: one match (GBLA -> 100 km point) and one season (GBLA -> 3,400 km point)
   const mkLine = (a, b, r, lift) => { const [x0, z0] = proj(...PLACES[a]), [x1, z1] = proj(...PLACES[b]); const pts = []; for (let i = 0; i <= 120; i++) { const t = i / 120; pts.push(new THREE.Vector3(x0 + (x1 - x0) * t, 2.2 + Math.sin(Math.PI * t) * lift, z0 + (z1 - z0) * t)); }
     const c = new THREE.CatmullRomCurve3(pts), g = new THREE.TubeGeometry(c, 600, r, 10), m = add(g, glow('#ffd23a'), 0, 0, 0, G, false); noInk(m); const head = noInk(add(new THREE.SphereGeometry(r * (r < 1 ? 1.3 : 2.2), 16, 12), glow('#fff4b0'), 0, 0, 0, G, false)); return { c, g, m, head }; };
@@ -203,7 +227,7 @@ export function peta(DATA) {
   // dashed gap to the goal that was not reached (stop1 -> Monas, stop2 -> Jayapura)
   const mkGap = (a, b, r) => { const [x0, z0] = proj(...PLACES[a]), [x1, z1] = proj(...PLACES[b]); const g = grp(G); const n = 14; for (let i = 0; i < n; i += 1) { if (i % 2) continue; const t0 = i / n, t1 = (i + 1) / n, p = new THREE.Vector3(x0 + (x1 - x0) * t0, 2.3, z0 + (z1 - z0) * t0), q = new THREE.Vector3(x0 + (x1 - x0) * t1, 2.3, z0 + (z1 - z0) * t1); const m = noInk(add(cyl(r, r, p.distanceTo(q), 8), glow('#ffffff'), (p.x + q.x) / 2, 2.3, (p.z + q.z) / 2, g, false)); m.lookAt(q); m.rotateX(Math.PI / 2); } return g; };
   const gap1 = mkGap('stop1', 'monas', 0.3), gap2 = mkGap('stop2', 'jayapura', 4);
-  const gapL1 = label(gap1, '±31 KM LAGI', { bg: '#ffffff', h: 0.04 }), gapL2 = label(gap2, '±290 KM LAGI', { bg: '#ffffff', h: 0.04 });
+  const gapL1 = label(gap1, '±31 KM LAGI', { bg: '#ffffff', h: 0.055 }), gapL2 = label(gap2, '±290 KM LAGI', { bg: '#ffffff', h: 0.055 });
   { const [x0, z0] = proj(...PLACES.stop1), [x1, z1] = proj(...PLACES.monas); gapL1.position.set((x0 + x1) / 2, 3, (z0 + z1) / 2); }
   { const [x0, z0] = proj(...PLACES.stop2), [x1, z1] = proj(...PLACES.jayapura); gapL2.position.set((x0 + x1) / 2, 6, (z0 + z1) / 2); }
   const sn = sun(G, [proj(...PLACES.gbla)[0] - 300, 500, proj(...PLACES.gbla)[1] + 300], 1.6, 400, 3000);

@@ -3,9 +3,10 @@ import * as P from './paint.js';
 
 export const rnd = P.rng(77);
 // ---------- helpers ----------
-export const ctex = (w, h, draw, rep = [1, 1]) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...rep); t.anisotropy = 8; t.userData.canvas = c; return t; };
+export const ctex = (w, h, draw, rep = [1, 1]) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...rep); t.anisotropy = 16; t.userData.canvas = c; return t; };
 const noise = (g, w, h, n, a, cols) => { for (let i = 0; i < n; i++) { g.fillStyle = `rgba(${cols[i % cols.length]},${a * rnd()})`; g.fillRect(rnd() * w, rnd() * h, 2 + rnd() * 5, 2 + rnd() * 5); } };
-const grad = (() => { const d = new Uint8Array([105, 105, 105, 255, 255, 255, 255, 255]); const t = new THREE.DataTexture(d, 2, 1); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; })();
+// soft toon ramp: shadow side keeps a gentle gradient instead of a single flat tone (less 'low graphics')
+const grad = (() => { const v = [92, 112, 140, 176, 212, 236, 250, 255], d = new Uint8Array(v.length * 4); v.forEach((x, i) => d.set([x, x, x, 255], i * 4)); const t = new THREE.DataTexture(d, v.length, 1); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t; })();
 export const toon = (o) => new THREE.MeshToonMaterial({ gradientMap: grad, ...o });
 export const glow = (c) => new THREE.MeshBasicMaterial({ color: c });
 export const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);

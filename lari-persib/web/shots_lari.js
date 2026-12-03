@@ -101,9 +101,9 @@ export function buildShots({ C, PLACES, proj }) {
     cam: mv(behind(S1, 26, 18, 10), behind(S1, 21, 15, 8), [S1[0], 2.5, S1[1]], [S1[0], 3, S1[1]], t, { lf, fov: 44 }),
     ov: { counters: [{ text: '100 KM', y: 420, k: seg(t, 0, 0.5) }] } }));
   // 15 "tiga puluh satu kilometer lagi, sudah Monas." — look ahead to Monas over the dashed gap
-  shot('S15', 2.4, (t, lf) => ({ set: 'peta', state: { ...javaSun, pinS: 2, l1: 1, gap1: true, marks: ['monas', 'stop1', 'bekasi'], labels: ['stop1', 'monas'] },
+  shot('S15', 2.4, (t, lf) => ({ set: 'peta', state: { ...javaSun, pinS: 2, l1: 1, gap1: true, gapLbl: true, marks: ['monas', 'stop1', 'bekasi'], labels: ['stop1', 'monas'] },
     cam: mv(behind(S1, 26, 22, 12), behind(S1, 20, 19, 10), [MN[0] * 0.5 + S1[0] * 0.5, 3, MN[1] * 0.5 + S1[1] * 0.5], [MN[0] * 0.55 + S1[0] * 0.45, 3, MN[1] * 0.55 + S1[1] * 0.45], t, { lf, fov: 50 }),
-    ov: { pills: [{ text: '±31 KM LAGI', y: 400, k: seg(t, 0.15, 1), bg: '#ffffff' }] } }));
+    }));
   // 16 "Tapi itu baru satu laga." — back in the stadium: the scoreboard says 1 of 34
   shot('S16', 2.15, (t, lf) => ({ set: 'gbla', state: { board: { big: '1 / 34', logo: true, size: 260 } }, shake: t < 0.1 ? 1 : 0,
     cam: mv([-62, 22, 16], [-68, 22, 8], [BOARD[0], BOARD[1] + 1, BOARD[2]], [BOARD[0], BOARD[1] + 1, BOARD[2]], t, { lf, fov: 38 }) }));
@@ -132,9 +132,9 @@ export function buildShots({ C, PLACES, proj }) {
     cam: mv([S2[0] - 520, 420, S2[1] + 380], [S2[0] - 430, 380, S2[1] + 320], [S2[0], 0, S2[1]], [S2[0] + 20, 0, S2[1]], t, { lf, fov: 44 }),
     ov: { counters: [{ text: '3.400 KM', y: 420, k: seg(t, 0.3, 0.8) }], pills: [] } }));
   // 23 "Kurang sedikit lagi, Jayapura." — the dashed gap to Jayapura
-  shot('S23', 2.05, (t, lf) => ({ set: 'peta', state: { ...indoSun(JY), pinS: 26, l2: 1, gap2: true, marks: ['stop2', 'jayapura'], labels: ['jayapura'] },
-    cam: mv([S2[0] - 260, 260, S2[1] + 260], [S2[0] - 120, 220, S2[1] + 230], [JY[0], 0, JY[1]], [JY[0], 0, JY[1]], t, { lf, fov: 42 }),
-    ov: { pills: [{ text: '±290 KM LAGI', y: 400, k: seg(t, 0.15, 1), bg: '#ffffff' }] } }));
+  shot('S23', 2.05, (t, lf) => ({ set: 'peta', state: { ...indoSun(JY), pinS: 26, l2: 1, gap2: true, gapLbl: true, marks: ['stop2', 'jayapura'], labels: ['jayapura'] },
+    cam: mv([S2[0] - 260, 260, S2[1] + 260], [S2[0] - 120, 220, S2[1] + 230], [(JY[0] + S2[0]) / 2, 0, (JY[1] + S2[1]) / 2], [(JY[0] * 0.6 + S2[0] * 0.4), 0, (JY[1] * 0.6 + S2[1] * 0.4)], t, { lf, fov: 46 }),
+    }));
   // 24 "Menurut kamu, siapa yang paling capek di lapangan?" — three exhausted players, hands on knees
   const tired = (k, x, z, lbl) => ({ x: OX + x * 0.56, yaw: x < 0 ? 55 : x > 0 ? -55 : 30, o: { ...CAST[k], expr: 'wince', crouch: 95, lean: 34, sweat: 0, mouthOpen: 1, arms: { L: { ik: [-78, 860, 90], pole: [-1, 0.2, -0.5], hand: 'open' }, R: { ik: [78, 860, 90], pole: [1, 0.2, -0.5], hand: 'open' } }, busy: true }, z, lookCam: 0.4, lbl });
   shot('S24', 2.55, (t, lf) => ({ set: 'gbla', cam: mv([OX, 1.05, 6.4], [OX, 1.1, 5.6], [OX, 0.55, 0], [OX, 0.6, 0], t, { lf, fov: 48 }),
