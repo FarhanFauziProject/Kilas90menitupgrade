@@ -144,8 +144,11 @@ export const HAIRSTYLES = Object.keys(HAIR);
 // bend folds the forearm forward/up, tw turns the forearm in across the body (+) or out (-))
 const ARM_REST = { fwd: 4, out: 7, bend: 14, tw: 6, wrist: 0, hand: 'relax' };
 const asArm = (a) => (Array.isArray(a) ? { ...ARM_REST, fwd: a[0], out: a[1], bend: a[2] ?? 14, tw: a[3] ?? 6 } : { ...ARM_REST, ...(a || {}) });
-function armChain(s, A0, th, top) {
-  const sh = [s * SH_W * bk(0.55), SH_Y, 0];
+const ARMG = { shW: SH_W, shY: SH_Y, up: L_UP, fore: L_FORE };
+const BEAN_ARM = { shW: 120, shY: 402, up: 150, fore: 138 };
+function armChain(s, A0, th, top, G = ARMG) {
+  const { up: L_UP, fore: L_FORE } = G;
+  const sh = [s * G.shW * bk(0.55), G.shY, 0];
   const A = BW > 1 && !A0.ik ? { ...A0, out: A0.out + (BW - 1) * 30 } : A0; // heavier body: arms hang a bit wider
   let el, wr, fore, hdir;
   if (A.ik) { // two-bone IK to a hand target; the elbow swings toward the pole direction
@@ -168,7 +171,8 @@ function armChain(s, A0, th, top) {
   return { sh: proj(sh, th), el: proj(el, th), wr: proj(wr, th), hc: proj(hc, th), hd: proj(add(hc, hdir, 10), th), th3: proj(add(hc, thumb, 22), th), A, s };
 }
 export function armFK(s, A0) {
-  const A = asArm(A0), sh = [s * SH_W, SH_Y, 0];
+  const G = STYLE === 'bean' ? BEAN_ARM : ARMG, { up: L_UP, fore: L_FORE } = G;
+  const A = asArm(A0), sh = [s * G.shW, G.shY, 0];
   if (A.ik) return { wr: A.ik, pole: A.pole || [s * 0.7, 0.45, -0.35], handDir: A.handDir };
   const up = pitch(abduct([0, 1, 0], A.out, s), A.fwd), fore = pitch(abduct(twist([0, cosD(A.bend), sinD(A.bend)], -s * A.tw), A.out, s), A.fwd);
   const el = add(sh, up, L_UP), wr = add(el, fore, L_FORE), mid = add(sh, sub(wr, sh), 0.5);
@@ -218,8 +222,194 @@ function legChain(s, Lg, th, drop, crouch) {
   return { hip: proj(hip, th), knee: proj(knee, th), ank: proj(ank, th), toe: proj(add(ank, fd, 46), th), heel: proj(add(ank, fd, -14), th), fd, s, depth: proj(hip, th).d };
 }
 
+// ---------- stick / bean character (Ricks-Clips-like): big round white head, bean body, stick limbs ----------
+const BEAN_HEAD = '#f8f6f1';
+const BEAN_EX = {
+  neutral: { eye: 'dot', brow: [0, 0], mouth: 'flat' }, smile: { eye: 'dot', brow: [-6, -4], mouth: 'smile' }, grin: { eye: 'happy', brow: [-8, -6], mouth: 'grin' },
+  smug: { eye: 'half', brow: [6, 2], asym: [-10, -14], mouth: 'smirk' }, stern: { eye: 'half', brow: [16, -4], mouth: 'frown' }, angry: { eye: 'dot', brow: [22, -6], mouth: 'teeth' },
+  shock: { eye: 'big', brow: [-22, -16], mouth: 'o' }, doubt: { eye: 'half', brow: [6, 3], asym: [-14, -10], mouth: 'flat' }, worried: { eye: 'dot', brow: [-16, 8], mouth: 'worried' },
+  sad: { eye: 'half', brow: [-14, 10], mouth: 'frown' }, laugh: { eye: 'happy', brow: [-12, -8], mouth: 'laugh' }, scheme: { eye: 'half', brow: [18, -8], mouth: 'grin' },
+  excited: { eye: 'big', brow: [-14, -12], mouth: 'opensmile' }, deadpan: { eye: 'half', brow: [2, 2], mouth: 'flat' }, thinking: { eye: 'dot', brow: [4, 2], asym: [-12, -10], mouth: 'side' },
+  wince: { eye: 'squeeze', brow: [14, 0], mouth: 'teeth' }, determined: { eye: 'half', brow: [14, -4], mouth: 'tight' },
+};
+function beanNoodle(g, a, b, c, w, col = INK, tail) {
+  g.beginPath(); g.moveTo(a.x, a.y); g.quadraticCurveTo(2 * b.x - (a.x + c.x) / 2, 2 * b.y - (a.y + c.y) / 2, c.x, c.y); if (tail) g.lineTo(tail.x, tail.y);
+  g.lineWidth = w; g.strokeStyle = col; g.lineCap = 'round'; g.lineJoin = 'round'; g.stroke();
+}
+function beanLimb(g, pts, w = 15, col = INK) { g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y))); g.lineWidth = w; g.strokeStyle = col; g.lineCap = 'round'; g.lineJoin = 'round'; g.stroke(); }
+function beanHand(g, c) {
+  const t = c.A.hand, x = c.hc.x, y = c.hc.y, ang = Math.atan2(c.hd.y - c.hc.y, c.hd.x - c.hc.x);
+  if (t === 'none') return;
+  g.fillStyle = INK;
+  if (t === 'point') { beanLimb(g, [{ x, y }, { x: x + Math.cos(ang) * 30, y: y + Math.sin(ang) * 30 }], 9); g.beginPath(); g.arc(x, y, 14, 0, 7); g.fill(); return; }
+  if (t === 'open') { g.beginPath(); g.arc(x, y, 16, 0, 7); g.fill(); for (const k of [-0.6, 0, 0.6]) beanLimb(g, [{ x, y }, { x: x + Math.cos(ang + k) * 26, y: y + Math.sin(ang + k) * 26 }], 7); return; }
+  g.beginPath(); g.arc(x, y, t === 'fist' || t === 'grip' ? 16 : 13, 0, 7); g.fill();
+}
+// hair is its own sculpted mass (like Ricks Clips): it sits on the head with a little volume, has an ink outline
+// and a soft highlight; the hairline follows the head round so profiles and backs are covered properly
+const BHAIR = { buzz: [0.2, 4], short: [0.26, 13], curly: [0.27, 10], spiky: [0.24, 8], slick: [0.25, 17], curtains: [0.28, 15] };
+function beanHair(g, hx, hy, r, st, col, thH) {
+  if (!st || st.style === 'bald') return;
+  const c = st.col || col || '#1d1410', sn = sinD(thH), cz = cosD(thH), back = cz < -0.15;
+  const [cap, vol] = BHAIR[st.style] || [0.25, 10], Y = (k) => hy - r + r * 2 * k;
+  // hairline (bottom edge of the mass), left to right, extended past the head so the clip is closed
+  const line = [];
+  if (st.style === 'curtains' && cz > 0.5) { const lowY = Y(cap); for (let i = 0; i <= 24; i++) { const u = -1 + 2 * i / 24, dip = Math.max(0, 1 - Math.abs(u - sn * 0.3) * 1.6); line.push([hx + u * (r + vol + 4), lowY + r * 0.06 - dip * r * 0.3]); } }
+  else if (st.style === 'slick' && cz > 0.5) { const lowY = Y(cap); for (let i = 0; i <= 24; i++) { const u = -1 + 2 * i / 24; line.push([hx + u * (r + vol + 4), lowY + (u + 1) * r * 0.07 - Math.sin((u + 1) * 1.4) * r * 0.06]); } }
+  else for (let i = 0; i <= 24; i++) {
+    const u = -1 + 2 * i / 24, d = u * sn + Math.sqrt(Math.max(0, 1 - u * u)) * cz, f = Math.min(1, Math.max(0, (d + 0.6) / 0.75)), sm = f * f * (3 - 2 * f);
+    const k = lerp(0.58 - 0.1 * (1 - Math.sqrt(Math.max(0, 1 - u * u))), cap, sm) + (st.style === 'curly' ? (i % 3 === 0 ? -0.03 : 0) : st.style === 'short' ? Math.sin(i * 1.1) * 0.012 : 0);
+    line.push([hx + u * (r + vol + 4), Y(k)]); }
+  const above = () => { g.beginPath(); g.moveTo(line[0][0] - 60, hy - r - vol - 80); line.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.lineTo(x - 60, y))); g.lineTo(line[line.length - 1][0] + 60, line[line.length - 1][1]); g.lineTo(line[line.length - 1][0] + 60, hy - r - vol - 80); g.closePath(); };
+  const ox = -sn * vol * 0.15, oy = -vol * 0.35, R = r + vol * 0.75;   // the mass: a slightly bigger circle, nudged up
+  g.save(); above(); g.clip();
+  g.beginPath(); g.arc(hx + ox, hy + oy, R, 0, 7); g.fillStyle = c; g.fill();
+  // soft highlight on the lit (upper-left) side of the mass, darker toward the bottom-right
+  const hg = g.createRadialGradient(hx - r * 0.35, hy - r * 0.75, r * 0.05, hx - r * 0.2, hy - r * 0.5, r * 1.1);
+  hg.addColorStop(0, 'rgba(255,255,255,.30)'); hg.addColorStop(0.45, 'rgba(255,255,255,.08)'); hg.addColorStop(1, 'rgba(0,0,0,.18)');
+  g.fillStyle = hg; g.fill();
+  if (st.style === 'short' || st.style === 'slick' || st.style === 'curtains') { g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = 7; g.lineCap = 'round';
+    for (let i = 0; i < 4; i++) { const a0 = Math.PI * (1.18 + i * 0.12) + (back ? 0.3 : sn * 0.25); g.beginPath(); g.arc(hx + ox, hy + oy + r * 0.25, R * (0.72 + (i % 2) * 0.1), a0, a0 + 0.38); g.stroke(); } }
+  if (st.style === 'buzz') { g.fillStyle = 'rgba(255,255,255,.10)'; for (let i = 0; i < 70; i++) { const a = Math.PI + (i * 0.618 % 1) * Math.PI, rr2 = r * (0.5 + (i * 0.37 % 1) * 0.48); g.fillRect(hx + Math.cos(a) * rr2, hy + Math.sin(a) * rr2, 3, 3); } }
+  if (back) { g.strokeStyle = 'rgba(255,255,255,.16)'; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.arc(hx + r * 0.1, hy - r * 0.48, r * 0.17, 0.4, 4.4); g.stroke(); }
+  // outline: the outer edge of the mass
+  g.beginPath(); g.arc(hx + ox, hy + oy, R, 0, 7); g.lineWidth = 12; g.strokeStyle = INK; g.stroke();
+  g.restore();
+  // outline along the hairline, only where it crosses the mass
+  g.save(); g.beginPath(); g.arc(hx + ox, hy + oy, R + 4, 0, 7); g.clip();
+  g.beginPath(); line.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.lineWidth = 8; g.strokeStyle = INK; g.lineJoin = 'round'; g.stroke(); g.restore();
+  // hair that sticks out above the head
+  g.lineWidth = 8; g.strokeStyle = INK; g.fillStyle = c;
+  if (st.style === 'spiky') for (let i = -3; i <= 3; i++) { const a = -Math.PI / 2 + i * 0.32, bx = hx + ox + Math.cos(a) * (R - 6), by = hy + oy + Math.sin(a) * (R - 6), tx = hx + ox + Math.cos(a) * (R + 36), ty = hy + oy + Math.sin(a) * (R + 36), nx = -Math.sin(a) * 18, ny = Math.cos(a) * 18;
+    g.beginPath(); g.moveTo(bx - nx, by - ny); g.lineTo(tx, ty); g.lineTo(bx + nx, by + ny); g.closePath(); g.fill(); g.stroke(); }
+  if (st.style === 'curly') for (let i = -4; i <= 4; i++) { const a = -Math.PI / 2 + i * 0.3, x = hx + ox + Math.cos(a) * (R - 2), y = hy + oy + Math.sin(a) * (R - 2); g.beginPath(); g.arc(x, y, 20, 0, 7); g.fill(); g.stroke(); }
+}
+function beanFace(g, o, E, hx, hy, r, thH) {
+  const s = sinD(thH), cz = cosD(thH); if (cz < -0.15) return;
+  const fx = hx + s * r * 0.55, sq = 0.55 + 0.45 * Math.abs(cz), ey = hy - 4, gap = 50 * sq;
+  const eyes = [-1, 1].map((k) => ({ x: fx + k * gap, k }));
+  g.fillStyle = INK; g.strokeStyle = INK; g.lineCap = 'round';
+  for (const e of eyes) {
+    if (E.eye === 'big') { g.fillStyle = '#ffffff'; g.lineWidth = 7; g.beginPath(); g.ellipse(e.x, ey, 27 * sq, 30, 0, 0, 7); g.fill(); g.stroke(); g.fillStyle = INK; g.beginPath(); g.arc(e.x + s * 6, ey + 3, 11, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(e.x + s * 6 - 3, ey - 1, 4, 0, 7); g.fill(); }
+    else if (E.eye === 'happy') { g.lineWidth = 9; g.beginPath(); g.arc(e.x, ey + 8, 15 * sq, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); }
+    else if (E.eye === 'squeeze') { g.lineWidth = 9; g.beginPath(); g.moveTo(e.x - 16 * sq * e.k, ey - 12); g.lineTo(e.x + 10 * sq * e.k, ey); g.lineTo(e.x - 16 * sq * e.k, ey + 12); g.stroke(); }
+    else { g.fillStyle = INK; g.beginPath(); g.ellipse(e.x, ey, 14 * sq, 18, 0, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(e.x - 4, ey - 6, 5, 0, 7); g.fill();
+      if (E.eye === 'half') { g.fillStyle = BEAN_HEAD; g.fillRect(e.x - 17 * sq, ey - 22, 34 * sq, 18); g.lineWidth = 7; g.beginPath(); g.moveTo(e.x - 17 * sq, ey - 4); g.lineTo(e.x + 17 * sq, ey - 4); g.stroke(); } }
+    // brow: inner/outer drop from the expression (+ = lower)
+    const B = e.k > 0 && E.asym ? E.asym : E.brow, inX = e.x - e.k * 18 * sq, outX = e.x + e.k * 20 * sq, by = ey - 38;
+    g.lineWidth = 13; g.beginPath(); g.moveTo(inX, by + B[0] * 0.9); g.lineTo(outX, by + B[1] * 0.9); g.stroke();
+  }
+  // rosy cheeks on happy faces
+  if (/smile|grin|laugh|excited/.test(o.expr || '')) { g.fillStyle = 'rgba(255,120,130,.32)'; for (const k of [-1, 1]) { g.beginPath(); g.ellipse(fx + k * gap * 1.45, ey + 40, 24 * sq, 13, 0, 0, 7); g.fill(); } g.fillStyle = INK; }
+  // mouth
+  const mx = fx + s * 6, my = hy + 62, mw = 34 * sq, m = o.mouthOpen > 0.5 && E.mouth === 'flat' ? 'o' : E.mouth;
+  g.lineWidth = 8; g.strokeStyle = INK; g.fillStyle = INK;
+  if (m === 'smile') { g.beginPath(); g.arc(mx, my - 18, mw, Math.PI * 0.2, Math.PI * 0.8); g.stroke(); }
+  else if (m === 'grin' || m === 'opensmile' || m === 'laugh') { const h = m === 'laugh' ? 38 : 28; g.beginPath(); g.moveTo(mx - mw - 4, my - 6); g.quadraticCurveTo(mx, my + h * 1.5, mx + mw + 4, my - 6); g.closePath(); g.fillStyle = '#5a1f1a'; g.fill(); g.stroke();
+    if (m !== 'opensmile') { g.fillStyle = '#fff'; g.fillRect(mx - mw + 4, my - 4, (mw - 4) * 2, 9); } }
+  else if (m === 'o') { g.fillStyle = '#5a1f1a'; g.beginPath(); g.ellipse(mx, my + 4, 15 * sq, 20, 0, 0, 7); g.fill(); g.stroke(); }
+  else if (m === 'frown') { g.beginPath(); g.arc(mx, my + 22, mw * 0.9, Math.PI * 1.2, Math.PI * 1.8); g.stroke(); }
+  else if (m === 'worried') { g.beginPath(); g.moveTo(mx - mw, my + 4); g.quadraticCurveTo(mx - mw / 2, my - 6, mx, my + 4); g.quadraticCurveTo(mx + mw / 2, my + 14, mx + mw, my + 2); g.stroke(); }
+  else if (m === 'teeth') { g.fillStyle = '#fff'; g.beginPath(); g.roundRect(mx - mw, my - 10, mw * 2, 24, 8); g.fill(); g.stroke(); g.lineWidth = 4; for (const k of [-0.5, 0, 0.5]) { g.beginPath(); g.moveTo(mx + k * mw, my - 10); g.lineTo(mx + k * mw, my + 14); g.stroke(); } g.beginPath(); g.moveTo(mx - mw, my + 2); g.lineTo(mx + mw, my + 2); g.stroke(); }
+  else if (m === 'smirk') { g.beginPath(); g.moveTo(mx - mw * 0.7, my + 4); g.quadraticCurveTo(mx + mw * 0.2, my + 8, mx + mw, my - 8); g.stroke(); }
+  else if (m === 'side') { g.beginPath(); g.moveTo(mx + mw * 0.1, my + 2); g.lineTo(mx + mw, my - 2); g.stroke(); }
+  else if (m === 'tight') { g.beginPath(); g.moveTo(mx - mw * 0.55, my + 2); g.lineTo(mx + mw * 0.55, my + 2); g.stroke(); }
+  else { g.beginPath(); g.moveTo(mx - mw * 0.7, my + 2); g.lineTo(mx + mw * 0.7, my + 2); g.stroke(); }
+  // sweat
+  const sw = o.sweat || 0; if (sw > 0) { const ph = (sw * 3) % 1; for (const [dx, dy, k] of [[r * 0.82, -r * 0.35, 1], [-r * 0.8, -r * 0.2, 0.8]]) { const x = hx + dx * (dx > 0 ? 1 : 1), y = hy + dy + ph * 40 * k; g.fillStyle = '#8fd3ff'; g.strokeStyle = INK; g.lineWidth = 5;
+    g.beginPath(); g.moveTo(x, y - 18 * k); g.quadraticCurveTo(x + 12 * k, y, x, y + 10 * k); g.quadraticCurveTo(x - 12 * k, y, x, y - 18 * k); g.fill(); g.stroke(); } }
+}
+// Ricks-Clips proportions: long thin stick legs; the bean and the head (drawn in the old design space) are scaled
+// down and ride on a higher hip
+const BEAN = { hip: 604, thigh: 182, shin: 180, su: 0.82, hw: 40, top: 298, bot: 730, w: 136, hy: 198 };
+const B_REST = GROUND - ANKLE_UP - BEAN.hip, B_REACH = BEAN.thigh + BEAN.shin - 0.5;
+function beanLegChain(s, Lg, th, drop, crouch) {
+  const hw = BEAN.hw * (0.9 + 0.1 * BW), T = BEAN.thigh, S = BEAN.shin;
+  const hip = [s * hw, BEAN.hip + drop + crouch, 0];
+  const tgt = [s * (hw + 2 + (Lg.x || 0)), GROUND - ANKLE_UP - (Lg.up || 0), Lg.f || 0];
+  let v = sub(tgt, hip), L = len(v);
+  if (L > B_REACH) { v = nrm(v).map((q) => q * B_REACH); L = B_REACH; }
+  const a = nrm(v), F = [s * 0.08, 0, 1]; let k = sub(F, a.map((q) => q * dot(F, a)));
+  if (len(k) < 1e-3) k = [0, -1, 0]; k = nrm(k);
+  const al = Math.acos(clamp((T * T + L * L - S * S) / (2 * T * L), -1, 1));
+  const knee = add(hip, add(a.map((q) => q * Math.cos(al)), k.map((q) => q * Math.sin(al))), T), ank = add(hip, v);
+  const fp = Lg.pitch || 0, fd = twist([0, -sinD(fp), cosD(fp)], s * 9);
+  return { hip: proj(hip, th), knee: proj(knee, th), ank: proj(ank, th), toe: proj(add(ank, fd, 38), th), heel: proj(add(ank, fd, -12), th), fd, s, depth: proj(hip, th).d };
+}
+function bean(g, o) {
+  BW = o.build || 1;
+  const top = o.top || '#4a6fa5', shorts = o.shorts || o.pants || '#33363f', boots = o.boots || '#22222b';
+  const E = { ...BEAN_EX.neutral, ...(BEAN_EX[o.expr || 'neutral'] || {}) };
+  const th = o.turn || 0, thH = th + (o.headTurn || 0);
+  // legs: long ink sticks, socks on the shins, small dark boots
+  const legs = o.legs || {}, LL = legs.L || {}, LR = legs.R || {};
+  let reach = B_REST; for (const Lg of [LL, LR]) if ((Lg.up || 0) < 3) { const h2 = (Lg.f || 0) ** 2 + (Lg.x || 0) ** 2; reach = Math.min(reach, Math.sqrt(Math.max(0, B_REACH * B_REACH - h2))); }
+  const drop = Math.min(60, B_REST - reach), crouch = (o.crouch || 0) * BEAN.su;
+  const lc = [beanLegChain(-1, LL, th, drop, crouch), beanLegChain(1, LR, th, drop, crouch)].sort((a, b) => a.depth - b.depth);
+  for (const c of lc) {
+    beanNoodle(g, { x: c.hip.x, y: c.hip.y }, c.knee, c.ank, 13);
+    if (o.socks) { const a = lerp2(c.knee, c.ank, 0.3); beanLimb(g, [a, c.ank], 26); beanLimb(g, [a, c.ank], 13, o.socks); }
+    const fx = c.toe.x - c.heel.x, fy = c.toe.y - c.heel.y, fl = Math.hypot(fx, fy), side = Math.abs(sinD(th));
+    const fr = Math.abs(cosD(th)), cx = (c.toe.x + c.heel.x) / 2 + c.s * 12 * fr, cy = (c.toe.y + c.heel.y) / 2 + 3, rx = Math.max(28, fl * 0.62 + 8), rot = side > 0.25 ? Math.atan2(fy, fx) - (fx < 0 ? Math.PI : 0) : c.s * 0.22 * fr;
+    g.fillStyle = boots; g.strokeStyle = INK; g.lineWidth = 7; g.beginPath(); g.ellipse(cx, cy, rx, 14, rot, 0, 7); g.fill(); g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = 4; g.beginPath(); g.ellipse(cx, cy - 2, rx * 0.62, 6, rot, Math.PI * 1.15, Math.PI * 1.85); g.stroke();
+  }
+  // upper body rides on the hips (old design space, scaled)
+  const hipY = BEAN.hip + drop + crouch, lean = (o.lean || 0) * sinD(th) + (o.sway || 0) * cosD(th), breath = (o.breathe || 0) * 3;
+  g.save(); g.translate(CX + (o.shift || 0) * cosD(th), hipY); g.rotate(lean * D2R); g.scale(BEAN.su, BEAN.su); g.translate(-CX, -HIP_Y); g.translate(0, -breath * 0.3);
+  const restB = { fwd: 6, out: 14, bend: 26, tw: 10, hand: 'relax' };
+  const arms = { L: o.arms && o.arms.L ? asArm(o.arms.L) : asArm(restB), R: o.arms && o.arms.R ? asArm(o.arms.R) : asArm(restB) };
+  if (o.propL) arms.L.prop = arms.L.prop || o.propL; if (o.propR) arms.R.prop = arms.R.prop || o.propR;
+  const ch = [armChain(-1, arms.L, th, top, BEAN_ARM), armChain(1, arms.R, th, top, BEAN_ARM)];
+  const drawArm = (c) => { beanNoodle(g, { x: c.sh.x, y: c.sh.y + 6 }, c.el, c.wr, 15, INK, c.hc); if (c.A.prop && c.A.hand !== 'pointer') c.A.prop(g, c.hc.x, c.hc.y, { ang: Math.atan2(c.hd.y - c.hc.y, c.hd.x - c.hc.x), turn: th, side: c.s }); beanHand(g, c); };
+  const back = ch.filter((c) => (c.sh.d + c.wr.d) / 2 < -12), front = ch.filter((c) => !back.includes(c));
+  back.forEach(drawArm);
+  // bean body (Ricks proportions: nearly as wide as the head, ~1.4 heads tall): jersey with collar, crest and number,
+  // shorts at the bottom with a waistband; soft light from the upper left, a contact shadow under the head
+  const ct = cosD(th), k = (0.8 + 0.2 * Math.abs(ct)) * (0.9 + 0.1 * BW) * BW, bx = CX + 4 * sinD(th), T0 = BEAN.top, B0 = BEAN.bot, H0 = B0 - T0, w = BEAN.w * k;
+  const body = () => { g.beginPath(); g.moveTo(bx, T0); g.bezierCurveTo(bx + 0.66 * w, T0 - 4, bx + 0.94 * w, T0 + 0.24 * H0, bx + w, T0 + 0.56 * H0); g.bezierCurveTo(bx + 1.03 * w, T0 + 0.86 * H0, bx + 0.76 * w, B0, bx, B0);
+    g.bezierCurveTo(bx - 0.76 * w, B0, bx - 1.03 * w, T0 + 0.86 * H0, bx - w, T0 + 0.56 * H0); g.bezierCurveTo(bx - 0.94 * w, T0 + 0.24 * H0, bx - 0.66 * w, T0 - 4, bx, T0); g.closePath(); };
+  const SH = T0 + 0.7 * H0;   // shirt hem / shorts waistband
+  g.save(); body(); g.fillStyle = top; g.fill(); g.clip();
+  // darker side panels of the kit
+  g.fillStyle = shade(top, 0.82); for (const sd of [-1, 1]) { g.beginPath(); g.ellipse(bx + sd * w * (1.02 - 0.25 * Math.abs(sinD(th))), T0 + 0.48 * H0, w * 0.2, H0 * 0.42, 0, 0, 7); g.fill(); }
+  g.fillStyle = shorts; g.fillRect(bx - 180, SH, 360, 140);
+  g.strokeStyle = '#ffffff'; g.lineWidth = 7; g.beginPath(); g.moveTo(bx - 180, SH); g.lineTo(bx + 180, SH); g.stroke();
+  for (const sd of [-1, 1]) { const ex = bx + sd * w * 0.86 * (0.5 + 0.5 * Math.abs(ct)); g.lineWidth = 6; g.beginPath(); g.moveTo(ex, SH + 6); g.lineTo(ex + sd * 6, B0); g.stroke(); }
+  // fabric folds at the waist
+  g.strokeStyle = 'rgba(0,0,30,.16)'; g.lineWidth = 6; g.lineCap = 'round';
+  for (const [x0, y0, dx, dy] of [[-0.45, 0.56, 0.18, 0.06], [0.3, 0.6, 0.22, -0.04], [-0.1, 0.63, 0.16, 0.02]]) { g.beginPath(); g.moveTo(bx + x0 * w, T0 + y0 * H0); g.quadraticCurveTo(bx + (x0 + dx * 0.5) * w, T0 + (y0 + dy - 0.02) * H0, bx + (x0 + dx) * w, T0 + (y0 + dy) * H0); g.stroke(); }
+  const lg = g.createLinearGradient(bx - w, 0, bx + w, 0);
+  lg.addColorStop(0, 'rgba(255,255,255,.22)'); lg.addColorStop(0.3, 'rgba(255,255,255,0)'); lg.addColorStop(0.6, 'rgba(6,8,36,0)'); lg.addColorStop(1, 'rgba(6,8,36,.34)');
+  g.fillStyle = lg; g.fillRect(bx - 180, T0 - 20, 360, H0 + 40);
+  g.save(); g.translate(12, 4); body(); g.lineWidth = 16; g.strokeStyle = 'rgba(255,255,255,.22)'; g.stroke(); g.restore();
+  g.save(); g.filter = 'blur(14px)'; g.fillStyle = 'rgba(6,8,36,.34)'; g.beginPath(); g.ellipse(bx + 8, T0 + 62, w * 0.95, 40, 0, 0, 7); g.fill(); g.restore();
+  // collar: a white V just under the chin (the rest of the neckline hides behind the head)
+  if (ct > -0.2) { const cx0 = bx + 10 * sinD(th), cw = 42 * Math.max(0.35, ct); g.fillStyle = shade(top, 0.62); g.beginPath(); g.moveTo(cx0 - cw, 338); g.lineTo(cx0, 392); g.lineTo(cx0 + cw, 338); g.closePath(); g.fill();
+    g.strokeStyle = '#ffffff'; g.lineWidth = 9; g.lineJoin = 'round'; g.beginPath(); g.moveTo(cx0 - cw - 6, 332); g.lineTo(cx0, 394); g.lineTo(cx0 + cw + 6, 332); g.stroke(); }
+  const crestOn = o.crest && ct > 0.3;
+  if (crestOn) { const cw = 52 * ct, chh = cw * o.crest.height / o.crest.width; g.drawImage(o.crest, bx + 62 * k * ct - cw / 2 + 14 * sinD(th), 418, cw, chh); }
+  if (o.logo) { g.save(); o.logo(g, bx + 8 * sinD(th) - (crestOn ? 16 * ct : 0), crestOn ? 470 : 452, Math.abs(ct) * 1.0); g.restore(); }
+  g.restore(); body(); g.lineWidth = 13; g.strokeStyle = INK; g.stroke();
+  front.forEach(drawArm);
+  // head: a big round white head, soft lavender shade toward the bottom right
+  const hx = CX + 10 * sinD(thH), hy = BEAN.hy, r = 152;
+  g.beginPath(); g.arc(hx, hy, r, 0, 7);
+  const hg = g.createRadialGradient(hx - r * 0.3, hy - r * 0.36, r * 0.08, hx - r * 0.12, hy - r * 0.14, r * 1.16);
+  hg.addColorStop(0, '#ffffff'); hg.addColorStop(0.52, '#fbf9f6'); hg.addColorStop(0.7, '#f0ecf0'); hg.addColorStop(0.82, '#dfd9e6'); hg.addColorStop(1, '#c5bdd4');
+  g.fillStyle = hg; g.fill(); g.lineWidth = 13; g.strokeStyle = INK; g.stroke();
+  beanHair(g, hx, hy, r, o.hair, null, thH);
+  beanFace(g, o, E, hx, hy, r, thH);
+  // hands raised to the face are drawn on top of the head
+  front.filter((c) => c.hc.y < 330).forEach((c) => beanHand(g, c));
+  g.restore();
+}
+export let STYLE = 'bean';
+export const setStyle = (s) => { STYLE = s; };
+
 // ---------- the character ----------
 export function person(g, o) {
+  if ((o.style || STYLE) === 'bean') return bean(g, o);
   BW = o.build || 1;
   const skin = o.skin || '#e8b58f', top = o.top || '#4a6fa5', pants = o.pants || '#33363f', shoes = o.shoes || '#2a1d17';
   const E = { ...EXPR.neutral, ...(EXPR[o.expr || 'neutral'] || {}) };

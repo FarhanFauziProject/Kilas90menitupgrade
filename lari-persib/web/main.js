@@ -63,7 +63,7 @@ class Card {
     this.c = document.createElement('canvas'); this.c.width = CW; this.c.height = CH; this.g = this.c.getContext('2d');
     this.t = new THREE.CanvasTexture(this.c); this.t.colorSpace = THREE.SRGBColorSpace; this.t.anisotropy = 8;
     this.mat = new THREE.MeshBasicMaterial({ map: this.t, transparent: true, alphaTest: 0.02, side: THREE.DoubleSide, fog: false });
-    this.mesh = new THREE.Mesh(cardGeo, this.mat); this.mesh.userData.nd = cardNd(this.t); this.mesh.castShadow = false;
+    this.mesh = new THREE.Mesh(cardGeo, this.mat); this.mesh.userData.nd = cardNd(this.t); this.mesh.castShadow = true;
     this.blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false }));
     this.blob.rotation.x = -Math.PI / 2; this.blob.userData.ndSkip = true; scene.add(this.mesh, this.blob); this.key = '';
   }
@@ -78,12 +78,14 @@ const rtColor = new THREE.WebGLRenderTarget(SW, SH, { samples: 4, type: THREE.Ha
 const rtNd = new THREE.WebGLRenderTarget(SW, SH, { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
 const rtInk = new THREE.WebGLRenderTarget(SW, SH, { type: THREE.HalfFloatType });
 const rtDof = new THREE.WebGLRenderTarget(SW, SH, { type: THREE.HalfFloatType });
+const BW = Math.round(W / 2), BH = Math.round(H / 2);
+const rtB1 = new THREE.WebGLRenderTarget(BW, BH, { type: THREE.HalfFloatType }), rtB2 = new THREE.WebGLRenderTarget(BW, BH, { type: THREE.HalfFloatType });
 const fsCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), fsGeo = new THREE.PlaneGeometry(2, 2);
 const fs = (mat) => { const s = new THREE.Scene(); s.add(new THREE.Mesh(fsGeo, mat)); return s; };
 const VS = `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`;
 const inkU = { col: { value: rtColor.texture }, nd: { value: rtNd.texture }, res: { value: new THREE.Vector2(SW, SH) }, px: { value: 2.0 * SS }, sat: { value: 1.1 }, vig: { value: 0.22 }, gain: { value: new THREE.Color('#ffffff') }, fade: { value: 0 }, flash: { value: 0 }, kmin: { value: 1.0 }, ss: { value: SS }, inkFar: { value: 1e9 }, aoK: { value: 0.42 }, aoR: { value: 22 * SS }, tone: { value: 1 } };
 const inkScene = fs(new THREE.ShaderMaterial({ uniforms: inkU, vertexShader: VS, fragmentShader: `uniform sampler2D col, nd; uniform vec2 res; uniform float px, sat, vig, fade, flash, kmin, ss, inkFar, aoK, aoR, tone; uniform vec3 gain; varying vec2 vUv;
-  float edgeAt(vec2 uv, float r){ vec4 c = texture2D(nd, uv); if (dot(c.rgb,c.rgb) < .01) return 0.; float d = c.a; vec3 n = c.rgb*2.-1.; float e = 0.; float rr = r*clamp(7./d,kmin,1.3); float q = rr/(2.*ss);
+  float edgeAt(vec2 uv, float r){ if (r < .5) return 0.; vec4 c = texture2D(nd, uv); if (dot(c.rgb,c.rgb) < .01) return 0.; float d = c.a; vec3 n = c.rgb*2.-1.; float e = 0.; float rr = r*clamp(7./d,kmin,1.3); float q = rr/(2.*ss);
     for (int i=0;i<16;i++){ float a = float(i)*.785398 + (i>7?.39:0.); float k = i>7?.5:1.; vec2 o = vec2(cos(a),sin(a))*rr*k/res; vec4 s = texture2D(nd, uv+o); float ds = s.a; bool card = dot(s.rgb,s.rgb) < .01;
       if (card && ds > 0.) continue; if (card) ds = 1e6; vec3 ns = s.rgb*2.-1.;
       float rel = (ds-d)/d; float de = smoothstep(.006*q,.02*q,rel); if (!card && dot(n,ns) > .97) de *= smoothstep(.08,.2,rel); e = max(e, de); if (!card && abs(ds-d)/d < .06) e = max(e, smoothstep(.88,.72,dot(n,ns))*.9); }
@@ -108,10 +110,23 @@ const dofScene = fs(new THREE.ShaderMaterial({ uniforms: dofU, vertexShader: VS,
     gl_FragColor = vec4(acc/max(ws,1e-3),1.); }` }));
 dofScene.children[0].material.toneMapped = false;
 // downsample SSxSS -> 1: tent filter over the source texels (bilinear taps), then sRGB out
-const dsU = { src: { value: rtDof.texture }, res: { value: new THREE.Vector2(SW, SH) } };
-const dsScene = fs(new THREE.ShaderMaterial({ uniforms: dsU, vertexShader: VS, fragmentShader: `uniform sampler2D src; uniform vec2 res; varying vec2 vUv;
+// bloom: bright parts of the frame, blurred at half output size, added back before tone mapping
+const brU = { src: { value: rtDof.texture }, res: { value: new THREE.Vector2(SW, SH) }, thr: { value: 0.85 } };
+const brScene = fs(new THREE.ShaderMaterial({ uniforms: brU, vertexShader: VS, fragmentShader: `uniform sampler2D src; uniform vec2 res; uniform float thr; varying vec2 vUv;
+  void main(){ vec2 p = 1./res; vec3 c = (texture2D(src, vUv+p).rgb + texture2D(src, vUv-p).rgb + texture2D(src, vUv+vec2(p.x,-p.y)).rgb + texture2D(src, vUv+vec2(-p.x,p.y)).rgb)*.25;
+    float l = max(c.r, max(c.g, c.b)); gl_FragColor = vec4(c*max(l-thr, 0.)/max(l, 1e-3), 1.); }` }));
+const blU = { src: { value: rtB1.texture }, dir: { value: new THREE.Vector2(1, 0) }, res: { value: new THREE.Vector2(BW, BH) } };
+const blScene = fs(new THREE.ShaderMaterial({ uniforms: blU, vertexShader: VS, fragmentShader: `uniform sampler2D src; uniform vec2 dir, res; varying vec2 vUv;
+  void main(){ vec2 o = dir/res; vec3 c = texture2D(src, vUv).rgb*.2270;
+    c += (texture2D(src, vUv+o*1.385).rgb + texture2D(src, vUv-o*1.385).rgb)*.3162; c += (texture2D(src, vUv+o*3.231).rgb + texture2D(src, vUv-o*3.231).rgb)*.0703;
+    gl_FragColor = vec4(c, 1.); }` }));
+const dsU = { src: { value: rtDof.texture }, bloom: { value: rtB1.texture }, res: { value: new THREE.Vector2(SW, SH) }, bk: { value: 0.35 }, expo: { value: 1.0 }, tm: { value: 1.0 } };
+const dsScene = fs(new THREE.ShaderMaterial({ uniforms: dsU, vertexShader: VS, fragmentShader: `uniform sampler2D src, bloom; uniform vec2 res; uniform float bk, expo, tm; varying vec2 vUv;
+  vec3 aces(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14), 0., 1.); }
   void main(){ vec2 p = 1./res; vec3 c = texture2D(src, vUv).rgb*.4;
     c += (texture2D(src, vUv+vec2(p.x,p.y)).rgb + texture2D(src, vUv+vec2(-p.x,p.y)).rgb + texture2D(src, vUv+vec2(p.x,-p.y)).rgb + texture2D(src, vUv+vec2(-p.x,-p.y)).rgb)*.15;
+    c += texture2D(bloom, vUv).rgb*bk;
+    c = mix(c, aces(c*expo), tm);
     gl_FragColor = linearToOutputTexel(vec4(c,1.)); }` }));
 dsScene.children[0].material.toneMapped = false;
 
@@ -128,14 +143,27 @@ function autoFocus(st, acts) {
   if (vis.length) return Math.max(0.3, Math.min(...vis));
   return Math.max(0.3, -new THREE.Vector3(...st.cam.look).applyMatrix4(inv).z);
 }
+const ENV = {}; let pmrem = null, envScene = null;
+function envFor(key, L) {
+  if (ENV[key]) return ENV[key];
+  if (!pmrem) { pmrem = new THREE.PMREMGenerator(renderer); envScene = new THREE.Scene(); const s2 = new THREE.Mesh(sky.geometry, sky.material); envScene.add(s2); }
+  const sc = L.envCols || L.skyCols || SKY0; skyU.a.value.set(...sc[0]); skyU.b.value.set(...sc[1]); skyU.cov.value = L.sky ? (L.clouds ?? 1.0) : 1.0;
+  ENV[key] = pmrem.fromScene(envScene, 0.04, 1, 40000).texture; return ENV[key];
+}
 function renderState(st, f) {
   for (const k in SETS) SETS[k].visible = k === st.set;
   const set = SETS[st.set], L = set.userData.look;
+  scene.environment = L.env === false ? null : envFor(st.set, L);
   hemi.color.set(L.hemi[0]); hemi.groundColor.set(L.hemi[1]); hemi.intensity = L.hemi[2];
   scene.fog.color.set(L.fog[0]); scene.fog.near = L.fog[1]; scene.fog.far = L.fog[2]; sky.visible = !!L.sky;
   const sc = L.skyCols || SKY0; skyU.a.value.set(...sc[0]); skyU.b.value.set(...sc[1]); skyU.cov.value = L.clouds ?? 1.0;
   if (set.update) set.update(st.state || {}, f);
   const c = st.cam; camera.position.set(...c.pos);
+  const sl = set.userData.sun, sh0 = set.userData.sunHome;
+  if (sl && sh0) { const tight = (st.actors || []).some((a) => !a.s || a.s < 3) && c.pos[1] < 12, d = new THREE.Vector3(...sh0.pos).normalize();
+    const P = tight ? new THREE.Vector3(c.look[0] * 0.6 + c.pos[0] * 0.4, 0, c.look[2] * 0.6 + c.pos[2] * 0.4) : new THREE.Vector3(0, 0, 0), ext = tight ? 24 : sh0.ext;
+    sl.target.position.copy(P); sl.position.copy(tight ? P.clone().addScaledVector(d, 300) : new THREE.Vector3(...sh0.pos)); Object.assign(sl.shadow.camera, { left: -ext, right: ext, top: ext, bottom: -ext, near: 1, far: tight ? 700 : sh0.far });
+    sl.shadow.camera.updateProjectionMatrix(); sl.target.updateMatrixWorld(); }
   if (st.shake) { const d = Math.hypot(c.pos[0] - c.look[0], c.pos[1] - c.look[1], c.pos[2] - c.look[2]), amp = st.shake * Math.min(0.06, 0.014 * d); camera.position.add(new THREE.Vector3(Math.sin(f * 1.3) * amp, Math.sin(f * 1.7 + 1) * amp * 0.8, 0)); }
   camera.up.set(0, 1, 0); camera.lookAt(...c.look); camera.rotateZ((c.roll || 0) * Math.PI / 180);
   camera.fov = c.fov || 40; camera.near = c.near || 0.1; camera.far = c.far || 40000; camera.updateProjectionMatrix(); camera.updateMatrixWorld(); D.faceCamera(set, camera);
@@ -144,7 +172,7 @@ function renderState(st, f) {
   const acts = (st.actors || []).map((a, i) => act(a, i, f, st.actors, st, camera.position));
   acts.forEach((a, i) => {
     const cd = cards[i] || (cards[i] = new Card());
-    cd.draw(keyOf(a), a); cd.mesh.visible = true; const s = a.s || 1; cd.mesh.scale.set(s, s, s);
+    cd.draw(keyOf(a), a); cd.mesh.visible = true; const s = a.s || 1; cd.mesh.scale.set(s, s, s); cd.mat.color.setRGB(...(L.charTint || [1, 1, 1]));
     const gy = a.y === undefined ? (set.userData.groundY || 0) : 0; cd.mesh.position.set(a.x, (a.y || 0) + gy + 0.012 * s + (a.bob || 0), a.z); cd.mesh.rotation.set(0, Math.atan2(camera.position.x - a.x, camera.position.z - a.z), 0);
     cd.blob.visible = a.blob !== false; cd.blob.position.set(a.x, (a.y || 0) + gy + 0.015 * s, a.z); cd.blob.scale.set(0.9 * s, 0.5 * s, 1);
   });
@@ -156,7 +184,13 @@ function renderState(st, f) {
   renderer.setRenderTarget(rtInk); renderer.render(inkScene, fsCam);
   dofU.focus.value = st.dof?.lock ? st.dof.focus : autoFocus(st, acts); dofU.cinf.value = (st.dof?.cinf ?? 0) * SS;
   renderer.setRenderTarget(rtDof); renderer.render(dofScene, fsCam);
+  renderer.setRenderTarget(rtB1); renderer.render(brScene, fsCam);
+  for (let k = 0; k < 2; k++) { blU.src.value = rtB1.texture; blU.dir.value.set(1 + k * 1.5, 0); renderer.setRenderTarget(rtB2); renderer.render(blScene, fsCam);
+    blU.src.value = rtB2.texture; blU.dir.value.set(0, 1 + k * 1.5); renderer.setRenderTarget(rtB1); renderer.render(blScene, fsCam); }
+  dsU.bk.value = L.bloom ?? 0.35; dsU.expo.value = L.expo ?? 1.0; dsU.tm.value = L.tm ?? 1.0;
   renderer.setRenderTarget(null); renderer.render(dsScene, fsCam);
+  // labels (layer 1) drawn last, crisp and untouched by blur/tone mapping
+  camera.layers.set(1); renderer.autoClear = false; renderer.render(scene, camera); renderer.autoClear = true; camera.layers.set(0);
   return acts;
 }
 
@@ -239,7 +273,9 @@ async function boot() {
   await fonts(); LOGO = await img('assets/logo_kilas.png'); PERSIB = await img('assets/persib.png'); LOG('fonts, logos');
   const DATA = await (await fetch('peta.json')).json();
   try { const ws = await (await fetch('words.json')).json(); WORDS = chunkWords(ws); } catch (e) { WORDS = []; }
-  SETS = { gbla: SL.gbla(), peta: SL.peta(DATA), ganti: SL.ganti() }; window.SETS = SETS; window.CARDS = () => cards;
+  const TM = await (await fetch('terrain/terrain.json')).json(), TER = {};
+  for (const k of ['java', 'indo']) TER[k] = { meta: TM[k], h: new Float32Array(await (await fetch(`terrain/${k}_h.bin`)).arrayBuffer()), col: await img(`terrain/${k}_col.png`), sea: k === 'indo' ? await img('terrain/indo_sea.png') : null };
+  SETS = { gbla: SL.gbla(), peta: SL.peta(DATA, TER), ganti: SL.ganti() }; window.SETS = SETS; window.CARDS = () => cards;
   for (const k in SETS) { SETS[k].visible = false; scene.add(SETS[k]); }
   hemi = new THREE.HemisphereLight('#ffffff', '#444444', 1); scene.add(hemi);
   scene.fog = new THREE.Fog('#c9b9a6', 22, 70);
@@ -274,7 +310,7 @@ async function boot() {
       }
       gl_FragColor = vec4(pow(col, vec3(2.2)), 1.); }` }));
   sky.userData.sky = true; sky.renderOrder = -1; scene.add(sky);
-  SHOTS = buildShots({ C, PLACES: SL.PLACES, proj: SL.proj, oval: SL.oval, PERSIB }); let t = 0; for (const s of SHOTS) { s.t0 = t; t += s.dur; s.t1 = t; } TOTAL = t;
+  SHOTS = buildShots({ C, PLACES: SL.PLACES, proj: SL.proj, oval: SL.oval, PERSIB, hXZ: SL.hXZ }); let t = 0; for (const s of SHOTS) { s.t0 = t; t += s.dur; s.t1 = t; } TOTAL = t;
   window.SHOTS_INFO = SHOTS.map((s) => ({ id: s.id, t0: s.t0, t1: s.t1 })); window.TOTAL_SEC = TOTAL;
   // compile everything once
   for (const s of SHOTS.filter((x, i, a) => a.findIndex((y) => y.fn(0.5, 15, 0).set === x.fn(0.5, 15, 0).set) === i)) window.renderAt((s.t0 + s.t1) / 2);

@@ -7,7 +7,8 @@ export const ctex = (w, h, draw, rep = [1, 1]) => { const c = document.createEle
 const noise = (g, w, h, n, a, cols) => { for (let i = 0; i < n; i++) { g.fillStyle = `rgba(${cols[i % cols.length]},${a * rnd()})`; g.fillRect(rnd() * w, rnd() * h, 2 + rnd() * 5, 2 + rnd() * 5); } };
 // soft toon ramp: shadow side keeps a gentle gradient instead of a single flat tone (less 'low graphics')
 const grad = (() => { const v = [92, 112, 140, 176, 212, 236, 250, 255], d = new Uint8Array(v.length * 4); v.forEach((x, i) => d.set([x, x, x, 255], i * 4)); const t = new THREE.DataTexture(d, v.length, 1); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t; })();
-export const toon = (o) => new THREE.MeshToonMaterial({ gradientMap: grad, ...o });
+// Ricks-Clips look: soft physically-based shading lit by the sky (scene.environment) instead of toon bands
+export const toon = (o = {}) => { const { gradientMap, ...rest } = o; return new THREE.MeshStandardMaterial({ roughness: 0.86, metalness: 0, ...rest }); };
 export const glow = (c) => new THREE.MeshBasicMaterial({ color: c });
 export const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
 export function add(geo, mat, x = 0, y = 0, z = 0, parent, cast = true) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = cast; m.receiveShadow = true; parent.add(m); return m; }
