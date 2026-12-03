@@ -1,0 +1,250 @@
+// "1 Laga Persib = Lari Sampai Mana?" — 1080x1920, Fortune Folly engine (toon sets, cut-out cast, ink post) adapted to vertical.
+import * as THREE from './lib/three.module.js';
+import * as P from './paint.js';
+import * as C from './cast2.js';
+import * as SL from './sets_lari.js';
+import * as D from './dress.js';
+import { act } from './acting.js';
+import { buildShots } from './shots_lari.js';
+
+const W = 1080, H = 1920, Q = new URLSearchParams(location.search), FPS = +(Q.get('fps') || 30);
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true, logarithmicDepthBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H, false);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, W / H, 0.1, 40000);
+const LOG = (m) => console.log('T: ' + m);
+
+async function fonts() {
+  for (const [fam, file, w] of [['Anton', 'anton.ttf', '400'], ['Manrope', 'manrope-800.ttf', '800'], ['Big Shoulders', 'bigshoulders-900.ttf', '900']]) {
+    const f = new FontFace(fam, `url(fonts/${file})`, { weight: w }); await f.load(); document.fonts.add(f);
+  }
+}
+const img = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+
+let SETS = {}, hemi, sky, skyU, cards = [], SHOTS = [], TOTAL = 0, WORDS = [], LOGO = null, PERSIB = null;
+const SKY0 = [[0.98, 0.72, 0.45], [0.36, 0.52, 0.82]];
+
+// ---------- ink normal-depth (from the Fortune Folly kit) ----------
+const ndMat = new THREE.ShaderMaterial({
+  vertexShader: `#include <common>
+    #include <logdepthbuf_pars_vertex>
+    varying vec3 vN; varying float vD; void main(){ vec4 p = vec4(position,1.); vec3 nn = normal;
+    #ifdef USE_INSTANCING
+      p = instanceMatrix * p; nn = mat3(instanceMatrix) * nn;
+    #endif
+    vN = normalize(normalMatrix*nn); vec4 mv = modelViewMatrix*p; vD = -mv.z; gl_Position = projectionMatrix*mv;
+    #include <logdepthbuf_vertex>
+    }`,
+  fragmentShader: `#include <logdepthbuf_pars_fragment>
+    varying vec3 vN; varying float vD; void main(){
+    #include <logdepthbuf_fragment>
+    vec3 n = normalize(vN); if(!gl_FrontFacing) n = -n; gl_FragColor = vec4(n*.5+.5, vD); }`, side: THREE.DoubleSide });
+const cardNd = (map) => new THREE.ShaderMaterial({ uniforms: { map: { value: map } },
+  vertexShader: `#include <common>
+    #include <logdepthbuf_pars_vertex>
+    varying vec2 vUv; varying float vD; void main(){ vUv=uv; vec4 mv = modelViewMatrix*vec4(position,1.); vD=-mv.z; gl_Position=projectionMatrix*mv;
+    #include <logdepthbuf_vertex>
+    }`,
+  fragmentShader: `#include <logdepthbuf_pars_fragment>
+    uniform sampler2D map; varying vec2 vUv; varying float vD; void main(){
+    #include <logdepthbuf_fragment>
+    if(texture2D(map,vUv).a<.5) discard; gl_FragColor=vec4(0.,0.,0.,vD); }`, side: THREE.DoubleSide });
+const solid = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); solid.needsUpdate = true; const noInkNd = cardNd(solid);
+
+// ---------- character cards ----------
+const CW = 1350, CH = 1950, CM = 1.85, PADX = 150, PADY = 300;
+const cardGeo = new THREE.PlaneGeometry(CM * 0.9, CM * 1.3); cardGeo.translate(0, CM * 0.63, 0);
+const blobTex = P.tex(P.radial('20,14,30', 0.55));
+class Card {
+  constructor() {
+    this.c = document.createElement('canvas'); this.c.width = CW; this.c.height = CH; this.g = this.c.getContext('2d');
+    this.t = new THREE.CanvasTexture(this.c); this.t.colorSpace = THREE.SRGBColorSpace; this.t.anisotropy = 8;
+    this.mat = new THREE.MeshBasicMaterial({ map: this.t, transparent: true, alphaTest: 0.02, side: THREE.DoubleSide, fog: false });
+    this.mesh = new THREE.Mesh(cardGeo, this.mat); this.mesh.userData.nd = cardNd(this.t); this.mesh.castShadow = false;
+    this.blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false }));
+    this.blob.rotation.x = -Math.PI / 2; this.blob.userData.ndSkip = true; scene.add(this.mesh, this.blob); this.key = '';
+  }
+  draw(key, a) { if (key === this.key) return; this.key = key; const g = this.g; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, CW, CH); g.setTransform(1.5, 0, 0, 1.5, PADX * 1.5, PADY * 1.5); C.person(g, a.o); this.t.needsUpdate = true; }
+}
+const keyOf = (a) => JSON.stringify(a.o, (k, v) => (typeof v === 'function' ? (v.id || v.name || String(v).length) : typeof v === 'number' ? Math.round(v * 50) / 50 : v));
+
+// ---------- post: ink + grade + depth of field ----------
+const rtColor = new THREE.WebGLRenderTarget(W, H, { samples: 4, type: THREE.HalfFloatType });
+const rtNd = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
+const rtInk = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType });
+const fsCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), fsGeo = new THREE.PlaneGeometry(2, 2);
+const fs = (mat) => { const s = new THREE.Scene(); s.add(new THREE.Mesh(fsGeo, mat)); return s; };
+const VS = `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`;
+const inkU = { col: { value: rtColor.texture }, nd: { value: rtNd.texture }, res: { value: new THREE.Vector2(W, H) }, px: { value: 2.0 }, sat: { value: 1.1 }, vig: { value: 0.22 }, gain: { value: new THREE.Color('#ffffff') }, fade: { value: 0 }, flash: { value: 0 } };
+const inkScene = fs(new THREE.ShaderMaterial({ uniforms: inkU, vertexShader: VS, fragmentShader: `uniform sampler2D col, nd; uniform vec2 res; uniform float px, sat, vig, fade, flash; uniform vec3 gain; varying vec2 vUv;
+  float edgeAt(vec2 uv, float r){ vec4 c = texture2D(nd, uv); if (dot(c.rgb,c.rgb) < .01) return 0.; float d = c.a; vec3 n = c.rgb*2.-1.; float e = 0.; float rr = r*clamp(7./d,.6,1.3);
+    for (int i=0;i<16;i++){ float a = float(i)*.785398 + (i>7?.39:0.); float k = i>7?.5:1.; vec2 o = vec2(cos(a),sin(a))*rr*k/res; vec4 s = texture2D(nd, uv+o); float ds = s.a; bool card = dot(s.rgb,s.rgb) < .01;
+      if (card && ds > 0.) continue; if (card) ds = 1e6; vec3 ns = s.rgb*2.-1.;
+      e = max(e, smoothstep(.006,.02,(ds-d)/d)); if (!card && abs(ds-d)/d < .06) e = max(e, smoothstep(.88,.72,dot(n,ns))*.9); }
+    return e; }
+  void main(){ vec3 c = texture2D(col, vUv).rgb; float e = edgeAt(vUv, px); c = mix(c, vec3(.014,.01,.012), e);
+    float l = dot(c, vec3(.299,.587,.114)); c = mix(vec3(l), c, sat); c *= gain; vec2 q = vUv-.5; c *= 1. - vig*dot(q,q)*2.4; c = mix(c, vec3(1.), flash); c *= 1. - fade; gl_FragColor = vec4(c,1.); }` }));
+const dofU = { src: { value: rtInk.texture }, nd: { value: rtNd.texture }, res: { value: new THREE.Vector2(W, H) }, focus: { value: 5 }, cinf: { value: 0 } };
+const dofScene = fs(new THREE.ShaderMaterial({ uniforms: dofU, vertexShader: VS, fragmentShader: `uniform sampler2D src, nd; uniform vec2 res; uniform float focus, cinf; varying vec2 vUv;
+  float coc(vec2 uv){ float d = texture2D(nd, uv).a; if (d <= 0.) d = 2000.; float k = 1.-focus/d; return k>0. ? cinf*k : min(-k*cinf, cinf*1.4); }
+  void main(){ float c0 = coc(vUv); if (cinf < .5 || c0 < .6) { gl_FragColor = linearToOutputTexel(vec4(texture2D(src, vUv).rgb,1.)); return; }
+    vec3 acc = vec3(0.); float ws = 0.; for (int i=0;i<40;i++){ float fi=float(i); float r = sqrt((fi+.5)/40.); float a = fi*2.39996; vec2 o = vec2(cos(a),sin(a))*r*c0/res; float cs = coc(vUv+o); float w = smoothstep(r*c0-1.5, r*c0+.5, cs+.5); acc += texture2D(src, vUv+o).rgb*w; ws += w; }
+    gl_FragColor = linearToOutputTexel(vec4(acc/max(ws,1e-3),1.)); }` }));
+dofScene.children[0].material.toneMapped = false;
+
+const swapForNd = (on) => scene.traverse((o) => {
+  if (o.isSprite) { if (on) { o.userData.vis0 = o.visible; o.visible = false; } else if (o.userData.vis0 !== undefined) { o.visible = o.userData.vis0; delete o.userData.vis0; } return; }
+  if (!o.isMesh && !o.isPoints && !o.isLine) return;
+  if (on) { o.userData.mat0 = o.material; if (o.userData.ndSkip || o.userData.sky || o.isPoints || o.isLine) { o.userData.vis0 = o.visible; o.visible = false; return; } o.material = o.userData.nd || (o.userData.noInk ? noInkNd : ndMat); }
+  else { o.material = o.userData.mat0; if (o.userData.vis0 !== undefined) { o.visible = o.userData.vis0; delete o.userData.vis0; } }
+});
+
+function autoFocus(st, acts) {
+  const inv = camera.matrixWorldInverse, vis = [];
+  for (const a of acts || []) { const s = a.s || 1, h = new THREE.Vector3(a.x, (a.y || 0) + 1.45 * s, a.z), p = h.clone().project(camera); if (Math.abs(p.x) < 0.9 && Math.abs(p.y) < 0.98 && p.z < 1) vis.push(-h.applyMatrix4(inv).z); }
+  if (vis.length) return Math.max(0.3, Math.min(...vis));
+  return Math.max(0.3, -new THREE.Vector3(...st.cam.look).applyMatrix4(inv).z);
+}
+function renderState(st, f) {
+  for (const k in SETS) SETS[k].visible = k === st.set;
+  const set = SETS[st.set], L = set.userData.look;
+  hemi.color.set(L.hemi[0]); hemi.groundColor.set(L.hemi[1]); hemi.intensity = L.hemi[2];
+  scene.fog.color.set(L.fog[0]); scene.fog.near = L.fog[1]; scene.fog.far = L.fog[2]; sky.visible = !!L.sky;
+  const sc = L.skyCols || SKY0; skyU.a.value.set(...sc[0]); skyU.b.value.set(...sc[1]);
+  if (set.update) set.update(st.state || {}, f);
+  const c = st.cam; camera.position.set(...c.pos);
+  if (st.shake) { const d = Math.hypot(c.pos[0] - c.look[0], c.pos[1] - c.look[1], c.pos[2] - c.look[2]), amp = st.shake * Math.min(0.06, 0.014 * d); camera.position.add(new THREE.Vector3(Math.sin(f * 1.3) * amp, Math.sin(f * 1.7 + 1) * amp * 0.8, 0)); }
+  camera.up.set(0, 1, 0); camera.lookAt(...c.look); camera.rotateZ((c.roll || 0) * Math.PI / 180);
+  camera.fov = c.fov || 40; camera.near = c.near || 0.1; camera.far = c.far || 40000; camera.updateProjectionMatrix(); camera.updateMatrixWorld(); D.faceCamera(set, camera);
+  sky.position.copy(camera.position);
+  cards.forEach((cd) => { cd.mesh.visible = cd.blob.visible = false; });
+  const acts = (st.actors || []).map((a, i) => act(a, i, f, st.actors, st, camera.position));
+  acts.forEach((a, i) => {
+    const cd = cards[i] || (cards[i] = new Card());
+    cd.draw(keyOf(a), a); cd.mesh.visible = true; const s = a.s || 1; cd.mesh.scale.set(s, s, s);
+    cd.mesh.position.set(a.x, (a.y || 0) + (a.bob || 0), a.z); cd.mesh.rotation.set(0, Math.atan2(camera.position.x - a.x, camera.position.z - a.z), 0);
+    cd.blob.visible = a.blob !== false; cd.blob.position.set(a.x, (a.y || 0) + 0.02 * s, a.z); cd.blob.scale.set(0.9 * s, 0.5 * s, 1);
+  });
+  renderer.setRenderTarget(rtColor); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(scene, camera);
+  const fog = scene.fog; scene.fog = null; renderer.shadowMap.autoUpdate = false;
+  swapForNd(true); renderer.setRenderTarget(rtNd); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, camera); swapForNd(false);
+  scene.fog = fog; renderer.shadowMap.autoUpdate = true;
+  inkU.sat.value = L.sat; inkU.gain.value.set(st.gain || L.gain); inkU.fade.value = st.fade || 0; inkU.flash.value = st.flash || 0; inkU.px.value = st.ink ?? 2.0;
+  renderer.setRenderTarget(rtInk); renderer.render(inkScene, fsCam);
+  dofU.focus.value = st.dof?.lock ? st.dof.focus : autoFocus(st, acts); dofU.cinf.value = st.dof?.cinf ?? 0;
+  renderer.setRenderTarget(null); renderer.render(dofScene, fsCam);
+  return acts;
+}
+
+// ---------- 2D overlay: cover title, pop labels, counters, subtitles, logo, poll ----------
+const ov = document.createElement('canvas'); ov.width = W; ov.height = H; const g = ov.getContext('2d');
+const ovT = new THREE.CanvasTexture(ov); ovT.colorSpace = THREE.SRGBColorSpace;
+const ovScene = fs(new THREE.MeshBasicMaterial({ map: ovT, transparent: true, depthTest: false, toneMapped: false }));
+const INK = '#1c120e', YEL = '#ffd23a', BLUE = '#1f4fa8';
+const popK = (k) => (k < 0.14 ? 0.3 + 0.85 * Math.sin((k / 0.14) * Math.PI / 2) * 1.0 + (k > 0.1 ? 0 : 0) : k < 0.22 ? 1.15 - 0.15 * ((k - 0.14) / 0.08) : 1);
+function pill(text, x, y, o = {}) {
+  const size = o.size || 96, k = o.k ?? 1, a = Math.min(1, k / 0.05, o.fadeOut ? (1 - k) / 0.08 : 1), sc = o.noPop ? 1 : popK(k); if (a <= 0) return;
+  g.save(); g.globalAlpha = Math.max(0, a); g.translate(x, y); g.scale(sc, sc); g.rotate(o.tilt ?? -0.035);
+  g.font = `900 ${size}px Anton`; g.textAlign = 'center'; g.textBaseline = 'middle'; const tw = g.measureText(text).width; const bh = size * 1.32;
+  g.fillStyle = o.bg || YEL; g.strokeStyle = INK; g.lineWidth = 12; g.beginPath(); g.roundRect(-tw / 2 - 40, -bh / 2, tw + 80, bh, 24); g.fill(); g.stroke();
+  g.fillStyle = o.fg || INK; g.fillText(text, 0, 6);
+  if (o.sub) { g.font = `900 ${o.subSize || 46}px Anton`; const sw = g.measureText(o.sub).width; g.fillStyle = INK; g.beginPath(); g.roundRect(-sw / 2 - 26, bh / 2 + 10, sw + 52, (o.subSize || 46) * 1.45, 14); g.fill(); g.fillStyle = '#ffffff'; g.fillText(o.sub, 0, bh / 2 + 10 + (o.subSize || 46) * 0.75); }
+  g.restore();
+}
+function subtitle(t) {
+  // 3-word chunks from the narration timing; active word yellow; Kilas90Menit offside style
+  let chunk = null; for (const c of WORDS) if (t >= c.s && t < c.e) { chunk = c; break; } if (!chunk) return;
+  g.save(); g.font = '800 88px Manrope'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  const ws = chunk.w.map((w) => w.w.toUpperCase()), widths = ws.map((w) => g.measureText(w).width), sp = 24, tot = widths.reduce((a, b) => a + b, 0) + sp * (ws.length - 1);
+  let x = W / 2 - tot / 2; const y = 1230, k = Math.min(1, (t - chunk.s) / 0.08), sc = 0.85 + 0.15 * k;
+  g.translate(W / 2, y); g.scale(sc, sc); g.translate(-W / 2, -y);
+  ws.forEach((w, i) => { const act = t >= chunk.w[i].s && t < (chunk.w[i + 1]?.s ?? chunk.e); g.lineWidth = 18; g.strokeStyle = '#000'; g.strokeText(w, x, y); g.fillStyle = act ? '#FFD84A' : '#ffffff'; g.fillText(w, x, y); x += widths[i] + sp; });
+  g.restore();
+}
+function counter(c) { // big km meter, e.g. { v: 9.2, unit: 'KM', x, y, label }
+  g.save(); g.translate(c.x ?? W / 2, c.y ?? 420); const sc = popK(c.k ?? 1); g.scale(sc, sc); g.rotate(c.tilt ?? 0.02);
+  const txt = c.text ?? (c.v.toLocaleString('id-ID', { minimumFractionDigits: c.dec ?? 0, maximumFractionDigits: c.dec ?? 0 }) + ' ' + (c.unit || 'KM'));
+  g.font = `900 ${c.size || 150}px Anton`; g.textAlign = 'center'; g.textBaseline = 'middle'; const tw = g.measureText(txt).width, bh = (c.size || 150) * 1.25;
+  g.fillStyle = c.bg || INK; g.strokeStyle = c.bg ? INK : YEL; g.lineWidth = 10; g.beginPath(); g.roundRect(-tw / 2 - 44, -bh / 2, tw + 88, bh, 26); g.fill(); g.stroke();
+  g.fillStyle = c.fg || YEL; g.fillText(txt, 0, 8);
+  if (c.label) { g.font = '900 50px Anton'; const lw = g.measureText(c.label).width; g.fillStyle = '#ffffff'; g.strokeStyle = INK; g.lineWidth = 8; g.beginPath(); g.roundRect(-lw / 2 - 24, -bh / 2 - 74, lw + 48, 66, 14); g.fill(); g.stroke(); g.fillStyle = INK; g.fillText(c.label, 0, -bh / 2 - 40); }
+  g.restore();
+}
+function cover(k) { // frame-0 hook: question at the top, safe zone
+  const a = Math.min(1, (1 - k) / 0.15 + 0.0); g.save(); g.globalAlpha = Math.max(0, Math.min(1, a));
+  pill('1 LAGA PERSIB', W / 2, 330, { size: 110, bg: BLUE, fg: '#ffffff', tilt: -0.04, noPop: true });
+  pill('= LARI SAMPAI MANA?', W / 2, 500, { size: 96, tilt: 0.03, noPop: true });
+  g.restore();
+}
+function poll(k, sel) {
+  const items = [['A', 'GELANDANG'], ['B', 'BEK SAYAP'], ['C', 'STRIKER']];
+  g.save(); g.globalAlpha = Math.min(1, k / 0.05);
+  pill('SIAPA PALING CAPEK?', W / 2, 300, { size: 84, k: k * 2, tilt: -0.03 });
+  items.forEach(([l, t], i) => { const kk = Math.max(0, Math.min(1, (k - 0.12 - i * 0.08) / 0.5)); if (kk <= 0) return; const y = 470 + i * 150, sc = popK(kk); g.save(); g.translate(W / 2, y); g.scale(sc, sc);
+    g.fillStyle = '#ffffff'; g.strokeStyle = INK; g.lineWidth = 10; g.beginPath(); g.roundRect(-380, -58, 760, 116, 22); g.fill(); g.stroke();
+    g.fillStyle = BLUE; g.beginPath(); g.roundRect(-380, -58, 130, 116, [22, 0, 0, 22]); g.fill(); g.stroke(); g.fillStyle = '#fff'; g.font = '900 76px Anton'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(l, -315, 6);
+    g.fillStyle = INK; g.textAlign = 'left'; g.fillText(t, -220, 6); g.restore(); });
+  g.restore();
+}
+function follow(k) { const kk = Math.max(0, Math.min(1, k)); if (kk <= 0) return; g.save(); g.translate(W / 2 + 70, 940); g.scale(popK(kk), popK(kk));
+  g.fillStyle = '#e2342b'; g.strokeStyle = INK; g.lineWidth = 10; g.beginPath(); g.roundRect(-200, -62, 400, 124, 62); g.fill(); g.stroke(); g.fillStyle = '#fff'; g.font = '900 74px Anton'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('+ FOLLOW', 0, 6);
+  if (LOGO) { const s = 170; g.drawImage(LOGO, -200 - 30 - s, -s * LOGO.height / LOGO.width / 2, s, s * LOGO.height / LOGO.width); } g.restore(); }
+function source(text) { g.save(); g.font = '700 30px Manrope'; g.textAlign = 'center'; g.textBaseline = 'middle'; const tw = g.measureText(text).width; g.fillStyle = 'rgba(12,16,28,.78)'; g.beginPath(); g.roundRect(W / 2 - tw / 2 - 20, 1490 - 24, tw + 40, 48, 12); g.fill(); g.fillStyle = '#e9eef6'; g.fillText(text, W / 2, 1491); g.restore(); }
+function drawOverlay(st, t, shot) {
+  g.clearRect(0, 0, W, H);
+  const o = st.ov || {};
+  if (o.cover !== undefined) cover(o.cover);
+  for (const p of o.pills || []) pill(p.text, p.x ?? W / 2, p.y ?? 420, p);
+  for (const c of o.counters || []) counter(c);
+  if (o.poll !== undefined) poll(o.poll);
+  if (o.follow !== undefined) follow(o.follow);
+  if (o.source) source(o.source);
+  if (!o.noSub) subtitle(t);
+  if (LOGO && !o.noLogo) { g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 14; const s = 128; g.drawImage(LOGO, 92 - s / 2, 118 - s * LOGO.height / LOGO.width / 2, s, s * LOGO.height / LOGO.width); g.restore(); }
+  ovT.needsUpdate = true; renderer.autoClear = false; renderer.render(ovScene, fsCam); renderer.autoClear = true;
+}
+
+// ---------- timeline ----------
+function shotAt(t) { let i = SHOTS.findIndex((s) => t >= s.t0 && t < s.t1); if (i < 0) i = SHOTS.length - 1; return SHOTS[i]; }
+window.renderAt = (t) => {
+  const sh = shotAt(t), u = Math.min(1, Math.max(0, (t - sh.t0) / Math.max(1e-6, sh.t1 - sh.t0))), lf = Math.round((t - sh.t0) * 30);
+  const st = sh.fn(u, lf, t); renderState(st, Math.round(t * 30)); drawOverlay(st, t, sh); return sh.id;
+};
+
+async function boot() {
+  await fonts(); LOGO = await img('assets/logo_kilas.png'); PERSIB = await img('assets/persib.png'); LOG('fonts, logos');
+  const DATA = await (await fetch('peta.json')).json();
+  try { const ws = await (await fetch('words.json')).json(); WORDS = chunkWords(ws); } catch (e) { WORDS = []; }
+  SETS = { gbla: SL.gbla(), peta: SL.peta(DATA), ganti: SL.ganti() };
+  for (const k in SETS) { SETS[k].visible = false; scene.add(SETS[k]); }
+  hemi = new THREE.HemisphereLight('#ffffff', '#444444', 1); scene.add(hemi);
+  scene.fog = new THREE.Fog('#c9b9a6', 22, 70);
+  skyU = { a: { value: new THREE.Vector3(...SKY0[0]) }, b: { value: new THREE.Vector3(...SKY0[1]) } };
+  sky = new THREE.Mesh(new THREE.SphereGeometry(30000, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: skyU, fog: false,
+    vertexShader: `#include <common>
+      #include <logdepthbuf_pars_vertex>
+      varying vec3 vP; void main(){ vP=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      #include <logdepthbuf_vertex>
+      }`,
+    fragmentShader: `#include <logdepthbuf_pars_fragment>
+      uniform vec3 a, b; varying vec3 vP; void main(){
+      #include <logdepthbuf_fragment>
+      gl_FragColor=vec4(pow(mix(a,b,smoothstep(-.02,.35,vP.y)),vec3(2.2)),1.); }` }));
+  sky.userData.sky = true; sky.renderOrder = -1; scene.add(sky);
+  SHOTS = buildShots({ C, PLACES: SL.PLACES, proj: SL.proj, oval: SL.oval, PERSIB }); let t = 0; for (const s of SHOTS) { s.t0 = t; t += s.dur; s.t1 = t; } TOTAL = t;
+  window.SHOTS_INFO = SHOTS.map((s) => ({ id: s.id, t0: s.t0, t1: s.t1 })); window.TOTAL_SEC = TOTAL;
+  // compile everything once
+  for (const s of SHOTS.filter((x, i, a) => a.findIndex((y) => y.fn(0.5, 15, 0).set === x.fn(0.5, 15, 0).set) === i)) window.renderAt((s.t0 + s.t1) / 2);
+  LOG('ready ' + TOTAL.toFixed(2) + 's, ' + SHOTS.length + ' shots'); window.ready = true;
+}
+function chunkWords(ws) { // groups of max 3 words, broken at punctuation; each chunk shown until the next starts (max +0.6 s)
+  const out = []; let cur = [];
+  const push = () => { if (!cur.length) return; out.push({ w: cur.map((x) => ({ w: x.w.replace(/[.,?!:]/g, ''), s: x.s })), s: cur[0].s, e: cur[cur.length - 1].e }); cur = []; };
+  ws.forEach((w) => { const len = cur.reduce((a, x) => a + x.w.length + 1, 0); if (cur.length && len + w.w.length > 19) push(); cur.push(w); if (cur.length === 3 || /[.,?!:]$/.test(w.w)) push(); }); push();
+  out.forEach((c, i) => { const n = out[i + 1]; c.e = n ? Math.min(n.s, c.e + 0.6) : c.e + 0.6; });
+  return out;
+}
+boot().catch((e) => { window.err = 'boot: ' + e.message; console.log('ERR ' + e.stack); });

@@ -1,0 +1,9 @@
+{"dur": 49.05, "cues": [
+ [0.0, "lapangan-ramai", 0.22, 6.95], [0.08, "peluit", 0.45, 1.2], [1.55, "jam-detak", 0.45, 1.2], [2.75, "lari-rumput", 0.6, 1.3],
+ [5.8, "whoosh", 0.33], [6.9, "whoosh", 0.28],
+ [10.4, "lapangan-ramai", 0.2, 9.65], [10.4, "lari-rumput", 0.5, 2.5], [12.95, "lari-rumput", 0.5, 1.9], [16.4, "drum-roll", 0.3, 2.0], [18.45, "stamp", 0.45],
+ [20.0, "whoosh", 0.3], [22.55, "lari-rumput", 0.4, 2.3], [24.95, "stamp", 0.45],
+ [28.2, "lapangan-ramai", 0.2, 2.15], [30.35, "spidol-papan", 0.5, 2.4], [32.8, "shock", 0.45],
+ [34.2, "whoosh", 0.3], [37.8, "stamp", 0.45],
+ [41.4, "lapangan-ramai", 0.18, 7.65], [41.45, "peluit", 0.45, 1.5]
+]}
