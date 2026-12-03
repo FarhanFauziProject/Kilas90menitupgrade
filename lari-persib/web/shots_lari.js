@@ -77,7 +77,7 @@ export function buildShots({ C, PLACES, proj }) {
       actors: [{ o: { ...CAST.gel, expr: 'determined', sweat: lf * 0.04 }, x: w.x, z: w.z, gait: w }], dof: { cinf: 4 },
       ov: { counters: [{ v, dec: 1, label: 'GELANDANG', y: 420, k: seg(t, 0, 0.5) }] } }; });
   // 10 "Jumlahkan semua pemain," — the ten line up at the halfway line
-  shot('S10', 1.4, (t, lf) => ({ set: 'gbla', cam: mv([OX, 2.5, 11.8], [OX, 2.6, 10.6], [OX, 1.2, -0.8], [OX, 1.15, -0.8], t, { lf, fov: 50 }),
+  shot('S10', 1.4, (t, lf) => ({ set: 'gbla', cam: mv([OX, 2.5, 11.8], [OX, 2.0, 8.4], [OX, 1.2, -0.8], [OX, 1.1, -0.8], t, { lf, fov: 50, ease: ease.out }),
     actors: TEAM.map((k, i) => { const g = [{ L: R.cross(-1), R: R.cross(1) }, { R: AK(t, 1, [[0.2, R.rest()], [0.4, R.point(1, 10)], [1, R.point(1, 10)]]) }, { L: R.hips(-1), R: R.hips(1) }, null, { R: AK(t, 1, [[0.35, R.rest()], [0.55, R.wave(1, lf * 0.5)], [1, R.wave(1, lf * 0.5)]]) }][i % 5];
       return { o: { ...CAST[k], expr: ['smile', 'determined', 'grin', 'smug', 'excited'][i % 5], ...(g ? { arms: g, busy: true } : {}) }, x: OX - 2.4 + (i % 5) * 1.2 + (i >= 5 ? 0.6 : 0), z: i >= 5 ? -1.6 : 0, lookCam: 0.8 }; }),
     ov: { pills: [{ text: '10 PEMAIN = ?', y: 400, k: seg(t, 0.1, 1) }] } }));
@@ -128,7 +128,7 @@ export function buildShots({ C, PLACES, proj }) {
       ov: { counters: [{ v: Math.round(3400 * p / 10) * 10, dec: 0, y: 420, size: 120, k: 1 }] } }; });
   fly('S19', 1.2, SB, SB, 'SURABAYA', 'chase'); fly('S20', 1.15, MK, MK, 'MAKASSAR', 'top'); fly('S21', 0.95, AB, AB, 'AMBON', 'side');
   // 22 "dan berhenti di tanah Papua." — the line lands, pin 3.400 KM
-  shot('S22', 1.8, (t, lf) => ({ set: 'peta', state: { ...indoSun(S2), pinS: 26, l2: lerp(0.93, 1, ease.out(seg(t, 0, 0.4))), marks: ['stop2', 'jayapura'], labels: [] }, flash: t > 0.35 && t < 0.45 ? 0.4 : 0,
+  shot('S22', 1.8, (t, lf) => ({ set: 'peta', state: { ...indoSun(S2), pinS: 26, l2: lerp(0.93, 1, ease.out(seg(t, 0, 0.4))), marks: ['stop2', 'jayapura'], labels: [] }, flash: 0.4 * Math.exp(-(((t - 0.38) / 0.06) ** 2)),
     cam: mv([S2[0] - 520, 420, S2[1] + 380], [S2[0] - 430, 380, S2[1] + 320], [S2[0], 0, S2[1]], [S2[0] + 20, 0, S2[1]], t, { lf, fov: 44 }),
     ov: { counters: [{ text: '3.400 KM', y: 420, k: seg(t, 0.3, 0.8) }], pills: [] } }));
   // 23 "Kurang sedikit lagi, Jayapura." — the dashed gap to Jayapura
