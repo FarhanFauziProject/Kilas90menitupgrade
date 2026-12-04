@@ -280,10 +280,10 @@ export function gang() {
   bucket(S, 1.6, -1.2); jerrycan(S, -1.9, -2.3, 0.5); toolbox(S, -0.1, -1.85, -0.3);
   looseTool(S, 0.28, 0.12, 0.7, 'wrench'); looseTool(S, -0.42, 0.32, -0.3, 'driver'); looseTool(S, 1.05, -0.35, 2.2, 'wrench');
   drain(S, 0.15, -6.6); drain(S, -0.4, -12.9);
-  // extra dressing used only by some shots (tag 'extra', hidden unless a shot lists it in show): wooden crate on the first parked scooter
+  // extra dressing used only by some shots (tag 'extra', hidden unless a shot lists it in show): wooden crate on the seat of the red scooter
   { const G = new THREE.Group(); G.name = 'crate_0'; S.add(G); (S.userData.tags ||= {}).crate = [G]; S.userData.tagsOff = ['crate', 'table'];
     const wood = pbr('brown_planks_05', [1, 1], { color: '#f0c08a' }), dark = mat('#7a4a26', { roughness: 0.8 });
-    const C = new THREE.Group(); C.position.set(1.72, 0.9, -3.87); C.rotation.y = -0.62; G.add(C);
+    const C = new THREE.Group(); C.position.set(-0.8, 0.9, -1.72); C.rotation.y = 0.15; G.add(C);
     box(C, 0.62, 0.4, 0.46, wood, 0, 0.2, 0); for (const y of [0.04, 0.36]) for (const z of [-0.235, 0.235]) box(C, 0.64, 0.05, 0.02, dark, 0, y, z);
     for (const x of [-0.3, 0.3]) for (const z of [-0.235, 0.235]) box(C, 0.04, 0.42, 0.04, dark, x, 0.21, z); }
   // free-standing work table in the alley (tag 'table', only for shots that list it): drawers on the right, a tyre, tools, coffee
