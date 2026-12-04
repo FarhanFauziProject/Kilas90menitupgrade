@@ -161,7 +161,7 @@ export function pabrik() {
   for (const [x, z, sx, sz, r] of [[-3, -6, 1.6, 0.8, 0.3], [2.5, -12, 2.2, 1.0, -0.4], [-8, -13, 1.2, 0.6, 0.1], [6, -3, 1.0, 0.5, 0.8], [0.5, 1.5, 1.4, 0.7, 0.2], [-6, -2, 0.9, 0.5, 0.5]]) puddle(B, x, z, sx, sz, r);
   tufts(B, 0, -6, 34, 26, 900, 21, { cols: ['#c9a65a', '#b08d4a', '#d8bf7a'], h: [0.08, 0.2], lw: 3, blades: 18 });   // straw bits in the mud
   brickFactory(B, -27, 27, -19, 16, 7.6, 6, { gate: 3, tint: '#ffb08a' }); chimney(B, 7, -30, 30);
-  place(B, 'tank', -4.5, 0, -9.5, 0.55, { paint: OLIVE }); place(B, 'tank', 4.4, 0, -12.4, -1.35, { paint: OLIVE2 }); place(B, 'tank', 9.5, 0, -13, 0.15, { paint: OLIVE });
+  place(B, 'tank', -4.5, 0, -9.5, 0.55, { paint: OLIVE, name: 'mover_tankB1' }); place(B, 'tank', 4.4, 0, -12.4, -1.35, { paint: OLIVE2 }); place(B, 'tank', 9.5, 0, -13, 0.15, { paint: OLIVE });
   place(B, 'tank', -10.5, 0, -4.5, 0.9, { paint: OLIVE2 }); place(B, 'tank', 1.0, 0, 3.0, -1.4, { paint: OLIVE });
   aFrame(B, 4.6, -13.0, 6.6);
   tyreStack(B, 6.2, -1.5, 5); tyreStack(B, 7.0, -2.3, 4); tyreStack(B, 5.6, -2.6, 3);
@@ -177,7 +177,7 @@ export function pabrik() {
   const frost = { cols: ['#ffffff', '#eef1fc', '#e1e6f7', '#ffffff'], h: [0.22, 0.48], lw: 4, blades: 30, keep: (x) => Math.abs(x + 6) > 3.8 };
   tufts(C, 4, -6, 22, 22, 4200, 5, frost); tufts(C, 0, -40, 60, 50, 6000, 9, frost); tufts(C, -6, -2, 60, 14, 2600, 13, frost);
   for (let i = 0; i < 10; i++) place(C, 'tank', -6 + (i % 2 ? 0.35 : -0.35), 0, -10 - i * 8.2, Math.PI / 2 + rr(-0.05, 0.05), { paint: i === 3 ? OLIVE2 : WINTER });
-  place(C, 'tank', 3.6, 0, -3.2, 0.0, { paint: OLIVE2 }); place(C, 'crate', 2.05, 1.5, -3.2, 0.03, { s: 1.9 });
+  { const t = place(C, 'tank', 3.6, 0, -3.2, 0.0, { paint: OLIVE2, name: 'mover_tankC1' }); place(t, 'crate', 2.05 - 3.6, 1.5, 0, 0.03, { s: 1.9 }); }
   place(C, 'crate', -10.2, 0, -6, 0.4, { s: 0.9 });
   { const tops = []; for (let i = 0; i < 6; i++) tops.push(poleWood(C, 6.5, -6 - i * 22, 9)); const cm = mat('#2a2826', { roughness: 0.6 }); for (let i = 0; i < tops.length - 1; i++) for (const k of [-0.75, -0.25, 0.25, 0.75]) cable(C, tops[i].clone().add(V(k, 0, 0)), tops[i + 1].clone().add(V(k, 0, 0)), 0.9, cm); }
   for (let i = 0; i < 34; i++) { const x = rr(4, 30) * (R() < 0.75 ? 1 : -1) - (R() < 0.5 ? 0 : 10), z = rr(-90, -12); if (Math.abs(x + 6) < 6) continue; birch(C, x, z, rr(7, 11), rr(1.4, 2.2), null); }
@@ -198,9 +198,11 @@ export function pabrik() {
   for (let i = 0; i < 40; i++) birch(D, rr(-60, 50), rr(-132, -112), rr(8, 12), rr(1.8, 2.6));
   for (let i = 0; i < 14; i++) birch(D, rr(-46, -38), rr(-100, -10), rr(8, 11), rr(1.8, 2.4));
   for (let i = 0; i < 10; i++) birch(D, rr(10, 22), rr(-70, -20), rr(8, 11), rr(1.8, 2.4));
-  place(D, 'tank', 0.3, 0, -4.5, Math.PI / 2 + 0.06, { paint: SAND });
+  place(D, 'tank', 0.3, 0, -4.5, Math.PI / 2 + 0.06, { paint: SAND, name: 'mover_tankD5' });
 
   const watch = stopwatch(); S.add(watch); S.userData.props = { watch };
+  // things that move in a shot (tanks): home pose kept, shots give offsets in the zone's own axes
+  S.userData.movers = {}; S.traverse((o) => { if (o.name && o.name.startsWith('mover_')) { o.userData.home = { p: o.position.clone(), ry: o.rotation.y }; S.userData.movers[o.name] = o; } });
   sun(S, [38, 62, 30], 30, { color: '#ffd9a8', i: 3.1, map: 4096 }); S.userData.sun.shadow.radius = 3.5; S.userData.sunCol0 = '#ffd9a8'; S.userData.sunI0 = 3.1;
   S.userData.look = { sky: true, skyCols: [[0.72, 0.84, 0.97], [0.33, 0.57, 0.92]], clouds: 0.6, env: true, hemi: ['#d6e4ff', '#b09478', 1.3], fog: ['#e9e4dc', 40, 260],
     sat: 1.0, expo: 1.1, bloom: 0.45, ink: 1.8, inkMix: 0.3, ao: 0.4, tone: 1, gain: '#fff4e8', inkFar: 90, curve: 0.06, glow: 0.22, lift: 0.045, liftCol: '#6a5a52' };

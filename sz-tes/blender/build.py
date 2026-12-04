@@ -140,6 +140,19 @@ for path, vals in V.items():
     for f, v in vals.items(): key(own, pth, f, v)
     hold_cuts(own, pth, vals)
 
+# ---------------- moving set pieces (tanks): world position + yaw per frame from the web engine ----------------
+MOV = {}
+for d in FR:
+    for k, v in (d.get('movers') or {}).items(): MOV.setdefault(k, {})[d['f']] = v
+for k, vals in MOV.items():
+    ob = bpy.data.objects.get(k)
+    if ob is None: log('mover tidak ada di GLB:', k); continue
+    if len({tuple(round(x, 4) for x in v['pos']) + (round(v['ry'], 4),) for v in vals.values()}) < 2: continue   # never moves in this render
+    mw = ob.matrix_world.copy(); ob.parent = None; ob.matrix_world = mw; ob.rotation_mode = 'XYZ'
+    Lc = {f: P(v['pos']) for f, v in vals.items()}; Rc = {f: Vector((0.0, 0.0, v['ry'])) for f, v in vals.items()}
+    for f in vals: key(ob, 'location', f, Lc[f]); key(ob, 'rotation_euler', f, Rc[f])
+    hold_cuts(ob, 'location', Lc); hold_cuts(ob, 'rotation_euler', Rc); log('mover', k, len(vals), 'keys')
+
 # ---------------- character cards: planes in the cards' own (three.js) local axes, image sequence per actor ----------------
 def card_material(name, folder, emis):
     m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']
