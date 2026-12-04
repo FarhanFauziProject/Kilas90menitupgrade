@@ -25,8 +25,10 @@ export const wobble = (t, t0, amp = 1, f = 3, d = 5) => (t <= t0 ? 0 : amp * Mat
 export function hop(t, t0, o = {}) {
   const pre = o.pre ?? 0.12, dur = o.dur ?? 0.45, h = o.h ?? 0.3, land = t0 + dur;
   if (t > t0 - pre && t < t0) { const k = (t - (t0 - pre)) / pre; return { y: 0, sq: 1 - 0.2 * Math.sin(Math.PI * 0.5 * k), crouch: 60 * Math.sin(Math.PI * 0.5 * k), air: 0 }; }
-  if (t >= t0 && t < land) { const k = (t - t0) / dur; return { y: h * 4 * k * (1 - k), sq: k < 0.5 ? 1.14 - 0.1 * k : 1.04, crouch: 0, air: 1, k }; }
-  if (t >= land && t < land + 0.6) { const k = t - land; return { y: 0, sq: 1 - 0.24 * Math.exp(-k * 9) * Math.cos(k * 26), crouch: 70 * Math.exp(-k * 10), air: 0 }; }
+  if (t >= t0 && t < land) { const k = (t - t0) / dur, r = Math.min(1, (t - t0) / 0.04);   // push-off: squash -> stretch over a couple of frames, not in one
+    return { y: h * 4 * k * (1 - k), sq: 0.8 + ((k < 0.5 ? 1.14 - 0.1 * k : 1.04) - 0.8) * r, crouch: 60 * (1 - r), air: 1, k }; }
+  if (t >= land && t < land + 0.6) { const k = t - land, r = Math.min(1, k / 0.035);   // touch-down: the squash builds over two frames, then wobbles out
+    return { y: 0, sq: 1.04 - 0.04 * r - 0.24 * r * Math.exp(-k * 9) * Math.cos(k * 26), crouch: 70 * r * Math.exp(-k * 10), air: 0 }; }
   return { y: 0, sq: 1, crouch: 0, air: 0 };
 }
 // walking with planted feet for a card moving across the screen (kept for older shots). dist = metres walked so far, dir = +1 right / -1 left

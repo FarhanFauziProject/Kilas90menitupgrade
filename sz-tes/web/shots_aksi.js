@@ -13,7 +13,7 @@ const SUN = [-50, 60, 30];   // sun from the left, fairly high: lights the faces
 const WALK = walkPath(-4.22, 1, 0.95, 0.42, 3, 0), X1 = -4.22 + WALK.len;   // 3 steps + a braking half step: stops at x -2.75, t 1.77
 export const STEPS = WALK.contacts;
 // the coughs and the engine catching follow the diesel recording (sputters 0.2 s apart, catches on the third)
-export const T = { tap: [2.1, 2.38], wind: 2.62, swing: 3.08, hit: 3.2, cough: [3.5, 3.7], rev: 3.86, revStop: 4.2, leap: 3.92, land: 4.36, edge: 4.38, fall: 4.68, thud: 4.96, c2: 5.18, look: 5.53, laugh: 6.05, whip: 6.15, d1: 6.25, end: 8.1, slap: [7.24, 7.47] };
+export const T = { tap: [2.17, 2.43], wind: 2.62, swing: 3.08, hit: 3.2, cough: [3.5, 3.7], rev: 3.86, revStop: 4.2, leap: 3.92, land: 4.36, edge: 4.32, fall: 4.68, thud: 4.96, c2: 5.18, look: 5.53, laugh: 6.05, whip: 6.15, d1: 6.25, end: 8.1, slap: [7.24, 7.47] };
 const LEAP = T.land - T.leap, X_SAFE = -4.08, REV = 1.0;
 // the boss laughs on the beats of the recorded laugh (tawa-1.mp3 from 2.75 s, placed at T.laugh)
 export const LAUGH_FROM = 2.75;
@@ -40,13 +40,13 @@ function tankMove(t) {
 function onTank(lx, ly, t) { const m = tankMove(t), c = Math.cos(m.drz), s = Math.sin(m.drz); return [1.5 + m.dx + lx * c - ly * s, m.dy + lx * s + ly * c, m.drz]; }
 
 // ---------- the crate (lies across the engine deck; origin = middle of its base) ----------
-const CR = { x: -0.85, y: 1.42, lx: -2.35, hw: 0.397, h: 0.653 }, DECK = -2.95;   // home, its spot on the deck (tank-local x), half width, height
+const CR = { x: -1.2, y: 1.42, lx: -2.7, hw: 0.397, h: 0.653 }, DECK = -2.95;   // home, its spot on the deck (tank-local x), half width, height
 const restY = (r) => -Math.min(...[[-CR.hw, 0], [CR.hw, 0], [-CR.hw, CR.h], [CR.hw, CR.h]].map(([x, y]) => x * Math.sin(r) + y * Math.cos(r)));   // origin height resting on the ground at angle r
 const LANDX = 1.5 - REV - 3.45 - 0.05;   // lands on its back face, just off the tank's tail
 function crateWorld(t) {
   if (t < T.revStop) return onTank(CR.lx, CR.y, t);
   if (t < T.edge) { const u = (t - T.revStop) / (T.edge - T.revStop); return onTank(CR.lx + (DECK + 0.04 - CR.lx) * (1 - (1 - u) * (1 - u)), CR.y, t); }   // slides on, braking
-  const tee = (tt) => { const [ex, ey, tr] = onTank(DECK, CR.y, tt), k = tt - T.edge, phi = 0.12 + 0.09 * Math.sin(k * 2 * Math.PI * 3.4) * Math.exp(-k * 2) + 0.22 * Math.pow(clamp(k / (T.fall - T.edge)), 2.5);
+  const tee = (tt) => { const [ex, ey, tr] = onTank(DECK, CR.y, tt), k = tt - T.edge, phi = (0.12 + 0.09 * Math.sin(k * 2 * Math.PI * 3.4) * Math.exp(-k * 2)) * E.io(clamp(k / 0.08)) + 0.22 * Math.pow(clamp(k / (T.fall - T.edge)), 2.5);
     return [ex + 0.04 * Math.cos(phi + tr), ey + 0.04 * Math.sin(phi + tr), phi + tr]; };   // rocks on the deck edge, then tips
   if (t < T.fall) return tee(t);
   const [x0, y0, r0] = tee(T.fall);
@@ -58,11 +58,16 @@ function crateWorld(t) {
 const crateMove = (t) => { const [x, y, r] = crateWorld(t); return { dx: x - CR.x, dy: y - CR.y, drz: r }; };
 
 // ---------- Ujang ----------
-function ujangX(t) { if (t < WALK.tEnd) return WALK.x(t); if (t < T.leap) return X1; return X1 + (X_SAFE - X1) * E.out(clamp((t - T.leap) / LEAP)); }
+function ujangX(t) { if (t < WALK.tEnd) return WALK.x(t); if (t < T.leap - 0.05) return X1;   // the leap: pushes off over the take-off, then flies at a steady speed (ballistic)
+  const push = clamp((t - (T.leap - 0.05)) / 0.1); return X1 + (X_SAFE - X1) * (t < T.leap + 0.05 ? 0.12 * push * push : 0.12 + 0.88 * clamp((t - T.leap - 0.05) / (LEAP - 0.05))); }
 const SH = [378, 400], A0 = -2.55, A1 = -0.12;   // hand angle about the right shoulder: wound up behind the head, level with the shoulder at the hit
 const arcHand = (a, r = 200) => [SH[0] + r * Math.cos(a), SH[1] + r * Math.sin(a)];
 const swingU = (t) => { const u = clamp((t - T.swing) / (T.hit - T.swing)); return u * u; };   // accelerates into the hit
 const HAND_TAP = [415, 585], TAP_ANG = -1.21, PALM = [246, 542];
+// the panic flail in the air: arms windmilling, legs running on nothing
+function flail(t) { const w = (t - T.leap) * 2 * Math.PI * 6.5;
+  return { w, R: [500 + 22 * Math.sin(w), 230 + 26 * Math.cos(w)], ang: 0.35 + 0.25 * Math.sin(w), L: [104 + 26 * Math.cos(w), 262 + 26 * Math.sin(w)],
+    feet: [[-20 + 54 * Math.sin(w), 46 + 32 * Math.cos(w), 0.3 * Math.sin(w)], [32 - 54 * Math.sin(w), 46 - 32 * Math.cos(w), -0.3 * Math.sin(w)]] }; }
 function ujang(t) {
   const base = { id: 'ujang', x: 80 + ujangX(t), z: 3.85, tool: 'hammer', toolSide: 'R', shoeDir: 1, kneeDir: 1 }, id = idle(t, 1.3, 0.8);
   // 1. walks in, hammer on the shoulder; brakes over the last half step and settles
@@ -73,17 +78,17 @@ function ujang(t) {
   }
   // 2. sizes up the tank; hammer off the shoulder into his palm, two confident taps
   if (t < T.wind) {
-    const toPalm = E.io(clamp((t - 1.95) / 0.15)), tapA = K(t, [[2.1, TAP_ANG], [2.24, -0.8, 'out'], [2.38, TAP_ANG, 'in'], [2.47, -1.02, 'out'], [2.56, TAP_ANG, 'io']]);
-    const ang = t < 2.1 ? lerp(0.55, TAP_ANG, toPalm) : tapA, hit = T.tap.reduce((m, b) => Math.max(m, t > b ? Math.exp(-(t - b) * 16) : 0), 0);
+    const toPalm = E.io(clamp((t - 1.95) / (T.tap[0] - 1.95))), tapA = K(t, [[T.tap[0], TAP_ANG], [T.tap[0] + 0.13, -0.8, 'out'], [T.tap[1], TAP_ANG, 'in'], [T.tap[1] + 0.08, -1.02, 'out'], [T.tap[1] + 0.16, TAP_ANG, 'io']]);
+    const ang = t < T.tap[0] ? lerp(0.55, TAP_ANG, toPalm) : tapA, hit = T.tap.reduce((m, b) => Math.max(m, t > b ? Math.exp(-(t - b) * 16) : 0), 0);
     return { ...base, ex: t < 2.04 ? 'happy' : 'smug', crouch: 5 * hit + 2 * id.sq, sq: id.sq, lean: id.lean + 1.5 * hit, look: clamp((t - 1.95) / 0.08), head: K(t, [[1.95, 0], [2.06, -5, 'out'], [2.32, 3, 'io'], [2.62, 1]]) + 2 * hit,
-      armR: lerp([394, 418], HAND_TAP, toPalm), toolAng: ang, armL: lerp([196, 598], [PALM[0], PALM[1] + 9 * hit], E.io(clamp((t - 1.95) / 0.13))), capLag: 4 * hit, blink: blinkAt(t, [2.5]) };
+      armR: lerp([394, 418], HAND_TAP, toPalm), toolAng: ang, armL: lerp([196, 598], [PALM[0], PALM[1] + 9 * hit], E.io(clamp((t - 1.95) / 0.18))), capLag: 4 * hit, blink: blinkAt(t, [2.5]) };
   }
   // 3. wind-up (anticipation): hammer up and back on an arc, body squashes and leans away; a tense hold before the swing
   if (t < T.swing) {
     const k = clamp((t - T.wind) / 0.36), e = E.io(k), trem = t > 2.98 ? Math.sin(t * 90) * 2.5 : 0, top = arcHand(A0);
-    const hand = k < 0.5 ? lerp(HAND_TAP, [372, 300], E.out(k / 0.5)) : lerp([372, 300], top, E.io((k - 0.5) / 0.5));
+    const hand = k < 0.5 ? lerp(HAND_TAP, [372, 300], E.io(k / 0.5)) : lerp([372, 300], top, E.io((k - 0.5) / 0.5));
     return { ...base, ex: k > 0.3 ? 'effort' : 'smug', look: 1, crouch: 46 * e, lean: -6 * e, torso: -8 * e, sq: 1 - 0.12 * e, head: -6 * e, capLag: 10 * e,
-      armR: [hand[0] + trem, hand[1]], toolAng: k < 0.5 ? lerp(TAP_ANG, -0.4, E.out(k / 0.5)) : lerp(-0.4, A0 + Math.PI / 2, E.io((k - 0.5) / 0.5)), armL: lerp(PALM, [352, 470], e), feet: [[-24 * e, 0, 0], [34 * e, 0, 0]] };
+      armR: [hand[0] + trem, hand[1]], toolAng: k < 0.5 ? lerp(TAP_ANG, -0.4, E.io(k / 0.5)) : lerp(-0.4, A0 + Math.PI / 2, E.io((k - 0.5) / 0.5)), armL: lerp(PALM, [352, 470], e), feet: [[-24 * e, 0, 0], [34 * e, 0, 0]] };
   }
   // 4. the swing (0.12 s, accelerating) with drag on the hammer and a ghost trail; 5. impact frames held
   if (t < T.hit + 0.067) {
@@ -100,23 +105,22 @@ function ujang(t) {
   }
   // 7. the engine coughs: two flinches, eyes on the tank
   if (t < T.leap - 0.06) {
-    const h = hop(t, T.cough[0] + 0.03, { pre: 0.03, dur: 0.2, h: 0.08 }), f2 = t > T.cough[1] ? Math.exp(-(t - T.cough[1]) * 12) : 0, a = A1 - 0.55;
+    const h = hop(t, T.cough[0] + 0.05, { pre: 0.05, dur: 0.2, h: 0.08 }), f2 = t > T.cough[1] ? Math.exp(-(t - T.cough[1]) * 12) : 0, a = A1 - 0.55;
     return { ...base, ex: 'shock', look: 1, y: h.y, sq: h.sq, crouch: h.crouch - 12 * f2, lean: -5 + id.lean, head: -4 + 3 * f2, capLag: h.air ? -10 : 4 * f2, sweat: t > T.cough[0] + 0.1,
       armR: lerp(arcHand(a), [472, 430], E.out(clamp((t - T.cough[0]) / 0.12))), toolAng: lerp(a + Math.PI / 2, 0.5, E.out(clamp((t - T.cough[0]) / 0.12))), armL: lerp([160, 590], [150, 392], E.out(clamp((t - T.cough[0]) / 0.1))), feet: h.air ? [[-26, 18, 0], [34, 22, 0]] : [[-24, 0, 0], [34, 0, 0]] };
   }
-  // 8. the tank comes back at him: a panic leap, legs running in the air, arms flailing; lands in a deep squash
-  if (t < T.land + 0.08) {
-    const h = hop(t, T.leap, { pre: 0.06, dur: LEAP, h: 0.4 }), w = (t - T.leap) * 2 * Math.PI * 6.5, air = t >= T.leap && t < T.land;
-    return { ...base, ex: 'shock', look: 1, y: h.y, sq: air ? 1.16 - 0.1 * Math.sin(Math.PI * h.k) : h.sq, crouch: h.crouch, lean: air ? -13 : -6, head: air ? -10 : -4, capLag: air ? -22 + 6 * Math.sin(w * 0.5) : 6, sweat: true,
-      armR: air ? [500 + 22 * Math.sin(w), 230 + 26 * Math.cos(w)] : [472, 430], toolAng: air ? 0.35 + 0.25 * Math.sin(w) : 0.5, armL: air ? [104 + 26 * Math.cos(w), 262 + 26 * Math.sin(w)] : [150, 392],
-      feet: air ? [[-20 + 54 * Math.sin(w), 46 + 32 * Math.cos(w), 0.3 * Math.sin(w)], [32 - 54 * Math.sin(w), 46 - 32 * Math.cos(w), -0.3 * Math.sin(w)]] : [[-30, 0, 0], [38, 0, 0]] };
+  // 8. the tank comes back at him: a panic leap, legs running in the air, arms flailing (they swing into the flail, not jump)
+  if (t < T.land) {
+    const h = hop(t, T.leap, { pre: 0.06, dur: LEAP, h: 0.4 }), air = t >= T.leap, fl = flail(t), e = E.out(clamp((t - T.leap + 0.04) / 0.09)), r = clamp((t - T.leap) / 0.04);
+    return { ...base, ex: 'shock', look: 1, y: h.y, sq: air ? lerp(0.8, 1.16 - 0.1 * Math.sin(Math.PI * h.k), r) : h.sq, crouch: h.crouch, lean: air ? lerp(-6, -13, e) : -6, head: air ? -10 * e : -4, capLag: air ? lerp(6, -22 + 6 * Math.sin(fl.w * 0.5), e) : 6, sweat: true,
+      armR: lerp([472, 430], fl.R, e), toolAng: lerp(0.5, fl.ang, e), armL: lerp([150, 392], fl.L, e), feet: air ? fl.feet.map((f, i) => lerp(i ? [38, 0, 0] : [-30, 0, 0], f, e)) : [[-30, 0, 0], [38, 0, 0]] };
   }
-  // 9. landed: looks up at the crate teetering over him, frozen; 10. it drops at his toes: he flinches, eyes shut
+  // 9. lands in a deep squash (arms come down), looks up at the crate teetering over him, frozen; 10. it drops at his toes: he flinches, eyes shut
   if (t < T.c2) {
     const h = hop(t, T.leap, { pre: 0.06, dur: LEAP, h: 0.4 }), fl = t > T.thud ? Math.exp(-(t - T.thud) * 7) : 0, up = E.io(clamp((t - T.land - 0.08) / 0.16)) * (1 - E.io(clamp((t - T.thud - 0.05) / 0.2)));
-    const trem = Math.sin(t * 70) * (t > T.land + 0.12 ? 1.6 : 0);
-    return { ...base, ex: 'shock', look: 1 - 0.4 * up, lookY: -1.2 * up, y: 0, sq: h.sq * (1 - 0.08 * fl), crouch: h.crouch + 30 * fl, lean: -6 + 0.3 * trem, head: -12 * up + 6 * fl, headY: -10 * up + 10 * fl, capLag: 5 * up - 14 * fl, sweat: true,
-      blink: t > T.thud && t < T.thud + 0.16 ? 1 : 0, armR: [466 - 12 * fl, 520 - 30 * fl + trem], toolAng: 2.6, armL: [160 + 10 * fl, 540 - 30 * fl], feet: [[-30, 0, 0], [38, 0, 0]] };
+    const trem = Math.sin(t * 70) * (t > T.land + 0.12 ? 1.6 : 0), F = flail(T.land), d = E.out(clamp((t - T.land) / 0.16));
+    return { ...base, ex: 'shock', look: 1 - 0.4 * up, lookY: -1.2 * up, y: 0, sq: h.sq * (1 - 0.08 * fl), crouch: h.crouch + 30 * fl, lean: lerp(-13, -6, d) + 0.3 * trem, head: lerp(-10, 0, d) - 12 * up + 6 * fl, headY: -10 * up + 10 * fl, capLag: lerp(-18, 0, d) + 5 * up - 14 * fl, sweat: true,
+      blink: t > T.thud && t < T.thud + 0.16 ? 1 : 0, armR: lerp(F.R, [466 - 12 * fl, 520 - 30 * fl + trem], d), toolAng: lerp(F.ang, 2.6, d), armL: lerp(F.L, [160 + 10 * fl, 540 - 30 * fl], d), feet: [[-30, 0, 0], [38, 0, 0]] };
   }
   // 11. frozen, then the eyes slide to us: deadpan
   const k = clamp((t - T.look) / 0.14), dead = t > T.look + 0.08;
@@ -139,7 +143,7 @@ function bos(t) {
   if (t < T.cough[0]) return { ...base, ...id, armL: [330 + 6 * Math.sin(t * 8), 468], armR: [270, 486], look: -1, blink: blinkAt(t, [1.6, 3.0]) };
   if (t < T.rev) return { ...base, ex: 'neutral', ...id, armL: [330, 468], armR: [270, 486], look: -1, head: 4 };
   const h = hop(t, T.rev + 0.08, { pre: 0.06, dur: 0.32, h: 0.16 });
-  if (t < T.thud + 0.25) return { ...base, ex: 'shock', y: h.y, sq: h.sq, crouch: h.crouch, armL: [150, 330], armR: [450, 330], look: -1, lean: h.air ? 6 : wobble(t, T.rev + 0.4, 4, 3, 4), head: wobble(t, T.rev + 0.4, 6, 3, 4) };
+  if (t < T.thud + 0.25) { const e = E.out(clamp((t - T.rev) / 0.1)); return { ...base, ex: 'shock', y: h.y, sq: h.sq, crouch: h.crouch, armL: lerp([330, 468], [150, 330], e), armR: lerp([270, 486], [450, 330], e), look: -1, lean: h.air ? 6 : wobble(t, T.rev + 0.4, 4, 3, 4), head: wobble(t, T.rev + 0.4, 6, 3, 4) }; }
   if (t < T.laugh) { const k = clamp((t - T.thud - 0.25) / 0.2); return { ...base, ex: 'happy', armL: lerp([150, 330], [250, 540], E.io(k)), armR: lerp([450, 330], [360, 590], E.io(k)), lean: -3 + 1.5 * Math.sin(t * 40) * k, crouch: 6 * k, head: -4 * k, look: -1 }; }
   // laughs on every "HA": rises, head back; points at Ujang, holds his belly; doubles over to slap his knee twice
   const L = laughL(t), k = clamp((t - T.laugh) / 0.22), slap = T.slap.reduce((m, b) => Math.max(m, Math.exp(-Math.pow((t - b) / 0.07, 2))), 0), bent = E.io(clamp((t - T.slap[0] + 0.11) / 0.12)) * (1 - E.io(clamp((t - T.slap[1] - 0.08) / 0.16)));
