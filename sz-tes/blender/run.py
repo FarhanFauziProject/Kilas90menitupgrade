@@ -144,7 +144,7 @@ def finish(info, fs):
         silent = os.path.join(OUT, 'video_noaudio.mp4')
         subprocess.check_call([ffmpeg(), '-v', 'error', '-y', '-framerate', str(FPS), '-i', os.path.join(OUT, 'frames', '%04d.png'), '-framerate', str(FPS), '-i', os.path.join(OUT, 'ov', '%04d.png'),
                                '-filter_complex', '[0:v]scale=1080:1920:flags=lanczos[b];[b][1:v]overlay=format=auto,format=yuv420p', '-c:v', 'libx264', '-crf', '15', '-preset', 'medium', '-r', str(FPS), silent])
-        mix = next((os.path.join(ROOT, 'audio', n) for n in ('mix.wav', 'mix.m4a') if os.path.exists(os.path.join(ROOT, 'audio', n))), '')
+        mix = os.path.join(ROOT, 'audio', JOB['audio']) if JOB.get('audio') else next((os.path.join(ROOT, 'audio', n) for n in ('mix.wav', 'mix.m4a') if os.path.exists(os.path.join(ROOT, 'audio', n))), '')
         final = os.path.join(ROOT, 'out', 'video.mp4')
         if mix: subprocess.check_call([ffmpeg(), '-v', 'error', '-y', '-i', silent, '-i', mix, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', final])
         else: shutil.copy(silent, final)
