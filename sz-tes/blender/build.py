@@ -62,7 +62,7 @@ for k in used_env:
     nt.links.new(tc.outputs['Generated'], mp.inputs['Vector']); nt.links.new(mp.outputs['Vector'], env.inputs['Vector'])
     gain = nt.nodes.new('ShaderNodeMix'); gain.data_type = 'RGBA'; gain.blend_type = 'MULTIPLY'; gain.inputs[0].default_value = 1.0
     norm = ENVS['noon'][3] / ENVS[k][3] if 'noon' in ENVS and k != 'noon' else 1.0          # dusk sky brought to a similar brightness
-    dk = norm * float(os.environ.get('BL_DUSK', '2.0')); gain.inputs[7].default_value = (dk * 1.05, dk * 0.92, dk * 0.86, 1) if k != 'noon' else (1.04, 1.0, 0.94, 1)
+    dk = norm * float(os.environ.get('BL_DUSK', '2.0')); gain.inputs[7].default_value = (dk * 1.05, dk * 0.92, dk * 0.86, 1) if k != 'noon' else (1.0, 1.0, 1.0, 1)
     nt.links.new(env.outputs['Color'], gain.inputs[6]); NODES[k] = (mp, gain)
 col = NODES[used_env[0]][1].outputs[2]; mixes = []
 for k in used_env[1:]:   # chain: noon -> dusk with a keyed factor per frame
@@ -267,11 +267,23 @@ if mist:   # haze on the set only: the sky (mist = 1) keeps its blue
 else: mx.inputs[0].default_value = 0.0; log('no mist output')
 # warm sun / cool shade split tone + a little more colour, like the reference
 cbal = ng.nodes.new('CompositorNodeColorBalance'); cbal.inputs['Type'].default_value = 'Lift/Gamma/Gain'
-for nm, col in (('Lift', (1.0, 0.985, 0.97, 1)), ('Gamma', (1.0, 0.99, 0.97, 1)), ('Gain', (1.13, 1.0, 0.85, 1))):
+for nm, col in (('Lift', (1.0, 0.985, 0.97, 1)), ('Gamma', (1.0, 0.99, 0.97, 1)), ('Gain', (1.1, 1.0, 0.89, 1))):
     for sk in cbal.inputs:
         if sk.name == nm and sk.type == 'RGBA': sk.default_value = col
 hsat = ng.nodes.new('CompositorNodeHueSat'); hsat.inputs['Saturation'].default_value = float(os.environ.get('BL_SAT', '1.02'))
 L.new(mx.outputs[2], cbal.inputs['Image']); L.new(cbal.outputs['Image'], hsat.inputs['Image']); L.new(hsat.outputs['Image'], out.inputs[0])
+# exposure and colour per sky: the noon shots a little brighter and calmer in colour, the dusk shots as they are (held per shot)
+EXPO = {'noon': float(os.environ.get('BL_EXPO', '0.95')), 'dusk': float(os.environ.get('BL_EXPO_DUSK', '0.6'))}
+SAT = {'noon': float(os.environ.get('BL_SAT', '0.86')), 'dusk': float(os.environ.get('BL_SAT_DUSK', '1.0'))}
+for d in FR:
+    k = (d.get('bl') or {}).get('env', 'noon'); k = k if k in EXPO else 'noon'
+    sc.view_settings.exposure = EXPO[k]; sc.keyframe_insert('view_settings.exposure', frame=d['f'])
+    hsat.inputs['Saturation'].default_value = SAT[k]; hsat.inputs['Saturation'].keyframe_insert('default_value', frame=d['f'])
+for idb in (sc, ng):
+    if idb.animation_data and idb.animation_data.action:
+        for fc in all_fcurves(idb.animation_data.action):
+            if 'exposure' in fc.data_path or 'Saturation' in fc.data_path or 'inputs' in fc.data_path:
+                for kp in fc.keyframe_points: kp.interpolation = 'CONSTANT'
 
 # ---------------- render ----------------
 os.makedirs(os.path.join(OUT, 'frames'), exist_ok=True)

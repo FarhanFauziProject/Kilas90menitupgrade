@@ -12,21 +12,38 @@ import { place, size } from './models.js';
 const R = rng(77), rr = (a, b) => a + (b - a) * R();
 const OLIVE = '#7a8650', OLIVE2 = '#6c7a46', GREYW = '#cfd2cc', WINTER = '#f0f2ee', SAND = '#c9a96a';
 
-// ---------------- trees ----------------
+// ---------------- trees: a few dark inner blobs + many alpha-tested leaf cards (reads as real foliage in Cycles) ----------------
 const ICO = new THREE.IcosahedronGeometry(1, 2);
-function leafy(par, x, z, h = 7, s = 2.4, cols = ['#4f8f3a', '#3f7d33', '#68a447', '#355f2a'], trunk = '#6b4a32') {
-  const G = new THREE.Group(); G.position.set(x, 0, z); par.add(G);
-  cyl(G, 0.1 * s / 2.4, 0.2 * s / 2.4, h * 0.62, mat(trunk), 0, h * 0.31, 0, 8);
-  const r = rng(Math.round(x * 13 + z * 7) & 0xffff);
-  for (let i = 0; i < 13; i++) { const a = r() * Math.PI * 2, d = s * 0.62 * Math.sqrt(r()), y = h * 0.58 + s * (0.15 + 0.75 * r());
-    const b = blob(G, s * (0.42 + 0.28 * r()), s * (0.36 + 0.22 * r()), s * (0.42 + 0.28 * r()), mat(cols[i % cols.length], { roughness: 0.9 }), Math.cos(a) * d, y, Math.sin(a) * d, 12); b.geometry = ICO; }
+const LEAFTEX = {};
+function leafTex(pal) {
+  const k = pal.join(); if (LEAFTEX[k]) return LEAFTEX[k];
+  const t = canvasTex(256, 256, (g, W, H) => { g.clearRect(0, 0, W, H); const r = rng(pal.length * 7 + pal[0].length);
+    for (let i = 0; i < 70; i++) { const x = W * (0.1 + 0.8 * r()), y = H * (0.1 + 0.8 * r()), d = Math.hypot(x - W / 2, y - H / 2); if (d > W * 0.46) continue;
+      g.save(); g.translate(x, y); g.rotate(r() * Math.PI * 2); g.fillStyle = pal[i % pal.length]; g.beginPath(); g.ellipse(0, 0, 7 + r() * 6, 15 + r() * 9, 0, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = 'rgba(0,0,0,.12)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(0, -12); g.lineTo(0, 12); g.stroke(); g.restore(); } });
+  return (LEAFTEX[k] = new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.85 }));
+}
+const Q1 = new THREE.PlaneGeometry(1, 1);
+function canopy(G, cx, cy, cz, rx, ry, n, size, pal, seed) {
+  const M = new Merger(), r = rng(seed);
+  for (let i = 0; i < n; i++) { const a = r() * Math.PI * 2, u = 2 * r() - 1, rad = Math.cbrt(0.35 + 0.65 * r()), q = Math.sqrt(1 - u * u);
+    const p = V(cx + Math.cos(a) * q * rx * rad, cy + u * ry * rad, cz + Math.sin(a) * q * rx * rad), k = size * (0.75 + 0.5 * r());
+    M.add(Q1, new THREE.Matrix4().compose(p, new THREE.Quaternion().setFromEuler(new THREE.Euler(r() * 6.3, r() * 6.3, r() * 6.3)), V(k, k, 1))); }
+  const me = new THREE.Mesh(M.build(), leafTex(pal)); me.castShadow = true; me.receiveShadow = true; G.add(me); return me;
+}
+function leafy(par, x, z, h = 7, s = 2.4, pal = ['#4f8f3a', '#3f7d33', '#68a447', '#2f5f28', '#7fb24f'], trunk = '#5f4630') {
+  const G = new THREE.Group(); G.position.set(x, 0, z); par.add(G); const r = rng(Math.round(x * 13 + z * 7) & 0xffff), k = s / 2.4;
+  cyl(G, 0.1 * k, 0.22 * k, h * 0.66, mat(trunk), 0, h * 0.33, 0, 8);
+  for (let i = 0; i < 4; i++) { const b = blob(G, s * 0.5, s * 0.42, s * 0.5, mat('#2c4a22', { roughness: 0.95 }), (r() - 0.5) * s * 0.6, h * 0.62 + s * (0.2 + 0.5 * r()), (r() - 0.5) * s * 0.6, 10); b.geometry = ICO; }
+  for (let i = 0; i < 4; i++) canopy(G, (r() - 0.5) * s * 0.8, h * 0.62 + s * (0.25 + 0.55 * r()), (r() - 0.5) * s * 0.8, s * 0.62, s * 0.5, 34, 0.95 * k, pal, (x * 31 + z * 7 + i * 101) | 0);
   return G;
 }
-function birch(par, x, z, h = 9, s = 1.8, leaf = ['#7fae4c', '#5f9a3e', '#9cc25c']) {
+function birch(par, x, z, h = 9, s = 1.8, leaf = ['#7fae4c', '#5f9a3e', '#9cc25c', '#4c7f33']) {
   const G = new THREE.Group(); G.position.set(x, 0, z); par.add(G); const r = rng(Math.round(x * 31 - z * 17) & 0xffff);
   cyl(G, 0.08, 0.13, h * 0.8, mat('#ece8de', { roughness: 0.7 }), 0, h * 0.4, 0, 8);
   for (let i = 0; i < 4; i++) box(G, 0.17, 0.04 + r() * 0.05, 0.17, mat('#2e2b28'), 0, 1 + r() * h * 0.6, 0);
-  if (leaf) for (let i = 0; i < 9; i++) { const a = r() * Math.PI * 2, d = s * 0.5 * r(); const b = blob(G, s * (0.35 + 0.25 * r()), s * (0.5 + 0.3 * r()), s * (0.35 + 0.25 * r()), mat(leaf[i % leaf.length], { roughness: 0.9 }), Math.cos(a) * d, h * 0.55 + r() * h * 0.4, Math.sin(a) * d, 10); b.geometry = ICO; }
+  if (leaf) { const b = blob(G, s * 0.45, s * 0.7, s * 0.45, mat('#3c6a2c', { roughness: 0.95 }), 0, h * 0.72, 0, 10); b.geometry = ICO;
+    canopy(G, 0, h * 0.72, 0, s * 0.55, s * 0.85, 46, 0.75, leaf, (x * 17 + z * 3) | 0); }
   else for (let i = 0; i < 7; i++) { const a = r() * Math.PI * 2, y0 = h * (0.45 + 0.4 * r()), L = h * (0.2 + 0.2 * r()); const br = cyl(G, 0.025, 0.045, L, mat('#f3f1ec', { roughness: 0.6 }), Math.cos(a) * L * 0.4, y0 + L * 0.35, Math.sin(a) * L * 0.4, 6); br.rotation.set(Math.sin(a) * 0.8, 0, -Math.cos(a) * 0.8); }
   return G;
 }
@@ -127,23 +144,23 @@ export function pabrik() {
   ground(A, 'cobblestone_01', 44, 44, 0, -6, [20, 20], '#e8e4de', { ns: 1.3 });
   { const H = new THREE.Group(); H.rotation.y = -Math.PI / 2; A.add(H); whiteHouse(H, -15, -7.5, 2.4, 15, 7.6); }        // facade toward +z at z = -7.5, x -15..-2.4
   cyl(A, 0.07, 0.07, 7.6, mat('#3c4a58', { roughness: 0.4, metalness: 0.4 }), -2.75, 3.8, -7.35, 10);
-  box(A, 10.0, 0.68, 7.0, pbr('concrete', [4, 2], { color: '#ece8e0' }), -7.0, 0.34, -4.0);                                  // loading dock along the building
-  steps(A, -3.6, -0.33, 0, 4, 2.2);
-  place(A, 'tank', -4.3, 0.68, -2.35, 0.0, { paint: GREYW });                                                                 // gun out over the yard
-  place(A, 'table', -1.25, 0, -1.55, 0.0, { s: 1.0, sy: 1.45 });
+  box(A, 10.0, 0.68, 8.3, pbr('concrete', [4, 2], { color: '#ece8e0' }), -7.0, 0.34, -3.35);                                  // loading dock along the building
+  steps(A, -3.6, 0.97, 0, 4, 2.2);
+  place(A, 'tank', -4.4, 0.68, -1.75, 0.35, { paint: GREYW });                                                                 // gun out over the yard
+  place(A, 'table', -1.25, 0, -1.55, 0.0, { s: 1.0, sy: 1.45, bright: 1.9 });
   { const th = size('table')[1] * 1.45; tyreFlat(A, -1.6, th, -1.62, 0.55); place(A, 'jerry', -0.55, th, -1.45, -0.6, { s: 0.55 }); }
   for (let i = 0; i < 6; i++) place(A, 'tyre', -2.0 + i * 0.52, 0, -6.6 - (i % 2) * 0.1, 0.05 * i, { rx: -0.1 });
   place(A, 'crateMil', 1.4, 0, -6.2, 0.2); place(A, 'barrel', 1.9, 0, -4.9, 0); place(A, 'ladder', -2.3, 0, -6.9, 0.3, { s: 1.4 });
   fence(A, 2.6, 4.5, -10.5); tufts(A, 1.9, -3, 1.2, 14, 320, 3, { cols: ['#5f8f3a', '#4f7f32', '#7aa44a'], h: [0.18, 0.4] });
   for (const [x, z, h, s] of [[4.6, -4, 7, 2.6], [6.8, -9.5, 8.5, 3.1], [4.0, -13, 7.5, 2.8], [5.4, 0, 6.5, 2.4], [8.6, -2.5, 8, 3], [-3, -19, 9, 3.4], [2.5, -18, 8, 3]]) leafy(A, x, z, h, s);
-  brickFactory(A, 4, 22, -22, 10, 7, 3, { tint: '#ffd9c4' });
+  brickFactory(A, 4, 22, -22, 10, 7, 3, { tint: '#ffe6d8' });
 
   // ===== B — factory yard (x+80): dark mud with puddles, long brick hall with gables + gate, chimney, five olive tanks, tripod, tyres, crates, trees
   const B = new THREE.Group(); B.position.set(80, 0, 0); S.add(B);
-  ground(B, 'brown_mud_dry', 70, 70, 0, -8, [22, 22], '#9a7d66', { ns: 1.5, rough: 0.8 });
+  ground(B, 'brown_mud_dry', 70, 70, 0, -8, [22, 22], '#6e625a', { ns: 1.5, rough: 0.8 });
   for (const [x, z, sx, sz, r] of [[-3, -6, 1.6, 0.8, 0.3], [2.5, -12, 2.2, 1.0, -0.4], [-8, -13, 1.2, 0.6, 0.1], [6, -3, 1.0, 0.5, 0.8], [0.5, 1.5, 1.4, 0.7, 0.2], [-6, -2, 0.9, 0.5, 0.5]]) puddle(B, x, z, sx, sz, r);
   tufts(B, 0, -6, 34, 26, 900, 21, { cols: ['#c9a65a', '#b08d4a', '#d8bf7a'], h: [0.08, 0.2], lw: 3, blades: 18 });   // straw bits in the mud
-  brickFactory(B, -27, 27, -19, 16, 7.6, 6, { gate: 3, tint: '#ffd9c4' }); chimney(B, 7, -30, 30);
+  brickFactory(B, -27, 27, -19, 16, 7.6, 6, { gate: 3, tint: '#ffe6d8' }); chimney(B, 7, -30, 30);
   place(B, 'tank', -4.5, 0, -9.5, 0.55, { paint: OLIVE }); place(B, 'tank', 4.4, 0, -12.4, -1.35, { paint: OLIVE2 }); place(B, 'tank', 9.5, 0, -13, 0.15, { paint: OLIVE });
   place(B, 'tank', -10.5, 0, -4.5, 0.9, { paint: OLIVE2 }); place(B, 'tank', 1.0, 0, 3.0, -1.4, { paint: OLIVE });
   aFrame(B, 4.6, -13.0, 6.6);
@@ -171,7 +188,7 @@ export function pabrik() {
   const wheatTex = canvasTex(512, 512, (g, W, H) => { const r = rng(4); g.fillStyle = '#d6a43a'; g.fillRect(0, 0, W, H); for (let i = 0; i < 2600; i++) { g.fillStyle = ['#e8bd52', '#c38d2a', '#f2d06a', '#b07a22'][i % 4]; g.fillRect(r() * W, r() * H, 2, 6 + r() * 10); } }, { repeat: [30, 50] });
   const wg = mesh(new THREE.PlaneGeometry(60, 160), new THREE.MeshStandardMaterial({ map: wheatTex, roughness: 1 }), -32, 0.004, -50); wg.rotation.x = -Math.PI / 2; wg.castShadow = false; D.add(wg);
   ground(D, 'flat', 60, 160, 33, -50, null, '#6f9a3e', { y: 0.002 });
-  ground(D, 'brown_mud_dry', 5, 160, 0, -50, [2, 60], '#e8cfa6', { y: 0.008, ns: 0.7 });
+  ground(D, 'brown_mud_dry', 5, 160, 0, -50, [2, 60], '#f6dcaa', { y: 0.008, ns: 0.7 });
   ground(D, 'flat', 2.2, 160, -3.6, -50, null, '#5f9a38', { y: 0.006 });
   tufts(D, -3.6, -30, 2.2, 90, 2600, 31, { cols: ['#5f9a38', '#78b048', '#4c8430'], h: [0.15, 0.35] });
   const wheat = { cols: ['#f0c75a', '#d9a63c', '#e9b94a', '#c99430'], h: [0.8, 1.15], aspect: 0.9, blades: 40, lw: 4, lean: 30, ear: true };

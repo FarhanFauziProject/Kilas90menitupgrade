@@ -39,9 +39,19 @@ function painted(m, col) {
   const track = m.map && m.map.image && m.map.image.width <= 256;   // the small texture is the track links: keep them dark steel
   const light = new THREE.Color(col).getHSL({}).l > 0.85; const n = m.clone(); if (m.map) n.map = light && !track ? greyTex(m.map, 0.7, 0.86) : greyTex(m.map); n.color.set(track ? '#57534c' : col); n.roughness = track ? 0.6 : 0.72; n.metalness = track ? 0.3 : 0.05; PAINT.set(key, n); return n;
 }
-// place a clone: o.s scale, o.paint colour (tank), o.rx/o.rz tilt, o.name for tags
+// a brighter / warmer copy of a texture (for a prop whose photo texture is darker than our world wants)
+const BRIGHT = new Map();
+function brightTex(t, k = 1.5, warm = 1.06) {
+  const ck = t.uuid + k + warm; if (BRIGHT.has(ck)) return BRIGHT.get(ck);
+  const im = t.image, c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+  const d = g.getImageData(0, 0, c.width, c.height), p = d.data; for (let i = 0; i < p.length; i += 4) { p[i] = Math.min(255, p[i] * k * warm); p[i + 1] = Math.min(255, p[i + 1] * k); p[i + 2] = Math.min(255, p[i + 2] * k / warm); }
+  g.putImageData(d, 0, 0); const n = new THREE.CanvasTexture(c); n.colorSpace = THREE.SRGBColorSpace; n.flipY = t.flipY; n.wrapS = t.wrapS; n.wrapT = t.wrapT; n.anisotropy = 8; n.userData.mimeType = 'image/jpeg';
+  BRIGHT.set(ck, n); return n;
+}
+// place a clone: o.s scale (o.sy extra height), o.paint colour (tank), o.bright photo brightness, o.rx/o.rz tilt, o.name for tags
 export function place(par, key, x, y, z, ry = 0, o = {}) {
   const m = LIB[key].clone(true); m.position.set(x, y, z); m.rotation.set(o.rx || 0, ry, o.rz || 0, 'YXZ'); m.scale.set(o.s || 1, (o.s || 1) * (o.sy || 1), o.s || 1);
   if (o.paint) m.traverse((c) => { if (c.isMesh) c.material = painted(c.material, o.paint); });
+  if (o.bright) m.traverse((c) => { if (c.isMesh && c.material.map) { const n = c.material.clone(); n.map = brightTex(c.material.map, o.bright); c.material = n; } });
   if (o.name) m.name = o.name; par.add(m); return m;
 }
