@@ -27,13 +27,13 @@ export function buildShots() {
         fx: [{ key: 'smoke0', kind: 'smoke', on: 'ujang', at: [610, 610], size: 1.3, k: 0.35 + 0.3 * u, s: 1 }, { key: 'burst', kind: 'burst', on: 'ujang', at: [580, 540], size: 0.75, k: 1, s: pop(0.5 + k), roll: 0.3 }],
         actors: [{ id: 'ujang', x: 80 + 2.6, z: 5.95, ex: 'effort', armL: [190, 600], armR: [500, 520], tool: 'hammer', toolSide: 'R', toolAng: 2.1, lean: 4, legs: [-12, 12] }] }; } },
     // D3 factory yard, eye level: Ujang centre, gables + arched windows behind, a tank close at the right, another at the left, tyre stacks
-    { id: 'D3', dur: 1, fn: (u) => ({ set: 'pabrik', cam: cam(mix(P3(ZB, [2.3, 1.5, 8.2]), P3(ZB, [2.25, 1.5, 7.9]), u), P3(ZB, [1.6, 2.3, -19]), 58), dof: { cinf: 8 }, shadow: { ext: 18 },
+    { id: 'D3', dur: 1, fn: (u) => ({ set: 'pabrik', bl: { sat: 1.0 }, cam: cam(mix(P3(ZB, [2.3, 1.5, 8.2]), P3(ZB, [2.25, 1.5, 7.9]), u), P3(ZB, [1.6, 2.3, -19]), 58), dof: { cinf: 8 }, shadow: { ext: 18 },
       actors: [{ id: 'ujang', x: 80 + 2.1, z: 4.4, ex: 'tired', armL: [190, 600], armR: [410, 600] }] }) },
     // D4 factory yard from high up: facade + gate at the top, tripod over a tank, tanks around, Ujang small at the bottom, motion blur
-    { id: 'D4', dur: 1, fn: (u) => ({ set: 'pabrik', mb: 0.8, cam: cam(mix(P3(ZB, [2.4, 10.8, 9.8]), P3(ZB, [3.4, 10.2, 8.2]), u), mix(P3(ZB, [4.2, 0.4, -10.5]), P3(ZB, [4.6, 0.4, -11.2]), u), 62), dof: { cinf: 4 }, shadow: { ext: 24 },
+    { id: 'D4', dur: 1, fn: (u) => ({ set: 'pabrik', mb: 0.8, bl: { sat: 1.0 }, cam: cam(mix(P3(ZB, [2.4, 10.8, 9.8]), P3(ZB, [3.4, 10.2, 8.2]), u), mix(P3(ZB, [4.2, 0.4, -10.5]), P3(ZB, [4.6, 0.4, -11.2]), u), 62), dof: { cinf: 4 }, shadow: { ext: 24 },
       actors: [{ id: 'ujang', x: 80 + 2.2, z: 2.6, ex: 'happy', armL: [150, 330], armR: [450, 310] }] }) },
     // D5 wheat field: high camera beside the road, wheat at the left, verge, poles + wires, birch lines, the sand tank rushing past below
-    { id: 'D5', dur: 1, fn: (u) => ({ set: 'pabrik', mb: 0.9, bl: { sat: 1.3, expo: 1.05 }, cam: cam(mix(P3(ZD, [-2.6, 4.6, 9]), P3(ZD, [-2.2, 4.3, 7.4]), u), P3(ZD, [1.2, 0.2, -38]), 56, { roll: -3 }), dof: { cinf: 3 }, shadow: { ext: 30 },
+    { id: 'D5', dur: 1, fn: (u) => ({ set: 'pabrik', mb: 0.9, bl: { sat: 1.15, expo: 1.1 }, cam: cam(mix(P3(ZD, [-2.6, 4.6, 9]), P3(ZD, [-2.2, 4.3, 7.4]), u), P3(ZD, [1.2, 0.2, -38]), 56, { roll: -3 }), dof: { cinf: 3 }, shadow: { ext: 30 },
       actors: [{ id: 'ujang', x: 170 - 3.2, z: 1.0, ex: 'shock', armL: [170, 520], armR: [430, 520] }] }) },
     // D6 frost field at dusk: low by the green tank's wheels, the stopwatch big and sharp right of centre
     { id: 'D6', dur: 1, fn: (u) => ({ set: 'pabrik', ...dusk, cam: cam(P3(ZC, [2.9, 0.55, 0.4]), P3(ZC, [3.9, 0.75, -3.2]), 64), dof: { focus: 0.9, cinf: 16 }, shadow: { ext: 10 },
