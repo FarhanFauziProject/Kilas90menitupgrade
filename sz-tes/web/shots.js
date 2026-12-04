@@ -69,7 +69,7 @@ export function buildShots() {
     // S6 2.5 s — Ujang runs toward the lens along the parked row; X marks flip to checks as he passes; counter 1..10
     { id: 'S6', dur: 2.5, fn: (u, lf, t) => { const lt = t - RUN.t0, z = runZ(lt), x = RUN.x, fx = []; let n = 0;
       for (let i = 0; i < 10; i++) { const tc = passT(i), p = [1.55, 1.72, SCOOT(i)];
-        if (t < tc) { const ahead = SCOOT(i) - z, kx = (2.9 - ahead) / 0.5; if (ahead < 2.9) fx.push({ key: 'x' + i, kind: 'cross', p, size: 0.42, s: pop(kx), k: 1 }); }
+        if (t < tc) { const ahead = SCOOT(i) - z, kx = (1.35 - ahead) / 0.3; if (ahead < 1.35) fx.push({ key: 'x' + i, kind: 'cross', p, size: 0.42, s: pop(kx), k: 1 }); }   // X only on the next scooter, once it is in frame
         else { n++; fx.push({ key: 'chk' + i, kind: 'check', p, size: 0.46, s: pop((t - tc) / 0.3), k: 1 }); } }
       const tl = n ? passT(10 - n) : 0;
       if (n) fx.push({ key: 'num', kind: 'num', txt: String(n), cp: [0.6, 1.42, 3.95], size: 0.9, aspect: 0.62, s: pop(0.5 + (t - tl) / 0.3), k: 1 });

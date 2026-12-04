@@ -10,3 +10,5 @@
   glow lembut seluruh gambar + hitam diangkat + kontras turun, kabut hangat; S2 jadi stopwatch raksasa (jarum 0->10 menit),
   S3 whip sungguhan, S4/S7 tokoh tidak tumpang tindih, S5 sudut rendah, S6 Ujang lari ke kamera + centang + hitungan 1..10.
   Suara dibuat ulang (detak tiap menit, langkah lari, ting tiap centang).
+- v6: bayangan kebiruan + sorotan hangat (split-tone), lantai gang diisi (noda oli, daun, kerikil, ember, jeriken,
+  kotak perkakas terbuka, kunci & obeng tergeletak, nampan oli, tutup got), X di S6 hanya di motor berikutnya yang masuk frame.

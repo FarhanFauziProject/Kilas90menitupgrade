@@ -187,6 +187,32 @@ function acUnit(par, x, y, z, ry) { const G = new THREE.Group(); G.position.set(
   const gr = mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.02, 24), mat('#3a3c40'), 0.1, 0, 0.13); gr.rotation.x = Math.PI / 2; G.add(gr); for (let i = 0; i < 4; i++) box(G, 0.36, 0.012, 0.03, mat('#9aa0a6'), 0.1, -0.15 + i * 0.1, 0.14);
   box(G, 0.05, 0.05, 0.3, mat('#d8d4cc'), -0.25, -0.3, -0.05); }
 
+// ---------------- ground dressing (fills the empty paving the high cameras see) ----------------
+function stainTex(seed) { return canvasTex(256, 256, (g, w, h) => { const r = rng(seed); g.clearRect(0, 0, w, h);
+  for (let i = 0; i < 9; i++) { const x = w * (0.3 + 0.4 * r()), y = h * (0.3 + 0.4 * r()), rx = w * (0.08 + 0.18 * r()), ry = rx * (0.45 + 0.5 * r());
+    const gr = g.createRadialGradient(x, y, 0, x, y, rx); gr.addColorStop(0, 'rgba(26,20,16,.5)'); gr.addColorStop(0.7, 'rgba(26,20,16,.28)'); gr.addColorStop(1, 'rgba(26,20,16,0)'); g.fillStyle = gr; g.save(); g.translate(x, y); g.rotate(r() * 3); g.scale(1, ry / rx); g.beginPath(); g.arc(0, 0, rx, 0, 7); g.fill(); g.restore(); } }); }
+const STAINS = [0, 1, 2].map((i) => stainTex(60 + i));
+function stain(par, x, z, s, k = 0) { const m = new THREE.MeshStandardMaterial({ map: STAINS[k % 3], transparent: true, depthWrite: false, roughness: 0.3 });
+  const me = new THREE.Mesh(new THREE.PlaneGeometry(s, s * (0.7 + 0.3 * R())), m); me.rotation.set(-Math.PI / 2, 0, rr(0, 6)); me.position.set(x, 0.007, z); me.receiveShadow = true; par.add(me); }
+function litter(par, area, nLeaf, nStone) { const LC = ['#b8892f', '#9a6a2a', '#6f8f3a', '#c9a24a', '#7a5a2a'], leafG = new THREE.CircleGeometry(1, 7), stoneG = new THREE.IcosahedronGeometry(1, 0);
+  for (let i = 0; i < nLeaf; i++) { const [x0, x1, z0, z1] = area[i % area.length], l = new THREE.Mesh(leafG, mat(LC[i % LC.length], { side: THREE.DoubleSide, roughness: 0.9 }));
+    l.scale.set(0.035 + R() * 0.03, 0.016 + R() * 0.012, 1); l.rotation.set(-Math.PI / 2, 0, rr(0, 6)); l.position.set(rr(x0, x1), 0.005, rr(z0, z1)); l.receiveShadow = true; par.add(l); }
+  for (let i = 0; i < nStone; i++) { const [x0, x1, z0, z1] = area[i % area.length], st = mesh(stoneG, mat(['#8d8a86', '#6f6b66', '#a9a39a'][i % 3], { roughness: 0.95 }), rr(x0, x1), 0.012, rr(z0, z1), { cast: false });
+    const k = 0.014 + R() * 0.022; st.scale.set(k * 1.3, k * 0.7, k); st.rotation.y = rr(0, 6); par.add(st); } }
+function bucket(par, x, z, col = '#2f7ad6') { const m = mat(col, { roughness: 0.45 }); const b = cyl(par, 0.17, 0.13, 0.3, m, x, 0.15, z, 24);
+  cyl(par, 0.155, 0.155, 0.01, mat('#5f8fa8', { roughness: 0.1, metalness: 0.1 }), x, 0.27, z, 24); const h = mesh(new THREE.TorusGeometry(0.17, 0.008, 6, 24, Math.PI), mat('#d8dde2', { metalness: 0.5, roughness: 0.4 }), x, 0.3, z); h.rotation.y = 0.6; par.add(h);
+  const sp = box(par, 0.12, 0.05, 0.08, mat('#f3c53b', { roughness: 0.9 }), x + 0.08, 0.3, z - 0.05); sp.rotation.z = 0.3; return b; }
+function jerrycan(par, x, z, ry, col = '#f0b62a') { const G = new THREE.Group(); G.position.set(x, 0, z); G.rotation.y = ry; par.add(G); const m = mat(col, { roughness: 0.5 });
+  box(G, 0.28, 0.36, 0.16, m, 0, 0.18, 0); const hd = mesh(new THREE.TorusGeometry(0.06, 0.016, 6, 16, Math.PI), m, -0.05, 0.36, 0); G.add(hd); cyl(G, 0.03, 0.03, 0.05, mat('#26262b'), 0.08, 0.385, 0, 12); }
+function toolbox(par, x, z, ry) { const G = new THREE.Group(); G.position.set(x, 0, z); G.rotation.y = ry; par.add(G); const red = mat('#c0392b', { roughness: 0.4 }), steel = mat('#b8bfc7', { metalness: 0.7, roughness: 0.35 });
+  box(G, 0.46, 0.18, 0.22, red, 0, 0.09, 0); const lid = box(G, 0.46, 0.02, 0.22, red, 0, 0.27, -0.16); lid.rotation.x = -1.2;
+  for (let i = 0; i < 5; i++) { const t = box(G, 0.03, 0.02, 0.2, i % 2 ? steel : mat(['#f3c53b', '#3d8fe2', '#26262b'][i % 3]), -0.16 + i * 0.08, 0.19, 0.02); t.rotation.x = 0.2; }
+  for (let i = 0; i < 6; i++) { const b = cyl(par, 0.012, 0.012, 0.02, steel, x + rr(-0.45, 0.45), 0.01, z + rr(0.15, 0.45), 6); b.rotation.z = Math.PI / 2; b.rotation.y = rr(0, 3); } }
+function looseTool(par, x, z, ry, kind = 'wrench') { const steel = mat('#b8bfc7', { metalness: 0.75, roughness: 0.3 });
+  if (kind === 'wrench') { const w = box(par, 0.26, 0.012, 0.035, steel, x, 0.008, z, ry); const r = mesh(new THREE.TorusGeometry(0.028, 0.01, 6, 12), steel, x + Math.cos(ry) * 0.14, 0.01, z - Math.sin(ry) * 0.14); r.rotation.x = Math.PI / 2; par.add(r); }
+  else { const sd = cyl(par, 0.008, 0.008, 0.18, steel, x, 0.01, z, 6); sd.rotation.set(0, ry, Math.PI / 2); const hd = cyl(par, 0.02, 0.02, 0.09, mat('#e2483d'), x - Math.cos(ry) * 0.12, 0.02, z + Math.sin(ry) * 0.12, 8); hd.rotation.set(0, ry, Math.PI / 2); } }
+function drain(par, x, z) { const d = cyl(par, 0.28, 0.28, 0.012, mat('#3b3d40', { metalness: 0.5, roughness: 0.55 }), x, 0.006, z, 28); for (let i = -3; i <= 3; i++) box(par, 0.42 - Math.abs(i) * 0.05, 0.014, 0.025, mat('#2a2b2e'), x, 0.011, z + i * 0.065); return d; }
+
 // ---------------- the set ----------------
 export function gang() {
   const S = new THREE.Group(); S.name = 'gang';
@@ -246,6 +272,14 @@ export function gang() {
   tree(S, 7.6, -2, 7, 2.2); tree(S, -7.8, -8, 7.5, 2.4); tree(S, 8, -15, 8, 2.6);
   const hill = blob(S, 90, 14, 30, mat('#6f9a58', { roughness: 1 }), 0, -4, -120, 24); hill.castShadow = false;
 
+  // ground dressing: oil stains, litter, bucket, jerrycan, open toolbox, loose tools, drip tray, drain covers
+  for (const [x, z, sz, k] of [[-0.6, -1.25, 1.0, 0], [0.35, 0.45, 0.7, 1], [-1.05, 0.75, 0.6, 2], [0.95, -0.85, 0.55, 0], [0.2, -2.4, 0.8, 1], [-0.9, -3.4, 0.7, 2]]) stain(S, x, z, sz, k);
+  for (let z = -2.6; z > -18; z -= 2.3) stain(S, 0.55 + rr(-0.5, 0.6), z + rr(-0.6, 0.6), 0.55 + R() * 0.5, Math.round(R() * 2));
+  litter(S, [[-2.25, 2.25, -18, 2.6], [-2.3, -1.6, -18, 2.6], [1.6, 2.3, -18, 2.6]], 170, 70);
+  box(S, 0.62, 0.03, 0.42, mat('#3a3c40', { roughness: 0.5 }), -0.72, 0.015, -1.6, 0.15); box(S, 0.56, 0.005, 0.36, mat('#141416', { roughness: 0.12 }), -0.72, 0.032, -1.6, 0.15);
+  bucket(S, 1.6, -1.2); jerrycan(S, -1.9, -2.3, 0.5); toolbox(S, -0.1, -1.85, -0.3);
+  looseTool(S, 0.28, 0.12, 0.7, 'wrench'); looseTool(S, -0.42, 0.32, -0.3, 'driver'); looseTool(S, 1.05, -0.35, 2.2, 'wrench');
+  drain(S, 0.15, -6.6); drain(S, -0.4, -12.9);
   const watch = stopwatch(); S.add(watch); S.userData.props = { watch };
   sun(S, [38, 62, 30], 26, { color: '#ffd9a8', i: 3.1, map: 4096 }); S.userData.sun.shadow.radius = 3.5;
   // v5 look: softer contrast, milky lifted blacks, warm haze and a whole-picture glow (closer to the reference's dreamy light)

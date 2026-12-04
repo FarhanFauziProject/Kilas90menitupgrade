@@ -73,7 +73,7 @@ const inkScene = fs(new THREE.ShaderMaterial({ uniforms: inkU, vertexShader: VS,
     float e = edgeAt(vUv, px); c = mix(c, vec3(.03,.018,.014), e*inkMix);
     { vec3 g = pow(max(c, 0.), vec3(1./2.2)); float lu = dot(g, vec3(.299,.587,.114));
       g = mix(g, g*g*(3.-2.*g), curve*tone);
-      g += (vec3(.035,.014,-.03)*smoothstep(.45,1.,lu) + vec3(-.02,.0,.035)*(1.-smoothstep(.0,.45,lu)))*tone*warm;
+      g += (vec3(.045,.02,-.03)*smoothstep(.45,1.,lu) + vec3(-.04,-.006,.065)*(1.-smoothstep(.05,.55,lu)))*tone*warm;   // warm sun, cool blue shadows
       c = pow(max(g, 0.), vec3(2.2)); }
     float l = dot(c, vec3(.299,.587,.114)); c = mix(vec3(l), c, sat); c *= gain; vec2 q = vUv-.5; c *= 1. - vig*dot(q,q)*2.4; c = mix(c, vec3(1.), flash); c *= 1. - fade; gl_FragColor = vec4(c,1.); }` }));
 const dofU = { src: { value: rtInk.texture }, nd: { value: rtNd.texture }, res: { value: new THREE.Vector2(SW, SH) }, focus: { value: 5 }, cinf: { value: 0 }, cmax: { value: 60 } };
