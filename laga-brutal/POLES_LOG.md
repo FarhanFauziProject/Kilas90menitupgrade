@@ -87,3 +87,11 @@ Perintah:
   S36 subtitle disembunyikan selama polling; audio/cues.json + tools/mix.py (SFX CC0 BigSoundBank + eleven whoosh/stamp, tanpa musik).
 - Cek hasil (qa/laga-brutal-video_kecil.mp4): 60,67 dtk, tidak ada kedip 1 frame / frame hitam, -14,8 LUFS, VO paling jelas.
 - Caption: caption.md. Posting hanya kalau Farhan bilang "posting".
+
+## SFX v2 (Farhan: "jelek sfx nya ga banget", 4 Des 13.47)
+- Penyebab: sumber BigSoundBank salah jenis — remaja sorak (0237), demo Prancis (3391), kerumunan 50 orang (3515), jalan Paris (0680), Aston Martin modern ngegas (0600); whoosh di 11 pergantian; ducking memompa.
+- Ganti: ElevenLabs eleven_text_to_sound_v3 (flow lOPznMp7CxboIKhpzifb, 7 prompt x 4 variasi, ±476 kredit). Variasi dipilih dengan analisis (stabil, tidak bernada, transien jelas):
+  stadion_4 -> stadion-a/b/c (potongan beda), marah_4 -> penonton-marah, sorak_1 -> sorakan, pukul_2/pukul_4/pukul_3 -> pukulan/pukulan-2/jab, tekel_3 -> tekel, kota_2 -> jalan-kota, mesin_1 -> mesin-mobil.
+- Tetap (rekaman asli yang pas): peluit, jam-detak, mesin-ketik, koran-halaman, bel-tinju, bel-ide, lari-rumput, stamp, whoosh. File lama di arsip/sfx_v1, cues lama arsip/cues_v1.json.
+- Whoosh tinggal 7 (pelan .18-.22), sorakan diberi durasi supaya tidak bocor ke adegan berikutnya, sidechain lebih halus (ratio 2, release 600 ms). -14,7 LUFS, VO aman.
+- Pratinjau: qa/Laga Paling Brutal SFX v2 (kecil).mp4 (video lama + audio baru). Render ulang laptop setelah Farhan oke.

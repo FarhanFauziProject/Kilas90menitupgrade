@@ -12,7 +12,7 @@ for i, q in enumerate(cues):
     fl.append(f'[{i+1}:a]aresample=44100,aformat=channel_layouts=stereo{amb},volume={g},adelay={int(t*1000)}|{int(t*1000)}[a{i}]')
 fl.append(f'[0:a]aresample=44100,aformat=channel_layouts=stereo,apad=whole_dur={D},asplit[v1][v2]')
 fl.append(''.join(f'[a{i}]' for i in range(len(cues))) + f'amix=inputs={len(cues)}:normalize=0[sfx]')
-fl.append('[sfx][v1]sidechaincompress=threshold=0.05:ratio=3:attack=15:release=300[sd]')
+fl.append('[sfx][v1]sidechaincompress=threshold=0.08:ratio=2:attack=40:release=600[sd]')
 fl.append('[v2]volume=1.15[vo];[vo][sd]amix=inputs=2:normalize=0,alimiter=limit=0.95,loudnorm=I=-14:TP=-1.5:LRA=11[o]')
 out = os.path.join(A, 'mix.m4a')
 subprocess.run([FF, '-y', '-loglevel', 'error', *ins, '-filter_complex', ';'.join(fl), '-map', '[o]', '-t', str(D), '-ar', '48000', '-c:a', 'aac', '-b:a', '192k', out], check=True)
