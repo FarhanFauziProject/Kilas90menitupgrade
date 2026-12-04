@@ -19,3 +19,6 @@
   Blender 5.3 Cycles (GPU laptop) merender dengan cahaya pantul asli, bayangan matahari lembut, DOF & motion blur kamera,
   langit HDRI Poly Haven (kloofendal_48d_partly_cloudy_puresky, CC0) diputar agar mataharinya searah matahari kita,
   AgX Punchy + bloom + kabut tipis + warna hangat/bayangan kebiruan. Tugas agen: blcek (storyboard) / blfull (video 30 fps).
+- Uji shot banding (pribadi): web/shots_match.js = 5 shot yang komposisi/lensa/cahaya/blur-nya dicocokkan dengan 5 frame
+  referensi, isi tetap milik kita (meja kerja + Bos, stopwatch, Ujang + ledakan dengan whip, motor + peti, kartu penutup).
+  blender/job.json memilih shot list ini untuk tugas blcek; HAPUS job.json sebelum render video utama lagi.

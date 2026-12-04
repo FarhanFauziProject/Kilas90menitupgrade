@@ -18,6 +18,9 @@ CPU = '--cpu' in sys.argv
 FPS = 30
 os.makedirs(OUT, exist_ok=True)
 LOGF = open(os.path.join(OUT, 'run.log'), 'w', encoding='utf-8')
+# optional per-job settings committed next to this script: {"shots": "match", "u": [0.5], "env": {"BL_EXPO": "0.5"}}
+JOB = json.load(open(os.path.join(ROOT, 'blender', 'job.json'))) if os.path.exists(os.path.join(ROOT, 'blender', 'job.json')) else {}
+os.environ.update({k: str(v) for k, v in JOB.get('env', {}).items()})
 
 
 def log(*a):
@@ -48,7 +51,7 @@ def frames_for(shots, total):
     if MODE == 'cek':
         fs = []
         for s in shots:
-            for u in (0.12, 0.5, 0.88): fs.append(round((s['t0'] + (s['t1'] - s['t0']) * u) * FPS))
+            for u in JOB.get('u', (0.12, 0.5, 0.88)): fs.append(round((s['t0'] + (s['t1'] - s['t0']) * u) * FPS))
         return sorted(set(fs))
     return list(range(round(total * FPS)))
 
@@ -57,7 +60,7 @@ def export():
     from playwright.sync_api import sync_playwright
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=WEB); handler.log_message = lambda *a: None
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler); threading.Thread(target=srv.serve_forever, daemon=True).start()
-    url = f'http://127.0.0.1:{srv.server_address[1]}/index.html?fps={FPS}'
+    url = f'http://127.0.0.1:{srv.server_address[1]}/index.html?fps={FPS}' + (f"&shots={JOB['shots']}" if JOB.get('shots') else '')
     for d in ('cards', 'watch', 'ov', 'frames'):
         shutil.rmtree(os.path.join(OUT, d), ignore_errors=True); os.makedirs(os.path.join(OUT, d))
     with sync_playwright() as p:
@@ -75,6 +78,9 @@ def export():
         t0 = time.time(); glb = page.evaluate('blScene()'); open(os.path.join(OUT, 'scene.glb'), 'wb').write(base64.b64decode(glb))
         log(f'scene.glb {len(glb) * 3 // 4 / 1e6:.1f} MB ({time.time() - t0:.0f}s)')
         fs = frames_for(info['shots'], info['total']); anim = {'fps': FPS, 'mode': MODE, 'n': round(info['total'] * FPS), 'frames': []}
+        if MODE == 'cek' and JOB.get('mb'):   # motion blur on single frames: export the neighbours too, render only the chosen frames
+            os.environ['BL_ONLY'] = ','.join(str(f + 1) for f in fs); os.environ['BL_MB'] = '1'
+            fs = sorted(set(g for f in fs for g in (f - 1, f, f + 1) if 0 <= g < anim['n']))
         blank = os.path.join(OUT, 'blank.png')
         from PIL import Image
         Image.new('RGBA', (2, 2), (0, 0, 0, 0)).save(blank)
@@ -121,7 +127,8 @@ def finish(info, fs):
         try: font = ImageFont.truetype(os.path.join(WEB, 'fonts', 'manrope-800.ttf'), 19)
         except Exception: font = ImageFont.load_default()
         shots = info['shots']
-        for f in fs:
+        only = [int(x) - 1 for x in os.environ.get('BL_ONLY', '').split(',') if x]
+        for f in (only or fs):
             fr = os.path.join(OUT, 'frames', f'{f + 1:04d}.png')
             if not os.path.exists(fr): log('frame hilang', fr); continue
             im = Image.open(fr).convert('RGBA').resize((1080, 1920))

@@ -280,6 +280,22 @@ export function gang() {
   bucket(S, 1.6, -1.2); jerrycan(S, -1.9, -2.3, 0.5); toolbox(S, -0.1, -1.85, -0.3);
   looseTool(S, 0.28, 0.12, 0.7, 'wrench'); looseTool(S, -0.42, 0.32, -0.3, 'driver'); looseTool(S, 1.05, -0.35, 2.2, 'wrench');
   drain(S, 0.15, -6.6); drain(S, -0.4, -12.9);
+  // extra dressing used only by some shots (tag 'extra', hidden unless a shot lists it in show): wooden crate on the first parked scooter
+  { const G = new THREE.Group(); G.name = 'crate_0'; S.add(G); (S.userData.tags ||= {}).crate = [G]; S.userData.tagsOff = ['crate', 'table'];
+    const wood = pbr('brown_planks_05', [1, 1], { color: '#f0c08a' }), dark = mat('#7a4a26', { roughness: 0.8 });
+    const C = new THREE.Group(); C.position.set(1.72, 0.9, -3.87); C.rotation.y = -0.62; G.add(C);
+    box(C, 0.62, 0.4, 0.46, wood, 0, 0.2, 0); for (const y of [0.04, 0.36]) for (const z of [-0.235, 0.235]) box(C, 0.64, 0.05, 0.02, dark, 0, y, z);
+    for (const x of [-0.3, 0.3]) for (const z of [-0.235, 0.235]) box(C, 0.04, 0.42, 0.04, dark, x, 0.21, z); }
+  // free-standing work table in the alley (tag 'table', only for shots that list it): drawers on the right, a tyre, tools, coffee
+  { const G = new THREE.Group(); G.name = 'table_0'; S.add(G); S.userData.tags.table = [G];
+    const T = new THREE.Group(); T.position.set(-0.75, 0, -3.95); T.rotation.y = 0.12; G.add(T);
+    const wood = pbr('brown_planks_05', [1.2, 0.5], { color: '#f2b27a' }), legM = mat('#b8743e', { roughness: 0.7 });
+    box(T, 1.5, 0.06, 0.68, wood, 0, 0.8, 0); for (const [a, b] of [[-0.7, -0.29], [0.7, -0.29], [-0.7, 0.29], [0.7, 0.29]]) box(T, 0.06, 0.78, 0.06, legM, a, 0.39, b);
+    box(T, 1.38, 0.04, 0.05, legM, 0, 0.12, 0.29); box(T, 0.46, 0.36, 0.62, wood, 0.47, 0.58, 0); for (const y of [0.49, 0.67]) { box(T, 0.4, 0.14, 0.02, legM, 0.47, y, 0.315); box(T, 0.1, 0.025, 0.03, mat('#d4b04a', { metalness: 0.6, roughness: 0.3 }), 0.47, y, 0.33); }
+    const ty = mesh(new THREE.TorusGeometry(0.2, 0.07, 12, 28), mat('#26262b', { roughness: 0.85 }), -0.12, 0.9, 0.02); ty.rotation.x = Math.PI / 2; T.add(ty); cyl(T, 0.1, 0.1, 0.06, mat('#c9ced4', { metalness: 0.8, roughness: 0.25 }), -0.12, 0.9, 0.02, 18);
+    cyl(T, 0.04, 0.035, 0.11, mat('#5a2e14', { roughness: 0.3 }), -0.55, 0.89, 0.12, 14); cyl(T, 0.045, 0.04, 0.12, mat('#dfe8ec', { transparent: true, opacity: 0.35, roughness: 0.1 }), -0.55, 0.89, 0.12, 14);
+    box(T, 0.3, 0.12, 0.18, mat('#2f7ad6', { roughness: 0.4 }), 0.4, 0.89, -0.12); const tools = mat('#b8bfc7', { metalness: 0.7, roughness: 0.35 });
+    for (let i = 0; i < 4; i++) { const w = box(T, 0.24, 0.015, 0.035, tools, 0.2 + i * 0.06, 0.84, 0.18 - i * 0.05); w.rotation.y = 0.3 + i * 0.4; } }
   const watch = stopwatch(); S.add(watch); S.userData.props = { watch };
   sun(S, [38, 62, 30], 26, { color: '#ffd9a8', i: 3.1, map: 4096 }); S.userData.sun.shadow.radius = 3.5;
   // v5 look: softer contrast, milky lifted blacks, warm haze and a whole-picture glow (closer to the reference's dreamy light)

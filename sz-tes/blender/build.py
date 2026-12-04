@@ -31,13 +31,15 @@ for m in bpy.data.materials:
         if n.type == 'BSDF_PRINCIPLED':
             n.inputs['Emission Strength'].default_value = 0.0           # the roof "lift" was a trick for the web renderer; real bounce light does it here
             if n.inputs['Roughness'].default_value < 0.2 and n.inputs['Metallic'].default_value < 0.5: n.inputs['Roughness'].default_value = 0.25
-clothes = [o for o in bpy.data.objects if o.name.startswith('clothes_')]
-cloth_meshes = []
-for c in clothes:
-    stack = list(c.children)
-    while stack:
-        o = stack.pop(); stack += list(o.children)
-        if o.type == 'MESH': cloth_meshes.append(o)
+# tagged groups from the web set (clothes lines, extra dressing): their meshes get hide_render keys per frame
+TAGMESH = {}
+for tg in info.get('tags', ['clothes']):
+    TAGMESH[tg] = []
+    for c in [o for o in bpy.data.objects if o.name.startswith(tg + '_')]:
+        stack = [c]
+        while stack:
+            o = stack.pop(); stack += list(o.children)
+            if o.type == 'MESH': TAGMESH[tg].append(o)
 
 # ---------------- sky: HDRI turned so its sun comes from our sun direction ----------------
 import numpy as np
@@ -174,7 +176,8 @@ hold_cuts(root, 'location', wl); hold_cuts(root, 'rotation_quaternion', wr); hol
 
 # ---------------- hidden set dressing per frame (clothes lines in the running shot) ----------------
 for d in FR:
-    for o in cloth_meshes: key(o, 'hide_render', d['f'], 'clothes' in d['hide'])
+    for tg, obs in TAGMESH.items():
+        for o in obs: key(o, 'hide_render', d['f'], tg in d['hide'])
 
 # ---------------- render settings ----------------
 sc.render.engine = 'CYCLES'; cy = sc.cycles
@@ -196,7 +199,7 @@ except Exception: pass
 cy.max_bounces = 6; cy.diffuse_bounces = 3; cy.glossy_bounces = 3; cy.transparent_max_bounces = 24; cy.sample_clamp_indirect = 8.0; cy.caustics_reflective = False; cy.caustics_refractive = False
 sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = int(1080 * RES), int(1920 * RES), 100
 sc.render.use_persistent_data = True
-sc.render.use_motion_blur = MODE == 'full'; sc.render.motion_blur_shutter = 0.5
+sc.render.use_motion_blur = MODE == 'full' or os.environ.get('BL_MB') == '1'; sc.render.motion_blur_shutter = 0.5
 sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGB'
 sc.view_settings.view_transform = 'AgX'
 for lk in (os.environ.get('BL_LOOK', 'Punchy'), 'AgX - ' + os.environ.get('BL_LOOK', 'Punchy')):
