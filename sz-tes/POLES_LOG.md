@@ -5,3 +5,4 @@
 - Referensi gaya hanya dipelajari; tidak ada frame/aset milik channel lain di folder ini.
 - v1 (cloud, 30 fps) -> v2 tekstur asli + cahaya hangat + interior bengkel terang -> v3 blur latar lebih kuat,
   X merah berubah jadi centang, garis tokoh lebih tebal, bloom naik. Render v3: laptop (agen, GPU, 60 fps).
+- v4: debu "puff" saat mendarat, kamera mengitari (S1, S7), crane naik (S4), miring makin tajam tiap pukulan (S5).

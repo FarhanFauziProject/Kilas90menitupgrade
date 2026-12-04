@@ -174,6 +174,9 @@ const FX = {
     path(); g.lineWidth = w * 0.2; g.strokeStyle = '#3a1414'; g.stroke(); path(); g.lineWidth = w * 0.13; g.strokeStyle = '#ff5a4e'; g.stroke(); },
   num(g, w, h, k, txt) { g.font = `900 ${h * 0.78}px Montserrat`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = h * 0.09; g.strokeStyle = '#2b2c33'; g.strokeText(txt, w / 2, h * 0.54); g.fillStyle = '#d9dde3'; g.fillText(txt, w / 2, h * 0.54);
     g.fillStyle = 'rgba(255,255,255,.55)'; g.save(); g.beginPath(); g.rect(0, 0, w, h * 0.42); g.clip(); g.fillText(txt, w / 2, h * 0.54); g.restore(); },
+  puff(g, w, h, k) { const a = Math.sin(Math.PI * Math.min(1, k)); if (a <= 0.02) return; const R0 = w * 0.11 * (0.5 + 0.9 * k) * a;
+    for (const [dx, dy, r] of [[-0.24, 0.02, 1], [0.24, 0.02, 1], [-0.1, -0.08, 1.2], [0.1, -0.06, 1.1], [0, 0.04, 0.9]]) { const x = w / 2 + dx * w * (0.6 + 0.8 * k), y = h * 0.7 + dy * h - k * h * 0.08;
+      g.beginPath(); g.arc(x, y, R0 * r, 0, 7); g.fillStyle = '#ffffff'; g.fill(); g.lineWidth = w * 0.012; g.strokeStyle = '#8a8580'; g.stroke(); } },
   spark(g, w, h, k) { g.lineCap = 'round'; for (let i = 0; i < 9; i++) { const a = i * 0.7 + 0.3, r0 = w * 0.1 + k * w * 0.2, r1 = r0 + w * 0.14 * (1 - k); g.strokeStyle = i % 2 ? '#ffd65a' : '#ffffff'; g.lineWidth = w * 0.025; g.beginPath(); g.moveTo(w / 2 + Math.cos(a) * r0, h / 2 + Math.sin(a) * r0); g.lineTo(w / 2 + Math.cos(a) * r1, h / 2 + Math.sin(a) * r1); g.stroke(); } },
 };
 export class Fx {
