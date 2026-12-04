@@ -6,3 +6,7 @@
 - v1 (cloud, 30 fps) -> v2 tekstur asli + cahaya hangat + interior bengkel terang -> v3 blur latar lebih kuat,
   X merah berubah jadi centang, garis tokoh lebih tebal, bloom naik. Render v3: laptop (agen, GPU, 60 fps).
 - v4: debu "puff" saat mendarat, kamera mengitari (S1, S7), crane naik (S4), miring makin tajam tiap pukulan (S5).
+- v5: kamera serong dari atas + lensa lebar (kesan diorama), tokoh condong mengikuti kamera, DOF 64 titik lebih tebal,
+  glow lembut seluruh gambar + hitam diangkat + kontras turun, kabut hangat; S2 jadi stopwatch raksasa (jarum 0->10 menit),
+  S3 whip sungguhan, S4/S7 tokoh tidak tumpang tindih, S5 sudut rendah, S6 Ujang lari ke kamera + centang + hitungan 1..10.
+  Suara dibuat ulang (detak tiap menit, langkah lari, ting tiap centang).

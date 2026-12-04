@@ -3,6 +3,7 @@
 // tyres, oil drums, workbench with tools, plants, banana tree, distant houses. Alley axis = z (camera usually looks -z).
 import * as THREE from '../lib/three.module.js';
 import { V, mat, mesh, canvasTex, textPlane, rng, vnoise, sun } from './util.js';
+import { stopwatch } from './props.js';
 
 const R = rng(11);
 const TEX = {};
@@ -149,7 +150,7 @@ function cable(par, a, b, sag, m) { const pts = []; for (let i = 0; i <= 24; i++
   const me = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.018, 5), m); me.castShadow = true; par.add(me); }
 
 
-function clothesline(par, z, y, x0, x1) { const cm = mat('#e8e2d6'); cable(par, V(x0, y, z), V(x1, y, z), 0.12, cm);
+function clothesline(par0, z, y, x0, x1) { const par = new THREE.Group(); par0.add(par); (par0.userData.tags ||= {}).clothes ||= []; par0.userData.tags.clothes.push(par); const cm = mat('#e8e2d6'); cable(par, V(x0, y, z), V(x1, y, z), 0.12, cm);
   const C = ['#e2483d', '#f3c53b', '#3d8fe2', '#ffffff', '#59b85a', '#e27ac9', '#f08a2d']; let x = x0 + 0.35;
   for (let i = 0; x < x1 - 0.4; i++) { const w = 0.35 + R() * 0.3, hh = 0.45 + R() * 0.35, k = (x - x0) / (x1 - x0), yy = y - 0.12 * 4 * k * (1 - k);
     const pl = mesh(new THREE.PlaneGeometry(w, hh), mat(C[i % C.length], { side: THREE.DoubleSide, roughness: 0.9 }), x + w / 2, yy - hh / 2, z + (R() - 0.5) * 0.05); pl.rotation.y = (R() - 0.5) * 0.3; par.add(pl);
@@ -245,8 +246,10 @@ export function gang() {
   tree(S, 7.6, -2, 7, 2.2); tree(S, -7.8, -8, 7.5, 2.4); tree(S, 8, -15, 8, 2.6);
   const hill = blob(S, 90, 14, 30, mat('#6f9a58', { roughness: 1 }), 0, -4, -120, 24); hill.castShadow = false;
 
+  const watch = stopwatch(); S.add(watch); S.userData.props = { watch };
   sun(S, [38, 62, 30], 26, { color: '#ffd9a8', i: 3.1, map: 4096 }); S.userData.sun.shadow.radius = 3.5;
-  S.userData.look = { sky: true, skyCols: [[0.66, 0.8, 0.96], [0.27, 0.52, 0.92]], clouds: 0.62, env: true, hemi: ['#cfe0ff', '#a88d70', 1.25], fog: ['#dfe6ef', 24, 160],
-    sat: 1.06, expo: 1.18, bloom: 0.42, ink: 1.8, inkMix: 0.42, ao: 0.46, tone: 1, gain: '#fff2e4', inkFar: 90 };
+  // v5 look: softer contrast, milky lifted blacks, warm haze and a whole-picture glow (closer to the reference's dreamy light)
+  S.userData.look = { sky: true, skyCols: [[0.72, 0.84, 0.97], [0.33, 0.57, 0.92]], clouds: 0.6, env: true, hemi: ['#d6e4ff', '#b09478', 1.3], fog: ['#e9e4dc', 14, 120],
+    sat: 0.98, expo: 1.1, bloom: 0.45, ink: 1.8, inkMix: 0.42, ao: 0.4, tone: 1, gain: '#fff4e8', inkFar: 90, curve: 0.06, glow: 0.22, lift: 0.045, liftCol: '#6a5a52' };
   return S;
 }

@@ -49,14 +49,16 @@ const SS = +(Q.get('ss') || 2), SW = W * SS, SH = H * SS;
 const rtColor = new THREE.WebGLRenderTarget(SW, SH, { samples: 4, type: THREE.HalfFloatType });
 const rtNd = new THREE.WebGLRenderTarget(SW, SH, { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
 const rtInk = new THREE.WebGLRenderTarget(SW, SH, { type: THREE.HalfFloatType });
-const rtDof = new THREE.WebGLRenderTarget(SW, SH, { type: THREE.HalfFloatType });
+const rtDof = new THREE.WebGLRenderTarget(SW, SH, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
 const BW = Math.round(W / 2), BH = Math.round(H / 2);
 const rtB1 = new THREE.WebGLRenderTarget(BW, BH, { type: THREE.HalfFloatType }), rtB2 = new THREE.WebGLRenderTarget(BW, BH, { type: THREE.HalfFloatType });
+const GW = Math.round(W / 4), GH = Math.round(H / 4);   // soft "Orton" glow of the whole picture (the dreamy Segment Zero haze)
+const rtG1 = new THREE.WebGLRenderTarget(GW, GH, { type: THREE.HalfFloatType }), rtG2 = new THREE.WebGLRenderTarget(GW, GH, { type: THREE.HalfFloatType });
 const fsCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), fsGeo = new THREE.PlaneGeometry(2, 2);
 const fs = (mat) => { const s = new THREE.Scene(); s.add(new THREE.Mesh(fsGeo, mat)); return s; };
 const VS = `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`;
-const inkU = { col: { value: rtColor.texture }, nd: { value: rtNd.texture }, res: { value: new THREE.Vector2(SW, SH) }, px: { value: 2.0 * SS }, sat: { value: 1.1 }, vig: { value: 0.22 }, gain: { value: new THREE.Color('#ffffff') }, fade: { value: 0 }, flash: { value: 0 }, kmin: { value: 1.0 }, ss: { value: SS }, inkFar: { value: 1e9 }, aoK: { value: 0.42 }, aoR: { value: 22 * SS }, tone: { value: 1 }, warm: { value: 1 }, inkMix: { value: 0.85 } };
-const inkScene = fs(new THREE.ShaderMaterial({ uniforms: inkU, vertexShader: VS, fragmentShader: `uniform sampler2D col, nd; uniform vec2 res; uniform float px, sat, vig, fade, flash, kmin, ss, inkFar, aoK, aoR, tone, warm, inkMix; uniform vec3 gain; varying vec2 vUv;
+const inkU = { col: { value: rtColor.texture }, nd: { value: rtNd.texture }, res: { value: new THREE.Vector2(SW, SH) }, px: { value: 2.0 * SS }, sat: { value: 1.1 }, vig: { value: 0.22 }, gain: { value: new THREE.Color('#ffffff') }, fade: { value: 0 }, flash: { value: 0 }, kmin: { value: 1.0 }, ss: { value: SS }, inkFar: { value: 1e9 }, aoK: { value: 0.42 }, aoR: { value: 22 * SS }, tone: { value: 1 }, warm: { value: 1 }, inkMix: { value: 0.85 }, curve: { value: 0.18 } };
+const inkScene = fs(new THREE.ShaderMaterial({ uniforms: inkU, vertexShader: VS, fragmentShader: `uniform sampler2D col, nd; uniform vec2 res; uniform float px, sat, vig, fade, flash, kmin, ss, inkFar, aoK, aoR, tone, warm, inkMix, curve; uniform vec3 gain; varying vec2 vUv;
   float edgeAt(vec2 uv, float r){ if (r < .5) return 0.; vec4 c = texture2D(nd, uv); if (dot(c.rgb,c.rgb) < .01) return 0.; float d = c.a; vec3 n = c.rgb*2.-1.; float e = 0.; float rr = r*clamp(7./d,kmin,1.3); float q = rr/(2.*ss);
     for (int i=0;i<16;i++){ float a = float(i)*.785398 + (i>7?.39:0.); float k = i>7?.5:1.; vec2 o = vec2(cos(a),sin(a))*rr*k/res; vec4 s = texture2D(nd, uv+o); float ds = s.a; bool card = dot(s.rgb,s.rgb) < .01;
       if (card && ds > 0.) continue; if (card) ds = 1e6; vec3 ns = s.rgb*2.-1.;
@@ -70,15 +72,18 @@ const inkScene = fs(new THREE.ShaderMaterial({ uniforms: inkU, vertexShader: VS,
   void main(){ vec3 c = texture2D(col, vUv).rgb; float ao = aoAt(vUv); c *= 1. - aoK*smoothstep(0.,.6,ao);
     float e = edgeAt(vUv, px); c = mix(c, vec3(.03,.018,.014), e*inkMix);
     { vec3 g = pow(max(c, 0.), vec3(1./2.2)); float lu = dot(g, vec3(.299,.587,.114));
-      g = mix(g, g*g*(3.-2.*g), .18*tone);
+      g = mix(g, g*g*(3.-2.*g), curve*tone);
       g += (vec3(.035,.014,-.03)*smoothstep(.45,1.,lu) + vec3(-.02,.0,.035)*(1.-smoothstep(.0,.45,lu)))*tone*warm;
       c = pow(max(g, 0.), vec3(2.2)); }
     float l = dot(c, vec3(.299,.587,.114)); c = mix(vec3(l), c, sat); c *= gain; vec2 q = vUv-.5; c *= 1. - vig*dot(q,q)*2.4; c = mix(c, vec3(1.), flash); c *= 1. - fade; gl_FragColor = vec4(c,1.); }` }));
-const dofU = { src: { value: rtInk.texture }, nd: { value: rtNd.texture }, res: { value: new THREE.Vector2(SW, SH) }, focus: { value: 5 }, cinf: { value: 0 } };
-const dofScene = fs(new THREE.ShaderMaterial({ uniforms: dofU, vertexShader: VS, fragmentShader: `uniform sampler2D src, nd; uniform vec2 res; uniform float focus, cinf; varying vec2 vUv;
-  float coc(vec2 uv){ float d = texture2D(nd, uv).a; if (d <= 0.) d = 20000.; float k = 1.-focus/d; return k>0. ? cinf*k : min(-k*cinf, cinf*1.4); }
+const dofU = { src: { value: rtInk.texture }, nd: { value: rtNd.texture }, res: { value: new THREE.Vector2(SW, SH) }, focus: { value: 5 }, cinf: { value: 0 }, cmax: { value: 60 } };
+// gather DOF: 64-tap golden-angle disc, rotated per pixel (noise instead of rings), near blur a bit stronger than far
+const dofScene = fs(new THREE.ShaderMaterial({ uniforms: dofU, vertexShader: VS, fragmentShader: `uniform sampler2D src, nd; uniform vec2 res; uniform float focus, cinf, cmax; varying vec2 vUv;
+  float coc(vec2 uv){ float d = texture2D(nd, uv).a; if (d <= 0.) d = 20000.; float k = 1.-focus/d; return min(k>0. ? cinf*k : -k*cinf*1.2, cmax); }
+  float ign(vec2 p){ return fract(52.9829189*fract(dot(p, vec2(.06711056,.00583715)))); }
   void main(){ float c0 = coc(vUv); if (cinf < .5 || c0 < .6) { gl_FragColor = vec4(texture2D(src, vUv).rgb,1.); return; }
-    vec3 acc = vec3(0.); float ws = 0.; for (int i=0;i<40;i++){ float fi=float(i); float r = sqrt((fi+.5)/40.); float a = fi*2.39996; vec2 o = vec2(cos(a),sin(a))*r*c0/res; float cs = coc(vUv+o); float w = smoothstep(r*c0-1.5, r*c0+.5, cs+.5); acc += texture2D(src, vUv+o).rgb*w; ws += w; }
+    float rot = ign(gl_FragCoord.xy)*6.2832; vec3 acc = vec3(0.); float ws = 0.;
+    for (int i=0;i<64;i++){ float fi=float(i); float r = sqrt((fi+.5)/64.); float a = fi*2.39996 + rot; vec2 o = vec2(cos(a),sin(a))*r*c0/res; float cs = coc(vUv+o); float w = smoothstep(r*c0-1.5, r*c0+.5, cs+.5); acc += texture2D(src, vUv+o).rgb*w; ws += w; }
     gl_FragColor = vec4(acc/max(ws,1e-3),1.); }` }));
 const brU = { src: { value: rtDof.texture }, res: { value: new THREE.Vector2(SW, SH) }, thr: { value: 0.85 } };
 const brScene = fs(new THREE.ShaderMaterial({ uniforms: brU, vertexShader: VS, fragmentShader: `uniform sampler2D src; uniform vec2 res; uniform float thr; varying vec2 vUv;
@@ -89,17 +94,24 @@ const blScene = fs(new THREE.ShaderMaterial({ uniforms: blU, vertexShader: VS, f
   void main(){ vec2 o = dir/res; vec3 c = texture2D(src, vUv).rgb*.2270;
     c += (texture2D(src, vUv+o*1.385).rgb + texture2D(src, vUv-o*1.385).rgb)*.3162; c += (texture2D(src, vUv+o*3.231).rgb + texture2D(src, vUv-o*3.231).rgb)*.0703;
     gl_FragColor = vec4(c, 1.); }` }));
-const dsU = { src: { value: rtDof.texture }, bloom: { value: rtB1.texture }, res: { value: new THREE.Vector2(SW, SH) }, bk: { value: 0.35 }, expo: { value: 1.0 }, tm: { value: 1.0 }, mbv: { value: new THREE.Vector2(0, 0) } };
-const dsScene = fs(new THREE.ShaderMaterial({ uniforms: dsU, vertexShader: VS, fragmentShader: `uniform sampler2D src, bloom; uniform vec2 res, mbv; uniform float bk, expo, tm; varying vec2 vUv;
+const gdU = { src: { value: rtDof.texture }, lod: { value: 2.5 } };
+const gdScene = fs(new THREE.ShaderMaterial({ uniforms: gdU, vertexShader: VS, fragmentShader: `uniform sampler2D src; uniform float lod; varying vec2 vUv;
+  void main(){ gl_FragColor = vec4(textureLod(src, vUv, lod).rgb, 1.); }` }));
+const dsU = { src: { value: rtDof.texture }, bloom: { value: rtB1.texture }, glow: { value: rtG1.texture }, res: { value: new THREE.Vector2(SW, SH) }, bk: { value: 0.35 }, expo: { value: 1.0 }, tm: { value: 1.0 }, mbv: { value: new THREE.Vector2(0, 0) },
+  gk: { value: 0 }, lift: { value: 0 }, liftCol: { value: new THREE.Color('#5a4a44') } };
+const dsScene = fs(new THREE.ShaderMaterial({ uniforms: dsU, vertexShader: VS, fragmentShader: `uniform sampler2D src, bloom, glow; uniform vec2 res, mbv; uniform float bk, expo, tm, gk, lift; uniform vec3 liftCol; varying vec2 vUv;
   vec3 aces(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14), 0., 1.); }
   void main(){ vec2 p = 1./res; vec3 c;
-    if (dot(mbv, mbv) > 1e-9) { c = vec3(0.); for (int i = 0; i < 16; i++) { float k = float(i)/15. - .5; c += texture2D(src, vUv + mbv*k).rgb; } c /= 16.; }
-    else { c = texture2D(src, vUv).rgb*.4;
-    c += (texture2D(src, vUv+vec2(p.x,p.y)).rgb + texture2D(src, vUv+vec2(-p.x,p.y)).rgb + texture2D(src, vUv+vec2(p.x,-p.y)).rgb + texture2D(src, vUv+vec2(-p.x,-p.y)).rgb)*.15; }
+    if (dot(mbv, mbv) > 1e-9) { c = vec3(0.); for (int i = 0; i < 16; i++) { float k = float(i)/15. - .5; c += textureLod(src, vUv + mbv*k, 0.).rgb; } c /= 16.; }
+    else { c = textureLod(src, vUv, 0.).rgb*.4;
+    c += (textureLod(src, vUv+vec2(p.x,p.y), 0.).rgb + textureLod(src, vUv+vec2(-p.x,p.y), 0.).rgb + textureLod(src, vUv+vec2(p.x,-p.y), 0.).rgb + textureLod(src, vUv+vec2(-p.x,-p.y), 0.).rgb)*.15; }
     c += texture2D(bloom, vUv).rgb*bk;
     c = mix(c, aces(c*expo), tm);
+    vec3 gl = texture2D(glow, vUv).rgb; gl = mix(gl, aces(gl*expo), tm);
+    c = 1. - (1. - c)*(1. - gl*gk);                                   // screen: soft glow over everything
+    vec3 d = pow(max(c, 0.), vec3(1./2.2)); d = d*(1. - lift) + liftCol*lift; c = pow(max(d, 0.), vec3(2.2));   // lifted, milky blacks
     gl_FragColor = linearToOutputTexel(vec4(c,1.)); }` }));
-for (const s of [dofScene, dsScene]) s.children[0].material.toneMapped = false;
+for (const s of [dofScene, dsScene, gdScene]) s.children[0].material.toneMapped = false;
 
 const swapForNd = (on) => scene.traverse((o) => {
   if (o.isSprite) { if (on) { o.userData.vis0 = o.visible; o.visible = false; } else if (o.userData.vis0 !== undefined) { o.visible = o.userData.vis0; delete o.userData.vis0; } return; }
@@ -134,6 +146,9 @@ function setCamera(c, f, kick) {
   camera.fov = c.fov || 40; camera.near = c.near || 0.05; camera.far = c.far || 90000; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
   if (kick && f >= kick.f && f < kick.f + 8) { const n = f - kick.f, a = (kick.amp || 0.03) * (n % 2 ? -1 : 1) * (1 - n / 8); camera.translateX(a); camera.translateY(-a * 0.7); camera.updateMatrixWorld(); }
 }
+// a point fixed to the camera: right, up (metres at that distance), distance in front
+function camRel(r, u, d) { const q = camera.quaternion, P = camera.position.clone(); P.addScaledVector(new THREE.Vector3(0, 0, -1).applyQuaternion(q), d);
+  P.addScaledVector(new THREE.Vector3(1, 0, 0).applyQuaternion(q), r); P.addScaledVector(new THREE.Vector3(0, 1, 0).applyQuaternion(q), u); return P.toArray(); }
 function renderState(st, f, mbv) {
   for (const k in SETS) SETS[k].visible = k === st.set;
   const set = SETS[st.set]; const L = lookOf(set, st);
@@ -143,27 +158,37 @@ function renderState(st, f, mbv) {
   const sc = L.skyCols || SKY0; skyU.a.value.set(...sc[0]); skyU.b.value.set(...sc[1]); skyU.cov.value = L.clouds ?? 1.0;
   const sl = set.userData.sun, sh0 = set.userData.sunHome; const c = st.cam;
   setCamera(c, f, st.kick);
+  const acts = st.actors || [];
+  for (const a of acts) { const t = toon(a.id); t.place(a.x, a.z, camera, a.y || 0); }
+  const focus = st.dof?.focus ?? autoFocus(st, acts);
+  for (const [k, arr] of Object.entries(set.userData.tags || {})) for (const o of arr) o.visible = !(st.hide || []).includes(k);
+  for (const [k, o] of Object.entries(set.userData.props || {})) { const p = (st.props || {})[k]; o.visible = !!p; if (p) o.userData.update(p, camera); }
   if (sl && sh0) { const d = new THREE.Vector3(...sh0.pos).normalize(), wide = st.shadow?.ext ?? 16;
     const P = st.shadow?.c ? new THREE.Vector3(st.shadow.c[0], 0, st.shadow.c[1]) : new THREE.Vector3(c.look[0] * 0.6 + c.pos[0] * 0.4, 0, c.look[2] * 0.6 + c.pos[2] * 0.4);
     sl.target.position.copy(P); sl.position.copy(P.clone().addScaledVector(d, 300)); Object.assign(sl.shadow.camera, { left: -wide, right: wide, top: wide, bottom: -wide, near: 1, far: 800 });
     sl.shadow.camera.updateProjectionMatrix(); sl.target.updateMatrixWorld(); }
   sky.position.copy(camera.position);
   for (const k in TOONS) TOONS[k].root.visible = false; for (const k in FXS) FXS[k].root.visible = false;
-  const acts = st.actors || [];
   for (const a of acts) { const t = toon(a.id); t.root.visible = true; t.draw(a); t.place(a.x, a.z, camera, a.y || 0); const k = a.scale || 1; t.root.scale.set(k * (a.sx || 1), k * (a.sy || 1), 1); }
-  for (const e of st.fx || []) { if ((e.k ?? 1) <= 0) continue; const o = fxo(e.key || e.kind, e.kind, e.size || 0.6, e.aspect || 1); o.root.visible = true; o.draw(e.k ?? 1, e.txt); const P = e.on ? toon(e.on).spot(...e.at, camera).toArray() : e.p; o.place(...P, camera, e.s ?? 1, e.roll || 0); }
+  for (const e of st.fx || []) { if ((e.k ?? 1) <= 0) continue; const o = fxo(e.key || e.kind, e.kind, e.size || 0.6, e.aspect || 1); o.root.visible = true; o.draw(e.k ?? 1, e.txt); o.me.userData.nd.uniforms.fd.value = focus; const P = e.on ? toon(e.on).spot(...e.at, camera).toArray() : e.cp ? camRel(...e.cp) : e.p; o.place(...P, camera, e.s ?? 1, e.roll || 0); }
   renderer.setRenderTarget(rtColor); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(scene, camera);
   const fog = scene.fog; scene.fog = null; renderer.shadowMap.autoUpdate = false;
   swapForNd(true); renderer.setRenderTarget(rtNd); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, camera); swapForNd(false);
   scene.fog = fog; renderer.shadowMap.autoUpdate = true;
-  inkU.sat.value = L.sat; inkU.gain.value.set(st.gain || L.gain || '#ffffff'); inkU.fade.value = st.fade || 0; inkU.flash.value = st.flash || 0; inkU.px.value = (st.ink ?? L.ink ?? 2.4) * SS; inkU.inkFar.value = L.inkFar || 1e9; inkU.aoK.value = st.ao ?? L.ao ?? 0.42; inkU.tone.value = L.tone ?? 1; inkU.vig.value = st.vig ?? 0.16; inkU.inkMix.value = L.inkMix ?? 0.85;
+  inkU.sat.value = L.sat; inkU.gain.value.set(st.gain || L.gain || '#ffffff'); inkU.fade.value = st.fade || 0; inkU.flash.value = st.flash || 0; inkU.px.value = (st.ink ?? L.ink ?? 2.4) * SS; inkU.inkFar.value = L.inkFar || 1e9; inkU.aoK.value = st.ao ?? L.ao ?? 0.42; inkU.tone.value = L.tone ?? 1; inkU.vig.value = st.vig ?? 0.16; inkU.inkMix.value = L.inkMix ?? 0.85; inkU.curve.value = L.curve ?? 0.18;
   renderer.setRenderTarget(rtInk); renderer.render(inkScene, fsCam);
-  dofU.focus.value = st.dof?.focus ?? autoFocus(st, acts); dofU.cinf.value = (LAYER === 'full' ? (st.dof?.cinf ?? 0) : 0) * SS;
+  dofU.focus.value = focus; dofU.cinf.value = (LAYER === 'full' ? (st.dof?.cinf ?? 0) : 0) * SS; dofU.cmax.value = (st.dof?.cmax ?? 40) * SS;
   renderer.setRenderTarget(rtDof); renderer.render(dofScene, fsCam);
   renderer.setRenderTarget(rtB1); renderer.render(brScene, fsCam);
+  blU.res.value.set(BW, BH);
   for (let k = 0; k < 2; k++) { blU.src.value = rtB1.texture; blU.dir.value.set(1 + k * 1.5, 0); renderer.setRenderTarget(rtB2); renderer.render(blScene, fsCam);
     blU.src.value = rtB2.texture; blU.dir.value.set(0, 1 + k * 1.5); renderer.setRenderTarget(rtB1); renderer.render(blScene, fsCam); }
+  const gk = LAYER === 'full' ? (st.glow ?? L.glow ?? 0) : 0;
+  if (gk > 0) { renderer.setRenderTarget(rtG1); renderer.render(gdScene, fsCam); blU.res.value.set(GW, GH);
+    for (let k = 0; k < 3; k++) { blU.src.value = rtG1.texture; blU.dir.value.set(1 + k * 2, 0); renderer.setRenderTarget(rtG2); renderer.render(blScene, fsCam);
+      blU.src.value = rtG2.texture; blU.dir.value.set(0, 1 + k * 2); renderer.setRenderTarget(rtG1); renderer.render(blScene, fsCam); } }
   dsU.bk.value = L.bloom ?? 0.3; dsU.expo.value = L.expo ?? 1.0; dsU.tm.value = L.tm ?? 1.0; dsU.mbv.value.set(mbv ? mbv[0] : 0, mbv ? mbv[1] : 0);
+  dsU.gk.value = gk; dsU.lift.value = LAYER === 'full' ? (L.lift ?? 0) : 0; dsU.liftCol.value.set(L.liftCol || '#5a4a44');
   renderer.setRenderTarget(null); renderer.render(dsScene, fsCam);
 }
 

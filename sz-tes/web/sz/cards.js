@@ -31,7 +31,21 @@ function makeCard(wDesign, hDesign, heightM, lit) {
   me.userData.card = true; me.userData.nd = ndCard(tex);
   return { c, g, tex, me, wM };
 }
-function faceCam(me, cam) { me.rotation.set(0, Math.atan2(cam.position.x - me.position.x, cam.position.z - me.position.z), 0); }
+// turn the card to the camera around y, and lean it back part of the camera's pitch (feet stay planted) so a high camera
+// does not squash the drawing
+function faceCam(me, cam, tilt = 0.6) { const dx = cam.position.x - me.position.x, dz = cam.position.z - me.position.z, dy = cam.position.y - (me.position.y + 0.86);
+  me.rotation.set(-Math.atan2(dy, Math.hypot(dx, dz)) * tilt, Math.atan2(dx, dz), 0, 'YXZ'); }
+// effects are graphics, not world: in the depth pass they sit exactly at the focus distance so DOF never blurs them
+const ndFx = (map) => new THREE.ShaderMaterial({ uniforms: { map: { value: map }, fd: { value: 5 } }, side: THREE.DoubleSide, depthTest: false, depthWrite: false,
+  vertexShader: `#include <common>
+    #include <logdepthbuf_pars_vertex>
+    varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+    #include <logdepthbuf_vertex>
+    }`,
+  fragmentShader: `#include <logdepthbuf_pars_fragment>
+    uniform sampler2D map; uniform float fd; varying vec2 vUv; void main(){
+    #include <logdepthbuf_fragment>
+    if(texture2D(map,vUv).a<.5) discard; gl_FragColor=vec4(0.,0.,0.,fd); }` });
 
 // ---------------- drawing helpers ----------------
 const P = (g, pts, close = true) => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); if (close) g.closePath(); };
@@ -181,7 +195,7 @@ const FX = {
 };
 export class Fx {
   constructor(kind, sizeM, aspect = 1) { this.kind = kind; const px = 256; Object.assign(this, makeCard(px, px * aspect, sizeM * aspect, false)); this.root = this.me; this.size = sizeM; this.me.geometry.translate(0, -sizeM * aspect / 2, 0);
-    this.me.material.depthTest = false; this.me.material.depthWrite = false; this.me.renderOrder = 20; this.me.castShadow = false; }
+    this.me.material.depthTest = false; this.me.material.depthWrite = false; this.me.renderOrder = 20; this.me.castShadow = false; this.me.userData.nd = ndFx(this.tex); this.me.userData.fx = true; }
   draw(k = 1, txt) { const g = this.g, w = this.c.width, h = this.c.height; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); FX[this.kind](g, w, h, k, txt); this.tex.needsUpdate = true; }
   place(x, y, z, cam, s = 1, roll = 0) { this.me.position.set(x, y, z); this.me.quaternion.copy(cam.quaternion); this.me.rotateZ(roll); this.me.scale.setScalar(Math.max(1e-3, s)); }
 }
