@@ -8,7 +8,7 @@ from mathutils import Vector, Quaternion
 
 A = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 OUT, MODE, DEV = A[0], (A[1] if len(A) > 1 else 'cek'), (A[2] if len(A) > 2 else 'GPU')
-RES = float(os.environ.get('BL_RES', '1')); SAMPLES = int(os.environ.get('BL_SAMPLES', '64'))
+RES = float(os.environ.get('BL_RES', '1')); SAMPLES = int(os.environ.get('BL_SAMPLES', '64' if MODE == 'cek' else '40'))
 HERE = os.path.dirname(os.path.abspath(__file__))
 info = json.load(open(os.path.join(OUT, 'info.json'))); anim = json.load(open(os.path.join(OUT, 'anim.json')))
 FR = anim['frames']; FPS = anim['fps']
@@ -59,7 +59,7 @@ nt.links.new(env.outputs['Color'], hs.inputs['Color'])
 mx_s = nt.nodes.new('ShaderNodeMix'); mx_s.data_type = 'RGBA'; nt.links.new(lp.outputs['Is Camera Ray'], mx_s.inputs[0]); nt.links.new(env.outputs['Color'], mx_s.inputs[6]); nt.links.new(hs.outputs['Color'], mx_s.inputs[7])
 nt.links.new(mx_s.outputs[2], bg.inputs['Color'])
 fill = nt.nodes.new('ShaderNodeBackground'); fill.inputs['Color'].default_value = (0.55, 0.7, 1.0, 1)
-inv = nt.nodes.new('ShaderNodeMath'); inv.operation = 'MULTIPLY_ADD'; inv.inputs[1].default_value = -float(os.environ.get('BL_FILL', '0.45')); inv.inputs[2].default_value = float(os.environ.get('BL_FILL', '0.45'))
+inv = nt.nodes.new('ShaderNodeMath'); inv.operation = 'MULTIPLY_ADD'; inv.inputs[1].default_value = -float(os.environ.get('BL_FILL', '0.85')); inv.inputs[2].default_value = float(os.environ.get('BL_FILL', '0.85'))
 nt.links.new(lp.outputs['Is Camera Ray'], inv.inputs[0]); nt.links.new(inv.outputs[0], fill.inputs['Strength'])
 addsh = nt.nodes.new('ShaderNodeAddShader'); nt.links.new(bg.outputs['Background'], addsh.inputs[0]); nt.links.new(fill.outputs['Background'], addsh.inputs[1]); nt.links.new(addsh.outputs[0], wo.inputs['Surface'])
 wd.mist_settings.start = 9; wd.mist_settings.depth = 130; wd.mist_settings.falloff = 'QUADRATIC'
@@ -202,7 +202,7 @@ sc.view_settings.view_transform = 'AgX'
 for lk in (os.environ.get('BL_LOOK', 'Punchy'), 'AgX - ' + os.environ.get('BL_LOOK', 'Punchy')):
     try: sc.view_settings.look = lk; log('look', lk); break
     except Exception: pass
-sc.view_settings.exposure = float(os.environ.get('BL_EXPO', '0.3'))
+sc.view_settings.exposure = float(os.environ.get('BL_EXPO', '0.45'))
 
 # ---------------- compositor: bloom + warm haze from the mist pass + split tone ----------------
 vl = sc.view_layers[0]; vl.use_pass_mist = True
