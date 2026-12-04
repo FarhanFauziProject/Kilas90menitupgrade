@@ -1,0 +1,14 @@
+{"dur": 60.6, "cues": [
+ [0.0, "lapangan-ramai", 0.22, 5.3], [0.45, "tendang-bola", 0.7], [1.5, "peluit", 0.45], [2.3, "jam-detak", 0.45, 1.55],
+ [5.2, "kerumunan-ngobrol", 0.22, 2.4], [7.5, "lapangan-ramai", 0.2, 3.6], [7.6, "massa-marah", 0.28, 1.7], [8.2, "pukulan", 0.45], [9.3, "sorak-teriak", 0.3],
+ [11.0, "whoosh", 0.3], [11.1, "mesin-ketik", 0.5, 1.9],
+ [12.95, "whoosh", 0.28], [13.0, "kerumunan-ngobrol", 0.2, 2.05], [13.1, "koran-halaman", 0.5],
+ [15.0, "lapangan-ramai", 0.2, 10.7], [15.05, "sorak-teriak", 0.35], [16.7, "massa-marah", 0.3, 1.4], [18.2, "tendang-bola", 0.7], [20.05, "peluit", 0.3], [22.5, "lari-rumput", 0.4, 1.7],
+ [25.65, "whoosh", 0.3], [25.72, "bel-tinju", 0.45], [25.75, "latihan-tinju", 0.45, 1.1],
+ [26.86, "whoosh", 0.28], [26.9, "lapangan-ramai", 0.2, 11.6], [27.63, "pukulan", 0.85], [27.75, "sorak-teriak", 0.3],
+ [32.6, "whoosh", 0.3], [33.2, "pukulan-2", 0.8], [33.95, "peluit", 0.5], [34.95, "lari-rumput", 0.45, 1.85], [37.7, "sorak-teriak", 0.38],
+ [38.48, "whoosh", 0.3], [38.5, "lapangan-ramai", 0.07, 5.0],
+ [43.48, "whoosh", 0.3], [43.5, "kota-malam", 0.22, 6.55], [43.55, "mobil-gas", 0.4], [44.9, "mesin-mobil", 0.3, 1.6], [46.9, "bel-ide", 0.5], [47.9, "whoosh", 0.28], [49.2, "stamp", 0.45],
+ [50.03, "whoosh", 0.3], [50.06, "lapangan-ramai", 0.22, 4.34], [52.05, "peluit", 0.5],
+ [54.4, "lapangan-ramai", 0.16, 6.2]
+]}
