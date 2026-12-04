@@ -19,7 +19,7 @@ export const MATCH = { D1: 'f_009.2', D2: 'f_000.4', D3: 'f_016.2', D4: 'f_017.3
 export function buildShots() {
   return [
     // D1 courtyard: white building behind, grey tank on the dock at the left with its gun over the yard, desk centre, the boss at the right, fence
-    { id: 'D1', dur: 1, fn: (u) => ({ set: 'pabrik', cam: cam(mix(P3(ZA, [0.62, 1.2, 3.05]), P3(ZA, [0.56, 1.2, 2.88]), u), P3(ZA, [-1.25, 1.0, -1.55]), 62), dof: { cinf: 6 }, shadow: { ext: 14 },
+    { id: 'D1', dur: 1, fn: (u) => ({ set: 'pabrik', cam: cam(mix(P3(ZA, [0.62, 1.75, 3.05]), P3(ZA, [0.56, 1.75, 2.88]), u), P3(ZA, [-1.3, 0.72, -1.55]), 62), dof: { cinf: 6 }, shadow: { ext: 14 },
       actors: [{ id: 'bos', x: 0.0, z: -2.0, ex: 'smug', armL: [330, 470], armR: [270, 486] }] }) },
     // D2 factory yard, low: Ujang big left of centre hammering, chimney + gables behind, fast whip pan to the right
     { id: 'D2', dur: 1, fn: (u) => { const w = u - 0.5, k = clamp((u - 0.35) / 0.4), pos = P3(ZB, [3.0, 0.78, 7.8]);
@@ -40,7 +40,7 @@ export function buildShots() {
       props: { watch: { d: 0.9, r: 0.06, u: 0.0, s: 0.55, min: 7.5, yaw: -0.45, pitch: 0.05, roll: 0.08 } } }) },
     // D7 frost field at dusk: side of the green tank with a crate on its back, Ujang on the deck behind the crate, winter tanks behind
     { id: 'D7', dur: 1, fn: (u) => ({ set: 'pabrik', ...dusk, cam: cam(mix(P3(ZC, [4.6, 1.35, 3.6]), P3(ZC, [4.5, 1.35, 3.4]), u), P3(ZC, [2.6, 1.5, -3.4]), 50), dof: { cinf: 10 }, shadow: { ext: 12 },
-      actors: [{ id: 'ujang', x: -80 + 1.6, z: -3.9, y: 1.45, ex: 'tired', armL: [190, 600], armR: [410, 600] }] }) },
+      actors: [{ id: 'ujang', x: -80 + 1.95, z: -4.4, y: 1.45, ex: 'tired', armL: [190, 600], armR: [410, 600] }] }) },
     // D8 frost field from above: the row of tanks down the dark road toward the top left, birches at the right
     { id: 'D8', dur: 1, fn: (u) => ({ set: 'pabrik', ...dusk, mb: 0.7, cam: cam(mix(P3(ZC, [0.6, 11, -1.5]), P3(ZC, [0.2, 10.6, -3.5]), u), P3(ZC, [-8.5, 0, -44]), 56), dof: { cinf: 3 }, shadow: { ext: 40 },
       actors: [{ id: 'bos', x: -80 - 3.2, z: -6.5, ex: 'shock', armL: [170, 520], armR: [430, 520] }] }) },

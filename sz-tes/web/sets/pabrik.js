@@ -160,7 +160,7 @@ export function pabrik() {
   const frost = { cols: ['#ffffff', '#eef1fc', '#e1e6f7', '#ffffff'], h: [0.22, 0.48], lw: 4, blades: 30, keep: (x) => Math.abs(x + 6) > 3.8 };
   tufts(C, 4, -6, 22, 22, 4200, 5, frost); tufts(C, 0, -40, 60, 50, 6000, 9, frost); tufts(C, -6, -2, 60, 14, 2600, 13, frost);
   for (let i = 0; i < 10; i++) place(C, 'tank', -6 + (i % 2 ? 0.35 : -0.35), 0, -10 - i * 8.2, Math.PI / 2 + rr(-0.05, 0.05), { paint: i === 3 ? OLIVE2 : WINTER });
-  place(C, 'tank', 3.6, 0, -3.2, 0.0, { paint: OLIVE2 }); place(C, 'crate', 2.3, 1.55, -3.2, 0.03, { s: 1.25 });
+  place(C, 'tank', 3.6, 0, -3.2, 0.0, { paint: OLIVE2 }); place(C, 'crate', 2.05, 1.5, -3.2, 0.03, { s: 1.9 });
   place(C, 'crate', -10.2, 0, -6, 0.4, { s: 0.9 });
   { const tops = []; for (let i = 0; i < 6; i++) tops.push(poleWood(C, 6.5, -6 - i * 22, 9)); const cm = mat('#2a2826', { roughness: 0.6 }); for (let i = 0; i < tops.length - 1; i++) for (const k of [-0.75, -0.25, 0.25, 0.75]) cable(C, tops[i].clone().add(V(k, 0, 0)), tops[i + 1].clone().add(V(k, 0, 0)), 0.9, cm); }
   for (let i = 0; i < 34; i++) { const x = rr(4, 30) * (R() < 0.75 ? 1 : -1) - (R() < 0.5 ? 0 : 10), z = rr(-90, -12); if (Math.abs(x + 6) < 6) continue; birch(C, x, z, rr(7, 11), rr(1.4, 2.2), null); }

@@ -62,19 +62,19 @@ for k in used_env:
     nt.links.new(tc.outputs['Generated'], mp.inputs['Vector']); nt.links.new(mp.outputs['Vector'], env.inputs['Vector'])
     gain = nt.nodes.new('ShaderNodeMix'); gain.data_type = 'RGBA'; gain.blend_type = 'MULTIPLY'; gain.inputs[0].default_value = 1.0
     norm = ENVS['noon'][3] / ENVS[k][3] if 'noon' in ENVS and k != 'noon' else 1.0          # dusk sky brought to a similar brightness
-    gain.inputs[7].default_value = (norm * float(os.environ.get('BL_DUSK', '2.0')),) * 3 + (1,) if k != 'noon' else (1, 1, 1, 1)
+    dk = norm * float(os.environ.get('BL_DUSK', '2.0')); gain.inputs[7].default_value = (dk * 1.05, dk * 0.92, dk * 0.86, 1) if k != 'noon' else (1.04, 1.0, 0.94, 1)
     nt.links.new(env.outputs['Color'], gain.inputs[6]); NODES[k] = (mp, gain)
 col = NODES[used_env[0]][1].outputs[2]; mixes = []
 for k in used_env[1:]:   # chain: noon -> dusk with a keyed factor per frame
     mxe = nt.nodes.new('ShaderNodeMix'); mxe.data_type = 'RGBA'; nt.links.new(col, mxe.inputs[6]); nt.links.new(NODES[k][1].outputs[2], mxe.inputs[7]); col = mxe.outputs[2]; mixes.append((k, mxe))
 bg.inputs['Strength'].default_value = float(os.environ.get('BL_SKY', '1.0'))
 # camera sees a bluer, richer sky; lighting keeps the real HDRI. A soft blue fill (not seen by the camera) lifts the shadows blue-ish
-lp = nt.nodes.new('ShaderNodeLightPath'); hs = nt.nodes.new('ShaderNodeHueSaturation'); hs.inputs['Saturation'].default_value = float(os.environ.get('BL_SKYSAT', '1.7')); hs.inputs['Value'].default_value = 0.92
+lp = nt.nodes.new('ShaderNodeLightPath'); hs = nt.nodes.new('ShaderNodeHueSaturation'); hs.inputs['Saturation'].default_value = float(os.environ.get('BL_SKYSAT', '1.35')); hs.inputs['Value'].default_value = 0.92
 nt.links.new(col, hs.inputs['Color'])
 mx_s = nt.nodes.new('ShaderNodeMix'); mx_s.data_type = 'RGBA'; nt.links.new(lp.outputs['Is Camera Ray'], mx_s.inputs[0]); nt.links.new(col, mx_s.inputs[6]); nt.links.new(hs.outputs['Color'], mx_s.inputs[7])
 nt.links.new(mx_s.outputs[2], bg.inputs['Color'])
-fill = nt.nodes.new('ShaderNodeBackground'); fill.inputs['Color'].default_value = (0.55, 0.7, 1.0, 1)
-inv = nt.nodes.new('ShaderNodeMath'); inv.operation = 'MULTIPLY_ADD'; inv.inputs[1].default_value = -float(os.environ.get('BL_FILL', '0.85')); inv.inputs[2].default_value = float(os.environ.get('BL_FILL', '0.85'))
+fill = nt.nodes.new('ShaderNodeBackground'); fill.inputs['Color'].default_value = (0.86, 0.84, 0.9, 1)
+inv = nt.nodes.new('ShaderNodeMath'); inv.operation = 'MULTIPLY_ADD'; inv.inputs[1].default_value = -float(os.environ.get('BL_FILL', '0.35')); inv.inputs[2].default_value = float(os.environ.get('BL_FILL', '0.35'))
 nt.links.new(lp.outputs['Is Camera Ray'], inv.inputs[0]); nt.links.new(inv.outputs[0], fill.inputs['Strength'])
 addsh = nt.nodes.new('ShaderNodeAddShader'); nt.links.new(bg.outputs['Background'], addsh.inputs[0]); nt.links.new(fill.outputs['Background'], addsh.inputs[1]); nt.links.new(addsh.outputs[0], wo.inputs['Surface'])
 # per frame: which sky, and its turn so the sun comes from the shot's sun direction (held to the next key = a hard cut)
@@ -239,7 +239,7 @@ sc.view_settings.view_transform = 'AgX'
 for lk in (os.environ.get('BL_LOOK', 'Punchy'), 'AgX - ' + os.environ.get('BL_LOOK', 'Punchy')):
     try: sc.view_settings.look = lk; log('look', lk); break
     except Exception: pass
-sc.view_settings.exposure = float(os.environ.get('BL_EXPO', '0.45'))
+sc.view_settings.exposure = float(os.environ.get('BL_EXPO', '0.75'))
 
 # ---------------- compositor: bloom + warm haze from the mist pass + split tone ----------------
 vl = sc.view_layers[0]; vl.use_pass_mist = True
@@ -251,7 +251,7 @@ for k, v in (('Type', 'Bloom'), ('Quality', 'High'), ('Threshold', 0.9), ('Stren
     try: gl.inputs[k].default_value = v
     except Exception as e: log('glare', k, e)
 mu = ng.nodes.new('ShaderNodeMath'); mu.operation = 'MULTIPLY'; mu.inputs[1].default_value = float(os.environ.get('BL_HAZE', '0.4'))
-mx = ng.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MIX'; mx.inputs[7].default_value = (0.86, 0.84, 0.8, 1)
+mx = ng.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MIX'; mx.inputs[7].default_value = (0.97, 0.87, 0.74, 1)
 cbn = ng.nodes.new('CompositorNodeColorBalance')
 try:
     cbn.inputs['Type'].default_value = 'Offset/Power/Slope (ASC-CDL)'
@@ -267,10 +267,10 @@ if mist:   # haze on the set only: the sky (mist = 1) keeps its blue
 else: mx.inputs[0].default_value = 0.0; log('no mist output')
 # warm sun / cool shade split tone + a little more colour, like the reference
 cbal = ng.nodes.new('CompositorNodeColorBalance'); cbal.inputs['Type'].default_value = 'Lift/Gamma/Gain'
-for nm, col in (('Lift', (0.97, 0.99, 1.06, 1)), ('Gamma', (1.0, 1.0, 1.0, 1)), ('Gain', (1.06, 1.0, 0.93, 1))):
+for nm, col in (('Lift', (1.0, 0.985, 0.97, 1)), ('Gamma', (1.0, 0.99, 0.97, 1)), ('Gain', (1.13, 1.0, 0.85, 1))):
     for sk in cbal.inputs:
         if sk.name == nm and sk.type == 'RGBA': sk.default_value = col
-hsat = ng.nodes.new('CompositorNodeHueSat'); hsat.inputs['Saturation'].default_value = float(os.environ.get('BL_SAT', '1.18'))
+hsat = ng.nodes.new('CompositorNodeHueSat'); hsat.inputs['Saturation'].default_value = float(os.environ.get('BL_SAT', '1.02'))
 L.new(mx.outputs[2], cbal.inputs['Image']); L.new(cbal.outputs['Image'], hsat.inputs['Image']); L.new(hsat.outputs['Image'], out.inputs[0])
 
 # ---------------- render ----------------
