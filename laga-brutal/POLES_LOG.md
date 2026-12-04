@@ -80,3 +80,10 @@ Perintah:
   thinkChin ke dagu (S36, tidak menutup mulut), S19 tangan wasit tidak lagi di mata (rest), S13 Aston geser kanan (tidak lagi kepala dobel di belakang Ferrini),
   S16 Leonel kecil geser ke pojok kiri bawah + rambut cokelat '#4a2c1a' (ring tidak tertutup).
 - Sisa untuk layer berikutnya: S16 gelap (layer 4 cahaya), rambut keriting v5 seperti bola mengkilap di close-up (layer 3, tanya Farhan).
+
+## Render final di laptop (4 Des 13.31-13.42, agen job laga-brutal-full-1) — selesai
+- Sebelum render: rambut keriting doff + garis tipis; framing otomatis per cut (main.js camFix: dolly/tilt supaya muka tidak di bawah subtitle, kartu polling, FOLLOW;
+  manual `fix` untuk S02 stopwatch, S04a spanduk, S08 koran, S30 bola lampu di topi); S16 ring + lampu isi depan, ayah menghadap kamera; senja lebih terang;
+  S36 subtitle disembunyikan selama polling; audio/cues.json + tools/mix.py (SFX CC0 BigSoundBank + eleven whoosh/stamp, tanpa musik).
+- Cek hasil (qa/laga-brutal-video_kecil.mp4): 60,67 dtk, tidak ada kedip 1 frame / frame hitam, -14,8 LUFS, VO paling jelas.
+- Caption: caption.md. Posting hanya kalau Farhan bilang "posting".
