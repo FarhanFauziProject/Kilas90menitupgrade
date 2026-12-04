@@ -163,7 +163,7 @@ export function pabrik() {
   brickFactory(B, -27, 27, -19, 16, 7.6, 6, { gate: 3, tint: '#ffb08a' }); chimney(B, 7, -30, 30);
   place(B, 't34', -4.5, 0, -9.5, 0.55, { name: 'mover_tankB1' }); place(B, 't34', 4.4, 0, -12.4, -1.35); place(B, 'tiger', 9.5, 0, -13, 0.15);
   place(B, 't34', -10.5, 0, -4.5, 0.9);
-  place(B, 't34', 1.5, 0, 3.0, 0.0, { name: 'mover_hero' }); place(B, 'crate', 1.5 - 2.7, 1.42, 3.0, 0.02, { s: 1.5, name: 'mover_crate' });   // the action scene: hero tank + crate on its back
+  place(B, 't34r', 1.5, 0, 3.0, 0.0, { name: 'mover_hero' }); place(B, 'crate', 1.5 - 2.7, 1.42, 3.0, 0.02, { s: 1.5, name: 'mover_crate' });   // the action scene: hero tank + crate on its back
   aFrame(B, 4.6, -13.0, 6.6);
   tyreStack(B, 6.2, -1.5, 5); tyreStack(B, 7.0, -2.3, 4); tyreStack(B, 5.6, -2.6, 3);
   place(B, 'crateMil', -7.2, 0, 0.6, 0.3); place(B, 'crateMil', -7.0, size('crateMil')[1], 0.7, 0.1); place(B, 'crateMil', -6.1, 0, 0.9, -0.2);

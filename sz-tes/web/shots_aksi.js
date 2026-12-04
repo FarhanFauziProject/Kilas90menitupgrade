@@ -173,7 +173,7 @@ export function buildShots() {
     // A: 3/4 from the front-left, low: Ujang walks in toward the tank's back (crate on its deck); the camera trucks with him and settles
     { id: 'A1', dur: T.wind, fn: (u, lf, t) => { const k = E.io(clamp(t / 2.25)); return { ...scene(t), fx: fx(t), mb: 0.6, cam: cam(lerp(B(-6.2, 1.0, 8.0), B(-5.4, 1.0, 8.0), k), lerp(B(-3.2, 1.0, 3.6), B(-2.2, 1.15, 3.4), k), 46), dof: { cinf: 8 }, shadow: { ext: 9 } }; } },
     // B: closer and lower on the wind-up, the hit (flash, kick), the ringing arm and the coughs; a slow push in
-    { id: 'B1', dur: T.rev - T.wind, fn: (u, lf, t) => { const k = E.io(u); return { ...scene(t), fx: fx(t), mb: 0.85, kick: kick(T.hit, 0.06), cam: cam(lerp(B(-5.0, 0.95, 7.3), B(-4.8, 0.93, 6.95), k), B(-2.45, 1.15, 3.7), 50), dof: { cinf: 12 }, shadow: { ext: 7 } }; } },
+    { id: 'B1', dur: T.rev - T.wind, fn: (u, lf, t) => { const k = E.io(u); return { ...scene(t), fx: fx(t), mb: 0.85, kick: kick(T.hit, 0.06), cam: cam(lerp(B(-4.95, 0.95, 7.35), B(-4.75, 0.93, 7.0), k), B(-2.3, 1.15, 3.7), 51), dof: { cinf: 12 }, shadow: { ext: 7 } }; } },
     // C: front-on medium: the tank comes back, he leaps clear (the camera pans with him), the crate slides, teeters and drops; kick on the thud
     { id: 'C1', dur: T.c2 - T.rev, fn: (u, lf, t) => { const k = E.io(u); return { ...scene(t), fx: fx(t), mb: 0.8, kick: kick(T.thud, 0.05), cam: cam(lerp(B(-3.3, 0.85, 8.55), B(-3.4, 0.85, 8.4), k), lerp(B(-3.32, 1.42, 3.85), B(-3.4, 1.4, 3.85), k), 54), dof: { cinf: 9 }, shadow: { ext: 8 } }; } },
     // C2: close on Ujang beside the crate: the slow deadpan to camera; the laugh starts off-screen and the camera whips away

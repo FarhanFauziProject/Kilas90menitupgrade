@@ -154,6 +154,15 @@ for k, vals in MOV.items():
     Rc = smooth_quats({f: (C @ Quaternion((v['quat'][3], v['quat'][0], v['quat'][1], v['quat'][2])) @ Ci) if v.get('quat') else Quaternion((0, 0, 1), v['ry']) for f, v in vals.items()})
     for f in vals: key(ob, 'location', f, Lc[f]); key(ob, 'rotation_quaternion', f, Rc[f])
     hold_cuts(ob, 'location', Lc); hold_cuts(ob, 'rotation_quaternion', Rc); log('mover', k, len(vals), 'keys')
+    # wheels (child nodes wheel_*): roll about the model's local z (three.js) = Blender local -Y after the importer's axis swap
+    WN = {n for v in vals.values() for n in (v.get('wheels') or {})}
+    for n in sorted(WN):
+        wob = next((c for c in ob.children_recursive if c.name == n or c.name.startswith(n + '.')), None)
+        if wob is None: log('roda tidak ada:', n); continue
+        wob.rotation_mode = 'QUATERNION'
+        for f, v in vals.items():
+            th = (v.get('wheels') or {}).get(n, 0.0); key(wob, 'rotation_quaternion', f, C @ Quaternion((math.cos(th / 2), 0, 0, math.sin(th / 2))) @ Ci)
+    if WN: log('roda', k, len(WN))
 
 # ---------------- character cards: planes in the cards' own (three.js) local axes, image sequence per actor ----------------
 def card_material(name, folder, emis):

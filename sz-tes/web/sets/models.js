@@ -5,7 +5,7 @@ import { GLTFLoader } from '../lib/GLTFLoader.js';
 
 const PH = (s) => `models/ph/${s}/${s}_1k.gltf`;
 export const MODELS = {
-  tank: 'models/tank_tiger.glb', tiger: 'models/tank_tiger.glb', t34: 'models/tank_t34.glb',
+  tank: 'models/tank_tiger.glb', tiger: 'models/tank_tiger.glb', t34: 'models/tank_t34.glb', t34r: 'models/tank_t34_rig.glb',
   crateMil: PH('old_military_crate'), crate: PH('wooden_crate_02'), table: PH('WoodenTable_01'), jerry: PH('metal_jerrycan_green'),
   tyre: PH('old_tyre'), barrel: PH('Barrel_01'), ladder: PH('wooden_ladder'),
 };
