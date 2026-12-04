@@ -15,3 +15,7 @@
 - v7: pembuka "swoop" dari atas gang turun ke Ujang (frame 0 tetap tajam, lalu motion blur), kepulan asap komik besar di tiap
   pukulan palu + guncangan lebih kuat, kamera "handheld" halus saat lari, whoosh di detik 0.
   v7b: asap pukulan tetap di titik pukul (sebelumnya ikut palu naik dan menutup wajah).
+- Blender (mulai v8): web engine mengekspor dunia (GLB) + kamera/kartu tokoh/stopwatch per frame + overlay (efek & teks);
+  Blender 5.3 Cycles (GPU laptop) merender dengan cahaya pantul asli, bayangan matahari lembut, DOF & motion blur kamera,
+  langit HDRI Poly Haven (kloofendal_48d_partly_cloudy_puresky, CC0) diputar agar mataharinya searah matahari kita,
+  AgX Punchy + bloom + kabut tipis + warna hangat/bayangan kebiruan. Tugas agen: blcek (storyboard) / blfull (video 30 fps).

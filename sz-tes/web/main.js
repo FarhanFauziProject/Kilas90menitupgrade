@@ -149,7 +149,8 @@ function setCamera(c, f, kick) {
 // a point fixed to the camera: right, up (metres at that distance), distance in front
 function camRel(r, u, d) { const q = camera.quaternion, P = camera.position.clone(); P.addScaledVector(new THREE.Vector3(0, 0, -1).applyQuaternion(q), d);
   P.addScaledVector(new THREE.Vector3(1, 0, 0).applyQuaternion(q), r); P.addScaledVector(new THREE.Vector3(0, 1, 0).applyQuaternion(q), u); return P.toArray(); }
-function renderState(st, f, mbv) {
+// place camera, props, tags, actors and effects for one moment (no GPU work); shared by the renderer and the Blender export
+function poseState(st, f) {
   for (const k in SETS) SETS[k].visible = k === st.set;
   const set = SETS[st.set]; const L = lookOf(set, st);
   scene.environment = L.env === false ? null : envFor(st.set + ':' + JSON.stringify(st.look || {}) + ':' + LAYER, L);
@@ -171,6 +172,10 @@ function renderState(st, f, mbv) {
   for (const k in TOONS) TOONS[k].root.visible = false; for (const k in FXS) FXS[k].root.visible = false;
   for (const a of acts) { const t = toon(a.id); t.root.visible = true; t.draw(a); t.place(a.x, a.z, camera, a.y || 0); const k = a.scale || 1; t.root.scale.set(k * (a.sx || 1), k * (a.sy || 1), 1); }
   for (const e of st.fx || []) { if ((e.k ?? 1) <= 0) continue; const o = fxo(e.key || e.kind, e.kind, e.size || 0.6, e.aspect || 1); o.root.visible = true; o.draw(e.k ?? 1, e.txt); o.me.userData.nd.uniforms.fd.value = focus; const P = e.on ? toon(e.on).spot(...e.at, camera).toArray() : e.cp ? camRel(...e.cp) : e.p; o.place(...P, camera, e.s ?? 1, e.roll || 0); }
+  return { set, L, acts, focus };
+}
+function renderState(st, f, mbv) {
+  const { L, acts, focus } = poseState(st, f);
   renderer.setRenderTarget(rtColor); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(scene, camera);
   const fog = scene.fog; scene.fog = null; renderer.shadowMap.autoUpdate = false;
   swapForNd(true); renderer.setRenderTarget(rtNd); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, camera); swapForNd(false);
@@ -210,12 +215,12 @@ function endCard(k) {
   g.font = '800 50px Montserrat'; g.lineWidth = 10; for (const [i, line] of END.sub.entries()) { g.strokeText(line, 0, 175 + i * 62); g.fillStyle = '#ffffff'; g.fillText(line, 0, 175 + i * 62); }
   g.restore();
 }
-function drawOverlay(st, t) {
+function drawOverlay(st, t) { paintOverlay(st, t); ovT.needsUpdate = true; renderer.autoClear = false; renderer.render(ovScene, fsCam); renderer.autoClear = true; }
+function paintOverlay(st, t) {
   g.clearRect(0, 0, W, H);
   if (LAYER !== 'full') { g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, 0, 360, 70); g.fillStyle = '#ffd84a'; g.font = '700 40px Manrope'; g.textBaseline = 'alphabetic'; g.fillText('LAYER: ' + LAYER.toUpperCase(), 18, 50); }
   else { if (!(st.ov || {}).noSub) subtitle(t); if ((st.ov || {}).end !== undefined) endCard(st.ov.end);
     if (LOGO) { g.save(); g.globalAlpha = 0.62; const s = 96; g.drawImage(LOGO, 74 - s / 2, 104 - s * LOGO.height / LOGO.width / 2, s, s * LOGO.height / LOGO.width); g.restore(); } }
-  ovT.needsUpdate = true; renderer.autoClear = false; renderer.render(ovScene, fsCam); renderer.autoClear = true;
 }
 
 // ---------- timeline + camera motion blur ----------
@@ -228,6 +233,33 @@ function motionBlur(sh, t, st) {
   let du = 0, dv = 0; for (const p of pts) { const a = screenUV(st.cam, p), b = screenUV(prev.cam, p); du += (b[0] - a[0]) / pts.length; dv += (b[1] - a[1]) / pts.length; }
   const shutter = st.mb ?? 0.6, px = Math.hypot(du * W, dv * H); return px > 6 ? [du * shutter, dv * shutter] : null;
 }
+// ---------- Blender export: world as GLB, per frame the camera/cards/stopwatch as JSON + PNG, effects + text as a PNG overlay ----------
+const b64 = (buf) => { let s = ''; const u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+window.blInfo = () => { const S = SETS.gang, L = S.userData.look, sun = S.userData.sunHome || { pos: [38, 62, 30] };
+  return { total: TOTAL, sun: sun.pos, sunColor: '#' + S.userData.sun.color.getHexString(), sunI: S.userData.sun.intensity, look: L, shots: window.SHOTS_INFO, card: { w: TOONS.ujang ? TOONS.ujang.wM : 1.72 * 0.9, h: 1.72 } }; };
+window.blScene = async () => {
+  const { GLTFExporter } = await import('./lib/GLTFExporter.js');
+  const S = SETS.gang, off = []; S.visible = true;
+  S.traverse((o) => { const fogless = o.material && o.material.fog === false; if (o.visible && (o.isLight || fogless || o.name === 'watch')) { o.visible = false; off.push(o); } });
+  for (const arr of Object.values(S.userData.tags || {})) for (const o of arr) o.visible = true;
+  const glb = await new GLTFExporter().parseAsync(S, { binary: true, onlyVisible: true, maxTextureSize: 2048 });
+  for (const o of off) o.visible = true; return b64(glb); };
+window.blFrame = (t) => {
+  const sh = shotAt(t), st = stAt(sh, t), f = Math.round(t * 30), { set, acts, focus } = poseState(st, f);
+  const out = { t, shot: sh.id, cam: { pos: camera.position.toArray(), quat: camera.quaternion.toArray(), fov: camera.fov, focus, cinf: st.dof?.cinf ?? 0, mb: st.mb ?? 0.6 }, actors: [], hide: st.hide || [], watch: null };
+  for (const a of acts) { const tn = toon(a.id); tn.root.updateMatrixWorld(); out.actors.push({ id: a.id, pos: tn.root.position.toArray(), quat: tn.root.quaternion.toArray(), scale: tn.root.scale.toArray(), w: tn.wM, h: tn.h, png: tn.c.toDataURL('image/png') }); }
+  const wp = (st.props || {}).watch; if (wp) { const Wt = set.userData.props.watch; out.watch = { pos: Wt.position.toArray(), quat: Wt.quaternion.toArray(), scale: Wt.scale.x, min: wp.min || 0, png: Wt.userData.facePNG() }; }
+  return out; };
+let blR = null, blC = null;
+window.blOverlay = (t) => {
+  const sh = shotAt(t), st = stAt(sh, t); poseState(st, Math.round(t * 30));
+  if (!blR) { const cv = document.createElement('canvas'); cv.width = W; cv.height = H; blR = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, premultipliedAlpha: false, preserveDrawingBuffer: true });
+    blR.setPixelRatio(1); blR.setSize(W, H, false); blR.outputColorSpace = THREE.SRGBColorSpace; blC = document.createElement('canvas'); blC.width = W; blC.height = H; }
+  const keep = []; const off = (o) => { keep.push([o, o.visible]); o.visible = false; };
+  for (const k in SETS) off(SETS[k]); for (const k in TOONS) off(TOONS[k].root); off(sky);
+  blR.setClearColor(0x000000, 0); blR.clear(); blR.render(scene, camera); for (const [o, v] of keep) o.visible = v;
+  paintOverlay(st, t); const c2 = blC.getContext('2d'); c2.clearRect(0, 0, W, H); c2.drawImage(blR.domElement, 0, 0); c2.drawImage(ov, 0, 0); return blC.toDataURL('image/png'); };
+
 window.renderAt = (t) => { const sh = shotAt(t), st = stAt(sh, t); const mb = motionBlur(sh, t, st); renderState(st, Math.round(t * 30), mb); drawOverlay(st, t); return sh.id; };
 
 async function boot() {

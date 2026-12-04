@@ -1,0 +1,250 @@
+"""Runs inside Blender 5.3 (laptop: blender -b --python build.py -- <out/bl> <cek|full> <GPU|CPU>; cloud: python with the bpy module).
+Builds the scene from the web engine's export and renders it with Cycles:
+  world GLB (the gang) + sky HDRI (Poly Haven, CC0) whose sun is turned to our sun direction,
+  camera with real lens blur and motion blur, 2D character cards as image sequences (they take light and cast shadows),
+  the stopwatch rebuilt as real chrome, AgX colour, bloom and a light warm haze from the mist pass."""
+import bpy, json, math, os, sys, time
+from mathutils import Vector, Quaternion
+
+A = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
+OUT, MODE, DEV = A[0], (A[1] if len(A) > 1 else 'cek'), (A[2] if len(A) > 2 else 'GPU')
+RES = float(os.environ.get('BL_RES', '1')); SAMPLES = int(os.environ.get('BL_SAMPLES', '64'))
+HERE = os.path.dirname(os.path.abspath(__file__))
+info = json.load(open(os.path.join(OUT, 'info.json'))); anim = json.load(open(os.path.join(OUT, 'anim.json')))
+FR = anim['frames']; FPS = anim['fps']
+log = lambda *a: print('BL:', *a, flush=True)
+
+C = Quaternion((1, 0, 0), math.radians(90))                          # three.js (y up) -> Blender (z up)
+P = lambda v: Vector((v[0], -v[2], v[1]))
+Q = lambda q: C @ Quaternion((q[3], q[0], q[1], q[2]))             # for objects whose local axes are three.js local axes
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+sc = bpy.context.scene
+sc.render.fps = FPS; sc.frame_start = 1; sc.frame_end = anim['n']
+bpy.context.preferences.edit.keyframe_new_interpolation_type = 'LINEAR'
+
+# ---------------- world geometry ----------------
+t0 = time.time(); bpy.ops.import_scene.gltf(filepath=os.path.join(OUT, 'scene.glb')); log(f'import {len(bpy.data.objects)} objects ({time.time() - t0:.0f}s)')
+for m in bpy.data.materials:
+    if not m.use_nodes: continue
+    for n in m.node_tree.nodes:
+        if n.type == 'BSDF_PRINCIPLED':
+            n.inputs['Emission Strength'].default_value = 0.0           # the roof "lift" was a trick for the web renderer; real bounce light does it here
+            if n.inputs['Roughness'].default_value < 0.2 and n.inputs['Metallic'].default_value < 0.5: n.inputs['Roughness'].default_value = 0.25
+clothes = [o for o in bpy.data.objects if o.name.startswith('clothes_')]
+cloth_meshes = []
+for c in clothes:
+    stack = list(c.children)
+    while stack:
+        o = stack.pop(); stack += list(o.children)
+        if o.type == 'MESH': cloth_meshes.append(o)
+
+# ---------------- sky: HDRI turned so its sun comes from our sun direction ----------------
+import numpy as np
+hdr = os.path.join(HERE, 'hdri', 'kloofendal_48d_partly_cloudy_puresky_2k.hdr')
+img = bpy.data.images.load(hdr); w, h = img.size; px = np.empty(w * h * 4, dtype=np.float32); img.pixels.foreach_get(px); px = px.reshape(h, w, 4)
+lum = px[..., 0] * 0.2126 + px[..., 1] * 0.7152 + px[..., 2] * 0.0722; j, i = np.unravel_index(np.argmax(lum), lum.shape)
+lon, lat = ((i + 0.5) / w - 0.5) * 2 * math.pi, ((j + 0.5) / h - 0.5) * math.pi
+s_hdr = Vector((math.cos(lat) * math.cos(lon), -math.cos(lat) * math.sin(lon), math.sin(lat)))   # Blender's equirect mapping (checked with a shadow test)
+D = P(info['sun']).normalized()
+phi = math.atan2(s_hdr.y, s_hdr.x) - math.atan2(D.y, D.x)
+log(f'hdri sun elevation {math.degrees(lat):.0f} deg, ours {math.degrees(math.asin(D.z)):.0f} deg, turn {math.degrees(phi):.0f} deg')
+wd = bpy.data.worlds.new('sky'); sc.world = wd; wd.use_nodes = True; nt = wd.node_tree; nt.nodes.clear()
+tc = nt.nodes.new('ShaderNodeTexCoord'); mp = nt.nodes.new('ShaderNodeMapping'); env = nt.nodes.new('ShaderNodeTexEnvironment'); bg = nt.nodes.new('ShaderNodeBackground'); wo = nt.nodes.new('ShaderNodeOutputWorld')
+env.image = img; mp.inputs['Rotation'].default_value = (0, 0, phi); bg.inputs['Strength'].default_value = float(os.environ.get('BL_SKY', '1.0'))
+nt.links.new(tc.outputs['Generated'], mp.inputs['Vector']); nt.links.new(mp.outputs['Vector'], env.inputs['Vector'])
+# camera sees a bluer, richer sky; lighting keeps the real HDRI. A soft blue fill (not seen by the camera) lifts the shadows blue-ish
+lp = nt.nodes.new('ShaderNodeLightPath'); hs = nt.nodes.new('ShaderNodeHueSaturation'); hs.inputs['Saturation'].default_value = float(os.environ.get('BL_SKYSAT', '1.7')); hs.inputs['Value'].default_value = 0.92
+nt.links.new(env.outputs['Color'], hs.inputs['Color'])
+mx_s = nt.nodes.new('ShaderNodeMix'); mx_s.data_type = 'RGBA'; nt.links.new(lp.outputs['Is Camera Ray'], mx_s.inputs[0]); nt.links.new(env.outputs['Color'], mx_s.inputs[6]); nt.links.new(hs.outputs['Color'], mx_s.inputs[7])
+nt.links.new(mx_s.outputs[2], bg.inputs['Color'])
+fill = nt.nodes.new('ShaderNodeBackground'); fill.inputs['Color'].default_value = (0.55, 0.7, 1.0, 1)
+inv = nt.nodes.new('ShaderNodeMath'); inv.operation = 'MULTIPLY_ADD'; inv.inputs[1].default_value = -float(os.environ.get('BL_FILL', '0.45')); inv.inputs[2].default_value = float(os.environ.get('BL_FILL', '0.45'))
+nt.links.new(lp.outputs['Is Camera Ray'], inv.inputs[0]); nt.links.new(inv.outputs[0], fill.inputs['Strength'])
+addsh = nt.nodes.new('ShaderNodeAddShader'); nt.links.new(bg.outputs['Background'], addsh.inputs[0]); nt.links.new(fill.outputs['Background'], addsh.inputs[1]); nt.links.new(addsh.outputs[0], wo.inputs['Surface'])
+wd.mist_settings.start = 9; wd.mist_settings.depth = 130; wd.mist_settings.falloff = 'QUADRATIC'
+
+# ---------------- keyframe helpers (cuts hold their values so motion blur never smears across a cut) ----------------
+shot_of = {d['f']: d['shot'] for d in FR}
+CUTS = [d['f'] for k, d in enumerate(FR) if k and FR[k - 1]['shot'] != d['shot'] and FR[k - 1]['f'] == d['f'] - 1]
+def key(ob, path, f, val, idx=-1):
+    """set + keyframe; ob is the ID that owns the animation (an object, or camera data for lens/DOF)"""
+    target = ob
+    for part in path.split('.')[:-1]: target = getattr(target, part)
+    setattr(target, path.split('.')[-1], val); ob.keyframe_insert(path, frame=f, index=idx)
+def smooth_quats(vals):
+    """keep consecutive quaternions on the same hemisphere so interpolation never spins the long way"""
+    prev = None
+    for f in sorted(vals):
+        q = vals[f]
+        if prev is not None and prev.dot(q) < 0: q = -q; vals[f] = q
+        prev = q
+    return vals
+def hold_cuts(ob, path, values):
+    """values: {frame: value} — add keys just after the last frame of a shot and just before the first frame of the next"""
+    for b in CUTS:
+        a = b - 1
+        if a in values: key(ob, path, a + 0.45, values[a])
+        if b in values: key(ob, path, b - 0.45, values[b])
+
+# ---------------- camera ----------------
+cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam
+cd = cam.data; cd.sensor_fit = 'VERTICAL'; cd.sensor_height = 24.0; cd.sensor_width = 24.0 * 1080 / 1920; cd.clip_start = 0.04; cd.clip_end = 3000
+cd.dof.use_dof = True; cam.rotation_mode = 'QUATERNION'
+V = {'location': {}, 'rotation_quaternion': {}, 'data.lens': {}, 'data.dof.focus_distance': {}, 'data.dof.aperture_fstop': {}}
+for d in FR:
+    c = d['cam']; f = d['f']; lens = 12.0 / math.tan(math.radians(c['fov']) / 2); s = max(0.2, c['focus'])
+    cinf = c['cinf'] * float(os.environ.get('BL_DOF', '1.0'))
+    fstop = 40.0 * lens * lens / (cinf * (s * 1000 - lens)) if cinf > 0.3 else 64.0    # same blur at infinity as the web renderer's DOF
+    V['location'][f] = P(c['pos']); V['rotation_quaternion'][f] = C @ Quaternion((c['quat'][3], c['quat'][0], c['quat'][1], c['quat'][2]))
+    V['data.lens'][f] = lens; V['data.dof.focus_distance'][f] = s; V['data.dof.aperture_fstop'][f] = max(0.05, min(64.0, fstop))
+smooth_quats(V['rotation_quaternion'])
+for path, vals in V.items():
+    own, pth = (cd, path[5:]) if path.startswith('data.') else (cam, path)
+    for f, v in vals.items(): key(own, pth, f, v)
+    hold_cuts(own, pth, vals)
+
+# ---------------- character cards: planes in the cards' own (three.js) local axes, image sequence per actor ----------------
+def card_material(name, folder, emis):
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']
+    files = sorted(os.listdir(folder)); im = bpy.data.images.load(os.path.join(folder, files[0])); im.source = 'SEQUENCE'; im.alpha_mode = 'STRAIGHT'
+    tx = nt.nodes.new('ShaderNodeTexImage'); tx.image = im; tx.interpolation = 'Linear'; tx.extension = 'CLIP'
+    u = tx.image_user; u.frame_start = 1; u.frame_offset = 0; u.frame_duration = anim['n']; u.use_auto_refresh = True
+    nt.links.new(tx.outputs['Color'], b.inputs['Base Color']); nt.links.new(tx.outputs['Alpha'], b.inputs['Alpha'])
+    nt.links.new(tx.outputs['Color'], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = emis
+    b.inputs['Roughness'].default_value = 0.9; b.inputs['Specular IOR Level'].default_value = 0.1
+    return m
+def plane(name, w, h, y0=0.0):
+    me = bpy.data.meshes.new(name); me.from_pydata([(-w / 2, y0, 0), (w / 2, y0, 0), (w / 2, y0 + h, 0), (-w / 2, y0 + h, 0)], [], [(0, 1, 2, 3)])
+    uv = me.uv_layers.new();
+    for k, co in enumerate([(0, 0), (1, 0), (1, 1), (0, 1)]): uv.data[k].uv = co
+    ob = bpy.data.objects.new(name, me); sc.collection.objects.link(ob); ob.rotation_mode = 'QUATERNION'; return ob
+EMIS = float(os.environ.get('BL_CARD_EMIS', '0.55'))
+for aid in anim['actors']:
+    any_d = next(a for d in FR for a in d['actors'] if a['id'] == aid)
+    ob = plane('card_' + aid, any_d['w'], any_d['h']); ob.data.materials.append(card_material('mat_' + aid, os.path.join(OUT, 'cards', aid), EMIS))
+    ob.visible_shadow = True
+    loc, rot, scl, hid = {}, {}, {}, {}
+    for d in FR:
+        a = next((x for x in d['actors'] if x['id'] == aid), None); f = d['f']; hid[f] = a is None
+        if a: loc[f] = P(a['pos']); rot[f] = Q(a['quat']); scl[f] = Vector(a['scale'])
+        key(ob, 'hide_render', f, a is None)
+    smooth_quats(rot)
+    for f in loc: key(ob, 'location', f, loc[f]); key(ob, 'rotation_quaternion', f, rot[f]); key(ob, 'scale', f, scl[f])
+    hold_cuts(ob, 'location', loc); hold_cuts(ob, 'rotation_quaternion', smooth_quats(rot)); hold_cuts(ob, 'scale', scl)
+
+# ---------------- stopwatch: real chrome, face as an image sequence, hand turned per frame ----------------
+def add(op, **kw):
+    getattr(bpy.ops.mesh, op)(**kw); o = bpy.context.active_object; return o
+chrome = bpy.data.materials.new('chrome'); chrome.use_nodes = True; cb = chrome.node_tree.nodes['Principled BSDF']
+cb.inputs['Base Color'].default_value = (0.86, 0.88, 0.9, 1); cb.inputs['Metallic'].default_value = 1.0; cb.inputs['Roughness'].default_value = 0.16
+red = bpy.data.materials.new('hand'); red.use_nodes = True; red.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.69, 0.04, 0.03, 1); red.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 0.35
+dark = bpy.data.materials.new('cap'); dark.use_nodes = True; dark.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.03, 0.03, 0.035, 1)
+root = bpy.data.objects.new('watch', None); sc.collection.objects.link(root); root.rotation_mode = 'QUATERNION'
+parts = []
+def part(o, m):
+    o.data.materials.append(m); o.parent = root; bpy.ops.object.shade_smooth(); parts.append(o); return o
+R = 0.3
+part(add('primitive_cylinder_add', radius=R, depth=0.09, vertices=96), chrome)
+part(add('primitive_torus_add', major_radius=R - 0.012, minor_radius=0.026, major_segments=96, minor_segments=18, location=(0, 0, 0.045)), chrome)
+part(add('primitive_cylinder_add', radius=0.04, depth=0.07, vertices=24, location=(0, R + 0.03, 0), rotation=(math.pi / 2, 0, 0)), chrome)
+part(add('primitive_cylinder_add', radius=0.068, depth=0.07, vertices=32, location=(0, R + 0.09, 0), rotation=(math.pi / 2, 0, 0)), chrome)
+part(add('primitive_torus_add', major_radius=0.075, minor_radius=0.018, major_segments=40, minor_segments=12, location=(0, R + 0.19, 0)), chrome)
+for s in (-1, 1):
+    a = s * 0.75; part(add('primitive_cylinder_add', radius=0.028, depth=0.07, vertices=16, location=(math.sin(a) * (R + 0.03), math.cos(a) * (R + 0.03), 0), rotation=(math.pi / 2, 0, -a)), chrome)
+face = add('primitive_circle_add', vertices=96, radius=R - 0.03, fill_type='NGON', location=(0, 0, 0.046)); face.parent = root; parts.append(face)
+me = face.data; uv = me.uv_layers.new()
+for poly in me.polygons:
+    for li in poly.loop_indices: co = me.vertices[me.loops[li].vertex_index].co; uv.data[li].uv = (co.x / (2 * (R - 0.03)) + 0.5, co.y / (2 * (R - 0.03)) + 0.5)
+face.data.materials.append(card_material('watchface', os.path.join(OUT, 'watch'), 0.35))
+hm = bpy.data.meshes.new('hand'); pts = [(-0.016, -0.05), (0.016, -0.05), (0.009, 0.2), (0, 0.225), (-0.009, 0.2)]
+hm.from_pydata([(x, y, 0) for x, y in pts] + [(x, y, 0.008) for x, y in pts], [], [(0, 1, 2, 3, 4), (9, 8, 7, 6, 5)] + [(k, (k + 1) % 5, (k + 1) % 5 + 5, k + 5) for k in range(5)])
+hand = bpy.data.objects.new('hand', hm); sc.collection.objects.link(hand); hand.parent = root; hand.location = (0, 0, 0.05); hand.data.materials.append(red); parts.append(hand)
+part(add('primitive_cylinder_add', radius=0.024, depth=0.02, vertices=24, location=(0, 0, 0.062)), dark)
+for o in parts: o.visible_shadow = False
+wl, wr, ws, wh = {}, {}, {}, {}
+for d in FR:
+    f, wdat = d['f'], d['watch']
+    for o in [root] + parts: key(o, 'hide_render', f, wdat is None)
+    if wdat:
+        wl[f] = P(wdat['pos']); wr[f] = Q(wdat['quat']); ws[f] = Vector([wdat['scale']] * 3); wh[f] = -wdat['min'] / 60 * 2 * math.pi
+smooth_quats(wr)
+for f in wl: key(root, 'location', f, wl[f]); key(root, 'rotation_quaternion', f, wr[f]); key(root, 'scale', f, ws[f]); key(hand, 'rotation_euler', f, (0, 0, wh[f]))
+hold_cuts(root, 'location', wl); hold_cuts(root, 'rotation_quaternion', wr); hold_cuts(root, 'scale', ws)
+
+# ---------------- hidden set dressing per frame (clothes lines in the running shot) ----------------
+for d in FR:
+    for o in cloth_meshes: key(o, 'hide_render', d['f'], 'clothes' in d['hide'])
+
+# ---------------- render settings ----------------
+sc.render.engine = 'CYCLES'; cy = sc.cycles
+if DEV == 'GPU':
+    pr = bpy.context.preferences.addons['cycles'].preferences; ok = False
+    for t in ('OPTIX', 'CUDA', 'HIP', 'ONEAPI'):
+        try:
+            pr.compute_device_type = t; pr.refresh_devices(); devs = [x for x in pr.devices if x.type == t]
+            if devs:
+                for x in pr.devices: x.use = x.type == t
+                ok = True; log('GPU:', t, [x.name for x in devs]); break
+        except Exception: pass
+    cy.device = 'GPU' if ok else 'CPU'
+else: cy.device = 'CPU'
+cy.samples = SAMPLES; cy.use_adaptive_sampling = True; cy.adaptive_threshold = 0.03
+cy.use_denoising = True; cy.denoiser = 'OPENIMAGEDENOISE'
+try: cy.denoising_use_gpu = cy.device == 'GPU'
+except Exception: pass
+cy.max_bounces = 6; cy.diffuse_bounces = 3; cy.glossy_bounces = 3; cy.transparent_max_bounces = 24; cy.sample_clamp_indirect = 8.0; cy.caustics_reflective = False; cy.caustics_refractive = False
+sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = int(1080 * RES), int(1920 * RES), 100
+sc.render.use_persistent_data = True
+sc.render.use_motion_blur = MODE == 'full'; sc.render.motion_blur_shutter = 0.5
+sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGB'
+sc.view_settings.view_transform = 'AgX'
+for lk in (os.environ.get('BL_LOOK', 'Punchy'), 'AgX - ' + os.environ.get('BL_LOOK', 'Punchy')):
+    try: sc.view_settings.look = lk; log('look', lk); break
+    except Exception: pass
+sc.view_settings.exposure = float(os.environ.get('BL_EXPO', '0.3'))
+
+# ---------------- compositor: bloom + warm haze from the mist pass + split tone ----------------
+vl = sc.view_layers[0]; vl.use_pass_mist = True
+ng = bpy.data.node_groups.new('comp', 'CompositorNodeTree'); sc.compositing_node_group = ng
+ng.interface.new_socket(name='Image', in_out='OUTPUT', socket_type='NodeSocketColor')
+rl = ng.nodes.new('CompositorNodeRLayers'); out = ng.nodes.new('NodeGroupOutput')
+gl = ng.nodes.new('CompositorNodeGlare')
+for k, v in (('Type', 'Bloom'), ('Quality', 'High'), ('Threshold', 0.9), ('Strength', 0.5), ('Size', 0.55)):
+    try: gl.inputs[k].default_value = v
+    except Exception as e: log('glare', k, e)
+mu = ng.nodes.new('ShaderNodeMath'); mu.operation = 'MULTIPLY'; mu.inputs[1].default_value = float(os.environ.get('BL_HAZE', '0.4'))
+mx = ng.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MIX'; mx.inputs[7].default_value = (0.86, 0.84, 0.8, 1)
+cbn = ng.nodes.new('CompositorNodeColorBalance')
+try:
+    cbn.inputs['Type'].default_value = 'Offset/Power/Slope (ASC-CDL)'
+except Exception:
+    pass
+L = ng.links
+L.new(rl.outputs['Image'], gl.inputs['Image']); L.new(gl.outputs['Image'], mx.inputs[6])
+mist = rl.outputs.get('Mist')
+if mist:   # haze on the set only: the sky (mist = 1) keeps its blue
+    sky_m = ng.nodes.new('ShaderNodeMath'); sky_m.operation = 'LESS_THAN'; sky_m.inputs[1].default_value = 0.995
+    mm = ng.nodes.new('ShaderNodeMath'); mm.operation = 'MULTIPLY'
+    L.new(mist, sky_m.inputs[0]); L.new(mist, mu.inputs[0]); L.new(mu.outputs[0], mm.inputs[0]); L.new(sky_m.outputs[0], mm.inputs[1]); L.new(mm.outputs[0], mx.inputs[0])
+else: mx.inputs[0].default_value = 0.0; log('no mist output')
+# warm sun / cool shade split tone + a little more colour, like the reference
+cbal = ng.nodes.new('CompositorNodeColorBalance'); cbal.inputs['Type'].default_value = 'Lift/Gamma/Gain'
+for nm, col in (('Lift', (0.97, 0.99, 1.06, 1)), ('Gamma', (1.0, 1.0, 1.0, 1)), ('Gain', (1.06, 1.0, 0.93, 1))):
+    for sk in cbal.inputs:
+        if sk.name == nm and sk.type == 'RGBA': sk.default_value = col
+hsat = ng.nodes.new('CompositorNodeHueSat'); hsat.inputs['Saturation'].default_value = float(os.environ.get('BL_SAT', '1.18'))
+L.new(mx.outputs[2], cbal.inputs['Image']); L.new(cbal.outputs['Image'], hsat.inputs['Image']); L.new(hsat.outputs['Image'], out.inputs[0])
+
+# ---------------- render ----------------
+os.makedirs(os.path.join(OUT, 'frames'), exist_ok=True)
+t0 = time.time()
+ONLY = [int(x) for x in os.environ.get('BL_ONLY', '').split(',') if x]
+if MODE == 'cek':
+    for d in FR:
+        if ONLY and d['f'] not in ONLY: continue
+        sc.frame_set(d['f']); sc.render.filepath = os.path.join(OUT, 'frames', f"{d['f']:04d}.png"); bpy.ops.render.render(write_still=True)
+        log(f"frame {d['f']} {d['shot']} ({time.time() - t0:.0f}s)")
+else:
+    sc.render.filepath = os.path.join(OUT, 'frames', '####'); bpy.ops.render.render(animation=True)
+log(f'render selesai ({time.time() - t0:.0f}s)')

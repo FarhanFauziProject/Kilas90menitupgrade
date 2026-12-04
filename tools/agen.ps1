@@ -1,7 +1,7 @@
 # AGEN Kilas90Menit - pekerja otomatis di laptop Farhan (pola sama dengan FortuneFolly).
 # Tiap 45 detik cek GitHub. Kalau Claude menaruh tugas baru di jobs/antrian.json, agen menjalankannya
 # (hanya tugas di daftar bawah, bukan perintah bebas), lalu mengirim hasilnya balik ke GitHub.
-#   {"id": "...", "job": "cek" | "detik" | "full", "proyek": "lari-persib" | "."}
+#   {"id": "...", "job": "cek" | "detik" | "full" | "blcek" | "blfull", "proyek": "lari-persib" | "sz-tes" | "."}
 $ErrorActionPreference = 'Continue'
 Set-Location (Split-Path $PSScriptRoot -Parent)
 $ROOT = Get-Location
@@ -55,6 +55,11 @@ while ($true) {
         'cek'   { python render.py sheet --gpu; $ok = $?; if ($ok) { Copy-Item out\storyboard.jpg "$ROOT\qa\$tag-storyboard.jpg" -Force; $files = @("qa/$tag-storyboard.jpg") } }
         'detik' { python render.py contact --gpu; $ok = $?; if ($ok) { Copy-Item out\contact.jpg "$ROOT\qa\$tag-contact.jpg" -Force; $files = @("qa/$tag-contact.jpg") } }
         'full'  { if (Test-Path tools\mix.py) { python tools\mix.py }; python render.py video --gpu --fps 60; $ok = $?; if ($ok) { python "$ROOT\kecilkan.py" out\video.mp4 "$ROOT\qa\$tag-video_kecil.mp4"; $ok = $?; $files = @("qa/$tag-video_kecil.mp4") } }
+        # Blender: web engine exports the scene, Blender (Cycles, GPU) renders it, the log always comes back to qa/
+        'blcek'  { python blender\run.py cek; $ok = $?; Copy-Item out\bl\run.log "$ROOT\qa\$tag-bl-log.txt" -Force -ErrorAction SilentlyContinue; $files = @("qa/$tag-bl-log.txt")
+                   if ($ok) { Copy-Item out\bl\storyboard.jpg "$ROOT\qa\$tag-bl-storyboard.jpg" -Force; $files += "qa/$tag-bl-storyboard.jpg" } }
+        'blfull' { if (Test-Path tools\mix.py) { python tools\mix.py }; python blender\run.py full; $ok = $?; Copy-Item out\bl\run.log "$ROOT\qa\$tag-bl-log.txt" -Force -ErrorAction SilentlyContinue; $files = @("qa/$tag-bl-log.txt")
+                   if ($ok) { python "$ROOT\kecilkan.py" out\video.mp4 "$ROOT\qa\$tag-video_kecil.mp4"; $ok = $?; $files += "qa/$tag-video_kecil.mp4" } }
         default { Log "Tugas tidak dikenal, dilewati: $($j.job)" }
       }
       Pop-Location

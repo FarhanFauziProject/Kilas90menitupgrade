@@ -43,6 +43,7 @@ export function stopwatch() {
   const hand = add(new THREE.ExtrudeGeometry(hs, { depth: 0.008, bevelEnabled: false }), new THREE.MeshStandardMaterial({ color: '#d8342c', roughness: 0.4 }), 0, 0, 0.05);
   add(new THREE.CylinderGeometry(0.024, 0.024, 0.02, 24).rotateX(Math.PI / 2), dark, 0, 0, 0.062);
 
+  G.userData.facePNG = () => tex.image.toDataURL('image/png');
   const q = new THREE.Quaternion();
   G.userData.update = (p, cam) => {
     q.copy(cam.quaternion);

@@ -10,7 +10,7 @@ const TEX = {};
 const TEX_IDS = ['hexagonal_concrete_paving', 'white_stucco', 'painted_plaster_wall', 'painted_worn_brick', 'clay_roof_tiles', 'corrugated_iron_02', 'brown_planks_05', 'blue_painted_planks', 'rusty_painted_metal', 'concrete'];
 export async function preloadTex() {
   const L = new THREE.TextureLoader(); const jobs = [];
-  for (const id of TEX_IDS) for (const k of ['diff', 'nor', 'rough']) jobs.push(L.loadAsync(`tex/${id}_${k}.jpg`).then((t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (k === 'diff') t.colorSpace = THREE.SRGBColorSpace; TEX[id + ':' + k] = t; }));
+  for (const id of TEX_IDS) for (const k of ['diff', 'nor', 'rough']) jobs.push(L.loadAsync(`tex/${id}_${k}.jpg`).then((t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.userData.mimeType = 'image/jpeg'; if (k === 'diff') t.colorSpace = THREE.SRGBColorSpace; TEX[id + ':' + k] = t; }));
   await Promise.all(jobs);
 }
 // PBR material from a Poly Haven set; repeat in tiles, colour = tint (multiplies the photo)
@@ -150,7 +150,7 @@ function cable(par, a, b, sag, m) { const pts = []; for (let i = 0; i <= 24; i++
   const me = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.018, 5), m); me.castShadow = true; par.add(me); }
 
 
-function clothesline(par0, z, y, x0, x1) { const par = new THREE.Group(); par0.add(par); (par0.userData.tags ||= {}).clothes ||= []; par0.userData.tags.clothes.push(par); const cm = mat('#e8e2d6'); cable(par, V(x0, y, z), V(x1, y, z), 0.12, cm);
+function clothesline(par0, z, y, x0, x1) { const par = new THREE.Group(); par0.add(par); (par0.userData.tags ||= {}).clothes ||= []; par.name = 'clothes_' + par0.userData.tags.clothes.length; par0.userData.tags.clothes.push(par); const cm = mat('#e8e2d6'); cable(par, V(x0, y, z), V(x1, y, z), 0.12, cm);
   const C = ['#e2483d', '#f3c53b', '#3d8fe2', '#ffffff', '#59b85a', '#e27ac9', '#f08a2d']; let x = x0 + 0.35;
   for (let i = 0; x < x1 - 0.4; i++) { const w = 0.35 + R() * 0.3, hh = 0.45 + R() * 0.35, k = (x - x0) / (x1 - x0), yy = y - 0.12 * 4 * k * (1 - k);
     const pl = mesh(new THREE.PlaneGeometry(w, hh), mat(C[i % C.length], { side: THREE.DoubleSide, roughness: 0.9 }), x + w / 2, yy - hh / 2, z + (R() - 0.5) * 0.05); pl.rotation.y = (R() - 0.5) * 0.3; par.add(pl);
