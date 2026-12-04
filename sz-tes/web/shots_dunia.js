@@ -33,7 +33,7 @@ export function buildShots() {
     { id: 'D4', dur: 1, fn: (u) => ({ set: 'pabrik', mb: 0.8, cam: cam(mix(P3(ZB, [2.4, 10.8, 9.8]), P3(ZB, [3.4, 10.2, 8.2]), u), mix(P3(ZB, [4.2, 0.4, -10.5]), P3(ZB, [4.6, 0.4, -11.2]), u), 62), dof: { cinf: 4 }, shadow: { ext: 24 },
       actors: [{ id: 'ujang', x: 80 + 2.2, z: 2.6, ex: 'happy', armL: [150, 330], armR: [450, 310] }] }) },
     // D5 wheat field: high camera beside the road, wheat at the left, verge, poles + wires, birch lines, the sand tank rushing past below
-    { id: 'D5', dur: 1, fn: (u) => ({ set: 'pabrik', mb: 0.9, cam: cam(mix(P3(ZD, [-2.6, 4.6, 9]), P3(ZD, [-2.2, 4.3, 7.4]), u), P3(ZD, [1.2, 0.2, -38]), 56, { roll: -3 }), dof: { cinf: 3 }, shadow: { ext: 30 },
+    { id: 'D5', dur: 1, fn: (u) => ({ set: 'pabrik', mb: 0.9, bl: { sat: 1.3, expo: 1.05 }, cam: cam(mix(P3(ZD, [-2.6, 4.6, 9]), P3(ZD, [-2.2, 4.3, 7.4]), u), P3(ZD, [1.2, 0.2, -38]), 56, { roll: -3 }), dof: { cinf: 3 }, shadow: { ext: 30 },
       actors: [{ id: 'ujang', x: 170 - 3.2, z: 1.0, ex: 'shock', armL: [170, 520], armR: [430, 520] }] }) },
     // D6 frost field at dusk: low by the green tank's wheels, the stopwatch big and sharp right of centre
     { id: 'D6', dur: 1, fn: (u) => ({ set: 'pabrik', ...dusk, cam: cam(P3(ZC, [2.9, 0.55, 0.4]), P3(ZC, [3.9, 0.75, -3.2]), 64), dof: { focus: 0.9, cinf: 16 }, shadow: { ext: 10 },

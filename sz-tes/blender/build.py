@@ -277,8 +277,9 @@ EXPO = {'noon': float(os.environ.get('BL_EXPO', '0.95')), 'dusk': float(os.envir
 SAT = {'noon': float(os.environ.get('BL_SAT', '0.86')), 'dusk': float(os.environ.get('BL_SAT_DUSK', '1.0'))}
 for d in FR:
     k = (d.get('bl') or {}).get('env', 'noon'); k = k if k in EXPO else 'noon'
-    sc.view_settings.exposure = EXPO[k]; sc.keyframe_insert('view_settings.exposure', frame=d['f'])
-    hsat.inputs['Saturation'].default_value = SAT[k]; hsat.inputs['Saturation'].keyframe_insert('default_value', frame=d['f'])
+    ov = d.get('bl') or {}
+    sc.view_settings.exposure = ov.get('expo') if ov.get('expo') is not None else EXPO[k]; sc.keyframe_insert('view_settings.exposure', frame=d['f'])
+    hsat.inputs['Saturation'].default_value = ov.get('sat') if ov.get('sat') is not None else SAT[k]; hsat.inputs['Saturation'].keyframe_insert('default_value', frame=d['f'])
 for idb in (sc, ng):
     if idb.animation_data and idb.animation_data.action:
         for fc in all_fcurves(idb.animation_data.action):

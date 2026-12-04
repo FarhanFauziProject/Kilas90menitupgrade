@@ -254,7 +254,7 @@ window.blScene = async () => {
 window.blFrame = (t) => {
   const sh = shotAt(t), st = stAt(sh, t), f = Math.round(t * 30), { set, acts, focus } = poseState(st, f);
   const out = { t, shot: sh.id, cam: { pos: camera.position.toArray(), quat: camera.quaternion.toArray(), fov: camera.fov, focus, cinf: st.dof?.cinf ?? 0, mb: st.mb ?? 0.6 }, actors: [], hide: tagsHidden(set, st), watch: null,
-    bl: { env: st.bl?.env || 'noon', sun: st.sun || (set.userData.sunHome || {}).pos || null, sky: st.bl?.sky ?? null, expo: st.bl?.expo ?? null } };
+    bl: { env: st.bl?.env || 'noon', sun: st.sun || (set.userData.sunHome || {}).pos || null, sky: st.bl?.sky ?? null, expo: st.bl?.expo ?? null, sat: st.bl?.sat ?? null } };
   for (const a of acts) { const tn = toon(a.id); tn.root.updateMatrixWorld(); out.actors.push({ id: a.id, pos: tn.root.position.toArray(), quat: tn.root.quaternion.toArray(), scale: tn.root.scale.toArray(), w: tn.wM, h: tn.h, png: tn.c.toDataURL('image/png') }); }
   const wp = (st.props || {}).watch; if (wp) { const Wt = set.userData.props.watch; out.watch = { pos: Wt.position.toArray(), quat: Wt.quaternion.toArray(), scale: Wt.scale.x, min: wp.min || 0, png: Wt.userData.facePNG() }; }
   return out; };

@@ -52,6 +52,6 @@ function brightTex(t, k = 1.5, warm = 1.06) {
 export function place(par, key, x, y, z, ry = 0, o = {}) {
   const m = LIB[key].clone(true); m.position.set(x, y, z); m.rotation.set(o.rx || 0, ry, o.rz || 0, 'YXZ'); m.scale.set(o.s || 1, (o.s || 1) * (o.sy || 1), o.s || 1);
   if (o.paint) m.traverse((c) => { if (c.isMesh) c.material = painted(c.material, o.paint); });
-  if (o.bright) m.traverse((c) => { if (c.isMesh && c.material.map) { const n = c.material.clone(); n.map = brightTex(c.material.map, o.bright); c.material = n; } });
+  if (o.bright) m.traverse((c) => { if (c.isMesh && c.material.map) { const n = c.material.clone(); n.map = brightTex(c.material.map, o.bright, o.warm || 1.06); c.material = n; } });
   if (o.name) m.name = o.name; par.add(m); return m;
 }

@@ -79,7 +79,7 @@ function whiteHouse(par, x0, x1, z0, z1, h) {
 // long red-brick hall: a row of gables toward +z, each bay with a tall arched window (or an arched gate), white coping
 function brickFactory(par, x0, x1, z, d, h, bays, o = {}) {
   const G = new THREE.Group(); par.add(G); const w = x1 - x0, gw = w / bays, cx0 = (x0 + x1) / 2;
-  const brick = pbr('red_brick', [w / 2.2, h / 2.2], { color: o.tint || '#ffe2d0', ns: 0.9 }), white = mat('#efe9df', { roughness: 0.7 }), roofM = mat('#5e5a5c', { roughness: 0.8 });
+  const brick = pbr('red_brick', [w / 2.2, h / 2.2], { color: o.tint || '#ffcfb0', ns: 0.9 }), white = mat('#efe9df', { roughness: 0.7 }), roofM = mat('#5e5a5c', { roughness: 0.8 });
   G.add(mesh(new THREE.BoxGeometry(w, h, d), brick, cx0, h / 2, z - d / 2));
   box(G, w + 0.2, 0.22, 0.3, white, cx0, h - 0.2, z + 0.05); box(G, w + 0.2, 0.5, 0.25, pbr('concrete', [w / 2, 0.3], { color: '#b9b0a4' }), cx0, 0.25, z + 0.05);
   const gh = gw * 0.48;
@@ -99,7 +99,7 @@ function brickFactory(par, x0, x1, z, d, h, bays, o = {}) {
   }
   return G;
 }
-function chimney(par, x, z, h, r0 = 1.4, r1 = 0.9) { const c = cyl(par, r1, r0, h, pbr('red_brick', [4, h / 2.2], { color: '#ffd8c0' }), x, h / 2, z, 28);
+function chimney(par, x, z, h, r0 = 1.4, r1 = 0.9) { const c = cyl(par, r1, r0, h, pbr('red_brick', [4, h / 2.2], { color: '#ffc6a2' }), x, h / 2, z, 28);
   cyl(par, r1 + 0.18, r1 + 0.18, 0.7, mat('#efe9df'), x, h - 1.4, z, 28); cyl(par, r1 + 0.12, r1 + 0.12, 0.5, mat('#3a2f2a'), x, h - 0.25, z, 28); return c; }
 function steps(par, x, z, ry, n = 4, w = 1.8) { const G = new THREE.Group(); G.position.set(x, 0, z); G.rotation.y = ry; par.add(G); const m = pbr('concrete', [1, 0.3], { color: '#f2efe8' });
   for (let i = 0; i < n; i++) box(G, w, 0.17 * (n - i), 0.34, m, 0, 0.085 * (n - i), i * 0.34); return G; }
@@ -147,20 +147,20 @@ export function pabrik() {
   box(A, 10.0, 0.68, 8.3, pbr('concrete', [4, 2], { color: '#ece8e0' }), -7.0, 0.34, -3.35);                                  // loading dock along the building
   steps(A, -3.6, 0.97, 0, 4, 2.2);
   place(A, 'tank', -4.4, 0.68, -1.75, 0.35, { paint: GREYW });                                                                 // gun out over the yard
-  place(A, 'table', -1.25, 0, -1.55, 0.0, { s: 1.0, sy: 1.45, bright: 1.9 });
+  place(A, 'table', -1.25, 0, -1.55, 0.0, { s: 1.0, sy: 1.45, bright: 1.5, warm: 1.16 });
   { const th = size('table')[1] * 1.45; tyreFlat(A, -1.6, th, -1.62, 0.55); place(A, 'jerry', -0.55, th, -1.45, -0.6, { s: 0.55 }); }
   for (let i = 0; i < 6; i++) place(A, 'tyre', -2.0 + i * 0.52, 0, -6.6 - (i % 2) * 0.1, 0.05 * i, { rx: -0.1 });
   place(A, 'crateMil', 1.4, 0, -6.2, 0.2); place(A, 'barrel', 1.9, 0, -4.9, 0); place(A, 'ladder', -2.3, 0, -6.9, 0.3, { s: 1.4 });
   fence(A, 2.6, 4.5, -10.5); tufts(A, 1.9, -3, 1.2, 14, 320, 3, { cols: ['#5f8f3a', '#4f7f32', '#7aa44a'], h: [0.18, 0.4] });
   for (const [x, z, h, s] of [[4.6, -4, 7, 2.6], [6.8, -9.5, 8.5, 3.1], [4.0, -13, 7.5, 2.8], [5.4, 0, 6.5, 2.4], [8.6, -2.5, 8, 3], [-3, -19, 9, 3.4], [2.5, -18, 8, 3]]) leafy(A, x, z, h, s);
-  brickFactory(A, 4, 22, -22, 10, 7, 3, { tint: '#ffe6d8' });
+  brickFactory(A, 4, 22, -22, 10, 7, 3, { tint: '#ffcfb0' });
 
   // ===== B — factory yard (x+80): dark mud with puddles, long brick hall with gables + gate, chimney, five olive tanks, tripod, tyres, crates, trees
   const B = new THREE.Group(); B.position.set(80, 0, 0); S.add(B);
-  ground(B, 'brown_mud_dry', 70, 70, 0, -8, [22, 22], '#6e625a', { ns: 1.5, rough: 0.8 });
+  ground(B, 'brown_mud_dry', 70, 70, 0, -8, [22, 22], '#5f5751', { ns: 1.5, rough: 0.8 });
   for (const [x, z, sx, sz, r] of [[-3, -6, 1.6, 0.8, 0.3], [2.5, -12, 2.2, 1.0, -0.4], [-8, -13, 1.2, 0.6, 0.1], [6, -3, 1.0, 0.5, 0.8], [0.5, 1.5, 1.4, 0.7, 0.2], [-6, -2, 0.9, 0.5, 0.5]]) puddle(B, x, z, sx, sz, r);
   tufts(B, 0, -6, 34, 26, 900, 21, { cols: ['#c9a65a', '#b08d4a', '#d8bf7a'], h: [0.08, 0.2], lw: 3, blades: 18 });   // straw bits in the mud
-  brickFactory(B, -27, 27, -19, 16, 7.6, 6, { gate: 3, tint: '#ffe6d8' }); chimney(B, 7, -30, 30);
+  brickFactory(B, -27, 27, -19, 16, 7.6, 6, { gate: 3, tint: '#ffcfb0' }); chimney(B, 7, -30, 30);
   place(B, 'tank', -4.5, 0, -9.5, 0.55, { paint: OLIVE }); place(B, 'tank', 4.4, 0, -12.4, -1.35, { paint: OLIVE2 }); place(B, 'tank', 9.5, 0, -13, 0.15, { paint: OLIVE });
   place(B, 'tank', -10.5, 0, -4.5, 0.9, { paint: OLIVE2 }); place(B, 'tank', 1.0, 0, 3.0, -1.4, { paint: OLIVE });
   aFrame(B, 4.6, -13.0, 6.6);
