@@ -8,3 +8,6 @@ Kredit aset pihak ketiga
 - Data: lihat FACTS.md.
 - sz-tes (uji dunia "pabrik"): tank "Panzer IV Medium Tank - Toshueyi" oleh Joanthan To (https://sketchfab.com/3d-models/panzer-iv-medium-tank-toshueyi-14c74d148326448c8edb5fee81be3894), lisensi CC-BY 4.0. Diubah: skala ke meter, arah, tekstur JPEG, dicat ulang. Wajib dicantumkan kalau video dipublikasikan.
 - sz-tes: model Poly Haven (CC0): old_military_crate, wooden_crate_02, WoodenTable_01, metal_jerrycan_green, old_tyre, Barrel_01, wooden_ladder; HDRI kloofendal_48d_partly_cloudy_puresky dan belfast_sunset_puresky; tekstur Poly Haven (CC0).
+- sz-tes: tank "Tiger I (PzKpfw VI Ausf. E)" oleh M1RON (https://sketchfab.com/3d-models/5dde7ae017584613a823784f744935fc) dan "T-34 85 Tank" oleh Julian / julianrijken (https://sketchfab.com/3d-models/ca24cc254922473a91ec213aebd83292), keduanya CC-BY 4.0; diubah: skala, arah, tekstur JPEG, cat ulang. Wajib dicantumkan kalau video dipublikasikan.
+- sz-tes: efek suara BigSoundBank (CC0): palu-landasan (Anvil #1), langkah-kerikil, jatuh-berat (Body Fall #1), lompat-rumput, diesel-besar, pedesaan-siang, angin-rumput.
+- sz-tes: pedoman animasi dari dylantarre/animation-principles (MIT), hanya acuan prinsip.

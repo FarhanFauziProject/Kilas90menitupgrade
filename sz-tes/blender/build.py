@@ -148,10 +148,12 @@ for k, vals in MOV.items():
     ob = bpy.data.objects.get(k)
     if ob is None: log('mover tidak ada di GLB:', k); continue
     if len({tuple(round(x, 4) for x in v['pos']) + (round(v['ry'], 4),) for v in vals.values()}) < 2: continue   # never moves in this render
-    mw = ob.matrix_world.copy(); ob.parent = None; ob.matrix_world = mw; ob.rotation_mode = 'XYZ'
-    Lc = {f: P(v['pos']) for f, v in vals.items()}; Rc = {f: Vector((0.0, 0.0, v['ry'])) for f, v in vals.items()}
-    for f in vals: key(ob, 'location', f, Lc[f]); key(ob, 'rotation_euler', f, Rc[f])
-    hold_cuts(ob, 'location', Lc); hold_cuts(ob, 'rotation_euler', Rc); log('mover', k, len(vals), 'keys')
+    mw = ob.matrix_world.copy(); ob.parent = None; ob.matrix_world = mw; ob.rotation_mode = 'QUATERNION'
+    Ci = C.inverted()
+    Lc = {f: P(v['pos']) for f, v in vals.items()}
+    Rc = smooth_quats({f: (C @ Quaternion((v['quat'][3], v['quat'][0], v['quat'][1], v['quat'][2])) @ Ci) if v.get('quat') else Quaternion((0, 0, 1), v['ry']) for f, v in vals.items()})
+    for f in vals: key(ob, 'location', f, Lc[f]); key(ob, 'rotation_quaternion', f, Rc[f])
+    hold_cuts(ob, 'location', Lc); hold_cuts(ob, 'rotation_quaternion', Rc); log('mover', k, len(vals), 'keys')
 
 # ---------------- character cards: planes in the cards' own (three.js) local axes, image sequence per actor ----------------
 def card_material(name, folder, emis):

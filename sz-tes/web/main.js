@@ -4,7 +4,7 @@ import { gang, preloadTex } from './sets/gang.js';
 import { pabrik } from './sets/pabrik.js';
 import { loadModels } from './sets/models.js';
 import { Toon, Fx } from './sz/cards.js';
-const SHOTMOD = await import({ match: './shots_match.js', dunia: './shots_dunia.js' }[new URLSearchParams(location.search).get('shots')] || './shots.js');
+const SHOTMOD = await import({ match: './shots_match.js', dunia: './shots_dunia.js', aksi: './shots_aksi.js' }[new URLSearchParams(location.search).get('shots')] || './shots.js');
 const { buildShots, SUBS, END } = SHOTMOD;
 
 const W = 1080, H = 1920, Q = new URLSearchParams(location.search), FPS = +(Q.get('fps') || 30), LAYER = Q.get('layer') || 'full';
@@ -170,7 +170,7 @@ function poseState(st, f) {
   const offTags = tagsHidden(set, st); for (const [k, arr] of Object.entries(set.userData.tags || {})) for (const o of arr) o.visible = !offTags.includes(k);
   for (const [k, o] of Object.entries(set.userData.props || {})) { const p = (st.props || {})[k]; o.visible = !!p; if (p) o.userData.update(p, camera); }
   for (const [k, o] of Object.entries(set.userData.movers || {})) { const m = (st.move || {})[k.replace('mover_', '')] || {}, h = o.userData.home;   // moving tanks: offset along the zone axes
-    o.position.set(h.p.x + (m.dx || 0), h.p.y + (m.dy || 0), h.p.z + (m.dz || 0)); o.rotation.y = h.ry + (m.dry || 0); o.updateMatrixWorld(true); }
+    o.position.set(h.p.x + (m.dx || 0), h.p.y + (m.dy || 0), h.p.z + (m.dz || 0)); o.rotation.set(m.drx || 0, h.ry + (m.dry || 0), m.drz || 0, 'YXZ'); o.updateMatrixWorld(true); }
   if (sl) { sl.color.set(st.sunCol || set.userData.sunCol0 || (set.userData.sunCol0 = '#' + sl.color.getHexString())); sl.intensity = st.sunI ?? (set.userData.sunI0 ??= sl.intensity); }
   if (sl && sh0) { const d = new THREE.Vector3(...(st.sun || sh0.pos)).normalize(), wide = st.shadow?.ext ?? 16;
     const P = st.shadow?.c ? new THREE.Vector3(st.shadow.c[0], 0, st.shadow.c[1]) : new THREE.Vector3(c.look[0] * 0.6 + c.pos[0] * 0.4, 0, c.look[2] * 0.6 + c.pos[2] * 0.4);
@@ -256,7 +256,7 @@ window.blScene = async () => {
 window.blFrame = (t) => {
   const sh = shotAt(t), st = stAt(sh, t), f = Math.round(t * 30), { set, acts, focus } = poseState(st, f);
   const out = { t, shot: sh.id, cam: { pos: camera.position.toArray(), quat: camera.quaternion.toArray(), fov: camera.fov, focus, cinf: st.dof?.cinf ?? 0, mb: st.mb ?? 0.6 }, actors: [], hide: tagsHidden(set, st), watch: null,
-    movers: Object.fromEntries(Object.entries(set.userData.movers || {}).map(([k, o]) => { const q = o.getWorldQuaternion(new THREE.Quaternion()), e = new THREE.Euler().setFromQuaternion(q, 'YXZ'); return [k, { pos: o.getWorldPosition(new THREE.Vector3()).toArray(), ry: e.y }]; })),
+    movers: Object.fromEntries(Object.entries(set.userData.movers || {}).map(([k, o]) => { const q = o.getWorldQuaternion(new THREE.Quaternion()), e = new THREE.Euler().setFromQuaternion(q, 'YXZ'); return [k, { pos: o.getWorldPosition(new THREE.Vector3()).toArray(), ry: e.y, quat: q.toArray() }]; })),
     bl: { env: st.bl?.env || 'noon', sun: st.sun || (set.userData.sunHome || {}).pos || null, sky: st.bl?.sky ?? null, expo: st.bl?.expo ?? null, sat: st.bl?.sat ?? null } };
   for (const a of acts) { const tn = toon(a.id); tn.root.updateMatrixWorld(); out.actors.push({ id: a.id, pos: tn.root.position.toArray(), quat: tn.root.quaternion.toArray(), scale: tn.root.scale.toArray(), w: tn.wM, h: tn.h, png: tn.c.toDataURL('image/png') }); }
   const wp = (st.props || {}).watch; if (wp) { const Wt = set.userData.props.watch; out.watch = { pos: Wt.position.toArray(), quat: Wt.quaternion.toArray(), scale: Wt.scale.x, min: wp.min || 0, png: Wt.userData.facePNG() }; }

@@ -12,6 +12,10 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 WEB, OUT = os.path.join(ROOT, 'web'), os.path.join(ROOT, 'out')
 os.makedirs(OUT, exist_ok=True)
 ARGS = sys.argv[1:]
+# the Blender test job (blender/job.json) can also pick the shot list and the sound for the web renders, so the laptop agent's jobs follow it
+_JOB = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'blender', 'job.json')
+JOBW = json.load(open(_JOB)) if os.path.exists(_JOB) else {}
+if JOBW.get('shots') and not os.environ.get('SHOTS'): os.environ['SHOTS'] = JOBW['shots']
 GPU = '--gpu' in ARGS
 FPS = int(ARGS[ARGS.index('--fps') + 1]) if '--fps' in ARGS else 30
 ARGS = [a for i, a in enumerate(ARGS) if a not in ('--gpu', '--fps') and not (i > 0 and ARGS[i - 1] == '--fps')]
@@ -107,7 +111,7 @@ def main():
             lst = os.path.join(OUT, 'parts.txt'); open(lst, 'w').write(''.join(f"file '{os.path.basename(x)}'\n" for x in parts))
             silent = os.path.join(OUT, 'video_noaudio.mp4')
             subprocess.check_call([ffmpeg(), '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', lst, '-c', 'copy', silent])
-            mix = next((os.path.join(ROOT, 'audio', n) for n in ('mix.wav', 'mix.m4a') if os.path.exists(os.path.join(ROOT, 'audio', n))), '')
+            mix = os.path.join(ROOT, 'audio', JOBW['audio']) if JOBW.get('audio') else next((os.path.join(ROOT, 'audio', n) for n in ('mix.wav', 'mix.m4a') if os.path.exists(os.path.join(ROOT, 'audio', n))), '')
             final = os.path.join(OUT, 'video.mp4')
             if mix:
                 subprocess.check_call([ffmpeg(), '-v', 'error', '-y', '-i', silent, '-i', mix, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', final])
