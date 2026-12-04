@@ -157,7 +157,7 @@ export function pabrik() {
 
   // ===== B — factory yard (x+80): dark mud with puddles, long brick hall with gables + gate, chimney, five olive tanks, tripod, tyres, crates, trees
   const B = new THREE.Group(); B.position.set(80, 0, 0); S.add(B);
-  ground(B, 'brown_mud_dry', 70, 70, 0, -8, [22, 22], '#5f5751', { ns: 1.5, rough: 0.8 });
+  ground(B, 'brown_mud_dry', 70, 70, 0, -8, [22, 22], '#e3d2bd', { ns: 1.5, rough: 0.8 });
   for (const [x, z, sx, sz, r] of [[-3, -6, 1.6, 0.8, 0.3], [2.5, -12, 2.2, 1.0, -0.4], [-8, -13, 1.2, 0.6, 0.1], [6, -3, 1.0, 0.5, 0.8], [0.5, 1.5, 1.4, 0.7, 0.2], [-6, -2, 0.9, 0.5, 0.5]]) puddle(B, x, z, sx, sz, r);
   tufts(B, 0, -6, 34, 26, 900, 21, { cols: ['#c9a65a', '#b08d4a', '#d8bf7a'], h: [0.08, 0.2], lw: 3, blades: 18 });   // straw bits in the mud
   brickFactory(B, -27, 27, -19, 16, 7.6, 6, { gate: 3, tint: '#ffb08a' }); chimney(B, 7, -30, 30);

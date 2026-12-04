@@ -29,15 +29,53 @@ export function hop(t, t0, o = {}) {
   if (t >= land && t < land + 0.6) { const k = t - land; return { y: 0, sq: 1 - 0.24 * Math.exp(-k * 9) * Math.cos(k * 26), crouch: 70 * Math.exp(-k * 10), air: 0 }; }
   return { y: 0, sq: 1, crouch: 0, air: 0 };
 }
-// walking with planted feet for a card moving across the screen. dist = metres walked so far, dir = +1 right / -1 left on screen
-// returns feet [[dx, lift], [dx, lift]] (design units), bob (m), lean (deg), arm swing phase
+// walking with planted feet for a card moving across the screen (kept for older shots). dist = metres walked so far, dir = +1 right / -1 left
 const UNITS = 581;   // design units per metre on the 1.72 m card
 export function walkCycle(dist, dir = 1, stride = 0.36, moving = 1) {
-  const ph = (dist / stride) % 2, S = stride * UNITS * 0.55, f = [];
-  for (const off of [0, 1]) { const p = (ph + off) % 2;   // 0..1 stance (foot planted, slides back), 1..2 swing (lifts, travels forward)
+  const ph = (dist / stride) % 2, S = stride * UNITS, f = [];
+  for (const off of [0, 1]) { const p = (ph + off) % 2;
     if (p < 1) f.push([dir * S * (0.5 - p) * moving, 0]); else { const k = p - 1; f.push([dir * S * (-0.5 + k) * moving, 42 * Math.sin(Math.PI * k) * moving]); } }
   return { feet: f, bob: 0.03 * Math.abs(Math.cos(Math.PI * ph)) * moving, lean: 4 * dir * moving, swing: Math.sin(Math.PI * ph) * moving };
 }
+// A proper walk. Each foot lands heel first (toe up), rolls flat, peels off at the toe and swings through on an arc, leaving
+// and landing at rest; a planted foot never slides (it moves back in card space exactly as fast as the body moves on).
+// The body is lowest just after a foot lands (down) and highest just before the next lands (up); the free arm swings against
+// the legs and drags a little behind them; head and cap follow late. The card itself stays on the ground: the body bobs
+// by bending the knees (crouch), never by lifting the feet.
+// dist = metres walked so far. o: { dir +1 right / -1 left, stride (m per step), lift (swing height, design units),
+//   end (metres where the body comes to rest: over the last half step the trailing foot closes in next to the other) }
+// returns { feet: [[dx, lift, roll] x2], shoeDir, kneeDir, crouch, sq, lean, arm (-1..1, +1 = left hand forward), head, capLag, f }
+export function walk(dist, o = {}) {
+  const dir = o.dir ?? 1, stride = o.stride ?? 0.42, S = stride * UNITS, lift = o.lift ?? 50, end = o.end ?? Infinity, bounce = o.bounce ?? 1;
+  const ph = Math.min(dist, end) / stride, closeFrom = end / stride - 0.5, feet = [];
+  const toeHeel = (roll) => 26 * Math.sin(Math.abs(roll));   // the heel (or toe) stays on the ground while the shoe tips
+  for (const off of [0, 1]) {
+    const p = (ph + off) % 2;
+    if (p < 1) { const roll = p < 0.14 ? -0.32 * (1 - p / 0.14) : p > 0.7 ? 0.5 * (p - 0.7) / 0.3 : 0; feet.push([dir * S * (0.5 - p), toeHeel(roll), dir * roll]); }
+    else if (ph > closeFrom) { const k = clamp((ph - closeFrom) / 0.5), e = E.io(k), roll = 0.5 * (1 - e);
+      feet.push([dir * S * (-0.5 + 0.5 * e), lift * 0.55 * Math.sin(Math.PI * k) + toeHeel(roll) * (1 - k), dir * roll]); }
+    else { const k = p - 1, e = E.io(k), roll = 0.5 - 0.82 * e;
+      feet.push([dir * S * (-0.5 + 2 * e - k), lift * Math.sin(Math.PI * k) + toeHeel(roll) * (1 - Math.sin(Math.PI * k)), dir * roll]); }
+  }
+  const f = ph % 1, run = ph > closeFrom ? 1 - clamp((ph - closeFrom) / 0.5) : 1, c = Math.cos(2 * Math.PI * (f - 0.14));
+  return { feet, shoeDir: dir, kneeDir: dir, crouch: 28 * c * run * bounce, sq: 1 - 0.035 * c * run * bounce, lean: 5 * dir * run,
+    torso: 3.2 * Math.sin(Math.PI * (ph - 0.2)) * run * bounce,   // the hips/shoulders rock toward the planted foot each step (a swagger)
+    arm: -Math.cos(Math.PI * (ph - 0.15)) * run, head: 3.6 * Math.sin(2 * Math.PI * (f - 0.3)) * run * bounce, capLag: -8 * Math.sin(2 * Math.PI * (f - 0.42)) * run * bounce, f };
+}
+// body path for walk(): comes in at speed v (m/s), takes `steps` full steps, then brakes to rest over a last half step
+// (so the feet end together). returns { dist(t), x(t), tEnd, len, contacts: [times a foot lands] }
+export function walkPath(x0, dir, v, stride, steps, t0 = 0) {
+  const dC = steps * stride, tC = t0 + dC / v, Ts = stride / v, len = dC + stride / 2;
+  const dist = (t) => (t <= t0 ? 0 : t <= tC ? (t - t0) * v : t <= tC + Ts ? dC + (stride / 2) * (1 - (1 - (t - tC) / Ts) ** 2) : len);
+  const contacts = []; for (let k = 0; k <= steps; k++) contacts.push(+(t0 + k * stride / v).toFixed(3)); contacts.push(+(tC + Ts).toFixed(3));
+  return { dist, x: (t) => x0 + dir * dist(t), tEnd: tC + Ts, len, contacts };
+}
+// a buzz after a hard hit (hammer ringing in the hands): fast, decaying
+export const buzz = (t, t0, amp = 1, f = 22, d = 7) => (t <= t0 ? 0 : amp * Math.exp(-(t - t0) * d) * Math.sin((t - t0) * f * 2 * Math.PI));
 // breathing / sway / head drift so nobody is ever frozen
 export const idle = (t, seed = 0, a = 1) => ({ sq: 1 + 0.014 * a * Math.sin(t * 3.3 + seed), head: 2.4 * a * Math.sin(t * 1.6 + seed * 2), lean: 0.9 * a * Math.sin(t * 1.2 + seed), capLag: 2 * a * Math.sin(t * 1.6 + seed * 2 - 0.6) });
 export const blinkAt = (t, times) => (times.some((b) => t > b && t < b + 0.1) ? 1 : 0);
+
+// the moments a foot lands (every stride along the path): scan a position function x(t) from t0 to t1
+export function footfalls(xf, t0, t1, stride = 0.36, step = 1 / 240) { const out = []; let prev = 0; const x0 = xf(t0);
+  for (let t = t0; t <= t1; t += step) { const n = Math.floor(Math.abs(xf(t) - x0) / stride); if (n > prev) { out.push(+t.toFixed(3)); prev = n; } } return out; }

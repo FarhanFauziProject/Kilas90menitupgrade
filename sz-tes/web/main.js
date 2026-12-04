@@ -78,7 +78,7 @@ const inkScene = fs(new THREE.ShaderMaterial({ uniforms: inkU, vertexShader: VS,
       g = mix(g, g*g*(3.-2.*g), curve*tone);
       g += (vec3(.045,.02,-.03)*smoothstep(.45,1.,lu) + vec3(-.04,-.006,.065)*(1.-smoothstep(.05,.55,lu)))*tone*warm;   // warm sun, cool blue shadows
       c = pow(max(g, 0.), vec3(2.2)); }
-    float l = dot(c, vec3(.299,.587,.114)); c = mix(vec3(l), c, sat); c *= gain; vec2 q = vUv-.5; c *= 1. - vig*dot(q,q)*2.4; c = mix(c, vec3(1.), flash); c *= 1. - fade; gl_FragColor = vec4(c,1.); }` }));
+    float l = dot(c, vec3(.299,.587,.114)); c = mix(vec3(l), c, sat); c *= gain; vec2 q = vUv-.5; c *= 1. - vig*dot(q,q)*2.4; c *= 1. - fade; gl_FragColor = vec4(c,1.); }` }));
 const dofU = { src: { value: rtInk.texture }, nd: { value: rtNd.texture }, res: { value: new THREE.Vector2(SW, SH) }, focus: { value: 5 }, cinf: { value: 0 }, cmax: { value: 60 } };
 // gather DOF: 64-tap golden-angle disc, rotated per pixel (noise instead of rings), near blur a bit stronger than far
 const dofScene = fs(new THREE.ShaderMaterial({ uniforms: dofU, vertexShader: VS, fragmentShader: `uniform sampler2D src, nd; uniform vec2 res; uniform float focus, cinf, cmax; varying vec2 vUv;
@@ -101,8 +101,8 @@ const gdU = { src: { value: rtDof.texture }, lod: { value: 2.5 } };
 const gdScene = fs(new THREE.ShaderMaterial({ uniforms: gdU, vertexShader: VS, fragmentShader: `uniform sampler2D src; uniform float lod; varying vec2 vUv;
   void main(){ gl_FragColor = vec4(textureLod(src, vUv, lod).rgb, 1.); }` }));
 const dsU = { src: { value: rtDof.texture }, bloom: { value: rtB1.texture }, glow: { value: rtG1.texture }, res: { value: new THREE.Vector2(SW, SH) }, bk: { value: 0.35 }, expo: { value: 1.0 }, tm: { value: 1.0 }, mbv: { value: new THREE.Vector2(0, 0) },
-  gk: { value: 0 }, lift: { value: 0 }, liftCol: { value: new THREE.Color('#5a4a44') } };
-const dsScene = fs(new THREE.ShaderMaterial({ uniforms: dsU, vertexShader: VS, fragmentShader: `uniform sampler2D src, bloom, glow; uniform vec2 res, mbv; uniform float bk, expo, tm, gk, lift; uniform vec3 liftCol; varying vec2 vUv;
+  gk: { value: 0 }, lift: { value: 0 }, liftCol: { value: new THREE.Color('#5a4a44') }, flash: { value: 0 } };
+const dsScene = fs(new THREE.ShaderMaterial({ uniforms: dsU, vertexShader: VS, fragmentShader: `uniform sampler2D src, bloom, glow; uniform vec2 res, mbv; uniform float bk, expo, tm, gk, lift, flash; uniform vec3 liftCol; varying vec2 vUv;
   vec3 aces(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14), 0., 1.); }
   void main(){ vec2 p = 1./res; vec3 c;
     if (dot(mbv, mbv) > 1e-9) { c = vec3(0.); for (int i = 0; i < 16; i++) { float k = float(i)/15. - .5; c += textureLod(src, vUv + mbv*k, 0.).rgb; } c /= 16.; }
@@ -112,7 +112,7 @@ const dsScene = fs(new THREE.ShaderMaterial({ uniforms: dsU, vertexShader: VS, f
     c = mix(c, aces(c*expo), tm);
     vec3 gl = texture2D(glow, vUv).rgb; gl = mix(gl, aces(gl*expo), tm);
     c = 1. - (1. - c)*(1. - gl*gk);                                   // screen: soft glow over everything
-    vec3 d = pow(max(c, 0.), vec3(1./2.2)); d = d*(1. - lift) + liftCol*lift; c = pow(max(d, 0.), vec3(2.2));   // lifted, milky blacks
+    vec3 d = pow(max(c, 0.), vec3(1./2.2)); d = d*(1. - lift) + liftCol*lift; d = mix(d, vec3(1.), flash); c = pow(max(d, 0.), vec3(2.2));   // lifted, milky blacks; impact flash in display space
     gl_FragColor = linearToOutputTexel(vec4(c,1.)); }` }));
 for (const s of [dofScene, dsScene, gdScene]) s.children[0].material.toneMapped = false;
 
@@ -188,7 +188,7 @@ function renderState(st, f, mbv) {
   const fog = scene.fog; scene.fog = null; renderer.shadowMap.autoUpdate = false;
   swapForNd(true); renderer.setRenderTarget(rtNd); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, camera); swapForNd(false);
   scene.fog = fog; renderer.shadowMap.autoUpdate = true;
-  inkU.sat.value = L.sat; inkU.gain.value.set(st.gain || L.gain || '#ffffff'); inkU.fade.value = st.fade || 0; inkU.flash.value = st.flash || 0; inkU.px.value = (st.ink ?? L.ink ?? 2.4) * SS; inkU.inkFar.value = L.inkFar || 1e9; inkU.aoK.value = st.ao ?? L.ao ?? 0.42; inkU.tone.value = L.tone ?? 1; inkU.vig.value = st.vig ?? 0.16; inkU.inkMix.value = L.inkMix ?? 0.85; inkU.curve.value = L.curve ?? 0.18;
+  inkU.sat.value = L.sat; inkU.gain.value.set(st.gain || L.gain || '#ffffff'); inkU.fade.value = st.fade || 0; inkU.flash.value = 0; dsU.flash.value = st.flash || 0; inkU.px.value = (st.ink ?? L.ink ?? 2.4) * SS; inkU.inkFar.value = L.inkFar || 1e9; inkU.aoK.value = st.ao ?? L.ao ?? 0.42; inkU.tone.value = L.tone ?? 1; inkU.vig.value = st.vig ?? 0.16; inkU.inkMix.value = L.inkMix ?? 0.85; inkU.curve.value = L.curve ?? 0.18;
   renderer.setRenderTarget(rtInk); renderer.render(inkScene, fsCam);
   dofU.focus.value = focus; dofU.cinf.value = (LAYER === 'full' ? (st.dof?.cinf ?? 0) : 0) * SS; dofU.cmax.value = (st.dof?.cmax ?? 40) * SS;
   renderer.setRenderTarget(rtDof); renderer.render(dofScene, fsCam);
@@ -224,10 +224,11 @@ function endCard(k) {
   g.restore();
 }
 function drawOverlay(st, t) { paintOverlay(st, t); ovT.needsUpdate = true; renderer.autoClear = false; renderer.render(ovScene, fsCam); renderer.autoClear = true; }
-function paintOverlay(st, t) {
+function paintOverlay(st, t, forBl) {
   g.clearRect(0, 0, W, H);
   if (LAYER !== 'full') { g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, 0, 360, 70); g.fillStyle = '#ffd84a'; g.font = '700 40px Manrope'; g.textBaseline = 'alphabetic'; g.fillText('LAYER: ' + LAYER.toUpperCase(), 18, 50); }
-  else { if (!(st.ov || {}).noSub) subtitle(t); if ((st.ov || {}).end !== undefined) endCard(st.ov.end);
+  else { if (forBl && st.flash) { g.fillStyle = `rgba(255,255,255,${Math.min(1, st.flash)})`; g.fillRect(0, 0, W, H); }   // impact flash (the web render flashes in the ink pass; Blender gets it from the overlay)
+    if (!(st.ov || {}).noSub) subtitle(t); if ((st.ov || {}).end !== undefined) endCard(st.ov.end);
     if (LOGO) { g.save(); g.globalAlpha = 0.62; const s = 96; g.drawImage(LOGO, 74 - s / 2, 104 - s * LOGO.height / LOGO.width / 2, s, s * LOGO.height / LOGO.width); g.restore(); } }
 }
 
@@ -269,7 +270,7 @@ window.blOverlay = (t) => {
   const keep = []; const off = (o) => { keep.push([o, o.visible]); o.visible = false; };
   for (const k in SETS) off(SETS[k]); for (const k in TOONS) off(TOONS[k].root); off(sky);
   blR.setClearColor(0x000000, 0); blR.clear(); blR.render(scene, camera); for (const [o, v] of keep) o.visible = v;
-  paintOverlay(st, t); const c2 = blC.getContext('2d'); c2.clearRect(0, 0, W, H); c2.drawImage(blR.domElement, 0, 0); c2.drawImage(ov, 0, 0); return blC.toDataURL('image/png'); };
+  paintOverlay(st, t, true); const c2 = blC.getContext('2d'); c2.clearRect(0, 0, W, H); c2.drawImage(blR.domElement, 0, 0); c2.drawImage(ov, 0, 0); return blC.toDataURL('image/png'); };
 
 window.renderAt = (t) => { const sh = shotAt(t), st = stAt(sh, t); const mb = motionBlur(sh, t, st); renderState(st, Math.round(t * 30), mb); drawOverlay(st, t); return sh.id; };
 
