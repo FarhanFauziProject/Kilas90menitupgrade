@@ -5,8 +5,8 @@ Farhan sudah bilang posting untuk video ini (4 Des 2026, 14.10 WIB: "post sekara
 1. File video: `laga-brutal\out\video_final.mp4` (1080x1920, 60 fps, SFX v2). JANGAN pakai `laga-brutal\out\video.mp4` (SFX lama).
 2. Farhan minta tayang SEKARANG (publish now), bukan slot berikutnya. Cek dulu postingan terjadwal di kedua akun Zernio supaya tidak ada video lain yang tayang di jam yang sama; kalau ada yang bentrok, laporkan dulu.
 3. Upload video ke media Zernio: minta presigned URL, PUT file, lalu pakai publicUrl.
-4. MCP **zernio2**: Facebook fanspage Kilas90Menit + YouTube Shorts. Caption FB serta judul dan deskripsi YT diambil persis dari `laga-brutal\caption.md`.
-5. MCP **zernio1**: Instagram + TikTok. Caption diambil persis dari `laga-brutal\caption.md`.
+4. MCP **zernio2**: Facebook fanspage Kilas90Menit + YouTube Shorts. Caption FB serta judul dan deskripsi YT diambil persis dari `laga-brutal\caption.md`: HANYA teks di dalam kotak ```text``` (judul YT ke kolom judul, deskripsi ke kolom deskripsi). Label/judul bagian jangan ikut.
+5. MCP **zernio1**: Instagram + TikTok. Caption diambil persis dari `laga-brutal\caption.md`: HANYA teks di dalam kotak ```text```.
 6. Selesai: tampilkan ID/link keempat postingan. Kalau gagal, tulis error-nya, jangan diulang berkali-kali.
 
 ---
