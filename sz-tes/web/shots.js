@@ -63,7 +63,8 @@ export function buildShots() {
       const hd = [hand[0] + 200 * Math.sin(ang), hand[1] - 200 * Math.cos(ang)];
       const fx = []; if (last && k < 1) { fx.push({ key: 'burst', kind: 'burst', on: 'ujang', at: hd, size: 0.62, k: clamp(k * 3), s: pop(k * 1.4) * (1 - 0.6 * clamp(k - 0.6)), roll: last * 3 });
         fx.push({ key: 'spark', kind: 'spark', on: 'ujang', at: hd, size: 0.9, k: clamp(k), s: 1 }); }
-      if (last && k < 2.2) fx.unshift({ key: 'smoke' + hits.indexOf(last), kind: 'smoke', on: 'ujang', at: [hd[0] - 30, hd[1] + 40], size: 1.25, k: clamp(k / 2.2), s: 1 });
+      // the dust cloud stays where the hammer struck (hammer-head position of the down pose), not on the hammer as it lifts again
+      if (last && k < 1.9) fx.unshift({ key: 'smoke' + hits.indexOf(last), kind: 'smoke', on: 'ujang', at: [128 + 200 * Math.sin(-1.95) - 30, 560 - 200 * Math.cos(-1.95) + 40], size: 1.05, k: clamp(k / 1.9), s: 1 });
       return { set: 'gang', mb: 0.7, kick: last ? { f: Math.round(last * 30), amp: 0.05 } : null,
         cam: camK(cam([-1.15, 0.62, 1.55], [-0.32, 1.12, -0.7], 60, { roll: 2 }), cam([-0.98, 0.58, 1.28], [-0.3, 1.15, -0.7], 58, { roll: 6 }), smoother(u)), dof: { cinf: 18 }, fx,
         actors: [{ id: 'ujang', x: UJ[0], z: UJ[1], ex: 'effort', armL: hand, armR: [408, 610], tool: 'hammer', toolSide: 'L', toolAng: ang, lean: -4 * down, legs: [-10, 10], ...squash(sq(t, hits, 0.12), 0.07) }] };

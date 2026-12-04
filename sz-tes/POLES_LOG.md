@@ -14,3 +14,4 @@
   kotak perkakas terbuka, kunci & obeng tergeletak, nampan oli, tutup got), X di S6 hanya di motor berikutnya yang masuk frame.
 - v7: pembuka "swoop" dari atas gang turun ke Ujang (frame 0 tetap tajam, lalu motion blur), kepulan asap komik besar di tiap
   pukulan palu + guncangan lebih kuat, kamera "handheld" halus saat lari, whoosh di detik 0.
+  v7b: asap pukulan tetap di titik pukul (sebelumnya ikut palu naik dan menutup wajah).
