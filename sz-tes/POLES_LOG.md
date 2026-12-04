@@ -12,3 +12,5 @@
   Suara dibuat ulang (detak tiap menit, langkah lari, ting tiap centang).
 - v6: bayangan kebiruan + sorotan hangat (split-tone), lantai gang diisi (noda oli, daun, kerikil, ember, jeriken,
   kotak perkakas terbuka, kunci & obeng tergeletak, nampan oli, tutup got), X di S6 hanya di motor berikutnya yang masuk frame.
+- v7: pembuka "swoop" dari atas gang turun ke Ujang (frame 0 tetap tajam, lalu motion blur), kepulan asap komik besar di tiap
+  pukulan palu + guncangan lebih kuat, kamera "handheld" halus saat lari, whoosh di detik 0.

@@ -191,11 +191,19 @@ const FX = {
   puff(g, w, h, k) { const a = Math.sin(Math.PI * Math.min(1, k)); if (a <= 0.02) return; const R0 = w * 0.11 * (0.5 + 0.9 * k) * a;
     for (const [dx, dy, r] of [[-0.24, 0.02, 1], [0.24, 0.02, 1], [-0.1, -0.08, 1.2], [0.1, -0.06, 1.1], [0, 0.04, 0.9]]) { const x = w / 2 + dx * w * (0.6 + 0.8 * k), y = h * 0.7 + dy * h - k * h * 0.08;
       g.beginPath(); g.arc(x, y, R0 * r, 0, 7); g.fillStyle = '#ffffff'; g.fill(); g.lineWidth = w * 0.012; g.strokeStyle = '#8a8580'; g.stroke(); } },
+  // big comic dust cloud for impacts: overlapping white blobs, grey underside, thin outline; grows and thins out
+  smoke(g, w, h, k) { const a = 1 - Math.pow(Math.max(0, k - 0.45) / 0.55, 1.5); if (a <= 0.02) return; const rr = (i) => 0.5 + 0.5 * Math.sin(i * 12.9898 + 4.1);
+    const blobs = []; for (let i = 0; i < 9; i++) { const ang = i * 0.7 + rr(i) * 0.6, dist = w * (0.06 + 0.26 * k) * (0.5 + 0.7 * rr(i + 3)), R0 = w * (0.1 + 0.07 * rr(i + 7)) * (0.55 + 0.6 * Math.min(1, k * 1.6));
+      blobs.push([w / 2 + Math.cos(ang) * dist * 1.25, h * 0.58 + Math.sin(ang) * dist * 0.7 - k * h * 0.06, R0]); }
+    g.globalAlpha = a; for (const [x, y, R0] of blobs) { g.beginPath(); g.arc(x, y, R0 + w * 0.012, 0, 7); g.fillStyle = '#8f8a84'; g.fill(); }
+    for (const [x, y, R0] of blobs) { g.beginPath(); g.arc(x, y, R0, 0, 7); g.fillStyle = '#f4f1ec'; g.fill(); }
+    for (const [x, y, R0] of blobs) { const gr = g.createRadialGradient(x - R0 * 0.3, y - R0 * 0.35, R0 * 0.1, x, y, R0); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.65, 'rgba(255,255,255,.0)'); gr.addColorStop(1, 'rgba(160,150,140,.35)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, R0, 0, 7); g.fill(); }
+    g.globalAlpha = 1; },
   spark(g, w, h, k) { g.lineCap = 'round'; for (let i = 0; i < 9; i++) { const a = i * 0.7 + 0.3, r0 = w * 0.1 + k * w * 0.2, r1 = r0 + w * 0.14 * (1 - k); g.strokeStyle = i % 2 ? '#ffd65a' : '#ffffff'; g.lineWidth = w * 0.025; g.beginPath(); g.moveTo(w / 2 + Math.cos(a) * r0, h / 2 + Math.sin(a) * r0); g.lineTo(w / 2 + Math.cos(a) * r1, h / 2 + Math.sin(a) * r1); g.stroke(); } },
 };
 export class Fx {
   constructor(kind, sizeM, aspect = 1) { this.kind = kind; const px = 256; Object.assign(this, makeCard(px, px * aspect, sizeM * aspect, false)); this.root = this.me; this.size = sizeM; this.me.geometry.translate(0, -sizeM * aspect / 2, 0);
-    this.me.material.depthTest = false; this.me.material.depthWrite = false; this.me.renderOrder = 20; this.me.castShadow = false; this.me.userData.nd = ndFx(this.tex); this.me.userData.fx = true; }
+    this.me.material.depthTest = false; this.me.material.depthWrite = false; this.me.renderOrder = kind === 'smoke' ? 19 : 20; this.me.castShadow = false; this.me.userData.nd = ndFx(this.tex); this.me.userData.fx = true; }
   draw(k = 1, txt) { const g = this.g, w = this.c.width, h = this.c.height; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); FX[this.kind](g, w, h, k, txt); this.tex.needsUpdate = true; }
   place(x, y, z, cam, s = 1, roll = 0) { this.me.position.set(x, y, z); this.me.quaternion.copy(cam.quaternion); this.me.rotateZ(roll); this.me.scale.setScalar(Math.max(1e-3, s)); }
 }

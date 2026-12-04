@@ -35,7 +35,8 @@ const BOS7 = [0.8, 0.35], M7 = [0.375, -0.1];
 export function buildShots() {
   return [
     // S1 2.2 s — high 3/4 orbit down onto Ujang in front of his shop, two happy hops
-    { id: 'S1', dur: 2.2, fn: (u, lf) => { const k = smoother(u); return { set: 'gang', cam: cam(orbit([-0.15, 0, -0.6], mix(3.1, 2.4, k), mix(2.4, 2.05, k), mix(36, 22, k)), [mix(-0.3, -0.22, k), mix(0.72, 0.8, k), -0.7], mix(58, 55, k)),
+    { id: 'S1', dur: 2.2, fn: (u, lf) => { const k = smoother(u), sw = Math.pow(1 - clamp(u / 0.3), 3), o = orbit([-0.15, 0, -0.6], mix(3.1, 2.4, k), mix(2.4, 2.05, k), mix(36, 22, k)); return { set: 'gang', mb: 0.7,
+      cam: cam([o[0] - 0.4 * sw, o[1] + 3.2 * sw, o[2] + 2.6 * sw], [mix(-0.3, -0.22, k) + 0.2 * sw, mix(0.72, 0.8, k) - 0.4 * sw, -0.7 + 0.5 * sw], mix(58, 55, k) + 6 * sw),
       dof: { cinf: 20 }, fx: puffs(lf / 30, [0.67, 1.57], 'ujang'),
       actors: [(() => { const lt = lf / 30, H = [0.25, 1.15]; return { id: 'ujang', x: UJ[0], z: UJ[1], ex: 'happy', blink: 0, y: hopY(lt, H), ...squash(sq(lt, H.flatMap((h) => [h, h + 0.42]))),
         armR: [470 - 8 * Math.sin(lf * 0.3), 300 + 6 * Math.sin(lf * 0.3) - 40 * (hopY(lt, H) > 0.02)], armL: [196, 566 - 120 * (hopY(lt, H) > 0.02)], tool: 'wrench', toolAng: -0.25 + 0.12 * Math.sin(lf * 0.3), lean: 1.5 * Math.sin(lf * 0.12) }; })()] }; } },
@@ -62,7 +63,8 @@ export function buildShots() {
       const hd = [hand[0] + 200 * Math.sin(ang), hand[1] - 200 * Math.cos(ang)];
       const fx = []; if (last && k < 1) { fx.push({ key: 'burst', kind: 'burst', on: 'ujang', at: hd, size: 0.62, k: clamp(k * 3), s: pop(k * 1.4) * (1 - 0.6 * clamp(k - 0.6)), roll: last * 3 });
         fx.push({ key: 'spark', kind: 'spark', on: 'ujang', at: hd, size: 0.9, k: clamp(k), s: 1 }); }
-      return { set: 'gang', kick: last ? { f: Math.round(last * 30), amp: 0.03 } : null,
+      if (last && k < 2.2) fx.unshift({ key: 'smoke' + hits.indexOf(last), kind: 'smoke', on: 'ujang', at: [hd[0] - 30, hd[1] + 40], size: 1.25, k: clamp(k / 2.2), s: 1 });
+      return { set: 'gang', mb: 0.7, kick: last ? { f: Math.round(last * 30), amp: 0.05 } : null,
         cam: camK(cam([-1.15, 0.62, 1.55], [-0.32, 1.12, -0.7], 60, { roll: 2 }), cam([-0.98, 0.58, 1.28], [-0.3, 1.15, -0.7], 58, { roll: 6 }), smoother(u)), dof: { cinf: 18 }, fx,
         actors: [{ id: 'ujang', x: UJ[0], z: UJ[1], ex: 'effort', armL: hand, armR: [408, 610], tool: 'hammer', toolSide: 'L', toolAng: ang, lean: -4 * down, legs: [-10, 10], ...squash(sq(t, hits, 0.12), 0.07) }] };
     } },
@@ -74,7 +76,7 @@ export function buildShots() {
       const tl = n ? passT(10 - n) : 0;
       if (n) fx.push({ key: 'num', kind: 'num', txt: String(n), cp: [0.6, 1.42, 3.95], size: 0.9, aspect: 0.62, s: pop(0.5 + (t - tl) / 0.3), k: 1 });
       const r = { ...walk(lt, 3.4, 30, 0.06, 0), lean: 5 * Math.sin(lt * 21.4) };
-      return { set: 'gang', hide: ['clothes'], cam: cam([x - 0.2, 3.05, z + 3.55], [x + 0.55, 0.8, z - 0.7], 58), dof: { cinf: 18 }, fx,
+      return { set: 'gang', hide: ['clothes'], cam: cam([x - 0.2 + 0.025 * Math.sin(lt * 13.1), 3.05 + 0.02 * Math.sin(lt * 17.3), z + 3.55], [x + 0.55, 0.8 + 0.015 * Math.sin(lt * 11.7), z - 0.7], 58, { roll: 1.2 * Math.sin(lt * 7.3) }), dof: { cinf: 18 }, fx,
         actors: [{ id: 'ujang', x, z, ex: 'effort', blink: 0, ...r, armL: [190 + 40 * Math.sin(lt * 21.4), 470 - 30 * Math.cos(lt * 21.4)], armR: [410 - 40 * Math.sin(lt * 21.4), 470 + 30 * Math.cos(lt * 21.4)], tool: 'wrench', toolAng: -0.6 }] }; } },
     // S7 2.4 s — pair framed big, Ujang cheering, Bos shocked, end card above their heads
     { id: 'S7', dur: 2.4, fn: (u, lf, t) => { const k = smoother(u); return { set: 'gang', cam: cam(orbit([M7[0], 0, M7[1]], mix(3.95, 3.6, k), 2.25, mix(314, 326, k)), [M7[0], 1.28, M7[1]], 54), dof: { cinf: 16 }, fx: puffs(lf / 30, [0.6, 1.15, 1.7], 'ujang'),
