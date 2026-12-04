@@ -41,29 +41,63 @@ for tg in info.get('tags', ['clothes']):
             o = stack.pop(); stack += list(o.children)
             if o.type == 'MESH': TAGMESH[tg].append(o)
 
-# ---------------- sky: HDRI turned so its sun comes from our sun direction ----------------
+# ---------------- sky: HDRI per shot (noon / dusk), each turned so its sun comes from that shot's sun direction ----------------
 import numpy as np
-hdr = os.path.join(HERE, 'hdri', 'kloofendal_48d_partly_cloudy_puresky_2k.hdr')
-img = bpy.data.images.load(hdr); w, h = img.size; px = np.empty(w * h * 4, dtype=np.float32); img.pixels.foreach_get(px); px = px.reshape(h, w, 4)
-lum = px[..., 0] * 0.2126 + px[..., 1] * 0.7152 + px[..., 2] * 0.0722; j, i = np.unravel_index(np.argmax(lum), lum.shape)
-lon, lat = ((i + 0.5) / w - 0.5) * 2 * math.pi, ((j + 0.5) / h - 0.5) * math.pi
-s_hdr = Vector((math.cos(lat) * math.cos(lon), -math.cos(lat) * math.sin(lon), math.sin(lat)))   # Blender's equirect mapping (checked with a shadow test)
-D = P(info['sun']).normalized()
-phi = math.atan2(s_hdr.y, s_hdr.x) - math.atan2(D.y, D.x)
-log(f'hdri sun elevation {math.degrees(lat):.0f} deg, ours {math.degrees(math.asin(D.z)):.0f} deg, turn {math.degrees(phi):.0f} deg')
+HDRI = {'noon': 'kloofendal_48d_partly_cloudy_puresky_2k.hdr', 'dusk': 'belfast_sunset_puresky_2k.hdr'}
+def hdri_info(fn):
+    im = bpy.data.images.load(os.path.join(HERE, 'hdri', fn)); w, h = im.size; px = np.empty(w * h * 4, dtype=np.float32); im.pixels.foreach_get(px); px = px.reshape(h, w, 4)
+    lum = px[..., 0] * 0.2126 + px[..., 1] * 0.7152 + px[..., 2] * 0.0722; j, i = np.unravel_index(np.argmax(lum), lum.shape)
+    lon, lat = ((i + 0.5) / w - 0.5) * 2 * math.pi, ((j + 0.5) / h - 0.5) * math.pi
+    sky = float(np.median(lum[h // 2 + h // 8:, :]))                  # typical sky brightness above the horizon (rows are bottom-up)
+    return im, Vector((math.cos(lat) * math.cos(lon), -math.cos(lat) * math.sin(lon), math.sin(lat))), lat, sky
+ENVS = {k: hdri_info(v) for k, v in HDRI.items() if os.path.exists(os.path.join(HERE, 'hdri', v))}
+used_env = sorted({(d.get('bl') or {}).get('env', 'noon') for d in FR} & set(ENVS)) or ['noon']
+turn = lambda k, sun: math.atan2(ENVS[k][1].y, ENVS[k][1].x) - math.atan2(P(sun).y, P(sun).x)
+for k in used_env: log(f"hdri {k}: sun elevation {math.degrees(ENVS[k][2]):.0f} deg, sky {ENVS[k][3]:.3f}")
 wd = bpy.data.worlds.new('sky'); sc.world = wd; wd.use_nodes = True; nt = wd.node_tree; nt.nodes.clear()
-tc = nt.nodes.new('ShaderNodeTexCoord'); mp = nt.nodes.new('ShaderNodeMapping'); env = nt.nodes.new('ShaderNodeTexEnvironment'); bg = nt.nodes.new('ShaderNodeBackground'); wo = nt.nodes.new('ShaderNodeOutputWorld')
-env.image = img; mp.inputs['Rotation'].default_value = (0, 0, phi); bg.inputs['Strength'].default_value = float(os.environ.get('BL_SKY', '1.0'))
-nt.links.new(tc.outputs['Generated'], mp.inputs['Vector']); nt.links.new(mp.outputs['Vector'], env.inputs['Vector'])
+tc = nt.nodes.new('ShaderNodeTexCoord'); bg = nt.nodes.new('ShaderNodeBackground'); wo = nt.nodes.new('ShaderNodeOutputWorld')
+NODES = {}
+for k in used_env:
+    mp = nt.nodes.new('ShaderNodeMapping'); env = nt.nodes.new('ShaderNodeTexEnvironment'); env.image = ENVS[k][0]
+    nt.links.new(tc.outputs['Generated'], mp.inputs['Vector']); nt.links.new(mp.outputs['Vector'], env.inputs['Vector'])
+    gain = nt.nodes.new('ShaderNodeMix'); gain.data_type = 'RGBA'; gain.blend_type = 'MULTIPLY'; gain.inputs[0].default_value = 1.0
+    norm = ENVS['noon'][3] / ENVS[k][3] if 'noon' in ENVS and k != 'noon' else 1.0          # dusk sky brought to a similar brightness
+    gain.inputs[7].default_value = (norm * float(os.environ.get('BL_DUSK', '2.0')),) * 3 + (1,) if k != 'noon' else (1, 1, 1, 1)
+    nt.links.new(env.outputs['Color'], gain.inputs[6]); NODES[k] = (mp, gain)
+col = NODES[used_env[0]][1].outputs[2]; mixes = []
+for k in used_env[1:]:   # chain: noon -> dusk with a keyed factor per frame
+    mxe = nt.nodes.new('ShaderNodeMix'); mxe.data_type = 'RGBA'; nt.links.new(col, mxe.inputs[6]); nt.links.new(NODES[k][1].outputs[2], mxe.inputs[7]); col = mxe.outputs[2]; mixes.append((k, mxe))
+bg.inputs['Strength'].default_value = float(os.environ.get('BL_SKY', '1.0'))
 # camera sees a bluer, richer sky; lighting keeps the real HDRI. A soft blue fill (not seen by the camera) lifts the shadows blue-ish
 lp = nt.nodes.new('ShaderNodeLightPath'); hs = nt.nodes.new('ShaderNodeHueSaturation'); hs.inputs['Saturation'].default_value = float(os.environ.get('BL_SKYSAT', '1.7')); hs.inputs['Value'].default_value = 0.92
-nt.links.new(env.outputs['Color'], hs.inputs['Color'])
-mx_s = nt.nodes.new('ShaderNodeMix'); mx_s.data_type = 'RGBA'; nt.links.new(lp.outputs['Is Camera Ray'], mx_s.inputs[0]); nt.links.new(env.outputs['Color'], mx_s.inputs[6]); nt.links.new(hs.outputs['Color'], mx_s.inputs[7])
+nt.links.new(col, hs.inputs['Color'])
+mx_s = nt.nodes.new('ShaderNodeMix'); mx_s.data_type = 'RGBA'; nt.links.new(lp.outputs['Is Camera Ray'], mx_s.inputs[0]); nt.links.new(col, mx_s.inputs[6]); nt.links.new(hs.outputs['Color'], mx_s.inputs[7])
 nt.links.new(mx_s.outputs[2], bg.inputs['Color'])
 fill = nt.nodes.new('ShaderNodeBackground'); fill.inputs['Color'].default_value = (0.55, 0.7, 1.0, 1)
 inv = nt.nodes.new('ShaderNodeMath'); inv.operation = 'MULTIPLY_ADD'; inv.inputs[1].default_value = -float(os.environ.get('BL_FILL', '0.85')); inv.inputs[2].default_value = float(os.environ.get('BL_FILL', '0.85'))
 nt.links.new(lp.outputs['Is Camera Ray'], inv.inputs[0]); nt.links.new(inv.outputs[0], fill.inputs['Strength'])
 addsh = nt.nodes.new('ShaderNodeAddShader'); nt.links.new(bg.outputs['Background'], addsh.inputs[0]); nt.links.new(fill.outputs['Background'], addsh.inputs[1]); nt.links.new(addsh.outputs[0], wo.inputs['Surface'])
+# per frame: which sky, and its turn so the sun comes from the shot's sun direction (held to the next key = a hard cut)
+for d in FR:
+    blk = d.get('bl') or {}; k = blk.get('env', 'noon'); k = k if k in NODES else used_env[0]; sun = blk.get('sun') or info['sun']
+    for kk, (mp, _) in NODES.items():
+        mp.inputs['Rotation'].default_value = (0, 0, turn(kk, sun)); mp.inputs['Rotation'].keyframe_insert('default_value', frame=d['f'])
+    for kk, mxe in mixes:
+        mxe.inputs[0].default_value = 1.0 if kk == k else 0.0; mxe.inputs[0].keyframe_insert('default_value', frame=d['f'])
+# a warm low sun lamp for the dusk shots (the sunset sky alone is too blue and soft); off in the noon shots, whose HDRI has a strong sun
+dl = bpy.data.lights.new('dusk_sun', 'SUN'); dl.color = (1.0, 0.8, 0.64); dl.angle = math.radians(1.2)
+dsun = bpy.data.objects.new('dusk_sun', dl); sc.collection.objects.link(dsun); dsun.rotation_mode = 'QUATERNION'
+for d in FR:
+    blk = d.get('bl') or {}; on = blk.get('env') == 'dusk'; sun = blk.get('sun') or info['sun']
+    dl.energy = float(os.environ.get('BL_DUSK_SUN', '3.2')) if on else 0.0; dl.keyframe_insert('energy', frame=d['f'])
+    dsun.rotation_quaternion = (-P(sun)).normalized().to_track_quat('-Z', 'Y'); dsun.keyframe_insert('rotation_quaternion', frame=d['f'])
+def all_fcurves(act):
+    try: return list(act.fcurves)
+    except Exception: return [fc for ly in act.layers for st in ly.strips for cb in st.channelbags for fc in cb.fcurves]
+for idb in (nt, dl, dsun):
+    if idb.animation_data and idb.animation_data.action:
+        for fc in all_fcurves(idb.animation_data.action):
+            for kp in fc.keyframe_points: kp.interpolation = 'CONSTANT'
 wd.mist_settings.start = 9; wd.mist_settings.depth = 130; wd.mist_settings.falloff = 'QUADRATIC'
 
 # ---------------- keyframe helpers (cuts hold their values so motion blur never smears across a cut) ----------------

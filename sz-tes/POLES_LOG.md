@@ -22,3 +22,9 @@
 - Uji shot banding (pribadi): web/shots_match.js = 5 shot yang komposisi/lensa/cahaya/blur-nya dicocokkan dengan 5 frame
   referensi, isi tetap milik kita (meja kerja + Bos, stopwatch, Ujang + ledakan dengan whip, motor + peti, kartu penutup).
   blender/job.json memilih shot list ini untuk tugas blcek; HAPUS job.json sebelum render video utama lagi.
+
+## Uji dunia "pabrik" (5 Des 2026)
+- Dunia baru dengan 4 zona: halaman rumah putih (A), halaman pabrik bata + cerobong (B), padang beku senja dengan deretan tank (C), ladang gandum + jalan tanah (D).
+- Aset jadi: tank Panzer IV (Sketchfab, CC-BY 4.0, lihat CREDITS) dicat ulang zaitun/abu/putih musim dingin/pasir; properti Poly Haven CC0 (peti, meja, jeriken, ban, tong, tangga).
+- Blender: langit per shot (siang = kloofendal, senja = belfast sunset) diputar mengikuti arah matahari shot; lampu matahari hangat rendah hanya di shot senja.
+- Shot uji: `web/shots_dunia.js` (D1–D9), job: `blender/job.json` {"shots":"dunia"}. Hapus job.json lagi sesudah uji supaya blcek/blfull kembali ke video utama.

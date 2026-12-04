@@ -7,7 +7,8 @@ import { stopwatch } from './props.js';
 
 const R = rng(11);
 const TEX = {};
-const TEX_IDS = ['hexagonal_concrete_paving', 'white_stucco', 'painted_plaster_wall', 'painted_worn_brick', 'clay_roof_tiles', 'corrugated_iron_02', 'brown_planks_05', 'blue_painted_planks', 'rusty_painted_metal', 'concrete'];
+const TEX_IDS = ['hexagonal_concrete_paving', 'white_stucco', 'painted_plaster_wall', 'painted_worn_brick', 'clay_roof_tiles', 'corrugated_iron_02', 'brown_planks_05', 'blue_painted_planks', 'rusty_painted_metal', 'concrete',
+  'cobblestone_01', 'red_brick', 'snow_02', 'brown_mud_dry', 'white_plaster_02', 'grey_roof_01'];
 export async function preloadTex() {
   const L = new THREE.TextureLoader(); const jobs = [];
   for (const id of TEX_IDS) for (const k of ['diff', 'nor', 'rough']) jobs.push(L.loadAsync(`tex/${id}_${k}.jpg`).then((t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.userData.mimeType = 'image/jpeg'; if (k === 'diff') t.colorSpace = THREE.SRGBColorSpace; TEX[id + ':' + k] = t; }));
@@ -16,7 +17,7 @@ export async function preloadTex() {
 // PBR material from a Poly Haven set; repeat in tiles, colour = tint (multiplies the photo)
 function pbr(id, rep = [1, 1], o = {}) {
   const c = (k) => { const t = TEX[id + ':' + k].clone(); t.needsUpdate = true; t.repeat.set(...rep); if (o.rot) { t.center.set(0.5, 0.5); t.rotation = o.rot; } return t; };
-  return new THREE.MeshStandardMaterial({ map: c('diff'), normalMap: c('nor'), roughnessMap: c('rough'), color: o.color || '#ffffff', roughness: o.rough ?? 1, metalness: o.metal ?? 0,
+  return new THREE.MeshStandardMaterial({ map: o.flat ? null : c('diff'), normalMap: c('nor'), roughnessMap: c('rough'), color: o.color || '#ffffff', roughness: o.rough ?? 1, metalness: o.metal ?? 0,
     normalScale: new THREE.Vector2(o.ns ?? 1, o.ns ?? 1), vertexColors: !!o.vc, side: o.side || THREE.FrontSide });
 }
 // box with darker grime at the foot (vertex colours)
@@ -303,3 +304,5 @@ export function gang() {
     sat: 0.98, expo: 1.1, bloom: 0.45, ink: 1.8, inkMix: 0.42, ao: 0.4, tone: 1, gain: '#fff4e8', inkFar: 90, curve: 0.06, glow: 0.22, lift: 0.045, liftCol: '#6a5a52' };
   return S;
 }
+
+export { pbr, box, cyl, blob, tree, pole, cable, grassTex, mesh, mat, R, rr };

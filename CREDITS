@@ -6,3 +6,5 @@ Kredit aset pihak ketiga
 - Metode gaya: Lemo-Opuscar "data-physical" (MIT) — hanya tata bahasa visual, tidak ada aset yang disalin.
 - Lapangan, kota, pohon, awan, langit: dibuat prosedural di kode (tanpa aset luar).
 - Data: lihat FACTS.md.
+- sz-tes (uji dunia "pabrik"): tank "Panzer IV Medium Tank - Toshueyi" oleh Joanthan To (https://sketchfab.com/3d-models/panzer-iv-medium-tank-toshueyi-14c74d148326448c8edb5fee81be3894), lisensi CC-BY 4.0. Diubah: skala ke meter, arah, tekstur JPEG, dicat ulang. Wajib dicantumkan kalau video dipublikasikan.
+- sz-tes: model Poly Haven (CC0): old_military_crate, wooden_crate_02, WoodenTable_01, metal_jerrycan_green, old_tyre, Barrel_01, wooden_ladder; HDRI kloofendal_48d_partly_cloudy_puresky dan belfast_sunset_puresky; tekstur Poly Haven (CC0).

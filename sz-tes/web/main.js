@@ -1,8 +1,10 @@
 // Segment-Zero-style test (Kilas90Menit) — 1080x1920. three.js world + 2D cartoon cards + ink/grade/DOF/bloom/motion-blur post.
 import * as THREE from './lib/three.module.js';
 import { gang, preloadTex } from './sets/gang.js';
+import { pabrik } from './sets/pabrik.js';
+import { loadModels } from './sets/models.js';
 import { Toon, Fx } from './sz/cards.js';
-const SHOTMOD = await import(new URLSearchParams(location.search).get('shots') === 'match' ? './shots_match.js' : './shots.js');
+const SHOTMOD = await import({ match: './shots_match.js', dunia: './shots_dunia.js' }[new URLSearchParams(location.search).get('shots')] || './shots.js');
 const { buildShots, SUBS, END } = SHOTMOD;
 
 const W = 1080, H = 1920, Q = new URLSearchParams(location.search), FPS = +(Q.get('fps') || 30), LAYER = Q.get('layer') || 'full';
@@ -167,7 +169,8 @@ function poseState(st, f) {
   const focus = st.dof?.focus ?? autoFocus(st, acts);
   const offTags = tagsHidden(set, st); for (const [k, arr] of Object.entries(set.userData.tags || {})) for (const o of arr) o.visible = !offTags.includes(k);
   for (const [k, o] of Object.entries(set.userData.props || {})) { const p = (st.props || {})[k]; o.visible = !!p; if (p) o.userData.update(p, camera); }
-  if (sl && sh0) { const d = new THREE.Vector3(...sh0.pos).normalize(), wide = st.shadow?.ext ?? 16;
+  if (sl) { sl.color.set(st.sunCol || set.userData.sunCol0 || (set.userData.sunCol0 = '#' + sl.color.getHexString())); sl.intensity = st.sunI ?? (set.userData.sunI0 ??= sl.intensity); }
+  if (sl && sh0) { const d = new THREE.Vector3(...(st.sun || sh0.pos)).normalize(), wide = st.shadow?.ext ?? 16;
     const P = st.shadow?.c ? new THREE.Vector3(st.shadow.c[0], 0, st.shadow.c[1]) : new THREE.Vector3(c.look[0] * 0.6 + c.pos[0] * 0.4, 0, c.look[2] * 0.6 + c.pos[2] * 0.4);
     sl.target.position.copy(P); sl.position.copy(P.clone().addScaledVector(d, 300)); Object.assign(sl.shadow.camera, { left: -wide, right: wide, top: wide, bottom: -wide, near: 1, far: 800 });
     sl.shadow.camera.updateProjectionMatrix(); sl.target.updateMatrixWorld(); }
@@ -238,18 +241,20 @@ function motionBlur(sh, t, st) {
 }
 // ---------- Blender export: world as GLB, per frame the camera/cards/stopwatch as JSON + PNG, effects + text as a PNG overlay ----------
 const b64 = (buf) => { let s = ''; const u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
-window.blInfo = () => { const S = SETS.gang, L = S.userData.look, sun = S.userData.sunHome || { pos: [38, 62, 30] };
+window.blInfo = () => { const S = SETS[stAt(SHOTS[0], SHOTS[0].t0).set] || SETS.gang, L = S.userData.look, sun = S.userData.sunHome || { pos: [38, 62, 30] };
   return { total: TOTAL, tags: Object.keys(S.userData.tags || {}), sun: sun.pos, sunColor: '#' + S.userData.sun.color.getHexString(), sunI: S.userData.sun.intensity, look: L, shots: window.SHOTS_INFO, card: { w: TOONS.ujang ? TOONS.ujang.wM : 1.72 * 0.9, h: 1.72 } }; };
 window.blScene = async () => {
   const { GLTFExporter } = await import('./lib/GLTFExporter.js');
-  const S = SETS.gang, off = []; S.visible = true;
+  const used = [...new Set(SHOTS.map((sh) => stAt(sh, sh.t0 + 0.5 * (sh.t1 - sh.t0)).set))], S = new THREE.Group(), off = [];
+  for (const k of used) { SETS[k].visible = true; S.add(SETS[k]); }
   S.traverse((o) => { const fogless = o.material && o.material.fog === false; if (o.visible && (o.isLight || fogless || o.name === 'watch')) { o.visible = false; off.push(o); } });
-  for (const arr of Object.values(S.userData.tags || {})) for (const o of arr) o.visible = true;
+  for (const k of used) for (const arr of Object.values(SETS[k].userData.tags || {})) for (const o of arr) o.visible = true;
   const glb = await new GLTFExporter().parseAsync(S, { binary: true, onlyVisible: true, maxTextureSize: 2048 });
-  for (const o of off) o.visible = true; return b64(glb); };
+  for (const o of off) o.visible = true; for (const k of used) scene.add(SETS[k]); return b64(glb); };
 window.blFrame = (t) => {
   const sh = shotAt(t), st = stAt(sh, t), f = Math.round(t * 30), { set, acts, focus } = poseState(st, f);
-  const out = { t, shot: sh.id, cam: { pos: camera.position.toArray(), quat: camera.quaternion.toArray(), fov: camera.fov, focus, cinf: st.dof?.cinf ?? 0, mb: st.mb ?? 0.6 }, actors: [], hide: tagsHidden(set, st), watch: null };
+  const out = { t, shot: sh.id, cam: { pos: camera.position.toArray(), quat: camera.quaternion.toArray(), fov: camera.fov, focus, cinf: st.dof?.cinf ?? 0, mb: st.mb ?? 0.6 }, actors: [], hide: tagsHidden(set, st), watch: null,
+    bl: { env: st.bl?.env || 'noon', sun: st.sun || (set.userData.sunHome || {}).pos || null, sky: st.bl?.sky ?? null, expo: st.bl?.expo ?? null } };
   for (const a of acts) { const tn = toon(a.id); tn.root.updateMatrixWorld(); out.actors.push({ id: a.id, pos: tn.root.position.toArray(), quat: tn.root.quaternion.toArray(), scale: tn.root.scale.toArray(), w: tn.wM, h: tn.h, png: tn.c.toDataURL('image/png') }); }
   const wp = (st.props || {}).watch; if (wp) { const Wt = set.userData.props.watch; out.watch = { pos: Wt.position.toArray(), quat: Wt.quaternion.toArray(), scale: Wt.scale.x, min: wp.min || 0, png: Wt.userData.facePNG() }; }
   return out; };
@@ -267,7 +272,7 @@ window.renderAt = (t) => { const sh = shotAt(t), st = stAt(sh, t); const mb = mo
 
 async function boot() {
   await fonts(); LOGO = await img('assets/logo_kilas.png'); LOG('fonts, logo');
-  await preloadTex(); LOG('textures'); const t0 = performance.now(); SETS = { gang: gang() }; LOG('sets built in ' + ((performance.now() - t0) / 1000).toFixed(1) + 's');
+  await preloadTex(); LOG('textures'); LOG('models ' + JSON.stringify(await loadModels())); const t0 = performance.now(); SETS = { gang: gang(), pabrik: pabrik() }; LOG('sets built in ' + ((performance.now() - t0) / 1000).toFixed(1) + 's');
   for (const k in SETS) { SETS[k].visible = false; scene.add(SETS[k]); }
   hemi = new THREE.HemisphereLight('#ffffff', '#444444', 1); scene.add(hemi);
   scene.fog = new THREE.Fog('#c9b9a6', 22, 70);
