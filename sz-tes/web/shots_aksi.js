@@ -149,10 +149,10 @@ function bos(t) {
 
 export function buildShots() {
   const scene = (t) => ({ set: 'pabrik', sun: SUN, sunI: 2.7, move: { hero: tankMove(t), crate: crateMove(t) }, actors: [ujang(t), bos(t)], ov: { noSub: true }, bl: { sat: 1.0 },
-    flash: t >= T.hit && t < T.hit + 0.034 ? 0.22 : 0 });
+    flash: t >= T.hit && t < T.hit + 0.034 ? 0.15 : 0 });
   const fx = (t) => {
     const out = [], ux = ujangX;
-    STEPS.forEach((ts, i) => { const d = t - ts; if (d >= 0 && d < 0.4 && i > 0) out.push({ key: 'step' + (i % 3), kind: 'ring', p: B(ux(ts) + 0.14, 0.02 + 0.18 * 0.38, 3.95), size: 0.38, aspect: 0.5, k: clamp(d / 0.4), s: 1 }); });
+    STEPS.forEach((ts, i) => { const d = t - ts; if (d >= 0 && d < 0.3 && i > 0) out.push({ key: 'step' + (i % 3), kind: 'ring', p: B(ux(ts) + 0.14, 0.02 + 0.18 * 0.3, 3.95), size: 0.3, aspect: 0.5, k: clamp(d / 0.3), s: 1 }); });
     const r = t - T.hit; if (r >= 0 && r < 0.32) { out.push({ key: 'burst', kind: 'burst', on: 'ujang', at: [HEAD_HIT[0] + 30, HEAD_HIT[1]], size: 0.62, k: 1, s: 1.2 * Math.exp(-r * 5) * (0.6 + 0.4 * E.back(clamp(r / 0.07))), roll: 0.3 });
       out.push({ key: 'spark', kind: 'spark', on: 'ujang', at: [HEAD_HIT[0] + 30, HEAD_HIT[1]], size: 0.9, k: clamp(r / 0.3), s: 1 }); }
     const tk = tankMove(t).dx;
@@ -171,7 +171,7 @@ export function buildShots() {
     // B: closer and lower on the wind-up, the hit (flash, kick), the ringing arm and the coughs; a slow push in
     { id: 'B1', dur: T.rev - T.wind, fn: (u, lf, t) => { const k = E.io(u); return { ...scene(t), fx: fx(t), mb: 0.85, kick: kick(T.hit, 0.06), cam: cam(lerp(B(-5.0, 0.95, 7.3), B(-4.8, 0.93, 6.95), k), B(-2.45, 1.15, 3.7), 50), dof: { cinf: 12 }, shadow: { ext: 7 } }; } },
     // C: front-on medium: the tank comes back, he leaps clear (the camera pans with him), the crate slides, teeters and drops; kick on the thud
-    { id: 'C1', dur: T.c2 - T.rev, fn: (u, lf, t) => { const k = E.io(clamp((t - T.leap) / 0.56)); return { ...scene(t), fx: fx(t), mb: 0.8, kick: kick(T.thud, 0.05), cam: cam(lerp(B(-2.8, 1.1, 8.85), B(-3.25, 1.1, 8.85), k), lerp(B(-2.75, 1.2, 3.85), B(-3.2, 1.2, 3.85), k), 50), dof: { cinf: 9 }, shadow: { ext: 8 } }; } },
+    { id: 'C1', dur: T.c2 - T.rev, fn: (u, lf, t) => { const k = E.io(u); return { ...scene(t), fx: fx(t), mb: 0.8, kick: kick(T.thud, 0.05), cam: cam(lerp(B(-3.3, 0.85, 8.55), B(-3.4, 0.85, 8.4), k), lerp(B(-3.32, 1.42, 3.85), B(-3.4, 1.4, 3.85), k), 54), dof: { cinf: 9 }, shadow: { ext: 8 } }; } },
     // C2: close on Ujang beside the crate: the slow deadpan to camera; the laugh starts off-screen and the camera whips away
     { id: 'C2', dur: T.d1 - T.c2, fn: (u, lf, t) => { const k = E.io(u), w = E.in(clamp((t - T.whip) / (T.d1 - T.whip))); return { ...scene(t), fx: fx(t), mb: w > 0 ? 1.0 : 0.5, cam: cam(lerp(B(-4.0, 1.3, 6.85), B(-4.02, 1.3, 6.65), k), lerp(B(-3.92, 1.2, 3.85), B(-0.5, 1.2, 4.6), w), 40), dof: { cinf: 10 }, shadow: { ext: 6 } }; } },
     // D: the whip lands on the boss by the tank's nose, laughing on every beat of the laugh; a slow push in

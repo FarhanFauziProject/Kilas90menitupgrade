@@ -230,14 +230,14 @@ const FX = {
   ring(g, w, h, k) { const a = 0.9 * (1 - Math.pow(k, 1.4)); if (a <= 0.02) return; const rr = (i) => 0.5 + 0.5 * Math.sin(i * 7.31 + 1.7); g.globalAlpha = a;
     const pts = []; for (let i = 0; i < 11; i++) { const ang = Math.PI * (i / 10), spread = 0.14 + 0.32 * Math.pow(k, 0.5); pts.push([w / 2 + Math.cos(ang) * w * spread * (0.85 + 0.3 * rr(i)), h * 0.86 - Math.sin(ang) * h * 0.08 * (0.6 + k) - k * h * 0.06 * rr(i + 2), w * (0.04 + 0.035 * rr(i + 5)) * (0.7 + 0.9 * k)]); }
     for (const [x, y, r] of pts) { g.beginPath(); g.arc(x, y, r + w * 0.007, 0, 7); g.fillStyle = '#7d6f62'; g.fill(); }
-    for (const [x, y, r] of pts) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = '#c9b9a5'; g.fill(); g.beginPath(); g.arc(x - r * 0.25, y - r * 0.3, r * 0.5, 0, 7); g.fillStyle = 'rgba(236,226,212,.8)'; g.fill(); }
+    for (const [x, y, r] of pts) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = '#bba893'; g.fill(); g.beginPath(); g.arc(x - r * 0.25, y - r * 0.3, r * 0.5, 0, 7); g.fillStyle = 'rgba(222,210,194,.75)'; g.fill(); }
     g.globalAlpha = 1; },
   // dirt kicked up by tracks / a heavy landing: a loose brown-grey cloud that rises, spreads and thins
-  dirt(g, w, h, k) { const a = 0.85 * (1 - Math.pow(Math.max(0, k - 0.25) / 0.75, 1.3)); if (a <= 0.02) return; const rr = (i) => 0.5 + 0.5 * Math.sin(i * 12.9898 + 4.1);
+  dirt(g, w, h, k) { const a = 0.75 * (1 - Math.pow(Math.max(0, k - 0.25) / 0.75, 1.3)); if (a <= 0.02) return; const rr = (i) => 0.5 + 0.5 * Math.sin(i * 12.9898 + 4.1);
     g.globalAlpha = a; const bl = []; for (let i = 0; i < 10; i++) { const ang = i * 0.66 + rr(i) * 0.5, dist = w * (0.05 + 0.25 * k) * (0.5 + 0.7 * rr(i + 3)), R0 = w * (0.07 + 0.06 * rr(i + 7)) * (0.6 + 0.7 * Math.min(1, k * 1.5));
       bl.push([w / 2 + Math.cos(ang) * dist * 1.3, h * 0.7 + Math.sin(ang) * dist * 0.5 - k * h * 0.12, R0]); }
-    for (const [x, y, R0] of bl) { g.beginPath(); g.arc(x, y, R0 + w * 0.008, 0, 7); g.fillStyle = '#6f6357'; g.fill(); }
-    for (const [x, y, R0] of bl) { g.beginPath(); g.arc(x, y, R0, 0, 7); g.fillStyle = '#b3a493'; g.fill(); g.beginPath(); g.arc(x - R0 * 0.3, y - R0 * 0.3, R0 * 0.55, 0, 7); g.fillStyle = 'rgba(214,203,188,.75)'; g.fill(); }
+    for (const [x, y, R0] of bl) { g.beginPath(); g.arc(x, y, R0 + w * 0.008, 0, 7); g.fillStyle = '#6a5a4b'; g.fill(); }
+    for (const [x, y, R0] of bl) { g.beginPath(); g.arc(x, y, R0, 0, 7); g.fillStyle = '#a8957f'; g.fill(); g.beginPath(); g.arc(x - R0 * 0.3, y - R0 * 0.3, R0 * 0.55, 0, 7); g.fillStyle = 'rgba(200,186,168,.7)'; g.fill(); }
     g.globalAlpha = 1; },
   exhaust(g, w, h, k) { const a = 0.95 * (1 - Math.pow(k, 1.6)); if (a <= 0.02) return; const rr = (i) => 0.5 + 0.5 * Math.sin(i * 9.17 + 2.3); g.globalAlpha = a;
     const bl = []; for (let i = 0; i < 9; i++) { const ang = i * 0.7 + rr(i) * 0.8, dist = w * (0.03 + 0.2 * Math.pow(k, 0.6)) * (0.4 + 0.8 * rr(i + 2)), R0 = w * (0.06 + 0.05 * rr(i + 5)) * (0.5 + 1.1 * Math.pow(k, 0.5));
