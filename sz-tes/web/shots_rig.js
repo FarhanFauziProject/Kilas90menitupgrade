@@ -125,7 +125,7 @@ function ujang(t) {
   if (t < EXIT.step) {
     return { ...base, ...sheep, face, headYaw: hdir - face, headNod: 6 - 6 * scr,
       hands: { L: lerp([-98, 598, 112], REST.L, down), R: lerp(lerp([102, 606, 116], REST.R, down), [124, 770 + 7 * jig, -2], scr) }, hand: { L: 'mitten', R: scr > 0.3 ? 'open' : 'mitten' }, handDir: scr > 0.3 ? { R: -64 + 10 * jig } : undefined,
-      head: 7 * scr + 2 * jig * scr, crouch: 10 * (1 - down) + 5 + 7 * laugh, sq: id.sq + 0.02 * laugh, feet: { L: [-4, STEP(t, 12.04), 24, 0], R: [4, STEP(t, 12.2), -20, 0] } };
+      head: 7 * scr + 2 * jig * scr, crouch: 10 * (1 - down) + 5 + 7 * laugh, sq: id.sq + 0.02 * laugh, feet: { L: [-4, STEP(t, 11.98), 24, 0], R: [4, STEP(t, 12.12), -20, 0] } };
   }
   const ACROSS = Math.hypot(EXIT.edge.x - U.x, EXIT.edge.z - U.z);
   const CROUCH_H = { L: [-112, 460, 30], R: [112, 460, 30] }, UP_H = { L: [-150, 760, 20], R: [150, 760, 20] }, PRE = 0.12;
@@ -133,7 +133,7 @@ function ujang(t) {
     const r = t - EXIT.step, q = clamp(r / 0.54), k = q * q * (3 - 2 * q), w = walk3(ACROSS * k, UJANG, { stride: ACROSS / 3.5, end: ACROSS, lift: 30 }), wk = E.io(clamp(r / 0.1)), pre = clamp((t - (EXIT.hop - PRE)) / PRE);
     return { ...base, ...sheep, x: 80 + lerp(U.x, EXIT.edge.x, k), z: lerp(U.z, EXIT.edge.z, k), y: lerp(UY, EXIT.edgeY, k), face, headYaw: hdir - face, look: [0, 0.3],
       feet: { L: lerp(UJANG.stance.L, w.feet.L, wk), R: lerp(UJANG.stance.R, w.feet.R, wk) }, hands: { L: lerp(lerp(REST.L, w.hands.L, wk), CROUCH_H.L, E.io(pre)), R: lerp(lerp(REST.R, w.hands.R, wk), CROUCH_H.R, E.io(pre)) },
-      crouch: 14 * wk + w.crouch * wk * 0.5 + 60 * Math.sin(Math.PI / 2 * pre), sq: 1 - 0.14 * pre, leanF: 6 + 6 * pre };
+      crouch: 5 + 9 * wk + w.crouch * wk * 0.5 + 60 * Math.sin(Math.PI / 2 * pre), sq: lerp(id.sq, 1, wk) - 0.14 * pre, leanF: 6 * wk + 6 * pre, headNod: 6 * (1 - wk) };
   }
   const air = clamp((t - EXIT.hop) / (EXIT.land - EXIT.hop));
   if (t < EXIT.land) {   // off the far side, over the track guard: up a little, then down (a parabola: constant gravity), arms up, legs tucked
@@ -160,15 +160,16 @@ function bos(t) {
   const id = idle(t, 0.4, 1), sp = { ...speech('bos', T.bos, t), ...speech('ha', T.ha, t, true) };
   const base = { id: 'bosR', x: 80 + B.x, z: B.z, face: FB, ex: 'smug', sq: id.sq, blink: blinkAt(t, [7.85, 11.15, 12.9]), cheatB: 0.35, ...sp };
   // 1. strolls round the back of the tank toward us, hands behind his back, eyes on Ujang up on the deck ("Paling" under his breath)
+  const go = E.out(clamp((t - at(T.bos, 0.99)) / 0.25));   // the "jagooo?" look: one brow up, head cocked, a lean back
   if (t < BW.tEnd) {
     const w = walk3(BW.dist(t), BOS, { stride: BWALK.stride, end: BW.len, lift: 40 }), p = off(BS, BWALK.head, BW.dist(t));
-    return { ...base, x: 80 + p.x, z: p.z, face: BWALK.head, feet: w.feet, hands: BACK, crouch: w.crouch * 0.8, sq: w.sq, head: w.head * 0.6, leanF: 2,
-      headYaw: K(t, [[5.6, 0], [6.2, 55]]), headNod: K(t, [[5.6, 0], [6.2, -14]]), look: [0.6, -0.5], cheat: 0.3 };
+    return { ...base, x: 80 + p.x, z: p.z, face: BWALK.head, feet: w.feet, hands: BACK, crouch: w.crouch * 0.8, sq: w.sq - 1 + id.sq, head: w.head * 0.6 - 9 * go + id.head * 0.3, leanF: 2 * (1 - go) - 3 * go,
+      headYaw: K(t, [[5.6, 0], [6.2, 55]]), headNod: K(t, [[5.6, 0], [6.2, -14]]) - 4 * go, brows: { tilt: 0.25, raise: 0.35, one: 1.0 * go }, eyes: 'half', look: [0.6 + 0.1 * go, -0.5 - 0.1 * go], cheat: 0.3 };
   }
   // 2. stops, turns along the tank, looks up at Ujang: "...jagooo?" one brow up, head cocked
   if (t < SH.C5) {
-    const k = E.io(clamp((t - BW.tEnd) / 0.3)), st = E.io(clamp((t - BW.tEnd - 0.05) / 0.22)), go = E.out(clamp((t - at(T.bos, 0.99)) / 0.25)), face = lerp(BWALK.head, FB, k);
-    return { ...base, face, headYaw: lerp(55, UP(t), k), headNod: -14 - 4 * go, hands: BACK, feet: { L: [-6, STEP(t, BW.tEnd + 0.05, 0.22, 16), 22 * st, 0], R: [6, 0, -22 * st, 0] },
+    const k = E.io(clamp((t - BW.tEnd) / 0.3)), st = E.io(clamp((t - BW.tEnd - 0.05) / 0.22)), face = lerp(BWALK.head, FB, k);
+    return { ...base, face, headYaw: lerp(55, UP(t), k), headNod: -14 - 4 * go, hands: BACK, feet: { L: [-6 * st, STEP(t, BW.tEnd + 0.05, 0.22, 16), 22 * st, 0], R: [6 * st, 0, -22 * st, 0] },
       leanF: -3 * go, head: -9 * go + id.head * 0.3, brows: { tilt: 0.25, raise: 0.35, one: 1.0 * go }, eyes: 'half', look: [0.7, -0.6], cheat: lerp(0.3, 0.55, k) };
   }
   // 3. "Kemarin peti saya jatuh" points down at the crate beside him (with the arm away from us, so it never crosses his chest),
@@ -198,7 +199,7 @@ function bos(t) {
 // ---------- sound cues for audio/rig_mix.py ----------
 const exitSteps = []; for (let k = 1; k < 9; k++) { const d = EXIT.stride * k, r = d < EXIT.v * 0.125 ? Math.sqrt(d * 0.5 / EXIT.v) : d / EXIT.v + 0.125; if (EXIT.walk + r < T.end) exitSteps.push(+(EXIT.walk + r).toFixed(3)); }
 export const CUE = {
-  he: T.he, ha: T.ha, deckPat: [0.08, 0.24], stomp: at(T.uj, 3.72), deckStep: [0.76, 0.98, 12.2, 12.36, EXIT.step + 0.17, EXIT.step + 0.33, EXIT.step + 0.5], land: EXIT.land,
+  he: T.he, ha: T.ha, deckPat: [0.08, 0.24], stomp: at(T.uj, 3.72), deckStep: [0.76, 0.98, 12.14, 12.28, EXIT.step + 0.17, EXIT.step + 0.33, EXIT.step + 0.5], land: EXIT.land,
   ujSteps: exitSteps, bosSteps: [...BW.contacts.filter((c) => c > SH.C4), 10.16],
   rub: [[0.35, 0.8], [1.0, 0.9], [1.95, 0.7], [3.0, 1.0], [3.86, 0.7], [4.56, 0.8], [7.25, 0.6], [7.96, 1.0], [9.45, 0.9], [10.95, 0.6], [11.02, 0.9], [11.12, 0.5], [12.0, 0.7], [EXIT.hop - 0.1, 0.8], [at(T.ha, 0.12), 0.5]],
   pat: [at(T.uj, 1.06), at(T.uj, 1.34)], thrust: 8.04, whip: SH.C4 + 0.06,
