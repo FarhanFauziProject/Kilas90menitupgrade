@@ -50,7 +50,7 @@ export const SUBC = [
 // ---------- shot times (s) ----------
 export const SH = { S01: 0, S02: 1.26, S03: 2.64, S04: 4.58, S05: 7.04, S06: 8.41, S07: 10.99, S08: 12.6, S09: 15.19, S10: 16.8, S11: 18.65, S12: 21.55, S13: 23.8,
   S14: 26.1, S15: 27.3, S16: 28.19, S17: 29.07, S18: 31.17, S19: 33.13, S20: 34.0, S21: 36.05, S22: 39.15, S23: 41.0, S24: 43.25, S25: 43.85, S26: 45.45,
-  S27: 47.75, S28: 49.44, S29: 52.4, S30: 57.2, END: TOTAL };
+  S27: 47.75, S28: 49.44, S29: 52.4, S29b: 55.42, S30: 57.2, END: TOTAL };
 
 // ---------- places (zone K, metres; the forecourt is at y 0.125, the pavement 0.12, the yard 0.11) ----------
 const GY = 0.125, PY = 0.12;
@@ -285,7 +285,9 @@ export function buildShots() {
     // S28 the poll at the chalkboard: Ujang turns to us; medium, an arc
     S('S28', (u, lf, t) => { const k = E.io(u); return { ...scene(t), mb: 0.3, ov: { noSub: true }, cam: cam(lerp([-1.55, 1.45, 5.45], [-1.8, 1.47, 5.2], k), [-2.65, 1.5, 1.45], 47), dof: { cinf: 3 }, shadow: { ext: 6 } }; }),
     // S29 the options light up as he says them; a slow push on the board, his hand at it
-    S('S29', (u, lf, t) => { const k = E.io(u); return { ...scene(t), mb: 0.3, ov: { noSub: true }, cam: cam(lerp([-2.15, 1.55, 5.05], [-2.25, 1.55, 4.75], k), [-2.93, 1.6, 1.3], 46), dof: { cinf: 2 }, shadow: { ext: 6 } }; }),
+    S('S29', (u, lf, t) => { const k = E.io(u); return { ...scene(t), mb: 0.3, ov: { noSub: true }, cam: cam(lerp([-2.24, 1.55, 5.05], [-2.34, 1.55, 4.75], k), [-3.02, 1.6, 1.3], 46), dof: { cinf: 2 }, shadow: { ext: 6 } }; }),
+    // S29b cutaway on option C: Bos, still flat on the pavement, lifts his finger as if he votes for it (subtitle on)
+    S('S29b', (u, lf, t) => { const k = E.io(u); return { ...scene(t), mb: 0.3, cam: cam(lerp([9.95, 0.42, 6.95], [10.05, 0.42, 6.75], k), [10.3, 0.4, 4.3], 44), dof: { cinf: 5 }, shadow: { ext: 5, c: [10, 4.5] } }; }),
     // S30 "Komen!": he turns and pokes at the lens; the camera pushes in on him
     S('S30', (u, lf, t) => { const k = E.io(u); return { ...scene(t), mb: 0.3, cam: cam(lerp([-1.45, 1.3, 4.25], [-1.55, 1.32, 3.85], k), [-1.78, 1.2, 1.8], 40), dof: { cinf: 8 }, shadow: { ext: 5 } }; }),
   ];
