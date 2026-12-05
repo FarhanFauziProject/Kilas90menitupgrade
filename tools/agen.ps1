@@ -2,6 +2,8 @@
 # Tiap 45 detik cek GitHub. Kalau Claude menaruh tugas baru di jobs/antrian.json, agen menjalankannya
 # (hanya tugas di daftar bawah, bukan perintah bebas), lalu mengirim hasilnya balik ke GitHub.
 #   {"id": "...", "job": "cek" | "detik" | "full" | "blcek" | "blfull", "proyek": "lari-persib" | "sz-tes" | "."}
+#   "posting" (proyek "."): Claude Code di laptop ini (MCP zernio1/zernio2) mengerjakan tugas aktif di POSTING.md. Perintahnya tetap
+#   (tertulis di sini, bukan diambil dari GitHub) dan alatnya dibatasi; Farhan menyetujui tiap video di chat, dicatat di POSTING.md.
 $ErrorActionPreference = 'Continue'
 Set-Location (Split-Path $PSScriptRoot -Parent)
 $ROOT = Get-Location
@@ -60,6 +62,9 @@ while ($true) {
                    if ($ok) { Copy-Item out\bl\storyboard.jpg "$ROOT\qa\$tag-bl-storyboard.jpg" -Force; $files += "qa/$tag-bl-storyboard.jpg" } }
         'blfull' { if (Test-Path tools\mix.py) { python tools\mix.py }; python blender\run.py full; $ok = $?; Copy-Item out\bl\run.log "$ROOT\qa\$tag-bl-log.txt" -Force -ErrorAction SilentlyContinue; $files = @("qa/$tag-bl-log.txt")
                    if ($ok) { python "$ROOT\kecilkan.py" out\video.mp4 "$ROOT\qa\$tag-video_kecil.mp4"; $ok = $?; $files += "qa/$tag-video_kecil.mp4" } }
+        'posting' { $prompt = 'Kerjakan tugas aktif di POSTING.md (bagian paling atas) persis seperti tertulis; Farhan sudah menyetujuinya untuk video itu (lihat catatan di POSTING.md). Jangan kerjakan tugas di bagian Arsip. Jangan ubah atau commit file apa pun. Di akhir, tulis ID/link jadwal keempat postingan, atau error-nya kalau gagal.'
+                    claude -p $prompt --max-turns 60 --allowedTools 'Read' 'Glob' 'Grep' 'Bash(git pull:*)' 'Bash(ffprobe:*)' 'Bash(curl:*)' 'mcp__zernio1' 'mcp__zernio2' 2>&1 | Tee-Object -FilePath out\posting.log
+                    $ok = ($LASTEXITCODE -eq 0); Copy-Item out\posting.log "$ROOT\qa\posting.txt" -Force -ErrorAction SilentlyContinue; $files = @("qa/posting.txt") }
         default { Log "Tugas tidak dikenal, dilewati: $($j.job)" }
       }
       Pop-Location

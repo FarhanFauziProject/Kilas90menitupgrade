@@ -21,7 +21,7 @@ Push hasil cek dengan:
 `git add qa/...; git -c user.name=Farhan -c user.email=farhan@users.noreply.github.com commit -m "QA: ..."; git push`
 
 ## Agen otomatis (seperti FortuneFolly)
-- Farhan cukup klik dua kali `AGEN.bat` sekali dan biarkan jendelanya terbuka. Agen cek GitHub tiap 45 detik dan menjalankan tugas di `jobs/antrian.json` (cek = storyboard, detik = lembar per detik, full = render 60 fps + video kecil), lalu push hasilnya ke `qa/`.
+- Farhan cukup klik dua kali `AGEN.bat` sekali dan biarkan jendelanya terbuka. Agen cek GitHub tiap 45 detik dan menjalankan tugas di `jobs/antrian.json` (cek = storyboard, detik = lembar per detik, full = render 60 fps + video kecil, posting = Claude Code di laptop menjalankan tugas aktif `POSTING.md` lewat MCP zernio1/zernio2, hasilnya di `qa/posting.txt`; hanya setelah Farhan bilang "posting" untuk video itu), lalu push hasilnya ke `qa/`.
 - Proyek kedua ada di folder `lari-persib/` ("1 Laga Persib = Lari Sampai Mana?"); perintah sama, jalankan dari folder itu.
 
 ## Aturan
