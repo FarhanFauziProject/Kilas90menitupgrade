@@ -83,5 +83,72 @@
   "bigsoundbank_id": "1839",
   "url": "https://bigsoundbank.com/UPLOAD/mp3/1839.mp3",
   "license": "CC0 1.0 (BigSoundBank, Joseph Sardin)"
+ },
+ "klakson-truk": {
+  "bigsoundbank_id": "2721",
+  "url": "https://bigsoundbank.com/UPLOAD/mp3/2721.mp3",
+  "license": "CC0 1.0 (BigSoundBank, Joseph Sardin)"
+ },
+ "kalkulator": {
+  "bigsoundbank_id": "3283",
+  "url": "https://bigsoundbank.com/UPLOAD/mp3/3283.mp3",
+  "license": "CC0 1.0 (BigSoundBank, Joseph Sardin)"
+ },
+ "kapur-papan": {
+  "bigsoundbank_id": "0541",
+  "url": "https://bigsoundbank.com/UPLOAD/mp3/0541.mp3",
+  "license": "CC0 1.0 (BigSoundBank, Joseph Sardin)",
+  "dipotong": "8.5–14.5 s"
+ },
+ "motor-starter": {
+  "bigsoundbank_id": "0884",
+  "url": "https://bigsoundbank.com/UPLOAD/mp3/0884.mp3",
+  "license": "CC0 1.0 (BigSoundBank, Joseph Sardin)",
+  "dipotong": "0.4–8.4 s"
+ },
+ "motor-gas": {
+  "bigsoundbank_id": "0603",
+  "url": "https://bigsoundbank.com/UPLOAD/mp3/0603.mp3",
+  "license": "CC0 1.0 (BigSoundBank, Joseph Sardin)"
+ },
+ "rem-angin": {
+  "bigsoundbank_id": "1490",
+  "url": "https://bigsoundbank.com/UPLOAD/mp3/1490.mp3",
+  "license": "CC0 1.0 (BigSoundBank, Joseph Sardin)"
+ },
+ "papan-kayu": {
+  "bigsoundbank_id": "1588",
+  "url": "https://bigsoundbank.com/UPLOAD/mp3/1588.mp3",
+  "license": "CC0 1.0 (BigSoundBank, Joseph Sardin)"
+ },
+ "jalan-tol": {
+  "bigsoundbank_id": "0122",
+  "url": "https://bigsoundbank.com/UPLOAD/mp3/0122.mp3",
+  "license": "CC0 1.0 (BigSoundBank, Joseph Sardin)",
+  "dipotong": "0–12 s"
+ },
+ "pedesaan-siang": {
+  "bigsoundbank_id": "0097",
+  "url": "https://bigsoundbank.com/UPLOAD/mp3/0097.mp3",
+  "license": "CC0 1.0 (BigSoundBank, Joseph Sardin)",
+  "dipotong": "0–14 s"
+ },
+ "langkah-beton": {
+  "bigsoundbank_id": "0514",
+  "url": "https://bigsoundbank.com/UPLOAD/mp3/0514.mp3",
+  "license": "CC0 1.0 (BigSoundBank, Joseph Sardin)",
+  "dipotong": "0–4 s"
+ },
+ "langkah-cepat-beton": {
+  "bigsoundbank_id": "1318",
+  "url": "https://bigsoundbank.com/UPLOAD/mp3/1318.mp3",
+  "license": "CC0 1.0 (BigSoundBank, Joseph Sardin)",
+  "dipotong": "0.5–4.5 s"
+ },
+ "diesel-besar": {
+  "bigsoundbank_id": "0967",
+  "url": "https://bigsoundbank.com/UPLOAD/mp3/0967.mp3",
+  "license": "CC0 1.0 (BigSoundBank, Joseph Sardin)",
+  "dipotong": "1–9 s"
  }
 }

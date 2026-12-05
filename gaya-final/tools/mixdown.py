@@ -1,7 +1,7 @@
 """VO + real SFX (CC0, audio/sfx, see audio/sfx/INDEX.json) from audio/cues.json -> audio/mix.m4a (no music).
    python gaya-final/tools/mixdown.py      (needs audio/vo.wav = audio/vo_edit.py output)
 Cue: [t, name, gain] one-shot | [t, name, gain, dur] trimmed (fades in/out, looped if short) | + {"ss": start in file, "tempo": x}.
-VO is kept on top: SFX are ducked by the VO (sidechain), then -14 LUFS, true peak -1.5 dB."""
+VO is kept on top: SFX are ducked by the VO (sidechain), then -15 LUFS, true peak -1.5 dB."""
 import json, os, subprocess, sys
 import numpy as np
 A = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'audio'); FF = 'ffmpeg'
@@ -16,7 +16,7 @@ for i, q in enumerate(cues):
 fl.append(f'[0:a]aresample=48000,aformat=channel_layouts=stereo,apad=whole_dur={D},asplit[v1][v2]')
 fl.append(''.join(f'[a{i}]' for i in range(len(cues))) + f'amix=inputs={len(cues)}:normalize=0[sfx]')
 fl.append('[sfx][v1]sidechaincompress=threshold=0.05:ratio=3:attack=15:release=300[sd]')
-fl.append('[v2]volume=1.15[vo];[vo][sd]amix=inputs=2:normalize=0,alimiter=limit=0.95,loudnorm=I=-14:TP=-1.5:LRA=11[o]')
+fl.append('[v2]volume=1.15[vo];[vo][sd]amix=inputs=2:normalize=0,alimiter=limit=0.95,loudnorm=I=-15:TP=-1.5:LRA=11[o]')
 out = os.path.join(A, 'mix.m4a')
 subprocess.run([FF, '-y', '-loglevel', 'error', *ins, '-filter_complex', ';'.join(fl), '-map', '[o]', '-t', str(D), '-ar', '48000', '-c:a', 'aac', '-b:a', '192k', out], check=True)
 raw = subprocess.run([FF, '-v', 'error', '-i', out, '-ac', '1', '-ar', '8000', '-f', 's16le', '-'], capture_output=True).stdout
