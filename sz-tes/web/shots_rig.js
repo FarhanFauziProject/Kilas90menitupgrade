@@ -149,8 +149,8 @@ function bos(t) {
   const jab = [0.53, 0.75, 3.36, 3.88, 4.15, 4.42, 4.62].reduce((m, s, i) => m + (i > 4 ? 1.4 : 1) * Math.exp(-Math.pow((t - at(T.bos, s)) / 0.06, 2)), 0);
   const point = K(t, [[8.02, 0], [8.2, 1.05], [8.28, 1]]), pull = E.io(clamp((t - 7.95) / 0.09)), stomp = E.io(clamp((t - 10.02) / 0.14));
   if (t < 10.95) {
-    return { ...base, ex: 'angry', hands: { L: lerp(BACK.L, [-104, 370, 8], E.io(clamp((t - 7.96) / 0.25))), R: lerp(lerp(BACK.R, [70, 610, 40], pull), [24, 628, 236 + 26 * jab], point) }, headYaw: -22 * (1 - E.io(clamp((t - 7.95) / 0.3))),
-      face: K(t, [[7.95, -55], [8.15, FB]]), hand: { R: point > 0.3 ? 'point' : 'mitten' }, leanF: 7 + 5 * stomp + 2 * jab, head: -4 + id.head * 0.3, headNod: 4 * jab, brows: { tilt: 0.9, raise: -0.1 }, sq: id.sq - 0.02 * jab,
+    return { ...base, ex: 'angry', hands: { L: lerp(BACK.L, [-104, 370, 8], E.io(clamp((t - 7.96) / 0.25))), R: lerp(lerp(BACK.R, [62, 536, 52], pull), [24, 600, 236 + 26 * jab], point) }, headYaw: -22 * (1 - E.io(clamp((t - 7.95) / 0.3))),
+      face: K(t, [[7.95, -55], [8.15, FB]]), hand: { R: point > 0.86 ? 'point' : 'fist' }, leanF: 7 + 5 * stomp + 2 * jab, head: -4 + id.head * 0.3, headNod: 4 * jab, brows: { tilt: 0.9, raise: -0.1 }, sq: id.sq - 0.02 * jab,
       feet: { L: [-6, STEP(t, 10.02, 0.14, 26), 22 + 50 * stomp, 0], R: [6, 0, -22, 0] }, crouch: 8 * Math.exp(-Math.pow((t - 10.18) / 0.07, 2)) };
   }
   // 4. crosses his arms, shakes his head, watches Ujang slink off, then gives us a tired look
@@ -158,7 +158,7 @@ function bos(t) {
   const hadeuh = clamp((t - at(T.ha, 0.8)) / 0.15) * (1 - clamp((t - at(T.ha, 1.95)) / 0.2)), shake = 13 * Math.sin(2 * Math.PI * 1.5 * (t - at(T.ha, 0.8))) * hadeuh
     + 6 * Math.sin(2 * Math.PI * 1.8 * (t - at(T.ha, 2.1))) * clamp((t - at(T.ha, 2.1)) / 0.1) * (1 - clamp((t - at(T.ha, 3.2)) / 0.2));
   const follow = t > 11.6 ? clamp(wrapA(hd(P0, ujang(t)) + 35), -75, 75) * E.io(clamp((t - 11.6) / 0.4)) : 0, toUs = E.io(clamp((t - at(T.ha, 1.9)) / 0.3));
-  return { ...base, face: K(t, [[11.0, FB], [11.4, -35]]), ex: 'tired', brows: { tilt: 0.5, raise: 0 }, hands: { L: lerp([-104, 370, 8], CROSS.L, cr), R: lerp([24, 628, 236], CROSS.R, cr) }, hand: { L: cr > 0.4 ? 'fist' : 'mitten', R: cr > 0.4 ? 'fist' : 'point' },
+  return { ...base, face: K(t, [[11.0, FB], [11.4, -35]]), ex: 'tired', brows: { tilt: 0.5, raise: 0 }, hands: { L: lerp([-104, 370, 8], CROSS.L, cr), R: lerp([24, 600, 236], CROSS.R, cr) }, hand: { L: cr > 0.4 ? 'fist' : 'mitten', R: cr > 0.4 ? 'fist' : 'point' },
     leanF: 7 * (1 - cr) - 2 * cr, feet: { L: [-6, 0, 72 - 50 * cr, 0], R: [6, 0, -22, 0] }, headYaw: shake + follow * (1 - Math.max(toUs, 0.6 * hadeuh)), look: [toUs > 0.5 ? 0 : -0.5, 0], head: id.head * 0.4 + 4 * hadeuh,
     headNod: 3 + 9 * sigh, sq: id.sq - 0.03 * sigh, crouch: 7 * sigh, blink: sigh > 0.5 ? 1 : base.blink, brows: toUs > 0.5 ? { tilt: 0.3, raise: 0.25, one: 0.8 } : { tilt: 0.5, raise: 0 } };
 }
