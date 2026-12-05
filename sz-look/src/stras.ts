@@ -1,0 +1,334 @@
+// sz-look R3: an original world for the new channel — a Strasbourg street around 1518 (half-timbered houses, cobbles,
+// a small square with a wooden stage, the cathedral with its single north spire at the end of the street).
+// Everything is built in code; Farhan's reference images were used for shape and colour only.
+// Uses the template's look modules: two-tone shading, ink pass, card characters, light presets.
+import * as THREE from "three";
+import { twoTone, TONE, CHAR, untone } from "./bridge/shade";
+import { LIGHTS, LOOK } from "./bridge/lights";
+import { NOINK } from "./bridge/ink";
+import { CARD_K } from "./bridge/cardshade";
+import { Actor, Fx, Pool } from "./bridge/cast";
+import { bodyFront, bodySide, fxContact, Outfit, FrontOpts, SideOpts, Expr } from "./bridge/toon";
+import { cloudHD, roofHD } from "./bridge/paint";
+
+export type LightName = "day" | "golden" | "night";
+type V3 = [number, number, number];
+const rng = (seed: number) => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+const tex = (w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) => {
+  const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d")!);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+};
+const lam = (o: THREE.MeshLambertMaterialParameters) => twoTone(new THREE.MeshLambertMaterial(o));
+const blotches = (g: CanvasRenderingContext2D, r: () => number, W: number, H: number, n: number, rgb: string, a = 0.06) => {
+  for (let i = 0; i < n; i++) {
+    const x = r() * W, y = r() * H, R = (0.04 + r() * 0.1) * Math.max(W, H), gr = g.createRadialGradient(x, y, 0, x, y, R);
+    gr.addColorStop(0, `rgba(${rgb},${a})`); gr.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = gr; g.fillRect(x - R, y - R, 2 * R, 2 * R);
+  }
+};
+
+// ---------------- painted textures ----------------
+const TIMBER = "#4f3626";
+type Fac = { map: THREE.Texture; glow: THREE.Texture };
+/** half-timbered upper facade, w x h metres (h = floors x 2.7 + gable), 64 px/m. Gable-front: the texture covers the
+ *  bounding box and the pentagon geometry cuts the corners. */
+const facade = (seed: number, w: number, floors: number, gable: number, plaster: string): Fac => {
+  const PX = 64, FH = 2.7, h = floors * FH + gable, W = Math.round(w * PX), H = Math.round(h * PX), m = (v: number) => v * PX, r = rng(seed);
+  const wins: [number, number, number, number][] = [];
+  const beam = (g: CanvasRenderingContext2D, x: number, y: number, bw: number, bh: number) => {
+    g.fillStyle = TIMBER; g.fillRect(x, y, bw, bh);
+    g.fillStyle = "rgba(255,220,180,0.13)"; g.fillRect(x, y, bw, Math.max(2, bh * 0.12));
+    g.strokeStyle = "rgba(25,14,8,0.55)"; g.lineWidth = 2; g.strokeRect(x + 1, y + 1, bw - 2, bh - 2);
+  };
+  const brace = (g: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1: number, t: number) => {
+    g.strokeStyle = TIMBER; g.lineWidth = t; g.lineCap = "butt"; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+  };
+  const map = tex(W, H, (g) => {
+    g.fillStyle = plaster; g.fillRect(0, 0, W, H);
+    blotches(g, r, W, H, 40, "120,90,60", 0.07); blotches(g, r, W, H, 25, "255,250,235", 0.08);
+    const t = m(0.2), nb = Math.max(2, Math.round(w / 1.7));
+    for (let fl = 0; fl < floors; fl++) {
+      const yTop = H - m((fl + 1) * FH), yBot = H - m(fl * FH);
+      for (let i = 0; i < nb; i++) { // bays: window, X brace or diagonal
+        const x0 = (i * W) / nb, x1 = ((i + 1) * W) / nb, cx = (x0 + x1) / 2, k = r();
+        if (k < 0.55) {
+          const ww = Math.min(m(0.95), (x1 - x0) * 0.5), wh = m(1.25), wx = cx - ww / 2, wy = yTop + m(0.55);
+          for (const sx of [wx - ww * 0.52 - 4, wx + ww + 4]) { // shutters
+            g.fillStyle = "#7a3b2c"; g.fillRect(sx, wy, ww * 0.52, wh);
+            g.strokeStyle = "rgba(30,12,8,0.6)"; g.lineWidth = 2; g.strokeRect(sx, wy, ww * 0.52, wh);
+            for (let ly = wy + 8; ly < wy + wh - 4; ly += 9) { g.fillStyle = "rgba(0,0,0,0.2)"; g.fillRect(sx + 3, ly, ww * 0.52 - 6, 2); }
+          }
+          const gl = g.createLinearGradient(0, wy, 0, wy + wh); gl.addColorStop(0, "#7f93c8"); gl.addColorStop(1, "#4d5a93");
+          g.fillStyle = gl; g.fillRect(wx, wy, ww, wh); wins.push([wx, wy, ww, wh]);
+          g.save(); g.beginPath(); g.rect(wx, wy, ww, wh); g.clip(); g.strokeStyle = "rgba(20,24,50,0.55)"; g.lineWidth = 1.5; // leaded lattice
+          for (let d = -wh; d < ww + wh; d += 11) { g.beginPath(); g.moveTo(wx + d, wy); g.lineTo(wx + d + wh, wy + wh); g.stroke(); g.beginPath(); g.moveTo(wx + d, wy + wh); g.lineTo(wx + d + wh, wy); g.stroke(); }
+          g.restore();
+          g.strokeStyle = TIMBER; g.lineWidth = m(0.09); g.strokeRect(wx, wy, ww, wh);
+          g.beginPath(); g.moveTo(wx + ww / 2, wy); g.lineTo(wx + ww / 2, wy + wh); g.stroke();
+        } else if (k < 0.8) { brace(g, x0, yBot, x1, yTop + m(1.3), t * 0.8); brace(g, x1, yBot, x0, yTop + m(1.3), t * 0.8); beam(g, x0, yTop + m(1.3), x1 - x0, t * 0.8); }
+        else brace(g, k < 0.9 ? x0 : x1, yBot, k < 0.9 ? x1 : x0, yTop, t * 0.85);
+      }
+      for (let i = 0; i <= nb; i++) beam(g, Math.min(W - t, Math.max(0, (i * W) / nb - t / 2)), yTop, t, yBot - yTop);
+      beam(g, 0, yBot - t, W, t); beam(g, 0, yTop, W, t * 0.9);
+    }
+    if (gable > 0) { // gable triangle: rafters, collar beams, struts, attic window
+      const y0 = H - m(floors * FH), ax = W / 2;
+      for (const yy of [0.33, 0.66]) beam(g, 0, y0 - m(gable * yy), W, t * 0.8);
+      for (const k of [0.25, 0.5, 0.75]) beam(g, W * k - t / 2, 0, t * 0.85, y0);
+      brace(g, 0, y0, ax, 0, t * 1.1); brace(g, W, y0, ax, 0, t * 1.1);
+      brace(g, W * 0.25, y0, W * 0.5, y0 - m(gable * 0.33), t * 0.7); brace(g, W * 0.75, y0, W * 0.5, y0 - m(gable * 0.33), t * 0.7);
+      const ww = m(0.6), wy = y0 - m(gable * 0.6);
+      g.fillStyle = "#56639c"; g.fillRect(ax - ww / 2, wy, ww, ww); wins.push([ax - ww / 2, wy, ww, ww]);
+      g.strokeStyle = TIMBER; g.lineWidth = m(0.08); g.strokeRect(ax - ww / 2, wy, ww, ww);
+    }
+  });
+  const glow = tex(W >> 1, H >> 1, (g) => {
+    g.fillStyle = "#000"; g.fillRect(0, 0, W, H);
+    for (const [x, y, ww, wh] of wins) { if (r() > 0.6) continue; const k = 0.6 + 0.4 * r();
+      const gr = g.createLinearGradient(0, y / 2, 0, (y + wh) / 2); gr.addColorStop(0, `rgb(255,${Math.round(190 * k)},${Math.round(110 * k)})`); gr.addColorStop(1, `rgb(255,${Math.round(140 * k)},${Math.round(60 * k)})`);
+      g.fillStyle = gr; g.fillRect(x / 2, y / 2, ww / 2, wh / 2); }
+  });
+  return { map, glow };
+};
+/** ground floor: plaster over a sandstone plinth, arched door, small leaded window */
+const groundFloor = (seed: number, w: number, plaster: string) => {
+  const PX = 64, h = 3, W = Math.round(w * PX), H = h * PX, m = (v: number) => v * PX, r = rng(seed);
+  return tex(W, H, (g) => {
+    g.fillStyle = plaster; g.fillRect(0, 0, W, H); blotches(g, r, W, H, 30, "110,85,60", 0.09);
+    for (let x = 0, i = 0; x < W; i++) { const bw = m(0.5 + r() * 0.5); g.fillStyle = ["#b98f7c", "#a9806f", "#c49a86", "#9d7868"][i % 4]; g.fillRect(x, H - m(0.75), bw - 3, m(0.75)); x += bw; } // plinth
+    g.fillStyle = "rgba(60,35,30,0.5)"; g.fillRect(0, H - m(0.75) - 3, W, 3);
+    const dx = W * (0.3 + 0.4 * r()), dw = m(1.15), dh = m(2.15);
+    const path = (k: number) => { g.beginPath(); g.moveTo(dx - dw / 2 - k, H); g.lineTo(dx - dw / 2 - k, H - dh + dw / 2); g.arc(dx, H - dh + dw / 2, dw / 2 + k, Math.PI, 0); g.lineTo(dx + dw / 2 + k, H); g.closePath(); };
+    path(m(0.16)); g.fillStyle = "#b98a78"; g.fill(); g.strokeStyle = "rgba(50,30,25,0.6)"; g.lineWidth = 2; g.stroke();
+    path(0); g.fillStyle = "#5e3c26"; g.fill();
+    for (let x = dx - dw / 2 + m(0.16); x < dx + dw / 2; x += m(0.16)) { g.fillStyle = "rgba(20,10,5,0.45)"; g.fillRect(x, H - dh, 2, dh); }
+    path(0); g.strokeStyle = "rgba(25,14,8,0.8)"; g.lineWidth = 3; g.stroke();
+    const wx = dx > W / 2 ? W * 0.18 : W * 0.72, ww = m(0.9), wh = m(1.0), wy = H - m(2.1);
+    g.fillStyle = "#56639c"; g.fillRect(wx - ww / 2, wy, ww, wh);
+    g.strokeStyle = "rgba(20,24,50,0.55)"; g.lineWidth = 1.5; g.save(); g.beginPath(); g.rect(wx - ww / 2, wy, ww, wh); g.clip();
+    for (let d = -wh; d < ww + wh; d += 11) { g.beginPath(); g.moveTo(wx - ww / 2 + d, wy); g.lineTo(wx - ww / 2 + d + wh, wy + wh); g.stroke(); g.beginPath(); g.moveTo(wx - ww / 2 + d, wy + wh); g.lineTo(wx - ww / 2 + d + wh, wy); g.stroke(); }
+    g.restore(); g.strokeStyle = "#a57d6c"; g.lineWidth = m(0.12); g.strokeRect(wx - ww / 2, wy, ww, wh);
+  });
+};
+const cobbles = () => { const t = tex(1024, 1024, (g) => {
+  const r = rng(77); g.fillStyle = "#4c4a52"; g.fillRect(0, 0, 1024, 1024);
+  for (let row = 0; row < 22; row++) for (let x = -40 + (row % 2) * 24; x < 1024;) {
+    const w = 34 + r() * 26, h = 40 + r() * 6, y = row * 46.5 + r() * 4, v = 0.82 + r() * 0.3;
+    const c = [[150, 146, 150], [165, 155, 148], [138, 140, 152], [172, 160, 150]][Math.floor(r() * 4)].map((k) => Math.round(Math.min(255, k * v)));
+    g.fillStyle = `rgb(${c})`; g.beginPath(); (g as any).roundRect(x, y, w, h, 12); g.fill();
+    g.fillStyle = "rgba(255,255,255,0.10)"; g.beginPath(); (g as any).roundRect(x + 3, y + 3, w - 8, h * 0.4, 8); g.fill();
+    x += w + 5;
+  }
+  blotches(g, r, 1024, 1024, 30, "60,50,40", 0.1);
+}); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(110, 110); return t; };
+const planks = (col: string) => { const t = tex(512, 512, (g) => {
+  const r = rng(5); g.fillStyle = col; g.fillRect(0, 0, 512, 512);
+  for (let y = 0; y < 512; y += 64) { g.fillStyle = `rgba(${r() < 0.5 ? "255,230,190" : "40,20,10"},${0.05 + r() * 0.08})`; g.fillRect(0, y, 512, 64); g.fillStyle = "rgba(25,12,6,0.7)"; g.fillRect(0, y, 512, 3);
+    const jx = r() * 512; g.fillRect(jx, y, 3, 64); }
+}); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
+/** cathedral west front, 30 x 42 m, pink Vosges sandstone: three portals, rose window, vertical tracery, gallery */
+const westFront = () => tex(960, 1344, (g) => {
+  const r = rng(9), W = 960, H = 1344; g.fillStyle = "#c98a72"; g.fillRect(0, 0, W, H);
+  blotches(g, r, W, H, 60, "90,40,30", 0.08); blotches(g, r, W, H, 40, "255,215,190", 0.08);
+  g.strokeStyle = "rgba(95,45,38,0.55)"; g.lineWidth = 3;
+  for (let x = 10; x < W; x += 20) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H - 330); g.stroke(); } // tracery "harp strings"
+  for (const y of [H - 330, H - 620, H - 900, 150]) { g.fillStyle = "#b5745f"; g.fillRect(0, y - 14, W, 28); g.fillStyle = "rgba(60,25,20,0.5)"; g.fillRect(0, y + 14, W, 4); }
+  for (const bx of [0, 310, 630, 930]) { g.fillStyle = "#bd7d67"; g.fillRect(bx, 0, 30, H); g.fillStyle = "rgba(60,25,20,0.45)"; g.fillRect(bx + 30, 0, 4, H); } // buttresses
+  const arch = (cx: number, w: number, h: number, base: number, fill: string) => { g.beginPath(); g.moveTo(cx - w / 2, base); g.lineTo(cx - w / 2, base - h * 0.55);
+    g.quadraticCurveTo(cx - w / 2, base - h * 0.9, cx, base - h); g.quadraticCurveTo(cx + w / 2, base - h * 0.9, cx + w / 2, base - h * 0.55); g.lineTo(cx + w / 2, base); g.closePath(); g.fillStyle = fill; g.fill(); };
+  for (const [cx, w, h] of [[170, 190, 290], [480, 250, 320], [790, 190, 290]] as const) { // portals with gables
+    g.beginPath(); g.moveTo(cx - w * 0.62, H - h * 0.75); g.lineTo(cx, H - h * 1.5); g.lineTo(cx + w * 0.62, H - h * 0.75); g.closePath(); g.fillStyle = "#b9765f"; g.fill(); g.strokeStyle = "rgba(70,30,25,0.7)"; g.lineWidth = 4; g.stroke();
+    arch(cx, w, h, H, "#a86a56"); arch(cx, w * 0.78, h * 0.86, H, "#8f5646"); arch(cx, w * 0.5, h * 0.62, H, "#2e1d1c");
+  }
+  const cx = 480, cy = H - 760, R = 150; // rose window
+  g.fillStyle = "#b06c58"; g.beginPath(); g.arc(cx, cy, R + 26, 0, 7); g.fill();
+  g.fillStyle = "#3d3a5c"; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.fill();
+  g.strokeStyle = "#d39a80"; g.lineWidth = 5; for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; g.beginPath(); g.moveTo(cx + 34 * Math.cos(a), cy + 34 * Math.sin(a)); g.lineTo(cx + R * Math.cos(a), cy + R * Math.sin(a)); g.stroke(); }
+  for (const rr of [34, 95, R]) { g.beginPath(); g.arc(cx, cy, rr, 0, 7); g.stroke(); }
+  for (const [x0, n] of [[70, 2], [690, 2]] as const) for (let i = 0; i < n; i++) arch(x0 + 50 + i * 100, 60, 250, H - 640, "#3d3a5c"); // side lancets
+  for (let i = 0; i < 9; i++) arch(75 + i * 101, 50, 170, H - 930, "#4a3550"); // gallery lancets
+});
+const towerTex = () => tex(320, 768, (g) => { const r = rng(4); g.fillStyle = "#c98a72"; g.fillRect(0, 0, 320, 768); blotches(g, r, 320, 768, 30, "90,40,30", 0.08);
+  g.strokeStyle = "rgba(95,45,38,0.55)"; g.lineWidth = 3; for (let x = 10; x < 320; x += 20) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 768); g.stroke(); }
+  for (const cx of [100, 220]) { g.fillStyle = "#3d3a5c"; g.beginPath(); g.moveTo(cx - 32, 700); g.lineTo(cx - 32, 260); g.quadraticCurveTo(cx - 32, 150, cx, 110); g.quadraticCurveTo(cx + 32, 150, cx + 32, 260); g.lineTo(cx + 32, 700); g.closePath(); g.fill(); }
+  g.fillStyle = "#b5745f"; g.fillRect(0, 0, 320, 26); g.fillRect(0, 742, 320, 26); });
+
+// ---------------- world ----------------
+export type Who = { o: Outfit; x: number; z: number; side?: boolean; mirror?: boolean; scale?: number; front?: FrontOpts; sd?: SideOpts };
+export type Framing = { name: string; pos: V3; look: V3; fov: number; roll?: number; cInf: number; az?: number; el?: number; cast: Who[] };
+const TROFFEA: Outfit = { jacket: "#9c3d3a", dress: "#9c3d3a", pants: "#6b3a2a", boots: "#5a3b2a", hat: "bonnet", cap: "#f1ece0", skin: "#ffe2c2" };
+const WOMAN2: Outfit = { jacket: "#56703e", dress: "#56703e", pants: "#5a3b2a", boots: "#5a3b2a", hat: "bonnet", cap: "#e9e2d2", skin: "#f5c9a0" };
+const PEASANT: Outfit = { jacket: "#6e5a44", pants: "#8a4a36", boots: "#5a3b2a", hat: "cap", cap: "#6b5138", skin: "#ecd0b6", belt: "#3d2a1e" };
+const PEASANT2: Outfit = { jacket: "#7d7f86", pants: "#5b4a3a", boots: "#4a3426", hat: "hair", hair: "#3a2a20", skin: "#c99067", belt: "#3d2a1e" };
+const COUNCIL: Outfit = { jacket: "#2a2630", dress: "#2a2630", pants: "#2a2630", boots: "#1f1a1a", hat: "cap", cap: "#1f1c24", skin: "#f5c9a0", moustache: "#6a5a4a", build: "stout" };
+const dance = (ph: number, ex: Expr = "dazed"): FrontOpts => ({ mode: "march", phase: ph, expr: ex, wave: 1, tilt: 0.12 * Math.sin(ph * 6.283), headTilt: -0.14 * Math.sin(ph * 6.283), lift: 0.6 });
+const stand = (ex: Expr, look = 0): FrontOpts => ({ mode: "stand", expr: ex, look });
+export const FRAMINGS: Framing[] = [
+  { name: "street wide", pos: [0.6, 1.5, 14], look: [0, 10, -30], fov: 52, cInf: 0, az: 150, el: 50,
+    cast: [{ o: TROFFEA, x: -0.4, z: -1, front: dance(0.1) }, { o: PEASANT, x: 2.4, z: 2.5, front: stand("shock", -1) }, { o: WOMAN2, x: -2.8, z: -6, front: stand("nervous", 1) }] },
+  { name: "Troffea MS", pos: [0.9, 1.35, 4.4], look: [-0.3, 1.25, -1], fov: 38, cInf: 13, az: 140, el: 46,
+    cast: [{ o: TROFFEA, x: -0.4, z: -1, front: dance(0.35, "pained") }, { o: PEASANT2, x: 2.6, z: -7, front: stand("nervous", -1) }] },
+  { name: "onlookers", pos: [-1.6, 1.5, -1.5], look: [2.6, 1.3, -4.2], fov: 36, cInf: 11, az: 120, el: 44,
+    cast: [{ o: PEASANT, x: 2.2, z: -3.8, front: stand("shock", -1) }, { o: WOMAN2, x: 3.1, z: -4.6, front: stand("nervous", -1) }, { o: PEASANT2, x: 3.4, z: -3.3, front: stand("stern", -1), scale: 1.04 }] },
+  { name: "stage square", pos: [-1.5, 2.2, -14], look: [-11, 1.9, -27], fov: 46, cInf: 0, az: 110, el: 48,
+    cast: [{ o: TROFFEA, x: -11.5, z: -27, front: dance(0.6) }, { o: WOMAN2, x: -9.6, z: -27.6, front: dance(0.2, "pained") }, { o: PEASANT2, x: -13.2, z: -27.4, front: dance(0.85) },
+      { o: COUNCIL, x: -5.2, z: -21.5, front: stand("stern", -1) }, { o: PEASANT, x: -7.6, z: -20.6, front: stand("shock", -1) }] },
+  { name: "low angle cathedral", pos: [1.2, 0.35, -30], look: [-0.5, 9, -60], fov: 44, roll: 0.07, cInf: 8, az: 160, el: 50,
+    cast: [{ o: TROFFEA, x: 0.2, z: -34.5, front: dance(0.8, "pained") }, { o: COUNCIL, x: -2.2, z: -38, front: stand("stern", 1) }] },
+  { name: "councillor CU", pos: [-4.4, 1.62, -18.9], look: [-5.2, 1.62, -21.5], fov: 30, cInf: 15, az: 100, el: 40,
+    cast: [{ o: COUNCIL, x: -5.2, z: -21.5, front: stand("stern", 0) }] },
+];
+
+export class Stras {
+  root = new THREE.Group();
+  private pool = new Pool(); private actors: Actor[] = []; private fxs: Fx[] = [];
+  private hemi = new THREE.HemisphereLight("#cfe6ff", "#6c5c8c", 1); private sun = new THREE.DirectionalLight("#fff0d6", 2.6);
+  private sky: THREE.Mesh; private skyMat: THREE.ShaderMaterial; private fog = new THREE.Fog("#bccbec", 25, 300);
+  private glowMats: THREE.MeshLambertMaterial[] = []; private lanterns = new THREE.Group(); private lanternLights: THREE.PointLight[] = [];
+  private clouds: THREE.Mesh[] = []; private cloudMaps: Record<LightName, THREE.Texture[]>;
+  constructor() {
+    const R = this.root;
+    this.skyMat = new THREE.ShaderMaterial({
+      uniforms: { c0: { value: new THREE.Color() }, c1: { value: new THREE.Color() }, c2: { value: new THREE.Color() }, c3: { value: new THREE.Color() }, c4: { value: new THREE.Color() }, e: { value: new THREE.Vector4() } },
+      vertexShader: "varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+      fragmentShader: `uniform vec3 c0, c1, c2, c3, c4; uniform vec4 e; varying vec3 vP;
+        void main(){ float el = asin(clamp(normalize(vP).y, -1.0, 1.0)); vec3 c = mix(c0, c1, smoothstep(0.0, e.x, el));
+          c = mix(c, c2, smoothstep(e.x, e.y, el)); c = mix(c, c3, smoothstep(e.y, e.z, el)); c = mix(c, c4, smoothstep(e.z, e.w, el)); gl_FragColor = vec4(c, 1.0); }`,
+      side: THREE.BackSide, depthWrite: false, fog: false });
+    this.sky = new THREE.Mesh(new THREE.SphereGeometry(1100, 48, 24), this.skyMat); this.sky.renderOrder = -1; this.sky.frustumCulled = false; this.sky.layers.set(NOINK); R.add(this.sky);
+    this.cloudMaps = { day: [0, 1, 2, 3].map((k) => cloudHD(k, LOOK.day.cloud)), golden: [0, 1, 2, 3].map((k) => cloudHD(k, LOOK.golden.cloud)), night: [0, 1, 2, 3].map((k) => cloudHD(k, LOOK.night.cloud)) };
+    for (let i = 0; i < 7; i++) { const a = (i / 7) * Math.PI * 2 + 0.5, d = 600 + (i % 3) * 60, w = 140 + (i % 4) * 30;
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: this.cloudMaps.day[i % 4], transparent: true, depthWrite: false, fog: false }));
+      m.position.set(Math.cos(a) * d, 150 + (i % 3) * 45, Math.sin(a) * d); m.scale.set(w, w / 2, 1); m.layers.set(NOINK); m.renderOrder = -0.8; this.clouds.push(m); R.add(m); }
+    this.sun.castShadow = true; this.sun.shadow.mapSize.set(4096, 4096);
+    R.add(this.hemi, this.sun, this.sun.target, this.lanterns);
+    // ---- ground ----
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(320, 320), lam({ map: cobbles() })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; R.add(ground);
+    // ---- houses ----
+    const PLASTER = ["#efe6d2", "#e3c57e", "#f3ecdd", "#dcb98a", "#e9dcc0", "#d9a76c", "#ece2cc"];
+    const roofM = [lam({ map: roofHD("#a4553a") }), lam({ map: roofHD("#8f4a36") }), lam({ map: roofHD("#b0623f") })];
+    const woodM = lam({ color: TIMBER });
+    let hs = 1;
+    /** a house whose street front faces +x (left row) or -x (right row); (x, z) = centre of the front at ground level */
+    const house = (x: number, z: number, w: number, floors: number, face: 1 | -1, gableFront: boolean) => {
+      const r = rng(hs * 97 + 5), d = 9, col = PLASTER[hs % PLASTER.length], gable = gableFront ? w * 0.62 : 0, upH = floors * 2.7, jet = 0.35; hs++;
+      const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = face === 1 ? Math.PI / 2 : -Math.PI / 2; g.rotation.y += (r() - 0.5) * 0.05; // local +z = toward the street
+      const sideM = lam({ color: col });
+      const gf = new THREE.Mesh(new THREE.BoxGeometry(w, 3, d), [sideM, sideM, sideM, sideM, lam({ map: groundFloor(hs * 13, w, col) }), sideM]); gf.position.set(0, 1.5, -d / 2); g.add(gf);
+      const F = facade(hs * 31, w, floors, gable, col);
+      const fm = lam({ map: F.map, emissiveMap: F.glow, emissive: 0x000000 }); this.glowMats.push(fm);
+      F.map.repeat.set(1 / w, 1 / (upH + gable)); F.glow.repeat.copy(F.map.repeat);
+      const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(w, 0); sh.lineTo(w, upH); if (gableFront) sh.lineTo(w / 2, upH + gable); sh.lineTo(0, upH); sh.closePath();
+      const up = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: d + jet, bevelEnabled: false }), [fm, sideM]); up.position.set(-w / 2, 3, -d); g.add(up);
+      for (let i = 0; i < Math.round(w / 0.7); i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.24, jet + 0.25), woodM); b.position.set(-w / 2 + 0.3 + i * ((w - 0.6) / Math.max(1, Math.round(w / 0.7) - 1)), 2.88, jet / 2 - 0.05); g.add(b); } // joist ends under the jetty
+      const rm = roofM[hs % 3];
+      if (gableFront) { const sl = Math.hypot(w / 2, gable) + 0.5, a = Math.atan2(gable, w / 2);
+        for (const s of [-1, 1]) { const p = new THREE.Mesh(new THREE.BoxGeometry(sl, 0.22, d + jet + 0.9), rm); p.position.set(s * (w / 4 + 0.12), 3 + upH + gable / 2 + 0.1, -d / 2 + jet / 2); p.rotation.z = -s * a; g.add(p); } }
+      else { const rh = 4.2, dd = d + jet, sl = Math.hypot(dd / 2, rh) + 0.5, a = Math.atan2(rh, dd / 2);
+        for (const s of [-1, 1]) { const p = new THREE.Mesh(new THREE.BoxGeometry(w + 0.5, 0.22, sl), rm); p.position.set(0, 3 + upH + rh / 2 + 0.05, -d / 2 + jet / 2 + s * (dd / 4 + 0.1)); p.rotation.x = s * a; g.add(p); }
+        const gs = new THREE.Shape(); gs.moveTo(0, 0); gs.lineTo(dd, 0); gs.lineTo(dd / 2, rh); gs.closePath();
+        for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.ExtrudeGeometry(gs, { depth: 0.1, bevelEnabled: false }), sideM); e.rotation.y = -Math.PI / 2; e.position.set(s * (w / 2 - 0.02) + 0.05, 3 + upH, -d); g.add(e); } }
+      const ch = new THREE.Mesh(new THREE.BoxGeometry(0.7, 2.4, 0.7), lam({ color: "#a98a78" })); ch.position.set(w * 0.28, 3 + upH + Math.max(gable, 4.2) * 0.75, -d * 0.6); g.add(ch);
+      g.traverse((o) => { if (o instanceof THREE.Mesh) { o.castShadow = true; o.receiveShadow = true; } });
+      R.add(g);
+      return g;
+    };
+    const HALF = 4.3;
+    const row = (face: 1 | -1, z0: number, z1: number, x: number, seed: number) => { const r = rng(seed); let z = z0;
+      while (z > z1) { const w = 5 + Math.floor(r() * 3) * 0.8; house(x + (r() - 0.5) * 0.5, z - w / 2, w, 2 + (r() < 0.45 ? 1 : 0), face, r() < 0.6); z -= w + 0.05; } };
+    row(-1, 24, -46, HALF, 11);           // right row (fronts face -x)
+    row(1, 24, -12, -HALF, 23);           // left row up to the square
+    row(1, -36, -46, -HALF, 37);          // left row after the square
+    // the square (left side, x -5..-19, z -13..-35): houses on its far sides
+    { let x = -5.5; const r = rng(51); while (x > -22) { const w = 5.6 + Math.floor(r() * 2) * 0.9; const g = house(x - w / 2, -36.5, w, 2 + (r() < 0.5 ? 1 : 0), 1, true); g.rotation.y = 0; x -= w + 0.05; } }
+    { let z = -12; const r = rng(63); while (z > -37) { const w = 5.6 + Math.floor(r() * 2) * 0.9; house(-21, z - w / 2, w, 2, 1, r() < 0.5); z -= w + 0.05; } }
+    // cathedral close: houses left and right of the west front
+    row(1, -46, -90, -15, 71); row(-1, -46, -90, 15, 83);
+    // ---- wooden stage on the square, cart, barrels ----
+    const plankM = lam({ map: planks("#a87a4c") }), darkWood = lam({ color: "#6b4a30" });
+    const stage = new THREE.Group(); stage.position.set(-11.5, 0, -27);
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(7, 0.18, 4), plankM); deck.position.y = 0.95; stage.add(deck);
+    for (const [px, pz] of [[-3.3, -1.8], [3.3, -1.8], [-3.3, 1.8], [3.3, 1.8], [0, -1.8], [0, 1.8]]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.9, 0.22), darkWood); p.position.set(px, 0.45, pz); stage.add(p); }
+    for (const pz of [-1.8, 1.8]) { const b = new THREE.Mesh(new THREE.BoxGeometry(7, 0.16, 0.16), darkWood); b.position.set(0, 0.55, pz); stage.add(b); }
+    for (let i = 0; i < 3; i++) { const st = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.3 * (i + 1), 0.4), plankM); st.position.set(2, 0.15 * (i + 1), 2.2 + (2 - i) * 0.4); stage.add(st); }
+    R.add(stage);
+    const cart = new THREE.Group(); cart.position.set(2.6, 0, -9.5); cart.rotation.y = 0.5;
+    const bed = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.5, 2.2), plankM); bed.position.y = 0.95; cart.add(bed);
+    for (const s of [-1, 1]) { const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.1, 20), darkWood); wh.rotation.z = Math.PI / 2; wh.position.set(s * 0.75, 0.62, 0); cart.add(wh);
+      const sf = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 1.9), darkWood); sf.position.set(s * 0.5, 0.75, 1.9); sf.rotation.x = 0.12; cart.add(sf); }
+    R.add(cart);
+    for (const [bx, bz, bs] of [[-3.4, 3.2, 1], [-3.0, 2.4, 0.85], [3.5, -15, 1], [-6.2, -15.5, 0.9], [-17.5, -20, 1]]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.34 * bs, 0.3 * bs, 0.9 * bs, 14), plankM); b.position.set(bx, 0.45 * bs, bz); R.add(b); }
+    // ---- cathedral ----
+    const stoneM = lam({ color: "#c58670" });
+    const CG = new THREE.Group(); CG.position.set(0, 0, -108); CG.scale.setScalar(0.72); R.add(CG);
+    const cz = 0, front = new THREE.Mesh(new THREE.BoxGeometry(30, 42, 12), [stoneM, stoneM, stoneM, stoneM, lam({ map: westFront() }), stoneM]); front.position.set(0, 21, cz); CG.add(front);
+    const tw = new THREE.Mesh(new THREE.BoxGeometry(10, 24, 10), lam({ map: towerTex() })); tw.position.set(-10, 54, cz + 1); CG.add(tw);
+    const spire = new THREE.Mesh(new THREE.ConeGeometry(5.2, 44, 8), stoneM); spire.position.set(-10, 88, cz + 1); spire.rotation.y = Math.PI / 8; CG.add(spire);
+    for (let i = 0; i < 4; i++) { const p = new THREE.Mesh(new THREE.ConeGeometry(0.9, 9, 6), stoneM); p.position.set(-10 + (i & 1 ? 4.4 : -4.4), 70.5, cz + 1 + (i & 2 ? 4.4 : -4.4)); CG.add(p); }
+    const nave = new THREE.Mesh(new THREE.BoxGeometry(22, 30, 60), stoneM); nave.position.set(0, 15, cz - 36); CG.add(nave);
+    for (const o of [front, tw, spire, nave, stage, cart]) o.traverse((m) => { if (m instanceof THREE.Mesh) { m.castShadow = true; m.receiveShadow = true; } });
+    // ---- hanging lanterns (night): glow + warm pool + short-range light ----
+    const poolT = tex(256, 256, (g) => { const r = g.createRadialGradient(128, 128, 0, 128, 128, 128); r.addColorStop(0, "rgba(255,185,105,0.9)"); r.addColorStop(0.4, "rgba(255,155,75,0.42)"); r.addColorStop(1, "rgba(255,140,60,0)"); g.fillStyle = r; g.fillRect(0, 0, 256, 256); });
+    const poolM = new THREE.MeshBasicMaterial({ map: poolT, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
+    const glassM = new THREE.MeshBasicMaterial({ color: new THREE.Color(3.4, 2.2, 1.1), toneMapped: false });
+    for (const [lx, lz] of [[3.4, 1], [-3.4, -4.5], [3.4, -12], [-5.5, -20], [-13.5, -34.6], [3.4, -26], [-3.4, -40], [1.5, -36]]) {
+      const g = new THREE.Group(); g.position.set(lx, 0, lz);
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.06, 0.06), woodM); arm.position.set(lx > 0 ? 0.45 : -0.45, 3.0, 0); g.add(arm);
+      const gl = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.32, 0.24), glassM); gl.position.y = 2.72; g.add(gl);
+      const pl = new THREE.Mesh(new THREE.PlaneGeometry(7.5, 7.5), poolM); pl.rotation.x = -Math.PI / 2; pl.position.y = 0.03; pl.layers.set(NOINK); g.add(pl);
+      const L = new THREE.PointLight("#ffb36b", 0, 9, 2); L.position.y = 2.6; g.add(L); this.lanternLights.push(L); this.lanterns.add(g);
+    }
+  }
+  private actor(i: number) { while (this.actors.length <= i) this.actors.push(new Actor(this.root)); return this.actors[i]; }
+  private fx(i: number) { while (this.fxs.length <= i) this.fxs.push(new Fx(this.root)); return this.fxs[i]; }
+
+  /** pose the world for framing i under a light; push = 0..1 slow push-in. Returns the DOF focus point and blur size. */
+  update(i: number, light: LightName, push: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene) {
+    const F = FRAMINGS[i], L = LIGHTS[light], K = LOOK[light], k = 1 - 0.06 * push;
+    cam.position.set(F.look[0] + (F.pos[0] - F.look[0]) * k, F.look[1] + (F.pos[1] - F.look[1]) * k, F.look[2] + (F.pos[2] - F.look[2]) * k);
+    cam.up.set(0, 1, 0); cam.lookAt(...F.look); cam.rotateZ(F.roll ?? 0); cam.fov = F.fov; cam.near = 0.2; cam.far = 1500; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    cam.layers.enable(NOINK);
+    // camera-relative sun (az from the view axis toward screen right)
+    let fx = F.look[0] - F.pos[0], fz = F.look[2] - F.pos[2]; const n = Math.hypot(fx, fz) || 1; fx /= n; fz /= n;
+    const az = THREE.MathUtils.degToRad(light === "day" ? F.az ?? L.az : L.az), el = THREE.MathUtils.degToRad(light === "day" ? F.el ?? L.el : L.el);
+    const hx = fx * Math.cos(az) - fz * Math.sin(az), hz = fz * Math.cos(az) + fx * Math.sin(az);
+    const sunDir = new THREE.Vector3(hx * Math.cos(el), Math.sin(el), hz * Math.cos(el)).normalize();
+    const focus = new THREE.Vector3(...F.look), dist = cam.position.distanceTo(focus);
+    this.hemi.color.set(L.sky); this.hemi.groundColor.set(L.ground); this.hemi.intensity = L.hemiI;
+    this.sun.color.set(L.sunCol); this.sun.intensity = L.sunI;
+    const Rr = THREE.MathUtils.clamp(dist * 1.15 + 9, 16, 95);
+    this.sun.position.copy(focus).addScaledVector(sunDir, 220); this.sun.target.position.copy(focus);
+    const sc = this.sun.shadow.camera; sc.left = -Rr; sc.right = Rr; sc.top = Rr; sc.bottom = -Rr; sc.near = 20; sc.far = 480; sc.updateProjectionMatrix();
+    this.sun.shadow.bias = L.bias; this.sun.shadow.normalBias = L.normalBias * (Rr / 12);
+    TONE.uLitCol.value.set(...L.lit); TONE.uShadeCol.value.set(...L.shade); TONE.uShadeLift.value.set(...L.lift);
+    TONE.uLambert.value = L.lambert; TONE.uSideK.value = L.sideK; TONE.uTerm.value = L.term; TONE.uBounce.value.set(...K.bounce); TONE.uSat.value = K.sat;
+    CHAR.uCharTint.value.set(...L.charTint); CHAR.uCharShade.value = L.charShade; CHAR.uGrad.value = L.charGrad; CHAR.uBodyGrad.value = L.bodyGrad; CHAR.uSideTint.value.set(...L.sideTint);
+    const night = light === "night";
+    CARD_K.uGain.value = night ? 0.56 : 1.03; CARD_K.uTintK.value = night ? 0.85 : 0.55;
+    for (const m of this.glowMats) m.emissive.setRGB(night ? 2.4 : 0, night ? 1.6 : 0, night ? 0.8 : 0);
+    this.lanterns.visible = night; for (const l of this.lanternLights) l.intensity = night ? 30 : 0;
+    const su = this.skyMat.uniforms; K.sky.c.forEach((h, j) => untone(h, su["c" + j].value));
+    const e = K.sky.e.map((d) => THREE.MathUtils.degToRad(d)); su.e.value.set(e[1], e[2], e[3], e[4]); this.sky.position.copy(cam.position);
+    untone(L.fog, this.fog.color); this.fog.near = L.fogNear; this.fog.far = L.fogFar; scene.fog = this.fog; scene.background = null;
+    this.clouds.forEach((m, j) => { m.lookAt(cam.position.x, m.position.y, cam.position.z); (m.material as THREE.MeshBasicMaterial).map = this.cloudMaps[light][j % 4]; });
+    // ---- cast ----
+    const right = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0);
+    const lightAng = Math.round(Math.atan2(-sunDir.y, sunDir.dot(right)) / (Math.PI / 4)) * (Math.PI / 4);
+    const blobCol = night ? "#565c8c" : light === "golden" ? "#7d6f96" : "#6f7196";
+    let ai = 0, fi = 0; const used: Actor[] = [], fused: Fx[] = [];
+    F.cast.forEach((w, ci) => {
+      const d = cam.position.distanceTo(new THREE.Vector3(w.x, 1.2, w.z)) / (w.scale ?? 1);
+      const [cw, chh, ck] = d < 3.2 ? [1800, 3000, 3.0] : d < 6.5 ? [1080, 1800, 1.8] : d < 16 ? [480, 800, 0.8] : [240, 400, 0.4];
+      const a = this.actor(ai++), fo: FrontOpts = { ...(w.front ?? {}), light: lightAng, seed: ci + 2 }, so: SideOpts = { ...(w.sd ?? {}), light: lightAng, seed: ci + 2 };
+      a.r = this.pool.req(`${w.side ? "S" : "F"}|${i}|${ci}|${lightAng}|${JSON.stringify(w.side ? so : fo)}`, cw, chh, ck, (p) => (w.side ? bodySide(p, w.o, so) : bodyFront(p, w.o, fo)));
+      const s = w.scale ?? 1, onStage = w.x < -8 && w.x > -15 && w.z < -25 && w.z > -29 ? 1.04 : 0;
+      a.mesh.visible = true; a.mesh.position.set(w.x, onStage, w.z); a.mesh.rotation.set(0, Math.atan2(cam.position.x - w.x, cam.position.z - w.z), 0);
+      a.mesh.scale.set(w.mirror ? -s : s, s, s); a.mesh.castShadow = L.actorShadow; used.push(a);
+      const b = this.fx(fi++); b.r = this.pool.req(`blob|contact|${blobCol}`, 128, 128, 1, (p) => fxContact(p, blobCol)); b.use(false);
+      b.mesh.visible = true; b.mesh.position.set(w.x, onStage + 0.025, w.z); b.mesh.rotation.set(-Math.PI / 2, 0, 0); b.mesh.scale.set(0.62 * s, 0.46 * s, 1); fused.push(b);
+    });
+    for (let j = ai; j < this.actors.length; j++) this.actors[j].mesh.visible = false;
+    for (let j = fi; j < this.fxs.length; j++) this.fxs[j].mesh.visible = false;
+    this.pool.flush(); for (const a of used) a.bind(); for (const b of fused) b.bind();
+    return { focus, cInf: F.cInf };
+  }
+}

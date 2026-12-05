@@ -17,3 +17,5 @@ Render hanya di laptop: tugas lewat AGEN (`jobs/antrian.json`, proyek `sz-look`,
 - R2: malam — lampu jalan dengan genangan cahaya hangat di tanah, karakter ikut gelap di malam hari; senja: lantai tidak gosong
   lagi (saturasi turun), bayangan kurang ungu.
 - R2b: karakter malam lebih gelap dan kebiruan; senja: sisi bayangan rumah diberi pantulan hangat (taman tidak ungu lagi).
+- R3: dunia baru orisinal — jalan Strasbourg 1518 (rumah rangka kayu, jalan batu, alun-alun + panggung kayu, katedral satu menara),
+  6 framing x siang/senja/malam, tokoh berpakaian zaman itu. Acuan gambar dari Farhan hanya untuk bentuk dan warna.
