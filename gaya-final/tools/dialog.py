@@ -16,10 +16,10 @@ SR = 48000
 # key, who, tempo, pause cap (s), gap before the line (s, from the end of the previous voice; negative = cuts in)
 # gaps carry the acting beats: the truck pulling up (u9), the yard filling (b12), the year-long crane (u13), the faint (u14)
 LINES = [
-    ('u1', 'uj', 1.10, 0.24, 0.0),    # hook (frame 0 = cover)
-    ('b2', 'bos', 1.10, 0.14, -0.12),  # Bos cuts in
+    ('u1', 'uj', 1.14, 0.14, 0.0),    # hook (frame 0 = cover)
+    ('b2', 'bos', 1.18, 0.12, -0.22),  # Bos cuts in
     ('u3', 'uj', 1.10, 0.16, 0.02),   # CTA
-    ('b4', 'bos', 1.08, 0.24, 0.16),  # the newspaper
+    ('b4', 'bos', 1.08, 0.24, 0.63),  # the newspaper (the gap holds the later lines where they were when the hook got tighter)
     ('u5', 'uj', 1.08, 0.22, 0.12),   # calculator
     ('b6', 'bos', 1.06, 0.2, 0.05),   # "Terus?"
     ('u7', 'uj', 1.08, 0.2, 0.05),    # price tag, the clock

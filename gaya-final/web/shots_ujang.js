@@ -48,7 +48,7 @@ export const SUBC = [
 ];
 
 // ---------- shot times (s) ----------
-export const SH = { S01: 0, S02: 1.26, S03: 2.94, S04: 5.05, S05: 7.04, S06: 8.41, S07: 10.99, S08: 12.6, S09: 15.19, S10: 16.8, S11: 18.65, S12: 21.55, S13: 23.8,
+export const SH = { S01: 0, S02: 1.26, S03: 2.64, S04: 4.58, S05: 7.04, S06: 8.41, S07: 10.99, S08: 12.6, S09: 15.19, S10: 16.8, S11: 18.65, S12: 21.55, S13: 23.8,
   S14: 26.1, S15: 27.3, S16: 28.19, S17: 29.07, S18: 31.17, S19: 33.13, S20: 34.0, S21: 36.05, S22: 39.15, S23: 41.0, S24: 43.25, S25: 43.85, S26: 45.45,
   S27: 47.75, S28: 49.44, S29: 52.4, S30: 57.2, END: TOTAL };
 
@@ -83,12 +83,12 @@ function ujang(t) {
       sq: id.sq + 0.04 * pump - 0.02 * pat, crouch: 6 * pat - 6 * pump, cheatB: 0.5 };
   }
   // S03 Bos walks in: Ujang turns his head to him, grin holding
-  if (t < SH.S04) { const look = sm(3.0, 3.35, t);
-    return { ...base, face: 8, headYaw: -55 * look, cheat: 0.35, hands: { L: lerp([-250, 560, 90], REST.L, sm(3.0, 3.3, t)), R: lerp([150, 600, 160], REST.R, sm(3.0, 3.3, t)) }, hand: { L: 'open', R: 'mitten' }, mouth: 'grin', look: [-0.6 * look, 0] }; }
-  // S04 CTA to us: a finger up on "Tebak dulu!", then a poke toward the lens (chest high) on "Tulis di komentar"
-  if (t < SH.S05) { const up = sm(5.0, 5.2, t), poke = sm(WS('u3', 2) - 0.12, WS('u3', 2) + 0.05, t), jab = Math.exp(-Math.pow((t - WS('u3', 4)) / 0.08, 2));
-    const R = poke > 0 ? lerp([150, 800, 70], [70, 470, 320 + 40 * jab], poke) : lerp(REST.R, [150, 800, 70], up);
-    return { ...base, face: 0, cheatB: 0.7, cheat: 0.6, hands: { L: lerp(REST.L, HIP.L, sm(5.0, 5.25, t)), R }, hand: { L: 'fist', R: 'point' }, handDir: poke < 0.5 ? { R: -86 } : undefined,
+  if (t < SH.S04) { const look = sm(2.7, 3.05, t);
+    return { ...base, face: 8, headYaw: -55 * look, cheat: 0.35, hands: { L: lerp([-250, 560, 90], REST.L, sm(2.7, 3.0, t)), R: lerp([150, 600, 160], REST.R, sm(2.7, 3.0, t)) }, hand: { L: 'open', R: 'mitten' }, mouth: 'grin', look: [-0.6 * look, 0] }; }
+  // S04 CTA to us: a finger up on "Tebak dulu!", then on "Tulis di komentar" a point down-right, at the phone's comment button
+  if (t < SH.S05) { const up = sm(4.53, 4.73, t), poke = sm(WS('u3', 2) - 0.12, WS('u3', 2) + 0.05, t), jab = Math.exp(-Math.pow((t - WS('u3', 4)) / 0.08, 2));
+    const R = poke > 0 ? lerp([150, 800, 70], [250 + 18 * jab, 465 - 12 * jab, 80], poke) : lerp(REST.R, [150, 800, 70], up);
+    return { ...base, face: 0, cheatB: 0.7, cheat: 0.6, hands: { L: lerp(REST.L, HIP.L, sm(4.53, 4.78, t)), R }, hand: { L: 'fist', R: 'point' }, handDir: poke < 0.5 ? { R: -86 } : { R: 38 },
       brows: { tilt: -0.3, raise: 0.7 }, headNod: -4 + 4 * poke, look: [0, -0.1] }; }
   // S05-S06 listening to Bos read the paper: arms folded, eyebrow up
   if (t < SH.S07) return { ...base, face: -35, cheat: 0.35, hands: { L: [60, 520, 70], R: [-60, 535, 76] }, hand: { L: 'fist', R: 'fist' }, ex: 'neutral', eyes: 'dot', mouth: 'flat', brows: { tilt: 0.2, raise: 0.5, one: 0.8 }, headYaw: -25, look: [-0.5, 0] };
@@ -143,7 +143,7 @@ function ujang(t) {
 
 // ---------- Bos ----------
 const blinksB = [3.5, 6.2, 9.9, 13.1, 16.4, 22.0, 28.8, 32.4, 46.9];
-const BWALK = { from: { x: -4.7, z: 3.9 }, v: 1.4, t0: 1.45, stride: 0.42 };
+const BWALK = { from: { x: -4.7, z: 3.9 }, v: 1.4, t0: 1.1, stride: 0.42 };
 function bos(t) {
   if (t < BWALK.t0) return null;
   const id = idle(t, 0.4, 1), sp = speech('bos', t);
@@ -209,7 +209,7 @@ export function buildShots() {
     const yard = YARD_T(t), over = t >= SH.S18 ? 130 : 0;
     const truck = t >= 23.8 && t < SH.S18 ? { x: truckAt(t), ramp: rampK(t), load: t > 26.4 ? 5 : 6 } : null;
     return { set: 'bengkel', sun: [-45, 55, 52], glow: 0.1, actors: [ujang(t), bos(t)].filter(Boolean), yard, over, truck, rollBike: t > 26.0 && t < SH.S15 ? rollBike(t) : null,
-      board: t < SH.S28 ? { page: 'calc', k: t < SH.S11 ? 0.71 : clamp(0.71 + 0.29 * (t - 18.7) / 2.3) } : { page: 'poll', hi: t < WS('u16', 9) ? -1 : t < WS('u16', 13) ? 0 : t < WS('u16', 16) ? 1 : 2 },
+      board: t < SH.S28 ? { page: 'calc', k: t < 15.2 ? 0 : t < SH.S11 ? 0.71 : clamp(0.71 + 0.29 * (t - 18.7) / 2.3) } : { page: 'poll', hi: t < WS('u16', 9) ? -1 : t < WS('u16', 13) ? 0 : t < WS('u16', 16) ? 1 : 2 },
       clock: 16 * 60 + 20 + (t > 21.5 ? clamp((t - 22.4) / 1.2) * 4 : 0), hero: { x: HERO.x, z: HERO.z, ry: HERO.ry }, ...o };
   };
   const kick = (t0, amp) => ({ f: Math.round(t0 * 30), amp });
@@ -222,9 +222,9 @@ export function buildShots() {
     // S02 lower and to the left, a little orbit: the bike's face, the pat on it, the thumbs-up
     S('S02', (u, lf, t) => { const k = E.io(u); return { ...scene(t), mb: 0.4, cam: cam(lerp([-1.6, 1.36, 6.15], [-1.2, 1.34, 5.85], k), [0.1, 0.63, 2.45], 48), dof: { cinf: 6 }, shadow: { ext: 6 } }; }),
     // S03 Bos walks in along the front: from the street, a pan with him to Ujang behind
-    S('S03', (u, lf, t) => { const k = E.io(u); return { ...scene(t), mb: 0.4, cam: cam(lerp([-2.6, 1.3, 7.2], [-2.2, 1.3, 7.0], k), lerp([-2.0, 0.66, 3.8], [-0.4, 0.62, 3.1], E.out(clamp(u * 1.5))), 49), dof: { cinf: 4 }, shadow: { ext: 7 } }; }),
+    S('S03', (u, lf, t) => { const k = E.io(u); return { ...scene(t), mb: 0.4, cam: cam(lerp([-2.6, 1.3, 7.2], [-2.2, 1.3, 7.0], k), lerp([-2.75, 0.66, 3.85], [-0.4, 0.62, 3.1], E.out(clamp(u * 1.4))), 49), dof: { cinf: 4 }, shadow: { ext: 7 } }; }),
     // S04 CTA: Ujang to us, a push in from medium to close (from the right of the sandwich board)
-    S('S04', (u, lf, t) => { const k = E.io(u); return { ...scene(t), mb: 0.4, cam: cam(lerp([1.95, 1.25, 4.75], [1.65, 1.27, 4.05], k), [0.58, 1.22, 2.3], 38), dof: { cinf: 9 }, shadow: { ext: 5 } }; }),
+    S('S04', (u, lf, t) => { const k = E.io(u); return { ...scene(t), mb: 0.4, cam: cam(lerp([1.95, 1.25, 4.75], [1.7, 1.27, 4.15], k), [0.78, 1.2, 2.3], 38), dof: { cinf: 9 }, shadow: { ext: 5 } }; }),
     // S05 Bos opens the paper: medium, a slight arc
     S('S05', (u, lf, t) => { const k = E.io(u); return { ...scene(t), mb: 0.4, cam: cam(lerp([-1.7, 1.25, 6.4], [-1.4, 1.22, 6.1], k), [-1.25, 1.13, 3.7], 39), dof: { cinf: 7 }, shadow: { ext: 5 },
       props: { koran: { on: 'bosR', at: [300, 975 - lerp(480, 545, sm(8.3, 8.6, t)) - 8], s: lerp(0.45, 1, sm(7.1, 7.5, t)), off: [0, 0, 0.05], pitch: -0.05 } } }; }),
