@@ -29366,7 +29366,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
   var WOMAN2 = { jacket: "#56703e", dress: "#56703e", pants: "#5a3b2a", boots: "#5a3b2a", hat: "bonnet", cap: "#e9e2d2", skin: "#f5c9a0" };
   var PEASANT = { jacket: "#6e5a44", pants: "#8a4a36", boots: "#5a3b2a", hat: "cap", cap: "#6b5138", skin: "#ecd0b6", belt: "#3d2a1e" };
   var PEASANT2 = { jacket: "#7d7f86", pants: "#5b4a3a", boots: "#4a3426", hat: "hair", hair: "#3a2a20", skin: "#c99067", belt: "#3d2a1e" };
-  var COUNCIL = { jacket: "#2a2630", dress: "#2a2630", pants: "#2a2630", boots: "#1f1a1a", hat: "beret", cap: "#1f1c24", skin: "#f5c9a0", moustache: "#6a5a4a", build: "stout" };
+  var COUNCIL = { jacket: "#4a4458", dress: "#4a4458", pants: "#2a2630", boots: "#1f1a1a", hat: "beret", cap: "#1f1c24", skin: "#f5c9a0", moustache: "#6a5a4a", build: "stout" };
   var dance = (ph, ex = "dazed") => ({ mode: "march", phase: ph, expr: ex, wave: 1, tilt: 0.12 * Math.sin(ph * 6.283), headTilt: -0.14 * Math.sin(ph * 6.283), lift: 0.6 });
   var stand = (ex, look = 0) => ({ mode: "stand", expr: ex, look });
   var FRAMINGS = [

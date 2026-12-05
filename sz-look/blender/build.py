@@ -96,7 +96,7 @@ ENVOF = {d['f']: (d.get('bl') or {}).get('env', 'noon') for d in FR}
 SKY0 = bg.inputs['Strength'].default_value
 for f, e in ENVOF.items():
     bg.inputs['Strength'].default_value = float(os.environ.get('BL_NIGHT_SKY', '0.03')) if e == 'night' else SKY0; bg.inputs['Strength'].keyframe_insert('default_value', frame=f)
-    fill.inputs['Color'].default_value = (0.03, 0.05, 0.14, 1) if e == 'night' else (0.86, 0.84, 0.9, 1); fill.inputs['Color'].keyframe_insert('default_value', frame=f)
+    fill.inputs['Color'].default_value = (0.08, 0.14, 0.42, 1) if e == 'night' else (0.86, 0.84, 0.9, 1); fill.inputs['Color'].keyframe_insert('default_value', frame=f)
 ml = bpy.data.lights.new('moon', 'SUN'); ml.color = (0.55, 0.68, 1.0); ml.angle = math.radians(3)
 moon = bpy.data.objects.new('moon', ml); sc.collection.objects.link(moon); moon.rotation_mode = 'QUATERNION'
 for d in FR:
@@ -336,7 +336,14 @@ try:
     ab = ng.nodes.new('ShaderNodeMath'); ab.operation = 'ABSOLUTE'; L.new(sobel(lg.outputs[0], 'Laplace'), ab.inputs[0]); e_d = gain(ab.outputs[0], float(os.environ.get('BL_INK_D', '5')))
     mxm = ng.nodes.new('ShaderNodeMath'); mxm.operation = 'MAXIMUM'; L.new(e_n, mxm.inputs[0]); L.new(e_d, mxm.inputs[1])
     thr = ng.nodes.new('ShaderNodeMath'); thr.operation = 'SMOOTHSTEP' if False else 'SUBTRACT'; thr.use_clamp = True; thr.inputs[1].default_value = 0.35; L.new(mxm.outputs[0], thr.inputs[0])
-    edge = gain(thr.outputs[0], 3.0 * float(os.environ.get('BL_INK', '0.9')))
+    eo = thr.outputs[0]
+    try:   # R9: thicker lines (dilate the edge mask by ~1 px)
+        dn = ng.nodes.new('CompositorNodeDilateErode')
+        try: dn.inputs['Size'].default_value = int(os.environ.get('BL_INK_PX', '1'))
+        except Exception: dn.distance = int(os.environ.get('BL_INK_PX', '1'))
+        src_in = dn.inputs.get('Mask') or dn.inputs[0]; L.new(eo, src_in); eo = dn.outputs[0]; log('ink dilate: on')
+    except Exception as e: log('ink dilate gagal:', repr(e))
+    edge = gain(eo, 3.0 * float(os.environ.get('BL_INK', '0.9')))
     ink = ng.nodes.new('ShaderNodeMix'); ink.data_type = 'RGBA'; ink.blend_type = 'MIX'; ink.inputs[7].default_value = (0.012, 0.01, 0.016, 1)
     L.new(edge, ink.inputs[0]); L.new(rl.outputs['Image'], ink.inputs[6]); L.new(ink.outputs[2], gl.inputs['Image']); log('ink: on')
 except Exception as e:
@@ -362,6 +369,12 @@ for d in FR:
     ov = d.get('bl') or {}
     sc.view_settings.exposure = ov.get('expo') if ov.get('expo') is not None else EXPO[k]; sc.keyframe_insert('view_settings.exposure', frame=d['f'])
     hsat.inputs['Saturation'].default_value = ov.get('sat') if ov.get('sat') is not None else SAT[k]; hsat.inputs['Saturation'].keyframe_insert('default_value', frame=d['f'])
+# R9 night grade: no warm haze, cool gain (the warm split tone turned the night brown)
+gsock = next((sk for sk in cbal.inputs if sk.name == 'Gain' and sk.type == 'RGBA'), None)
+for d in FR:
+    nightf = (d.get('bl') or {}).get('env') == 'night'
+    mu.inputs[1].default_value = 0.0 if nightf else float(os.environ.get('BL_HAZE', '0.4')); mu.inputs[1].keyframe_insert('default_value', frame=d['f'])
+    if gsock: gsock.default_value = (0.78, 0.92, 1.25, 1) if nightf else (1.1, 1.0, 0.89, 1); gsock.keyframe_insert('default_value', frame=d['f'])
 for idb in (sc, ng):
     if idb.animation_data and idb.animation_data.action:
         for fc in all_fcurves(idb.animation_data.action):
