@@ -24,9 +24,9 @@ const hd = (a, b) => Math.atan2(b.x - a.x, b.z - a.z) * 180 / Math.PI;   // head
 const U0 = { x: 0.15, z: -0.75 };        // Ujang behind the heat-press table
 const B0 = { x: -3.05, z: 1.35 };        // the boss at his desk
 const B1 = { x: -1.4, z: 0.72 };         // the boss at the front-left corner of Ujang's table
-const UB = { x: -0.72, z: -2.78 };       // Ujang writing on the whiteboard (below its left end, left of the rack)
-const BB = { x: -0.72, z: -2.78 };       // the boss presenting the poll (below the board's left end)
-const UQ = { x: -1.3, z: -2.3 };       // Ujang hopping left of the boss ("C! C! C!")
+const UB = { x: -0.72, z: -2.58 };       // Ujang writing on the whiteboard (below its left end, left of the rack)
+const BB = { x: -0.72, z: -2.52 };       // the boss presenting the poll (below the board's left end)
+const UQ = { x: -1.42, z: -2.2 };       // Ujang hopping left of the boss ("C! C! C!")
 const WALL = { x: -6.1, z: -0.9 }, RACK = { x: 1.25, z: -2.25 }, BOARD = { x: 0.55, y: 2.43, z: -3.19 }, CLOCK = [-1.3, 2.5, -3.18], TAG = [1.39, 1.18, -2.15];
 const U_BOS = hd(U0, B1), U_B0 = hd(U0, B0), U_WALL = hd(U0, WALL), B_U = hd(B1, U0), B_WALL = hd(B1, WALL);
 
@@ -135,8 +135,8 @@ function ujang(t) {
   }
   // 9. "C! C! C!": hops beside the whiteboard pointing at option C, one hop per shout
   if (t < T.l12 - 0.2) return null;   // off screen while the boss reads the poll
-  const H = [0, 1, 2, 3].map((i) => hop(t, wt('l12', i) - 0.04, { h: 0.16, dur: 0.3, pre: 0.08 })), hh = H.reduce((m, h) => (h.air || h.crouch ? h : m), H[0]);
-  return { ...base, x: UQ.x, z: UQ.z, y: hh.y, face: 35, cheat: 0.7, cheatB: 0.45, ex: 'laugh', eyes: 'happy', sq: hh.sq, crouch: hh.crouch, hands: { L: [-170, 760, 60], R: [250, 800, 60] }, hand: { L: 'open', R: 'point' }, handDir: { L: -120, R: -28 } };
+  const H = [0, 1, 2, 3].map((i) => hop(t, wt('l12', i) - 0.04, { h: 0.12, dur: 0.3, pre: 0.08 })), hh0 = H.reduce((m, h) => (h.air || h.crouch ? h : m), H[0]), hh = { y: hh0.y, sq: 1 + (hh0.sq - 1) * 0.4, crouch: hh0.crouch * 0.35 };
+  return { ...base, x: UQ.x, z: UQ.z, y: hh.y, face: 35, cheat: 0.7, cheatB: 0.45, ex: 'laugh', eyes: 'happy', sq: hh.sq, crouch: hh.crouch, hands: { L: [-200, 700, 60], R: [140, 880, 60] }, hand: { L: 'open', R: 'open' }, handDir: { L: -125, R: -70 }, handRot: { R: 12 * Math.sin(2 * Math.PI * 3 * t) } };
 }
 
 // ---------- the boss ----------
@@ -161,8 +161,8 @@ function bos(t) {
   }
   // 3. arms crossed while Ujang talks; 4. "750 JUTA?!": jumps, hands up, eyes wide (flash + kick on JUTA)
   if (t < T.l06) {
-    const H = hop(t, wt('l05', 4) - 0.05, { h: 0.22, dur: 0.32, pre: 0.08 }), shock = E.out(clamp((t - T.l05 - 0.05) / 0.12));
-    return { ...base, y: H.y, sq: id.sq * H.sq, crouch: H.crouch, ex: t < T.l05 ? 'smug' : 'shock', cheat: 0.6, hands: t < T.l05 ? BCROSS : { L: lerp(BCROSS.L, [-330, 500, 0], shock), R: lerp(BCROSS.R, [330, 510, 0], shock) },
+    const H = hop(t, wt('l05', 4) - 0.05, { h: 0.12, dur: 0.3, pre: 0.08 }), shock = E.out(clamp((t - T.l05 - 0.05) / 0.12));
+    return { ...base, y: H.y, sq: id.sq * H.sq, crouch: H.crouch, ex: t < T.l05 ? 'smug' : 'shock', cheat: t < T.l05 ? 0.6 : 0.9, cheatB: t < T.l05 ? 0.35 : 0.6, hands: t < T.l05 ? BCROSS : { L: lerp(BCROSS.L, [-330, 500, 0], shock), R: lerp(BCROSS.R, [330, 510, 0], shock) },
       hand: t < T.l05 ? { L: 'fist', R: 'fist' } : { L: 'open', R: 'open' }, handDir: t < T.l05 ? undefined : { L: -150, R: -30 }, brows: t < T.l05 ? { tilt: 0.3, raise: 0.1, one: 0.6 } : undefined, headNod: -8 * shock };
   }
   // 5. nervous: clasps his hands, sweat ("Terus... sebulan dia?")
@@ -220,11 +220,11 @@ export function buildShots() {
     // S09 over the boss's shoulder onto Ujang reading out his pay; a slow push
     S('S09', (u, lf, t) => { const k = io(u); return { ...scene(t, { bosR: { cheat: 0.15, cheatB: 0 } }), mb: 0.4, cam: cam(L(OTS(0.55, 1.35), OTS(0.5, 1.15), k), UH(-0.2), 42), dof: { cinf: 6 }, shadow: { ext: 6 } }; }),
     // S10 "Haye?": Ujang turns and presents the rack; the camera swings from him to the HAYE 33 jersey with its yellow tag
-    S('S10', (u, lf, t) => { const w = io(clamp((t - SH.S10 - 0.25) / 0.6)); return { ...scene(t), mb: w > 0 && w < 1 ? 1.0 : 0.4, cam: cam(L([0.35, 1.5, 1.55], [1.15, 1.45, 0.55], w), L(UH(-0.2), [1.3, 1.3, -2.25], w), 42, { roll: 3 * Math.sin(Math.PI * w) }), dof: { cinf: 6 }, shadow: { ext: 5 } }; }),
+    S('S10', (u, lf, t) => { const w = io(clamp((t - SH.S10 - 0.25) / 0.6)); return { ...scene(t), mb: w > 0 && w < 1 ? 1.0 : 0.4, cam: cam(L(L([0.35, 1.5, 1.55], [1.15, 1.45, 0.55], w), [1.25, 1.4, 0.1], io(clamp((t - SH.S10 - 0.85) / 0.85))), L(UH(-0.2), [1.3, 1.3, -2.25], w), 42, { roll: 3 * Math.sin(Math.PI * w) }), dof: { cinf: 6 }, shadow: { ext: 5 } }; }),
     // S11 the hang tag close: "THOM HAYE · 33 / GAJI SEBULAN ± Rp750 JT (dilaporkan media)", a slow push
     S('S11', (u, lf, t) => { const k = io(u); return { ...scene(t), actors: [], mb: 0.4, cam: cam(L([1.52, 1.22, -1.32], [1.47, 1.2, -1.55], k), TAG, 40), dof: { cinf: 4 }, shadow: { ext: 2 }, subY: 1440 }; }),
     // S12 "750 JUTA?!": the boss close, he jumps (flash + kick on JUTA), a push in from below
-    S('S12', (u, lf, t) => { const k = io(u); return { ...scene(t), mb: 0.5, flash: 0.6 * pulse(t, wt('l05', 4), 0.05), kick: kick(wt('l05', 4), 0.03), cam: cam(L([-1.15, 1.25, 2.55], [-1.2, 1.3, 2.1], k), BH(B1, -0.05), 40), dof: { cinf: 8 }, shadow: { ext: 4 } }; }),
+    S('S12', (u, lf, t) => { const k = io(u); return { ...scene(t), mb: 0.5, flash: 0.6 * pulse(t, wt('l05', 4), 0.05), kick: kick(wt('l05', 4), 0.03), cam: cam(L([-1.15, 1.25, 2.55], [-1.2, 1.3, 2.1], k), BH(B1, 0.06), 44), dof: { cinf: 8 }, shadow: { ext: 4 } }; }),
     // S13 Ujang writes on the whiteboard "1 HARI = Rp25 JUTA" (half-turned to us, talking); a slow arc
     S('S13', (u, lf, t) => { const k = io(u); return { ...scene(t), mb: 0.4, cam: cam(L([-1.4, 1.55, 0.4], [-1.6, 1.6, 0.1], k), L([0.05, 1.9, -3.0], [-0.05, 1.9, -3.0], k), 50), dof: { cinf: 4 }, shadow: { ext: 5 } }; }),
     // S14 the wall clock: 4 h 52 min spin by ("tiap empat jam lima puluh dua menit"), a push in
@@ -246,17 +246,17 @@ export function buildShots() {
     // S22 Ujang close: "Ya udah, naikin atuh gaji saya!" grin, rubbing his hands; a push in
     S('S22', (u, lf, t) => { const k = io(u); return { ...scene(t), mb: 0.4, cam: cam(L([0.35, 1.55, 1.45], [0.32, 1.55, 1.05], k), UH(-0.15), 34), dof: { cinf: 9 }, shadow: { ext: 4 } }; }),
     // S23 the boss glares and points; Ujang flinches (two-shot from behind the boss, a kick on the glare)
-    S('S23', (u, lf, t) => { const k = io(u); return { ...scene(t, { bosR: { cheat: 0.3, cheatB: 0.1 } }), mb: 0.4, kick: kick(42.1, 0.02), cam: cam(L(OTS(0.6, 1.4), OTS(0.55, 1.25), k), UH(-0.25), 44), dof: { cinf: 5 }, shadow: { ext: 6 } }; }),
+    S('S23', (u, lf, t) => { const k = io(u); return { ...scene(t, { bosR: { cheat: 0.3, cheatB: 0.1 } }), mb: 0.4, kick: kick(42.1, 0.01), cam: cam(L(OTS(0.6, 1.4), OTS(0.55, 1.25), k), UH(-0.25), 44), dof: { cinf: 5 }, shadow: { ext: 6 } }; }),
     // S24 the poll: the boss at the whiteboard to us, "Menurut kalian: A, wajar." (A lights up); a push in
-    S('S24', (u, lf, t) => { const k = io(u); return { ...scene(t), mb: 0.4, cam: cam(L([-0.95, 1.6, 0.6], [-0.9, 1.62, 0.2], k), [-0.25, 2.0, -2.8], 44), dof: { cinf: 4 }, shadow: { ext: 5 }, subY: 1080 }; }),
+    S('S24', (u, lf, t) => { const k = io(u); return { ...scene(t), mb: 0.4, cam: cam(L([-0.95, 1.6, 0.6], [-0.9, 1.62, 0.2], k), [-0.42, 1.95, -2.8], 46), dof: { cinf: 4 }, shadow: { ext: 5 }, subY: 980 }; }),
     // S25 the board close: B lights up ("kemahalan"); a small drift right
     S('S25', (u, lf, t) => { const k = io(u); return { ...scene(t), mb: 0.4, cam: cam(L([0.45, 2.4, -0.45], [0.65, 2.4, -0.55], k), [BOARD.x, 2.35, BOARD.z], 46), dof: { cinf: 3 }, shadow: { ext: 4 } }; }),
     // S26 the boss: "C, UMR-nya yang kekecilan?" (C lights up behind him); a push from the side
-    S('S26', (u, lf, t) => { const k = io(u); return { ...scene(t), mb: 0.4, cam: cam(L([-1.45, 1.6, -1.15], [-1.3, 1.62, -1.5], k), BH(BB, 0.0), 38), dof: { cinf: 6 }, shadow: { ext: 4 } }; }),
+    S('S26', (u, lf, t) => { const k = io(u); return { ...scene(t), mb: 0.4, cam: cam(L([-0.78, 1.58, -0.95], [-0.8, 1.6, -1.3], k), [BB.x + 0.18, MH(734) - 0.12, BB.z], 52), dof: { cinf: 6 }, shadow: { ext: 4 } }; }),
     // S27 "C! C! C!": Ujang hops into the frame beside the board pointing at C, the boss turns to him; a kick on each C
-    S('S27', (u, lf, t) => { const k = io(u); return { ...scene(t), mb: 0.4, kick: kick(wt('l12', 1), 0.012), cam: cam(L([-1.75, 1.5, 0.4], [-1.65, 1.55, 0.05], k), [-0.8, 1.75, -2.7], 46), dof: { cinf: 4 }, shadow: { ext: 6 } }; }),
+    S('S27', (u, lf, t) => { const k = io(u); return { ...scene(t), mb: 0.4, kick: kick(wt('l12', 1), 0.012), cam: cam(L([-1.85, 1.5, 0.5], [-1.75, 1.55, 0.15], k), [-1.05, 1.75, -2.7], 50), dof: { cinf: 4 }, shadow: { ext: 6 } }; }),
     // S28 the end: crane back and up over the workshop, the poll card "KOMEN A / B / C · FOLLOW KILAS90MENIT"
-    S('S28', (u, lf, t) => { const k = io(u); return { ...scene(t), mb: 0.4, ov: { poll: clamp((t - SH.S28) / 0.3), noSub: t > 53.2 }, cam: cam(L([-1.2, 1.6, 0.5], [-0.4, 2.7, 2.6], k), L([-0.8, 1.8, -2.8], [-0.45, 1.6, -2.8], k), L(44, 52, k)), dof: { cinf: 3 }, shadow: { ext: 8 } }; }),
+    S('S28', (u, lf, t) => { const k = io(u); return { ...scene(t), mb: 0.4, ov: { poll: clamp((t - SH.S28) / 0.3), noSub: t > 53.2 }, cam: cam(L([-1.2, 1.6, 0.5], [-0.4, 2.7, 2.6], k), L([-1.0, 1.8, -2.8], [-0.7, 1.6, -2.8], k), L(46, 54, k)), dof: { cinf: 3 }, shadow: { ext: 8 } }; }),
   ];
   const ids = Object.keys(SH); return list.map((s, i) => ({ ...s, dur: (i + 1 < ids.length ? SH[ids[i + 1]] : T.end) - SH[ids[i]] }));
 }

@@ -324,3 +324,13 @@ Video baru, gaya terkunci (`gaya-final/GAYA_TERKUNCI.md`): **"Gaji Thom Haye vs 
   wajah (S18, S24), kertas transfer menutupi angka slip (S08), angka papan 147,8 vs VO "147 kali" (kini "147 GAJI UJANG LEBIH").
   Sisa yang disengaja: bahu Bos di tepi pada over-the-shoulder S09/S23, Ujang latar depan S17, 1 frame whip S10.
 - **Belum dicek:** gerak antar-frame 60 fps, sinkron mulut di render GPU, rasa suara (Farhan perlu menonton).
+
+### Jawaban pembuat — sesudah render `gaji-umr-full-1` (dicek Claude + Farhan, 5 Des 22.05)
+- **49–50 dtk (S26, dilaporkan Farhan):** kepala Bos terpotong datar. Penyebabnya, kartu tokoh yang miring mengikuti kamera menembus papan
+  tulis → Bos (dan posisi Ujang menulis) dimajukan 0,25 m dari dinding; kamera S26 kini dari depan, jadi lengan yang menunjuk tidak lewat di depan wajah.
+- S27/S28: telunjuk Ujang ke atas (punggung tangan ke kamera) bisa terbaca jari tengah → telapak terbuka melambai; lengannya tidak lagi menutup wajah Bos.
+- S10: gambar diam ±0,6 dtk sesudah whip → kamera terus mendorong pelan ke jersey.
+- S12: kepala Bos keluar frame saat lompat "750 JUTA?!" → lompatan lebih kecil, framing lebih lebar, wajah dicheat ke kamera (tidak penyok).
+- S27: lompatan Ujang amblas terlalu dalam saat mendarat (terlihat loncat 1 frame) → squash/crouch dikurangi. S23: guncangan kamera diperhalus.
+- S24/S27/S28 dibingkai ulang (tidak ada tokoh terpotong); subtitle S24 di atas kepala Bos (y 980).
+- Audit ulang: sisa hanya yang disengaja (OTS S09/S23, latar depan S17, 1 frame whip S10). Render ulang: `gaji-umr-full-2`.
