@@ -1,5 +1,7 @@
-# Sound for the rig test (rig): the two voice takes, real CC0 footsteps / sleeve rubs / chest pats on the frames where they
-# happen (times come from web/shots_rig.js through node), a quiet courtyard bed. The effects duck under the voices. No music.
+# Sound for the rig test (rig): the two voice takes, real CC0 effects on the frames where they happen (times come from
+# web/shots_rig.js through node): hand pats and light steps on the tank's steel deck, the stomp, the boss's steps in the mud of
+# the factory yard, Ujang's jump down behind the tank and his tiptoe away, sleeve rubs, chest pats, the whip pan; under it all a
+# quiet yard bed. The effects duck under the voices. No music.
 # python3 audio/rig_mix.py -> audio/rig_mix.m4a
 import subprocess, os, json
 HERE = os.path.dirname(os.path.abspath(__file__)); WEB = os.path.join(HERE, '..', 'web')
@@ -9,16 +11,26 @@ T, C = J['T'], J['CUE']; DUR = T['end']
 # [at (s), file, gain, start in file (s), length (s), fade in, fade out]
 VO = [[T['uj'], os.path.join(HERE, 'vo_ujang.mp3'), 1.0, 0.0, 4.3, 0.0, 0.05], [T['bos'], os.path.join(HERE, 'vo_bos.mp3'), 1.0, 0.0, 5.15, 0.0, 0.05],
       [T['he'], os.path.join(HERE, 'vo_ujang_hehe.mp3'), 0.85, 0.0, 2.4, 0.0, 0.08], [T['ha'], os.path.join(HERE, 'vo_bos_hadeuh.mp3'), 1.0, 0.0, 3.5, 0.0, 0.08]]
-STONE = [0.35, 0.69, 1.54, 2.31, 3.085, 3.795, 5.975, 6.775, 7.57, 8.315, 9.105, 9.95]   # single steps in langkah-batu (shoe on stone)
-CONC = [0.465, 1.535, 2.525, 3.16, 4.72, 5.355, 6.09, 7.52]                                # single steps in langkah-beton (shoe on concrete)
-RUB = [1.375, 2.56, 3.49, 5.05, 5.875, 6.37, 7.165]                                         # sleeve rubs in jaket-gesek
+CONC = [0.465, 1.535, 2.525, 3.16, 4.72, 5.355, 6.09, 7.52]                         # single steps in langkah-beton (shoe on concrete: thick steel sounds as dull)
+MUD = [1.23, 2.045, 2.655, 3.315, 4.025, 4.655, 6.485, 7.805, 8.245, 8.47]         # single steps in langkah-lumpur (steps in the mud)
+SLAP = [0.265, 2.045, 2.945, 3.93]                                                  # single slaps in tamparan
+LID = [0.28, 1.68, 3.82]                                                            # metal ticks in tutup-kotak-logam (a quiet file)
+RUB = [1.375, 2.56, 3.49, 5.05, 5.875, 6.37, 7.165]                                 # sleeve rubs in jaket-gesek
 FX = [[0.0, R + 'pedesaan-siang.mp3', 3.0, 89.5, DUR + 0.15, 0.05, 0.4]]   # a steady stretch of the bed: birds, no passing rumble
-far = lambda t: 1.0 if t < 12.4 else max(0.3, 1 - 0.2 * (t - 12.4))   # his steps fade as he walks away into the yard
-FX += [[t - 0.008, R + 'langkah-batu.mp3', (0.28 if t in C['ujLight'] else 0.5) * far(t), STONE[i % len(STONE)] - 0.008, 0.28, 0.004, 0.1] for i, t in enumerate(C['ujSteps'])]
-FX += [[t - 0.008, R + 'langkah-beton.mp3', 0.7 if i == len(C['bosSteps']) - 1 else 0.42, (1.05 if i == len(C['bosSteps']) - 1 else CONC[i % len(CONC)]) - 0.008, 0.3, 0.004, 0.1] for i, t in enumerate(C['bosSteps'])]
+# Ujang on the deck: two pats on a hatch (a hand slap with a little steel in it), light steps, the stomp on "di sini!"
+FX += [[t - 0.01, R + 'tamparan.mp3', 0.12, SLAP[i] - 0.01, 0.25, 0.003, 0.1] for i, t in enumerate(C['deckPat'])]
+FX += [[t - 0.005, R + 'tutup-kotak-logam.mp3', 3.5, LID[i] - 0.005, 0.25, 0.002, 0.1] for i, t in enumerate(C['deckPat'])]
+FX += [[t - 0.008, R + 'langkah-beton.mp3', 0.3, CONC[i % len(CONC)] - 0.008, 0.25, 0.004, 0.1] for i, t in enumerate(C['deckStep'])]
+FX += [[C['stomp'] - 0.01, R + 'langkah-beton.mp3', 0.75, 1.05 - 0.01, 0.3, 0.003, 0.12], [C['stomp'] - 0.004, R + 'tutup-kotak-logam.mp3', 6.0, LID[2] - 0.004, 0.3, 0.002, 0.12]]
+# the boss in the mud: his steps as he comes round the tank, the stomp on "KA-MU!"
+FX += [[t - 0.01, R + 'langkah-lumpur.mp3', 0.75 if i == len(C['bosSteps']) - 1 else 0.42, (7.99 if i == len(C['bosSteps']) - 1 else MUD[i % len(MUD)]) - 0.01, 0.24, 0.004, 0.08] for i, t in enumerate(C['bosSteps'])]
+# Ujang's jump off the far side, the landing in the mud behind the tank, then a tiptoe away that fades into the yard
+far = lambda t: max(0.25, 1 - 0.45 * (t - C['land']))
+FX += [[C['land'] - 0.48 - 0.02, R + 'lompat-rumput.mp3', 0.35, 0.86, 0.35, 0.005, 0.15], [C['land'] - 0.01, R + 'langkah-lumpur.mp3', 0.55, 7.99 - 0.01, 0.3, 0.004, 0.12]]
+FX += [[t - 0.01, R + 'langkah-lumpur.mp3', 0.26 * far(t), MUD[(i + 3) % len(MUD)] - 0.01, 0.22, 0.004, 0.08] for i, t in enumerate(C['ujSteps'])]
 FX += [[t, R + 'jaket-gesek.mp3', 0.32 * w, RUB[i % len(RUB)] - 0.02, 0.4, 0.03, 0.15] for i, (t, w) in enumerate(C['rub'])]
 FX += [[t - 0.01, R + 'kain.mp3', 0.45, s - 0.01, 0.2, 0.004, 0.08] for t, s in zip(C['pat'], [0.105, 0.83])]
-FX += [[C['thrust'] - 0.03, EL + 'whoosh.mp3', 0.14, 0.0, 0.35, 0.02, 0.15]]
+FX += [[C['whip'] - 0.05, EL + 'whoosh.mp3', 0.3, 0.0, 0.4, 0.02, 0.18], [C['thrust'] - 0.03, EL + 'whoosh.mp3', 0.14, 0.0, 0.35, 0.02, 0.15]]
 def chain(cues, tag):
     out = []
     for k, (t, f, g, ss, L, fi, fo) in enumerate(cues):

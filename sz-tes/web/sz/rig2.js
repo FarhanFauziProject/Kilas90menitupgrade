@@ -29,8 +29,6 @@ const pj = (V, [x, y, z]) => [300 + x * V.c + z * V.s, 975 - y, -x * V.s + z * V
 // bend point of a two-bone rubber-hose limb of length L from a to b, bowing toward the preferred screen direction pref
 function bend(a, b, L, pref) { const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1, bow = d < L ? Math.sqrt(L * L - d * d) / 2 : 0;
   let nx = -dy / d, ny = dx / d; if (nx * pref[0] + ny * pref[1] < 0) { nx = -nx; ny = -ny; } return [(a[0] + b[0]) / 2 + nx * bow, (a[1] + b[1]) / 2 + ny * bow]; }
-// a thin limb: the line itself over a faint light keyline (reads on dark ground and over a dark tank as well as on light walls)
-function limbLine(g, a, k, b, w, col, rim = 6, ra = 0.5) { for (const [lw, c] of [[w + rim, `rgba(250,245,236,${ra})`], [w, col]]) { g.beginPath(); g.moveTo(a[0], a[1]); g.quadraticCurveTo(k[0], k[1], b[0], b[1]); g.lineWidth = lw; g.strokeStyle = c; g.lineCap = 'round'; g.stroke(); } }
 function hose(g, a, k, b, w, col, ink = 11) { for (const [lw, c] of ink ? [[w + ink, INK], [w, col]] : [[w, col]]) { g.beginPath(); g.moveTo(a[0], a[1]); g.quadraticCurveTo(k[0], k[1], b[0], b[1]); g.lineWidth = lw; g.strokeStyle = c; g.lineCap = 'round'; g.stroke(); } }
 
 // ---------- hands: drawn at the wrist; local +x = along the forearm (fingers), +y = thumb side ----------
@@ -83,7 +81,9 @@ function sph(H, az, el, rad = 1) { const a = az * D2R, e = el * D2R, x0 = Math.s
 // a 3D point given directly in head space (unit = R): x right, y up, z toward the camera at yaw 0
 function hpt(H, x, y, z) { const x1 = x * H.c + z * H.s, z1 = -x * H.s + z * H.c, y2 = y * Math.cos(H.n) - z1 * Math.sin(H.n), z2 = y * Math.sin(H.n) + z1 * Math.cos(H.n);
   return [H.x + H.R * x1, H.y - H.R * y2, z2]; }
-function decal(g, H, az, el, draw, min = -0.12) { const [x, y, f] = sph(H, az, el); if (f < min) return; g.save(); g.translate(H.x + (x - H.x) * 0.86, y); g.scale(0.5 + 0.5 * clamp(f, 0, 1), 1); draw(g, f); g.restore(); }
+// features slide across the face as the head turns but stay inside it (a cartoon profile, not a squashed decal on the rim); the far eye hides early
+function decal(g, H, az, el, draw, min = 0.1) { const [x, y, f] = sph(H, az, el); if (f < min) return; const dx = (x - H.x) / H.R, k = 0.9 - 0.2 * Math.abs(dx);
+  g.save(); g.translate(H.x + dx * k * H.R, y); g.scale(0.66 + 0.34 * clamp(f, 0, 1), 1); draw(g, f); g.restore(); }
 // the part of the head disc above a line drawn around the sphere (cap band, hairline): el(az) in degrees; rad > 1 puffs it out
 function aboveLine(g, H, elOf, rad = 1.03, dome) {
   const pts = []; for (let az = -180; az <= 180; az += 4) { const p = sph(H, az, elOf(az), rad); if (p[2] > -0.02) pts.push(p); }
@@ -158,7 +158,7 @@ function face(g, H, D, s) {
     decal(g, H, side * eAz, eEl, (gg) => eye(gg, eyes, d, side, look, s.blink || 0));
     if (br) decal(g, H, side * eAz, eEl, (gg) => brow(gg, d, side, br, br.one && side === 1 ? br.one : 0));
   }
-  if (E.mustache) decal(g, H, 0, mEl + 11, (gg) => E.mustache(gg, H.R, s));
+  if (E.mustache) decal(g, H, 0, mEl + 11, (gg) => E.mustache(gg, H.R, s), -0.05);
   const mo = s.talk ? clamp(s.mouthOpen ?? 1, 0.35, 1.4) : 1;   // a talking mouth opens with the loudness of the voice
   if (!(E.mustache && (s.talk || s.mouth || p.mouth) === 'X' && E.hideRestMouth)) decal(g, H, 0, mEl, (gg) => { gg.scale(1, mo); mouth(gg, s.talk || s.mouth || p.mouth, m); }, -0.05);
   if (E.smudge) decal(g, H, E.smudge[0], E.smudge[1], (gg) => { gg.fillStyle = 'rgba(20,16,14,.28)'; gg.beginPath(); gg.ellipse(0, 0, H.R * 0.16, H.R * 0.09, 0.3, 0, 7); gg.fill(); }, 0.25);
@@ -252,18 +252,26 @@ const ujangSide = (g, s) => { stitch(g, () => { g.beginPath(); g.moveTo(0, 380);
 const ujangCollar = (g, s) => inked(g, '#36507e', 6, () => { g.beginPath(); g.moveTo(-48, 352); g.lineTo(0, 392); g.lineTo(48, 352); g.lineTo(30, 344); g.lineTo(0, 370); g.lineTo(-30, 344); g.closePath(); });
 // backwards red cap: the dome covers the head above a band; the brim sticks out behind-left; a stitch runs over the crown
 function capBand(az) { const a = Math.abs(az); return 24 - 18 * clamp((a - 40) / 120); }
-function capBrim(H, s) { const az = (-128 + (s.capLag || 0) * 0.6) * D2R, h = Math.sin(14 * D2R), u = [Math.sin(az), 0, Math.cos(az)], w = [Math.cos(az), 0, -Math.sin(az)], pts = [];
-  for (let i = 0; i <= 12; i++) { const ph = Math.PI * i / 12, r0 = 0.92, ex = 0.55 * Math.sin(ph), sp = 0.6 * Math.cos(ph); pts.push(hpt(H, u[0] * (r0 + ex) + w[0] * sp, h - 0.36 * ex - 0.5 * sp * sp, u[2] * (r0 + ex) + w[2] * sp)); }
-  for (let i = 12; i >= 0; i--) { const ph = Math.PI * i / 12, sp = 0.6 * Math.cos(ph); pts.push(hpt(H, u[0] * 0.8 + w[0] * sp, h - 0.5 * sp * sp, u[2] * 0.8 + w[2] * sp)); }
-  const depth = hpt(H, u[0] * 1.2, h, u[2] * 1.2)[2]; return { pts, depth }; }
-function drawBrim(g, B) { inked(g, '#b02e25', 6, () => { g.beginPath(); B.pts.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.closePath(); }); }
+function capBrim(H, s) { const az = (-128 + (s.capLag || 0) * 0.6) * D2R, h = Math.sin(14 * D2R), u = [Math.sin(az), 0, Math.cos(az)], w = [Math.cos(az), 0, -Math.sin(az)];
+  const outline = (dy) => { const pts = [];
+    for (let i = 0; i <= 12; i++) { const ph = Math.PI * i / 12, r0 = 0.92, ex = 0.58 * Math.sin(ph), sp = 0.62 * Math.cos(ph); pts.push(hpt(H, u[0] * (r0 + ex) + w[0] * sp, h - 0.42 * ex - 0.5 * sp * sp + dy, u[2] * (r0 + ex) + w[2] * sp)); }
+    for (let i = 12; i >= 0; i--) { const ph = Math.PI * i / 12, sp = 0.62 * Math.cos(ph); pts.push(hpt(H, u[0] * 0.8 + w[0] * sp, h - 0.5 * sp * sp + dy, u[2] * 0.8 + w[2] * sp)); }
+    return pts; };
+  const depth = hpt(H, u[0] * 1.2, h, u[2] * 1.2)[2]; return { top: outline(0), bot: outline(-0.1), depth }; }
+function drawBrim(g, B) {   // slab: underside and rim band first (darker), the top surface over them, one ink outline around all
+  const poly = (pts) => () => { g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.closePath(); };
+  const parts = [poly(B.bot)]; for (let i = 0; i < 12; i++) parts.push(poly([B.top[i], B.top[i + 1], B.bot[i + 1], B.bot[i]]));
+  g.save(); g.lineJoin = 'round'; g.strokeStyle = INK; g.lineWidth = 11 * LW; for (const p of parts.concat([poly(B.top)])) { p(); g.stroke(); }
+  g.fillStyle = '#86201a'; for (const p of parts) { p(); g.fill(); } g.fillStyle = '#b52f26'; poly(B.top)(); g.fill();
+  g.lineWidth = 3; g.strokeStyle = 'rgba(28,21,23,.55)'; poly(B.top)(); g.stroke(); g.restore(); }
 export const UJANG = {
-  R: 112, headY: 732, hipY: 329, hipX: 38, stance: { L: [-4, 0, 24, 0], R: [4, 0, -20, 0] }, legL: 290, ankleY: 40, shoeDrop: 40, shoeCol: '#5b3a26', shoulderX: 78, shoulderY: 575, armL: 250, handX: 110, handY: 375, handR: 25, nose: true,
+  R: 112, headY: 732, hipY: 329, hipX: 38, stance: { L: [-4, 0, 24, 0], R: [4, 0, -20, 0] }, legL: 290, ankleY: 40, shoeDrop: 40, shoeCol: '#5b3a26', shoulderX: 84, shoulderY: 578, armL: 250, handX: 110, handY: 375, handR: 25, nose: true,
   face: { smudge: [34, -16] },
   torso: { W: 192, Dp: 158, y0: 313, y1: 615, col: '#36507e', front: ujangFront, back: ujangBack, side: ujangSide, over: ujangCollar },
   drawLeg(g, hip, kn, ank) { hose(g, hip, kn, ank, 46, '#30486f'); stitch(g, () => { g.beginPath(); g.moveTo(hip[0], hip[1] + 14); g.quadraticCurveTo(kn[0], kn[1], ank[0], ank[1] - 12); }, 'rgba(255,255,255,.35)', 2.5);
     inked(g, '#273c5e', 5, () => { g.beginPath(); g.roundRect(ank[0] - 25, ank[1] - 22, 50, 22, 5); }); },
-  drawArm(g, sh, el, hd) { limbLine(g, sh, el, hd, 10 * 0.85, INK); },
+  drawArm(g, sh, el, hd) { hose(g, sh, el, hd, 27, '#36507e', 10); stitch(g, () => { g.beginPath(); g.moveTo(sh[0], sh[1]); g.quadraticCurveTo(el[0], el[1], hd[0], hd[1]); }, 'rgba(255,255,255,.28)', 2.2); },
+  drawWrist(g, A, ang) { g.save(); g.translate(A.hd[0], A.hd[1]); g.rotate(ang); inked(g, '#2c4268', 4.5, () => { g.beginPath(); g.roundRect(-40, -16, 15, 32, 5); }); g.restore(); },
   drawNeck(g, V, c) { inked(g, SKIN, 6, () => { g.beginPath(); g.roundRect(300 - 26, 975 - (650 - c), 52, 50, 10); }); },
   drawHeadBack(g, H, s) { const B = capBrim(H, s); if (B.depth < 0) drawBrim(g, B); },
   drawHeadFront(g, H, s) {
@@ -293,13 +301,14 @@ function hairLine(az) { const a = Math.abs(az);
   if (a < 100) return 30 - 38 * (a - 62) / 38;                                                                   // temples down to the sideburns
   return -8 - 30 * clamp((a - 100) / 50); }
 export const BOS = {
-  R: 110, headY: 734, hipY: 275, hipX: 24, stance: { L: [-6, 0, 22, 0], R: [6, 0, -22, 0] }, legL: 252, ankleY: 23, shoeDrop: 23, shoeCol: '#1d1a1a', shoulderX: 80, shoulderY: 580, armL: 250, handX: 104, handY: 365, handR: 25, nose: true,
+  R: 110, headY: 734, hipY: 285, hipX: 33, stance: { L: [-6, 0, 22, 0], R: [6, 0, -22, 0] }, legL: 252, ankleY: 38, shoeDrop: 38, shoeCol: '#1d1a1a', shoulderX: 86, shoulderY: 582, armL: 250, handX: 104, handY: 365, handR: 25, nose: true,
   face: { mouthEl: -26, mustache: (g, R, s) => { if ((s.ex || 'smug') === 'shock') return; g.fillStyle = '#1e1716'; g.beginPath(); g.moveTo(-R * 0.28, R * 0.06); g.quadraticCurveTo(0, -R * 0.07, R * 0.3, R * 0.03); g.quadraticCurveTo(0, R * 0.01, -R * 0.28, R * 0.06); g.fill(); } },
   ex: 'smug',
   torso: { W: 196, Dp: 162, y0: 263, y1: 619, col: '#e9dcc0', shade: 'rgba(60,40,10,.22)', taper: 8, front: bosFront, back: bosBack, side: bosSide },
-  drawLeg(g, hip, kn, ank) { limbLine(g, hip, kn, ank, 12.5, '#3a3330', 4, 0.38); },
-  drawArm(g, sh, el, hd) { limbLine(g, sh, el, hd, 10 * 0.85, INK); },
-  drawWrist(g, A, ang) { if (A.k !== 'L') return; g.save(); g.translate(A.hd[0], A.hd[1]); g.rotate(ang); inked(g, '#e8b830', 4, () => { g.beginPath(); g.roundRect(-36, -14, 16, 28, 4); }); g.restore(); },
+  drawLeg(g, hip, kn, ank) { hose(g, hip, kn, ank, 38, '#4a3b33', 10); inked(g, '#3e3129', 4.5, () => { g.beginPath(); g.roundRect(ank[0] - 21, ank[1] - 16, 42, 16, 4); }); },
+  drawArm(g, sh, el, hd) { hose(g, sh, el, hd, 28, '#e9dcc0', 10); },
+  drawWrist(g, A, ang) { g.save(); g.translate(A.hd[0], A.hd[1]); g.rotate(ang); inked(g, '#ffffff', 4, () => { g.beginPath(); g.roundRect(-38, -15, 12, 30, 4); });
+    if (A.k === 'L') inked(g, '#e8b830', 4, () => { g.beginPath(); g.roundRect(-48, -13, 10, 26, 3); }); g.restore(); },
   drawHeadFront(g, H, s) {
     const dome = { dx: 0.06 * H.c - 0.1 * H.s, dy: -0.1, rx: 1.06, ry: 1.12 };
     aboveLine(g, H, hairLine, 1.06, dome); g.fillStyle = '#2a1d18'; g.fill(); g.lineWidth = 6.5 * LW; g.strokeStyle = INK; g.lineJoin = 'round'; g.stroke();

@@ -5,7 +5,7 @@ import { pabrik } from './sets/pabrik.js';
 import { loadModels } from './sets/models.js';
 import { Toon, Fx } from './sz/cards.js';
 const SHOTMOD = await import({ match: './shots_match.js', dunia: './shots_dunia.js', aksi: './shots_aksi.js', rig: './shots_rig.js' }[new URLSearchParams(location.search).get('shots')] || './shots.js');
-const { buildShots, SUBS, END } = SHOTMOD;
+const { buildShots, SUBS, END } = SHOTMOD, SUBC = SHOTMOD.SUBC || null;
 
 const W = 1080, H = 1920, Q = new URLSearchParams(location.search), FPS = +(Q.get('fps') || 30), LAYER = Q.get('layer') || 'full';
 const canvas = document.getElementById('c');
@@ -149,6 +149,20 @@ function setCamera(c, f, kick) {
   camera.fov = c.fov || 40; camera.near = c.near || 0.05; camera.far = c.far || 90000; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
   if (kick && f >= kick.f && f < kick.f + 8) { const n = f - kick.f, a = (kick.amp || 0.03) * (n % 2 ? -1 : 1) * (1 - n / 8); camera.translateX(a); camera.translateY(-a * 0.7); camera.updateMatrixWorld(); }
 }
+// a mover's named child (e.g. the crate's lid): { world: { x, y, z, rx, ry, rz } } places it in world space, { hide: true } hides it;
+// a part a shot does not name goes back to where the model put it
+function moveParts(o, parts) {
+  const moved = o.userData.movedParts ??= new Set();
+  for (const nm of [...moved]) if (!parts[nm]) { const c = o.getObjectByName(nm), h = c.userData.home; c.position.copy(h.p); c.quaternion.copy(h.q); c.scale.copy(h.s); c.visible = true; moved.delete(nm); }
+  for (const [nm, p] of Object.entries(parts)) { const c = o.getObjectByName(nm); if (!c) continue;
+    c.userData.home ??= { p: c.position.clone(), q: c.quaternion.clone(), s: c.scale.clone() }; moved.add(nm); c.visible = !p.hide;
+    if (p.world) { const W = p.world, M = new THREE.Matrix4().compose(new THREE.Vector3(W.x, W.y, W.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(W.rx || 0, W.ry || 0, W.rz || 0, 'YXZ')), new THREE.Vector3().setScalar(o.scale.x));
+      c.parent.updateMatrixWorld(true); M.premultiply(c.parent.matrixWorld.clone().invert()); M.decompose(c.position, c.quaternion, c.scale); }
+    c.updateMatrixWorld(true); }
+}
+const wrapD = (d) => (((d + 180) % 360) + 360) % 360 - 180;
+function faceYaw(a, cam) { const y0 = wrapD(a.face - Math.atan2(cam.position.x - a.x, cam.position.z - a.z) * 180 / Math.PI), yaw = y0 * (1 - (a.cheatB || 0));
+  const hy = wrapD(y0 + (a.headYaw || 0)) * (1 - (a.cheat || 0)) + (a.headAdd || 0); return { ...a, yaw, headYaw: hy - yaw }; }   // headAdd: a turn on top (a head shake)
 // a point fixed to the camera: right, up (metres at that distance), distance in front
 function camRel(r, u, d) { const q = camera.quaternion, P = camera.position.clone(); P.addScaledVector(new THREE.Vector3(0, 0, -1).applyQuaternion(q), d);
   P.addScaledVector(new THREE.Vector3(1, 0, 0).applyQuaternion(q), r); P.addScaledVector(new THREE.Vector3(0, 1, 0).applyQuaternion(q), u); return P.toArray(); }
@@ -174,7 +188,7 @@ function poseState(st, f) {
     // road wheels, sprocket and idler (nodes named wheel_*) roll with the distance moved along the tank's own length
     const wl = o.userData.wheels ??= (() => { const a = []; o.traverse((c) => { if (/^wheel_/.test(c.name)) a.push(c); }); return a; })();
     if (wl.length) { const d = (m.dx || 0) * Math.cos(h.ry) - (m.dz || 0) * Math.sin(h.ry); for (const w of wl) w.rotation.z = -d / ((w.userData.wheelR || 0.335) * o.scale.x); }
-    o.updateMatrixWorld(true); }
+    o.updateMatrixWorld(true); moveParts(o, m.parts || {}); }
   if (sl) { sl.color.set(st.sunCol || set.userData.sunCol0 || (set.userData.sunCol0 = '#' + sl.color.getHexString())); sl.intensity = st.sunI ?? (set.userData.sunI0 ??= sl.intensity); }
   if (sl && sh0) { const d = new THREE.Vector3(...(st.sun || sh0.pos)).normalize(), wide = st.shadow?.ext ?? 16;
     const P = st.shadow?.c ? new THREE.Vector3(st.shadow.c[0], 0, st.shadow.c[1]) : new THREE.Vector3(c.look[0] * 0.6 + c.pos[0] * 0.4, 0, c.look[2] * 0.6 + c.pos[2] * 0.4);
@@ -183,7 +197,9 @@ function poseState(st, f) {
   sky.position.copy(camera.position);
   for (const k in TOONS) TOONS[k].root.visible = false; for (const k in FXS) FXS[k].root.visible = false;
   // rig characters may give a world heading (face, deg: 0 = toward +z, 90 = toward +x): the drawn yaw is that heading seen from the camera
-  for (const a0 of acts) { const a = a0.face === undefined ? a0 : { ...a0, yaw: (((a0.face - Math.atan2(camera.position.x - a0.x, camera.position.z - a0.z) * 180 / Math.PI + 180) % 360 + 360) % 360) - 180 };
+  // cheat (0..1): the head's drawn angle swings that much toward the camera (staging: a face stays readable while it looks past us);
+  // cheatB: the same for the body
+  for (const a0 of acts) { const a = a0.face === undefined ? a0 : faceYaw(a0, camera);
     const t = toon(a.id); t.root.visible = true; t.draw(a); t.place(a.x, a.z, camera, a.y || 0); const k = a.scale || 1; t.root.scale.set(k * (a.sx || 1), k * (a.sy || 1), 1); }
   for (const e of st.fx || []) { if ((e.k ?? 1) <= 0) continue; const o = fxo(e.key || e.kind, e.kind, e.size || 0.6, e.aspect || 1); o.root.visible = true; o.draw(e.k ?? 1, e.txt); o.me.userData.nd.uniforms.fd.value = focus; const P = e.on ? toon(e.on).spot(...e.at, camera).toArray() : e.cp ? camRel(...e.cp) : e.p; o.place(...P, camera, e.s ?? 1, e.roll || 0); }
   return { set, L, acts, focus };
@@ -215,7 +231,20 @@ function renderState(st, f, mbv) {
 const ov = document.createElement('canvas'); ov.width = W; ov.height = H; const g = ov.getContext('2d');
 const ovT = new THREE.CanvasTexture(ov); ovT.colorSpace = THREE.SRGBColorSpace;
 const ovScene = fs(new THREE.MeshBasicMaterial({ map: ovT, transparent: true, depthTest: false, toneMapped: false }));
+// Kilas90Menit subtitles: capitals, heavy, black outline, at most 3 words, the word being spoken in yellow (y ~1230, inside the safe zone)
+function subtitleK(t) {
+  const i = SUBC.findIndex((c, k) => t >= c[0][1] - 0.06 && t < Math.min(c[c.length - 1][2] + 0.3, k + 1 < SUBC.length ? SUBC[k + 1][0][1] - 0.06 : 1e9)); if (i < 0) return;
+  const c = SUBC[i], k0 = Math.min(1, (t - (c[0][1] - 0.06)) / 0.08), sc = 0.9 + 0.1 * k0;
+  g.save(); g.font = '800 88px Manrope'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  const gap = 22, ws = c.map((w) => g.measureText(w[0]).width), tot = ws.reduce((a, b) => a + b, 0) + gap * (c.length - 1), y = 1230;
+  g.translate(W / 2, y); g.scale(sc, sc); let x = -tot / 2;
+  c.forEach((w, j) => { const on = t >= w[1] - 0.04 && t < (j + 1 < c.length ? c[j + 1][1] - 0.04 : w[2] + 0.3);
+    g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 10; g.shadowOffsetY = 5; g.lineWidth = 17; g.strokeStyle = '#0d0b0c'; g.strokeText(w[0], x, 0);
+    g.shadowColor = 'transparent'; g.fillStyle = on ? '#FFD84A' : '#ffffff'; g.fillText(w[0], x, 0); x += ws[j] + gap; });
+  g.restore();
+}
 function subtitle(t) {
+  if (SUBC) return subtitleK(t);
   const s = SUBS.find((x) => t >= x[0] && t < x[1]); if (!s) return;
   g.save(); g.font = '800 78px Montserrat'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
   const y = 1300; g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 14; g.shadowOffsetY = 4; g.lineWidth = 7; g.strokeStyle = '#141014'; g.strokeText(s[2], W / 2, y);
