@@ -12,7 +12,10 @@ dengan dunia (cahaya, bayangan, blur), dunia bertekstur kaya, dan cerita lewat D
   Bos panik cari tempat parkir), setahun 135.753 (28,5 lapangan / antrean 2,3× Tol Cipali) → Bos pingsan / Ujang SIUU-nya sendiri → polling.
 - Dunia = kualitas sz-tes (tekstur asli, cahaya hangat, DOF), dunia baru: bengkel/dealer pinggir jalan + halaman parkir + lapangan + tol.
   Kurangi papan LED: angka muncul di benda dunia (papan tulis bengkel, nota, kalkulator Ujang, spanduk), maksimal 2–3 shot layar besar.
-- Aerox tetap satuan ukur dan tetap wajib (sprite `assets/aerox/`, atau `aerox.glb` bila sudah ada).
+- Motor (keputusan Farhan 20.19: "cari skuter yang mirip saja"): pakai MODEL 3D skuter jadi dari paket aset gratis, bukan sprite dan bukan
+  generate AI. Kandidat pertama: **styloo.itch.io/scooter** (CC0, FBX + glTF, banyak varian warna) → taruh di `gaya-final/assets/skuter/`.
+  Cat ulang biru-hitam, tanpa logo merek. Di teks/VO tetap disebut "Aerox" (harga dan ukurannya dari FACTS.md); modelnya ilustrasi skuter serupa.
+  Sprite `assets/aerox/` hanya cadangan untuk close-up diam (mis. label harga).
 
 **Yang tetap** : semua angka + FACTS.md, VO boleh dipakai ulang bila naskah cocok (kalau naskah jadi dialog, buat suara dialog seperti sz-tes:
 Ujang dan Bos beda suara, 1 take per baris), format 1080x1920 60 fps 45–60 dtk, hook + CTA di awal, subtitle besar tidak menutup tokoh,
