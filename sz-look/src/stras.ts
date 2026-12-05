@@ -183,10 +183,12 @@ export const FRAMINGS: Framing[] = [
   { name: "stage square", pos: [-1.5, 2.2, -14], look: [-11, 1.9, -27], fov: 46, cInf: 0, az: 110, el: 52, gaz: 60,
     cast: [{ o: TROFFEA, x: -11.5, z: -27, front: dance(0.6), roll: 0.18, hop: 0.2 }, { o: WOMAN2, x: -9.6, z: -27.6, front: dance(0.2, "pained"), roll: -0.2, hop: 0.05 }, { o: PEASANT2, x: -13.2, z: -27.4, front: dance(0.85), roll: 0.12, hop: 0.3 },
       { o: COUNCIL, x: -5.2, z: -21.5, front: stand("stern", -1) }, { o: PEASANT, x: -7.6, z: -20.6, front: stand("shock", -1) }] },
-  { name: "low angle cathedral", pos: [1.4, 0.4, -29], look: [0, 9.5, -60], fov: 46, roll: 0.07, cInf: 7, az: 160, el: 58, focus: [1.35, 1.4, -34],
-    cast: [{ o: TROFFEA, x: 1.35, z: -34, front: dance(0.8, "pained"), roll: 0.17, hop: 0.15 }, { o: COUNCIL, x: -1.9, z: -39, front: stand("stern", 1) }] },
+  { name: "low angle cathedral", pos: [1.4, 0.4, -29], look: [0, 9.5, -60], fov: 46, roll: 0.07, cInf: 7, az: 160, el: 58, focus: [2.5, 1.4, -34],
+    cast: [{ o: TROFFEA, x: 2.5, z: -34, front: dance(0.8, "pained"), roll: -0.12, hop: 0.15 }, { o: COUNCIL, x: -1.9, z: -39, front: stand("stern", 1) }] },
   { name: "councillor CU", pos: [-3.1, 1.62, -19.4], look: [-5.2, 1.62, -21.5], fov: 30, cInf: 15, az: 80, el: 45, gaz: 70,
     cast: [{ o: COUNCIL, x: -5.2, z: -21.5, front: stand("stern", 0) }] },
+  { name: "market corner", pos: [-6.6, 1.55, -23.6], look: [-16.4, 2.0, -19.4], fov: 46, cInf: 0, az: 120, el: 52, gaz: 50,
+    cast: [{ o: WOMAN2, x: -14.2, z: -20.9, front: stand("smile", 1) }, { o: PEASANT, x: -12.6, z: -21.4, front: stand("shock", 1) }, { o: PEASANT2, x: -17.9, z: -22.4, front: stand("nervous", -1) }] },
 ];
 
 export class Stras {
@@ -259,6 +261,7 @@ export class Stras {
     // the square (left side, x -5..-19, z -13..-35): houses on its far sides
     { let x = -5.5; const r = rng(51); while (x > -22) { const w = 5.6 + Math.floor(r() * 2) * 0.9; const g = house(x - w / 2, -36.5, w, 2 + (r() < 0.5 ? 1 : 0), 1, true); g.rotation.y = 0; x -= w + 0.05; } }
     { let z = -12; const r = rng(63); while (z > -37) { const w = 5.6 + Math.floor(r() * 2) * 0.9; house(-21, z - w / 2, w, 2, 1, r() < 0.5); z -= w + 0.05; } }
+    { const g = house(-17.7, -12.4, 6.6, 3, 1, true); g.rotation.y = Math.PI; } // closes the north side of the square
     // cathedral close: houses left and right of the west front
     row(1, -46, -90, -15, 71); row(-1, -46, -90, 15, 83);
     // ---- wooden stage on the square, cart, barrels ----
@@ -312,9 +315,15 @@ export class Stras {
     for (const [cx, cz, cs, cy] of [[-3.9, 9.5, 0.7, 0], [-3.5, 8.7, 0.55, 0], [-3.8, 9.3, 0.5, 0.7], [3.9, -3.5, 0.7, 0], [-6.4, -13.6, 0.6, 0], [-12, -31.5, 0.7, 0], [-11.3, -31.2, 0.5, 0], [3.9, -27, 0.65, 0]]) {
       const c = new THREE.Mesh(new THREE.BoxGeometry(cs, cs, cs), plankM); c.position.set(cx, cs / 2 + cy, cz); c.rotation.y = cx * 1.7; PR.add(c); }
     for (const [sx, sz] of [[3.6, 5.2], [3.9, 4.6], [-9.6, -14.9], [2.9, -18.2], [-16.4, -28.2]]) { const sk = new THREE.Mesh(new THREE.SphereGeometry(0.38, 12, 10), lam({ color: "#c9b48a" })); sk.scale.set(1, 0.72, 0.8); sk.position.set(sx, 0.26, sz); PR.add(sk); }
-    { const z = -9.5, y = 5.6, rope = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 2 * HALF, 6), ironM); rope.rotation.z = Math.PI / 2; rope.position.set(0, y, z); PR.add(rope); // washing line
-      [["#efe9da", 0.9, 1.1], ["#9c3d3a", 0.7, 0.9], ["#efe9da", 1.2, 0.8], ["#5a7fa8", 0.7, 1.0], ["#d9c08a", 0.9, 0.7], ["#efe9da", 0.6, 1.0]].forEach(([col, cw, chh], k) => {
-        const m = new THREE.Mesh(new THREE.BoxGeometry(cw as number, chh as number, 0.03), lam({ color: col as string })); m.position.set(-3.6 + k * 1.45, y - (chh as number) / 2 - 0.02, z); m.rotation.z = (k % 2 ? 1 : -1) * 0.04; PR.add(m); }); }
+    { // washing line on the square, between two poles (R12: off the cathedral axis, garments shaped as shirts and shifts)
+      const x0 = -19.4, x1 = -13.6, z = -17.2, y = 2.5;
+      for (const px of [x0, x1]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.1, y + 0.15, 0.1), darkWood); p.position.set(px, (y + 0.15) / 2, z); PR.add(p); }
+      const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, x1 - x0, 6), ironM); rope.rotation.z = Math.PI / 2; rope.position.set((x0 + x1) / 2, y, z); PR.add(rope);
+      const shirt = (w: number, h: number, sleeve: number) => { const sh = new THREE.Shape(); sh.moveTo(-w / 2, 0); sh.lineTo(-w / 2 - sleeve, -0.1); sh.lineTo(-w / 2 - sleeve, -0.42); sh.lineTo(-w / 2, -0.34); sh.lineTo(-w / 2 - 0.04, -h);
+        sh.lineTo(w / 2 + 0.04, -h); sh.lineTo(w / 2, -0.34); sh.lineTo(w / 2 + sleeve, -0.42); sh.lineTo(w / 2 + sleeve, -0.1); sh.lineTo(w / 2, 0); sh.lineTo(0.1, 0); sh.lineTo(0, -0.1); sh.lineTo(-0.1, 0); sh.closePath();
+        return new THREE.ExtrudeGeometry(sh, { depth: 0.03, bevelEnabled: false }); };
+      [["#efe9da", 0.62, 0.95, 0.42], ["#9c3d3a", 0.6, 1.35, 0.3], ["#efe9da", 0.66, 1.0, 0.44], ["#5a7fa8", 0.58, 0.9, 0.4], ["#d9c08a", 0.62, 1.3, 0.28]].forEach(([col, w, h, sl], k) => {
+        const m = new THREE.Mesh(shirt(w as number, h as number, sl as number), lam({ color: col as string })); m.position.set(x0 + 0.75 + k * 1.1, y - 0.02, z); m.rotation.z = (k % 2 ? 1 : -1) * 0.05; PR.add(m); }); }
     PR.traverse((m) => { if (m instanceof THREE.Mesh) { m.castShadow = true; m.receiveShadow = true; } });
     // ---- cathedral ----
     const stoneM = lam({ color: "#b96f55" });

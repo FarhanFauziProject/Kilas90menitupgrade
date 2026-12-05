@@ -35,3 +35,5 @@ Render hanya di laptop: tugas lewat AGEN (`jobs/antrian.json`, proyek `sz-look`,
 - R10 Finalisasi: garis tinta memudar mengikuti blur lensa (bintik hitam di area buram R9 hilang), malam sedikit lebih terang.
 - R11: properti dunia (papan nama toko, 3 kios pasar beratap kain, sumur, peti, karung, tali jemuran), pose menari (miring + lompat),
   garis tinta 2 px, bulan sedikit diredupkan.
+- R12: jemuran dipindah ke alun-alun (bentuk baju), framing baru "sudut pasar" (sumur, jemuran), sisi utara alun-alun ditutup rumah,
+  Troffea di sudut rendah digeser; udara: kabut biru di siang, hangat di senja, biru gelap di malam (katedral tenggelam ke langit).

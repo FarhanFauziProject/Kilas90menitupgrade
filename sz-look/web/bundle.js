@@ -29428,8 +29428,8 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       cInf: 7,
       az: 160,
       el: 58,
-      focus: [1.35, 1.4, -34],
-      cast: [{ o: TROFFEA, x: 1.35, z: -34, front: dance(0.8, "pained"), roll: 0.17, hop: 0.15 }, { o: COUNCIL, x: -1.9, z: -39, front: stand("stern", 1) }]
+      focus: [2.5, 1.4, -34],
+      cast: [{ o: TROFFEA, x: 2.5, z: -34, front: dance(0.8, "pained"), roll: -0.12, hop: 0.15 }, { o: COUNCIL, x: -1.9, z: -39, front: stand("stern", 1) }]
     },
     {
       name: "councillor CU",
@@ -29441,6 +29441,17 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       el: 45,
       gaz: 70,
       cast: [{ o: COUNCIL, x: -5.2, z: -21.5, front: stand("stern", 0) }]
+    },
+    {
+      name: "market corner",
+      pos: [-6.6, 1.55, -23.6],
+      look: [-16.4, 2, -19.4],
+      fov: 46,
+      cInf: 0,
+      az: 120,
+      el: 52,
+      gaz: 50,
+      cast: [{ o: WOMAN2, x: -14.2, z: -20.9, front: stand("smile", 1) }, { o: PEASANT, x: -12.6, z: -21.4, front: stand("shock", 1) }, { o: PEASANT2, x: -17.9, z: -22.4, front: stand("nervous", -1) }]
     }
   ];
   var Stras = class {
@@ -29604,6 +29615,10 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
           house(-21, z - w2 / 2, w2, 2, 1, r() < 0.5);
           z -= w2 + 0.05;
         }
+      }
+      {
+        const g = house(-17.7, -12.4, 6.6, 3, 1, true);
+        g.rotation.y = Math.PI;
       }
       row(1, -46, -90, -15, 71);
       row(-1, -46, -90, 15, 83);
@@ -29814,14 +29829,38 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
         PR.add(sk);
       }
       {
-        const z = -9.5, y = 5.6, rope = new Mesh(new CylinderGeometry(0.02, 0.02, 2 * HALF, 6), ironM);
+        const x0 = -19.4, x1 = -13.6, z = -17.2, y = 2.5;
+        for (const px2 of [x0, x1]) {
+          const p = new Mesh(new BoxGeometry(0.1, y + 0.15, 0.1), darkWood);
+          p.position.set(px2, (y + 0.15) / 2, z);
+          PR.add(p);
+        }
+        const rope = new Mesh(new CylinderGeometry(0.015, 0.015, x1 - x0, 6), ironM);
         rope.rotation.z = Math.PI / 2;
-        rope.position.set(0, y, z);
+        rope.position.set((x0 + x1) / 2, y, z);
         PR.add(rope);
-        [["#efe9da", 0.9, 1.1], ["#9c3d3a", 0.7, 0.9], ["#efe9da", 1.2, 0.8], ["#5a7fa8", 0.7, 1], ["#d9c08a", 0.9, 0.7], ["#efe9da", 0.6, 1]].forEach(([col, cw, chh], k) => {
-          const m = new Mesh(new BoxGeometry(cw, chh, 0.03), lam({ color: col }));
-          m.position.set(-3.6 + k * 1.45, y - chh / 2 - 0.02, z);
-          m.rotation.z = (k % 2 ? 1 : -1) * 0.04;
+        const shirt = (w2, h, sleeve) => {
+          const sh = new Shape();
+          sh.moveTo(-w2 / 2, 0);
+          sh.lineTo(-w2 / 2 - sleeve, -0.1);
+          sh.lineTo(-w2 / 2 - sleeve, -0.42);
+          sh.lineTo(-w2 / 2, -0.34);
+          sh.lineTo(-w2 / 2 - 0.04, -h);
+          sh.lineTo(w2 / 2 + 0.04, -h);
+          sh.lineTo(w2 / 2, -0.34);
+          sh.lineTo(w2 / 2 + sleeve, -0.42);
+          sh.lineTo(w2 / 2 + sleeve, -0.1);
+          sh.lineTo(w2 / 2, 0);
+          sh.lineTo(0.1, 0);
+          sh.lineTo(0, -0.1);
+          sh.lineTo(-0.1, 0);
+          sh.closePath();
+          return new ExtrudeGeometry(sh, { depth: 0.03, bevelEnabled: false });
+        };
+        [["#efe9da", 0.62, 0.95, 0.42], ["#9c3d3a", 0.6, 1.35, 0.3], ["#efe9da", 0.66, 1, 0.44], ["#5a7fa8", 0.58, 0.9, 0.4], ["#d9c08a", 0.62, 1.3, 0.28]].forEach(([col, w2, h, sl], k) => {
+          const m = new Mesh(shirt(w2, h, sl), lam({ color: col }));
+          m.position.set(x0 + 0.75 + k * 1.1, y - 0.02, z);
+          m.rotation.z = (k % 2 ? 1 : -1) * 0.05;
           PR.add(m);
         });
       }

@@ -389,7 +389,10 @@ for d in FR:
 gsock = next((sk for sk in cbal.inputs if sk.name == 'Gain' and sk.type == 'RGBA'), None)
 for d in FR:
     nightf = (d.get('bl') or {}).get('env') == 'night'
-    mu.inputs[1].default_value = 0.0 if nightf else float(os.environ.get('BL_HAZE', '0.4')); mu.inputs[1].keyframe_insert('default_value', frame=d['f'])
+    envf = (d.get('bl') or {}).get('env', 'noon')
+    # R12 air: blue haze by day (depth), warm at dusk, dark blue at night so far buildings sink into the sky
+    mu.inputs[1].default_value = float(os.environ.get('BL_HAZE_NIGHT', '0.85')) if nightf else float(os.environ.get('BL_HAZE', '0.4')); mu.inputs[1].keyframe_insert('default_value', frame=d['f'])
+    mx.inputs[7].default_value = (0.03, 0.045, 0.12, 1) if nightf else (0.97, 0.87, 0.74, 1) if envf == 'dusk' else (0.70, 0.82, 1.0, 1); mx.inputs[7].keyframe_insert('default_value', frame=d['f'])
     if gsock: gsock.default_value = (0.78, 0.92, 1.25, 1) if nightf else (1.1, 1.0, 0.89, 1); gsock.keyframe_insert('default_value', frame=d['f'])
 for idb in (sc, ng):
     if idb.animation_data and idb.animation_data.action:
