@@ -27269,9 +27269,10 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor)
     ky: [0, 0.1, 0.27, 0.57, 0.82, 0.94, 1],
     // sz-look R1: lifted (R0 golden read murky)
     sat: [1, 1.12, 1.15],
-    tintS: [0.016, 2e-3],
-    tintM: [0, 0],
+    tintS: [4e-3, 4e-3],
+    tintM: [-4e-3, 4e-3],
     tintH: [-0.014, 8e-3],
+    // R5: shadows no longer pushed blue-violet
     vig: [0.18, 0.42]
   };
   var GRADE_NIGHT = {
@@ -27402,9 +27403,9 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor)
     golden: {
       az: 6,
       el: 7,
-      lit: [1.58, 0.94, 0.46],
-      shade: [0.27, 0.22, 0.29],
-      lift: [0.06, 0.06, 0.14],
+      lit: [1.6, 1, 0.52],
+      shade: [0.44, 0.34, 0.36],
+      lift: [0.08, 0.06, 0.09],
       lambert: 0.35,
       sideK: 0.82,
       term: 0.07,
@@ -28067,6 +28068,10 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       p.arc(bx, by, 0.5 * W2, 0.2 * HH, 200, 340, 7 * u, o.cap ? shade(o.cap, 0.86) : BONNET_BRIM);
       p.arc(bx, by, 0.5 * W2 + 3.5 * u, 0.2 * HH + 3.5 * u, 200, 340, 1.2 * u);
       const cy = hc + H2.b * 0.98;
+      if (o.cap) {
+        p.arc(cx, hc, H2.a * 1, H2.b * 1, 18, 162, 9 * u, o.cap);
+        p.arc(cx, hc, H2.a * 1 + 5 * u, H2.b * 1 + 5 * u, 18, 162, 1.4 * u);
+      }
       p.stroke([[cx - 14 * u, cy - 4 * u], [cx, cy + 2 * u], [cx + 14 * u, cy - 4 * u]], 2 * u, o.cap ? shade(o.cap, 0.86) : BONNET_BRIM);
     }
   };
@@ -29363,7 +29368,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       cInf: 0,
       az: 155,
       el: 58,
-      cast: [{ o: TROFFEA, x: -0.4, z: -1, front: dance(0.1) }, { o: PEASANT, x: 2.9, z: 3, front: stand("shock", -1) }, { o: WOMAN2, x: -3.2, z: -6, front: stand("nervous", 1) }]
+      cast: [{ o: TROFFEA, x: -0.3, z: 6.5, front: dance(0.1) }, { o: PEASANT, x: 2.5, z: 9.6, front: stand("shock", -1) }, { o: WOMAN2, x: -2.9, z: 3.5, front: stand("nervous", 1) }, { o: PEASANT2, x: 1.8, z: -4, front: stand("nervous", -1) }]
     },
     {
       name: "Troffea MS",
@@ -29413,8 +29418,8 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       cInf: 7,
       az: 160,
       el: 58,
-      focus: [0.5, 1.4, -33],
-      cast: [{ o: TROFFEA, x: 0.5, z: -33, front: dance(0.8, "pained") }, { o: COUNCIL, x: -1.9, z: -39, front: stand("stern", 1) }]
+      focus: [1.35, 1.4, -34],
+      cast: [{ o: TROFFEA, x: 1.35, z: -34, front: dance(0.8, "pained") }, { o: COUNCIL, x: -1.9, z: -39, front: stand("stern", 1) }]
     },
     {
       name: "councillor CU",
@@ -29731,7 +29736,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       const n = Math.hypot(fx, fz) || 1;
       fx /= n;
       fz /= n;
-      const az = MathUtils.degToRad(light === "day" ? F.az ?? L.az : light === "golden" ? F.gaz ?? 24 : L.az), el = MathUtils.degToRad(light === "day" ? F.el ?? L.el : light === "golden" ? 19 : L.el);
+      const az = MathUtils.degToRad(light === "day" ? F.az ?? L.az : light === "golden" ? F.gaz ?? 24 : L.az), el = MathUtils.degToRad(light === "day" ? F.el ?? L.el : light === "golden" ? 27 : L.el);
       const hx = fx * Math.cos(az) - fz * Math.sin(az), hz = fz * Math.cos(az) + fx * Math.sin(az);
       const sunDir = new Vector3(hx * Math.cos(el), Math.sin(el), hz * Math.cos(el)).normalize();
       const focus = new Vector3(...F.focus ?? F.look), dist = cam.position.distanceTo(focus);

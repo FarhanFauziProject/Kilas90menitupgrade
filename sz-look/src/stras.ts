@@ -175,7 +175,7 @@ const dance = (ph: number, ex: Expr = "dazed"): FrontOpts => ({ mode: "march", p
 const stand = (ex: Expr, look = 0): FrontOpts => ({ mode: "stand", expr: ex, look });
 export const FRAMINGS: Framing[] = [
   { name: "street wide", pos: [0.8, 1.5, 15], look: [0, 10, -30], fov: 52, cInf: 0, az: 155, el: 58,
-    cast: [{ o: TROFFEA, x: -0.4, z: -1, front: dance(0.1) }, { o: PEASANT, x: 2.9, z: 3, front: stand("shock", -1) }, { o: WOMAN2, x: -3.2, z: -6, front: stand("nervous", 1) }] },
+    cast: [{ o: TROFFEA, x: -0.3, z: 6.5, front: dance(0.1) }, { o: PEASANT, x: 2.5, z: 9.6, front: stand("shock", -1) }, { o: WOMAN2, x: -2.9, z: 3.5, front: stand("nervous", 1) }, { o: PEASANT2, x: 1.8, z: -4, front: stand("nervous", -1) }] },
   { name: "Troffea MS", pos: [1.1, 1.3, 4.6], look: [-0.3, 1.3, -1], fov: 38, cInf: 13, az: 150, el: 56, focus: [-0.4, 1.5, -1],
     cast: [{ o: TROFFEA, x: -0.4, z: -1, front: dance(0.35, "pained") }, { o: PEASANT2, x: 3.0, z: -8, front: stand("nervous", -1) }] },
   { name: "onlookers", pos: [-1.8, 1.4, 3.2], look: [1.9, 1.35, -5], fov: 40, cInf: 11, az: 150, el: 56, focus: [1.6, 1.5, -3.6],
@@ -183,8 +183,8 @@ export const FRAMINGS: Framing[] = [
   { name: "stage square", pos: [-1.5, 2.2, -14], look: [-11, 1.9, -27], fov: 46, cInf: 0, az: 110, el: 52, gaz: 60,
     cast: [{ o: TROFFEA, x: -11.5, z: -27, front: dance(0.6) }, { o: WOMAN2, x: -9.6, z: -27.6, front: dance(0.2, "pained") }, { o: PEASANT2, x: -13.2, z: -27.4, front: dance(0.85) },
       { o: COUNCIL, x: -5.2, z: -21.5, front: stand("stern", -1) }, { o: PEASANT, x: -7.6, z: -20.6, front: stand("shock", -1) }] },
-  { name: "low angle cathedral", pos: [1.4, 0.4, -29], look: [0, 9.5, -60], fov: 46, roll: 0.07, cInf: 7, az: 160, el: 58, focus: [0.5, 1.4, -33],
-    cast: [{ o: TROFFEA, x: 0.5, z: -33, front: dance(0.8, "pained") }, { o: COUNCIL, x: -1.9, z: -39, front: stand("stern", 1) }] },
+  { name: "low angle cathedral", pos: [1.4, 0.4, -29], look: [0, 9.5, -60], fov: 46, roll: 0.07, cInf: 7, az: 160, el: 58, focus: [1.35, 1.4, -34],
+    cast: [{ o: TROFFEA, x: 1.35, z: -34, front: dance(0.8, "pained") }, { o: COUNCIL, x: -1.9, z: -39, front: stand("stern", 1) }] },
   { name: "councillor CU", pos: [-3.1, 1.62, -19.4], look: [-5.2, 1.62, -21.5], fov: 30, cInf: 15, az: 80, el: 45, gaz: 70,
     cast: [{ o: COUNCIL, x: -5.2, z: -21.5, front: stand("stern", 0) }] },
 ];
@@ -303,7 +303,7 @@ export class Stras {
     cam.layers.enable(NOINK);
     // camera-relative sun (az from the view axis toward screen right)
     let fx = F.look[0] - F.pos[0], fz = F.look[2] - F.pos[2]; const n = Math.hypot(fx, fz) || 1; fx /= n; fz /= n;
-    const az = THREE.MathUtils.degToRad(light === "day" ? F.az ?? L.az : light === "golden" ? F.gaz ?? 24 : L.az), el = THREE.MathUtils.degToRad(light === "day" ? F.el ?? L.el : light === "golden" ? 19 : L.el);
+    const az = THREE.MathUtils.degToRad(light === "day" ? F.az ?? L.az : light === "golden" ? F.gaz ?? 24 : L.az), el = THREE.MathUtils.degToRad(light === "day" ? F.el ?? L.el : light === "golden" ? 27 : L.el);
     const hx = fx * Math.cos(az) - fz * Math.sin(az), hz = fz * Math.cos(az) + fx * Math.sin(az);
     const sunDir = new THREE.Vector3(hx * Math.cos(el), Math.sin(el), hz * Math.cos(el)).normalize();
     const focus = new THREE.Vector3(...(F.focus ?? F.look)), dist = cam.position.distanceTo(focus);

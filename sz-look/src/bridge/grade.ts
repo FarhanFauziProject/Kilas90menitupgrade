@@ -163,7 +163,7 @@ export const GRADE_DAY2: GradeParams = {
 export const GRADE_GOLDEN2: GradeParams = {
   ky: [0, 0.1, 0.27, 0.57, 0.82, 0.94, 1], // sz-look R1: lifted (R0 golden read murky)
   sat: [1.0, 1.12, 1.15],
-  tintS: [0.016, 0.002], tintM: [0, 0], tintH: [-0.014, 0.008],
+  tintS: [0.004, 0.004], tintM: [-0.004, 0.004], tintH: [-0.014, 0.008], // R5: shadows no longer pushed blue-violet
   vig: [0.18, 0.42],
 };
 /** sz-look night: dark but readable mids, blue shadows, warm highlights (windows), heavier vignette */

@@ -422,6 +422,7 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
     p.arc(bx, by, 0.5 * W, 0.2 * HH, 200, 340, 7 * u, o.cap ? shade(o.cap, 0.86) : BONNET_BRIM);
     p.arc(bx, by, 0.5 * W + 3.5 * u, 0.2 * HH + 3.5 * u, 200, 340, 1.2 * u);
     const cy = hc + H.b * 0.98;
+    if (o.cap) { p.arc(cx, hc, H.a * 1.0, H.b * 1.0, 18, 162, 9 * u, o.cap); p.arc(cx, hc, H.a * 1.0 + 5 * u, H.b * 1.0 + 5 * u, 18, 162, 1.4 * u); } // sz-look: linen wimple wrapped under the chin
     p.stroke([[cx - 14 * u, cy - 4 * u], [cx, cy + 2 * u], [cx + 14 * u, cy - 4 * u]], 2 * u, o.cap ? shade(o.cap, 0.86) : BONNET_BRIM);
   }
 };

@@ -21,3 +21,5 @@ Render hanya di laptop: tugas lewat AGEN (`jobs/antrian.json`, proyek `sz-look`,
   6 framing x siang/senja/malam, tokoh berpakaian zaman itu. Acuan gambar dari Farhan hanya untuk bentuk dan warna.
 - R4: jalan dilebarkan + matahari diatur per dunia (siang/senja tidak serba bayangan), dinding samping rumah berangka kayu, framing
   penonton/close-up/sudut rendah diperbaiki, katedral lebih kaya dan lebih merah, topi datar anggota dewan.
+- R5: senja dibuat hangat (bayangan tidak lagi ungu, matahari lebih tinggi), tokoh di shot lebar lebih dekat, Troffea di sudut
+  rendah digeser ke tengah, kerudung wimple melingkar di bawah dagu.
