@@ -1,4 +1,11 @@
-# Tugas aktif: POSTING "Gaji Ronaldo = berapa Aerox?" (folder `gaya-final`, versi Ujang)
+# Tugas aktif: (tidak ada)
+
+Belum ada video yang menunggu diposting. Jangan posting apa pun sampai Farhan bilang "posting" untuk video tertentu.
+
+---
+## Arsip (tugas lama, jangan dijalankan kecuali Farhan minta lagi)
+
+# Tugas lama: POSTING "Gaji Ronaldo = berapa Aerox?" (folder `gaya-final`, versi Ujang)
 
 Farhan sudah bilang posting untuk video ini (5 Des 2026, 22.51 WIB: "posting semua" = keempat platform: Facebook, YouTube, Instagram, TikTok).
 
@@ -13,8 +20,7 @@ Farhan sudah bilang posting untuk video ini (5 Des 2026, 22.51 WIB: "posting sem
 5. MCP **zernio1**: Instagram + TikTok. Caption diambil persis dari `gaya-final\caption.md`: HANYA teks di dalam kotak ```text```.
 6. Selesai: tampilkan ID/link jadwal keempat postingan. Kalau gagal, tulis error-nya, jangan diulang berkali-kali.
 
----
-## Arsip (tugas lama, jangan dijalankan kecuali Farhan minta lagi)
+BATAL lewat Zernio: Farhan memposting video ini sendiri secara manual (6 Des 2026, 00.52 WIB: "aku post manual aja"). JANGAN diposting lagi.
 
 # Tugas lama: POSTING "Laga Paling Brutal" (Chile vs Italia, Piala Dunia 1962)
 
