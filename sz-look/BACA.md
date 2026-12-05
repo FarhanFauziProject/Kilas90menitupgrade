@@ -32,3 +32,4 @@ Render hanya di laptop: tugas lewat AGEN (`jobs/antrian.json`, proyek `sz-look`,
   malam dibuat biru (langit tidak hitam), lentera dan jendela diredupkan.
 - R9 Finalisasi: malam dibuat biru (tanpa kabut hangat, gain dingin, bulan lebih kuat, lentera/jendela diredupkan), garis tinta ditebalkan,
   jubah anggota dewan tidak hitam pekat.
+- R10 Finalisasi: garis tinta memudar mengikuti blur lensa (bintik hitam di area buram R9 hilang), malam sedikit lebih terang.

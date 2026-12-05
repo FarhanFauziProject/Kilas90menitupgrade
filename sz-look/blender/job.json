@@ -1,1 +1,1 @@
-{"u": [0.15, 0.5, 0.85], "env": {"BL_SAT": "1.15", "BL_SAT_DUSK": "1.22", "BL_HAZE": "0.16", "BL_EXPO": "0.72", "BL_CARD_EMIS": "0.38", "BL_NIGHT_SKY": "0.16", "BL_LANTERN": "55", "BL_GLOW": "3.5", "BL_EXPO_NIGHT": "1.1", "BL_MOON": "2.2", "BL_INK_N": "0.9"}}
+{"u": [0.15, 0.5, 0.85], "env": {"BL_SAT": "1.15", "BL_SAT_DUSK": "1.22", "BL_HAZE": "0.16", "BL_EXPO": "0.72", "BL_CARD_EMIS": "0.38", "BL_NIGHT_SKY": "0.16", "BL_LANTERN": "55", "BL_GLOW": "3.5", "BL_EXPO_NIGHT": "1.3", "BL_MOON": "2.2", "BL_INK_N": "0.9"}}

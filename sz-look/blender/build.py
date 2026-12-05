@@ -343,6 +343,22 @@ try:
         except Exception: dn.distance = int(os.environ.get('BL_INK_PX', '1'))
         src_in = dn.inputs.get('Mask') or dn.inputs[0]; L.new(eo, src_in); eo = dn.outputs[0]; log('ink dilate: on')
     except Exception as e: log('ink dilate gagal:', repr(e))
+    # R10: ink only where the lens is sharp. Out-of-focus areas have noisy depth/normal passes (speckled fringes in R9),
+    # so the lines fade with the blur circle: fac = 1 - clamp(K * |1/focus - 1/z|), K from the shot's blur size, keyed per frame.
+    def mth(op, a=None, b=None, clamp=False):
+        n = ng.nodes.new('ShaderNodeMath'); n.operation = op; n.use_clamp = clamp
+        for i, v in ((0, a), (1, b)):
+            if v is None: continue
+            if isinstance(v, (int, float)): n.inputs[i].default_value = v
+            else: L.new(v, n.inputs[i])
+        return n
+    invz = mth('DIVIDE', 1.0, dz); kF = mth('ADD', 0.2, 0.0); kK = mth('ADD', 0.0, 0.0)
+    for d in FR:
+        c = d['cam']; kF.inputs[0].default_value = 1.0 / max(0.3, c['focus']); kF.inputs[0].keyframe_insert('default_value', frame=d['f'])
+        kK.inputs[0].default_value = float(os.environ.get('BL_INK_DOF', '0.6')) * c.get('cinf', 0); kK.inputs[0].keyframe_insert('default_value', frame=d['f'])
+    blur = mth('MULTIPLY', mth('ABSOLUTE', mth('SUBTRACT', invz.outputs[0], kF.outputs[0]).outputs[0]).outputs[0], kK.outputs[0], True)
+    sharp = mth('SUBTRACT', 1.0, blur.outputs[0], True)
+    eo = mth('MULTIPLY', eo, sharp.outputs[0]).outputs[0]
     edge = gain(eo, 3.0 * float(os.environ.get('BL_INK', '0.9')))
     ink = ng.nodes.new('ShaderNodeMix'); ink.data_type = 'RGBA'; ink.blend_type = 'MIX'; ink.inputs[7].default_value = (0.012, 0.01, 0.016, 1)
     L.new(edge, ink.inputs[0]); L.new(rl.outputs['Image'], ink.inputs[6]); L.new(ink.outputs[2], gl.inputs['Image']); log('ink: on')
