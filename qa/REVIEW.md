@@ -253,3 +253,23 @@ SIUU terbaca, polling menyala per opsi. **Belum bebas glitch** — perbaiki ini 
 - Storyboard GPU dari agen sudah dibandingkan dengan render lokal: isinya sama, tidak ada beda DOF, garis tinta, atau teks layar.
 - Masih ditunggu / belum dinilai: `aerox.glb` (kerumunan masih sprite dengan sudut tetap), suara (SFX asli + mix) dan roda berputar untuk ronde video.
 
+
+### Temuan pemeriksa — gaya-final ronde 2 (storyboard `145121e`, 33 gambar, dicek ukuran penuh + potongan diperbesar di cover, C10, C13, C22, C23, C28)
+**Lulus dari ronde 1:** GF2 (skala), GF3 (kulit kini sewarna wajah), GF4 (tepi kepala lebih halus di C25/C27), GF5 (C22 satu Aerox bersih,
+tokoh duduk terbaca), GF6 (angka layar = subtitle di C15/C16/C19), KF1 (mata terbuka di cover; smug tinggal C03 dan C25), KF4, KF6 (logo
+terbaca, di zona aman), KF7 (cover = frame 0). GF1 sebagian besar beres (wajah dan angka tidak tertutup lagi).
+
+**Sisa — perbaiki, lalu LANGSUNG render penuh (tidak perlu storyboard ronde 3; sisanya dinilai di video)**
+- [ ] **GF7 — Bercak hitam di lengan kiri tokoh** (cover/C01, C10, C13, C26, C28: blok hitam di siku/lengan atas). Kalau itu ban kapten,
+      gambar sebagai ban yang jelas (warna + huruf C, melingkar rapi di lengan atas); kalau bukan, itu artefak sambungan lengan → hilangkan.
+- [ ] **GF8 — Pose diam "sayap"** (cover/C01, C28: dua lengan melengkung simetris ke samping dengan telapak membuka di pinggul). Terlihat kaku
+      dan aneh, padahal ini frame cover. Ganti pose cover: satu tangan menunjuk Aerox / layar, satu di pinggang, badan sedikit miring.
+- [ ] **GF9 — Subtitle menutup Aerox di shot hook (C01)** dan menutup badan tokoh di C28 ("372 AEROX") serta nomor 16–20 di C21. Di C01 motor
+      adalah subjek hook, jadi harus terlihat utuh: geser motor/tokoh naik atau subtitle turun.
+- [ ] **KF8 — C23 antrean masih garis tipis kecil di tengah jalan**; 269 km belum terasa. Kamera lebih rendah dan dekat ke barisan (motor
+      terdepan besar, lampu depan menyala berderet sampai cakrawala), 2–3 lajur terisi, penanda "KM" lewat.
+- [ ] **KF9 — Cover lemah untuk jadi thumbnail:** tokoh dan motor kecil di tengah. Buat tokoh + Aerox mengisi ±60% tinggi layar di frame 0,
+      baru kamera mundur ke posisi C01.
+
+**Untuk ronde video (akan dicek di render):** gerak antar-frame (loncatan, putaran SIUU), roda berputar di C22, pengisian lapangan C20/C21,
+penghitung waktu C13/C14, sinkron subtitle–VO, SFX + level suara, sisi datar sprite saat kamera bergerak di kerumunan.
