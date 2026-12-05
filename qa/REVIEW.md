@@ -196,3 +196,37 @@ Video konten pertama dari `gaya-final/BRIEF.md`: **"Gaji Ronaldo = berapa Aerox?
 - Belum ada suara di tahap ini: SFX asli + mix (`audio/mix.m4a`) dipasang sebelum render penuh.
 - Roda motor di shot naik motor (C22) belum berputar; rencananya ditambah untuk ronde video (blur gerak sudah ada).
 - Logo Al Nassr tidak dipakai (slip hanya teks "AL NASSR"). Kalau mau logo di slip, Farhan kirim filenya dulu.
+
+### Temuan pemeriksa — gaya-final ronde 1 (storyboard `81664ba`, 32 cut, dicek ukuran penuh 360×640 per cut)
+Fondasi kuat: hook + CTA ada, angka terhitung ulang dan bersumber (FACTS.md rapi), motor benar-benar bertambah, pembanding lapangan/tol tampil,
+SIUU terbaca, polling menyala per opsi. **Belum bebas glitch** — perbaiki ini lalu kirim storyboard ronde 2.
+
+**Glitch (wajib)**
+- [ ] **GF1 — Subtitle menutup tokoh di hampir semua shot lebar/sedang.** C01 (kepala+bahu), C04, C09, C13, C14, C19, C24, C26, C29–C31
+      (dada/kepala), C25 (bagian bawah slip + tangan), C21 (nomor lapangan 16–20), C22 (motor). Subtitle y≈1230 jatuh persis di badan tokoh.
+      Atur per shot: naikkan framing tokoh (kepala di atas y≈1000) atau turunkan subtitle ke y≈1400–1450 (masih di atas UI platform).
+      Aturan: wajah, tangan yang sedang beraksi, dan angka di layar tidak boleh tertutup.
+- [ ] **GF2 — Skala Ronaldo vs motor tidak konsisten.** C15 dan C28: ia berdiri DI DEPAN barisan motor tetapi setang motor setinggi kepalanya
+      (terlihat seperti anak kecil). Bandingkan C13/C19 (jok setinggi pinggang = benar). Samakan skala di semua shot kerumunan.
+- [ ] **GF3 — Kulit lengan/tangan kekuningan, beda dari wajah.** C03, C27 (tangan besar kuning-jingga), C05, C09: lengan tampak seperti
+      sambungan baju kuning. Samakan warna kulit lengan/tangan/kaki dengan wajah (krem), beri garis luar yang sama.
+- [ ] **GF4 — Tepi kepala bergerigi di close-up.** C25, C27, C03: rambut dan garis luar kepala bertangga (hasil perbesaran). Haluskan
+      (perbesar dengan penghalusan tepi / gambar ulang garis luar sebagai vektor) sebelum dipakai di close-up.
+- [ ] **GF5 — C22 (naik motor) berantakan.** Motor-motor saling tumpuk, tokoh seperti ditempel di atas tumpukan, tangan tidak jelas di setang,
+      subtitle menutup motornya. Satu Aerox bersih + Ronaldo duduk terbaca (tangan di setang, kaki di dek), motor lain terpisah di lajur lain.
+- [ ] **GF6 — Angka layar vs subtitle beda di frame yang sama.** C15 (layar "9 AEROX", subtitle "15 MOTOR"), C16 (332 vs 372), C19 (120.326 vs
+      "135 RIBU"). Penghitung harus sudah berhenti di angka akhir SEBELUM/TEPAT saat kata itu muncul di subtitle; jangan pernah dua angka berbeda terbaca bersamaan.
+
+**Kekurangan**
+- [ ] **KF1 — Mata terpejam terlalu sering, termasuk frame 0.** C01, C03, C06, C25, C26, C27, C30 memakai ekspresi "smug" (mata tertutup).
+      Frame 0 harus menatap kamera (mata terbuka + senyum/tunjuk ke layar). Pakai smug maksimal 1–2 kali.
+- [ ] **KF2 — C20 (lapangan penuh dari atas) tidak terbaca sebagai motor**, hanya persegi biru bertekstur; teks "1 LAPANGAN = 4.760 MOTOR" kecil.
+      Mulai dari dekat (motor jelas) lalu kamera naik sampai seluruh lapangan, teks lebih besar.
+- [ ] **KF3 — C23 antrean hanya satu garis tipis.** 269 km tidak terasa; tambah kedalaman (lampu depan sampai cakrawala, penanda km lewat) dan
+      jangan potong motor terdepan di tepi bawah.
+- [ ] **KF4 — Cahaya kuning di tepi tokoh** (C06, C25, C27) mulai terbaca seperti stiker menyala. Tipiskan atau pakai hanya di depan latar gelap.
+- [ ] **KF5 — C08 dan C12 hanya papan LED** tanpa tokoh/motor; pastikan ada gerak (kamera + angka masuk) atau gabung dengan shot tokoh.
+- [ ] **KF6 — Logo Kilas90Menit di pojok kiri atas terlalu kecil dan terlalu mepet atas** (zona UI platform). Besarkan sedikit, turunkan ke zona aman.
+- [ ] **KF7 — Cover/poster di dalam video belum terlihat** di lembar ini; tandai cut mana yang jadi cover (Ronaldo + Aerox + judul besar).
+
+**Catatan fakta:** harga Rp 30,7 jt (situs resmi) menggantikan Rp 29,9 jt di brief — setuju. Hook "± 4 menit" + "bahkan kurang" konsisten dengan 3 mnt 52 dtk.
