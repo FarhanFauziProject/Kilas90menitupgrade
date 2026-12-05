@@ -1,3 +1,27 @@
+# >>> REVISI 2 (5 Des 2026, 20.19) — keputusan Farhan: UJANG JADI TOKOH UTAMA. Bagian ini MENGGANTIKAN aturan tokoh di bawah.
+Farhan menilai versi Ronaldo-sprite "aneh, tidak seperti konten pertama" (sz-tes). Yang ia suka dari sz-tes: tokoh rig kode yang menyatu
+dengan dunia (cahaya, bayangan, blur), dunia bertekstur kaya, dan cerita lewat DIALOG dua tokoh — bukan papan LED + maskot tempelan.
+
+**Yang berubah**
+- Tokoh utama = **Ujang** (rig sz-tes yang lulus REVIEW ronde 4), lawan main = **Bos**. Ujang jadi wajah tetap channel untuk video berikutnya juga.
+- Sprite Ronaldo dari `assets/ronaldo/` TIDAK dipakai sebagai tokoh. Ronaldo hadir hanya sebagai objek di dunia: poster/baliho punggung
+  jersey kuning-biru nomor 7 + tulisan RONALDO, slip gaji, layar. Tanpa wajah.
+- Bentuk cerita = adegan dialog seperti sz-tes, bukan presentasi. Contoh kerangka (boleh diperbaiki, angka tetap dari FACTS.md):
+  Ujang montir bengkel/dealer sedang merakit Aerox → Bos datang pamer "Ronaldo itu gajinya cuma..." → Ujang: "Bos, selama kita ngobrol 4 menit,
+  dia sudah dapat 1 Aerox" → motor benar-benar datang (truk menurunkan, halaman terisi) tiap hitungan: 1 jam 15, sehari 372 (halaman penuh,
+  Bos panik cari tempat parkir), setahun 135.753 (28,5 lapangan / antrean 2,3× Tol Cipali) → Bos pingsan / Ujang SIUU-nya sendiri → polling.
+- Dunia = kualitas sz-tes (tekstur asli, cahaya hangat, DOF), dunia baru: bengkel/dealer pinggir jalan + halaman parkir + lapangan + tol.
+  Kurangi papan LED: angka muncul di benda dunia (papan tulis bengkel, nota, kalkulator Ujang, spanduk), maksimal 2–3 shot layar besar.
+- Aerox tetap satuan ukur dan tetap wajib (sprite `assets/aerox/`, atau `aerox.glb` bila sudah ada).
+
+**Yang tetap** : semua angka + FACTS.md, VO boleh dipakai ulang bila naskah cocok (kalau naskah jadi dialog, buat suara dialog seperti sz-tes:
+Ujang dan Bos beda suara, 1 take per baris), format 1080x1920 60 fps 45–60 dtk, hook + CTA di awal, subtitle besar tidak menutup tokoh,
+cut ±2 dtk, kamera bergerak, tanpa glitch, polling A/B/C, cover di frame 0, alur storyboard → review → render.
+Temuan REVIEW gaya-final ronde 2 yang masih berlaku: GF9 (subtitle jangan menutup subjek), KF8 (antrean tol harus terasa), KF9 (cover harus kuat).
+GF7/GF8 (lengan sprite Ronaldo) gugur.
+
+---
+
 # BRIEF — video konten pertama gaya-final: "Gaji Ronaldo = berapa Aerox?"
 Ditulis chat pemeriksa atas perintah Farhan (5 Des 2026). Chat pembuat: bangun dari brief ini. Farhan minta LANGSUNG DIBUAT;
 kekurangan aset diperbaiki sambil jalan lewat ronde review sampai pemeriksa menulis "tidak ada glitch".

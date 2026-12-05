@@ -296,3 +296,8 @@ penghitung waktu C13/C14, sinkron subtitle–VO, SFX + level suara, sisi datar s
   Satu masalah ditemukan dan sudah diperbaiki sebelum kirim: tiang papan penanda baru sempat berdiri di depan kamera C25.
 - Masih ditunggu: `aerox.glb` (kerumunan masih sprite sudut tetap).
 
+
+### Keputusan Farhan (5 Des 2026, 20.19) — ganti arah gaya-final
+Versi Ronaldo-sprite dihentikan ("aneh, tidak seperti konten pertama"). **Ujang jadi tokoh utama**, Bos lawan main, bentuk dialog seperti sz-tes.
+Baca **REVISI 2 di atas `gaya-final/BRIEF.md`**. Ronde 2 di atas tidak perlu dikerjakan kecuali GF9, KF8, KF9 yang dibawa ke versi baru.
+Kirim storyboard versi Ujang sebagai "gaya-final ronde 3 — menunggu pemeriksa".
