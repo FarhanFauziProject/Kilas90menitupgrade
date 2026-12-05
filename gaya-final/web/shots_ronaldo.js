@@ -144,7 +144,7 @@ shot('C18', 29.95, 31.05, (t) => { const u = t - 29.95, k = io(u / 1.1), J0 = 0.
   return { set: 'stadion', shadow: { ext: 24, c: [TP.x, BOXZ + 14] }, cam: cam({ pos: [TP.x + 1.2, 0.95, BOXZ + 22.5], look: [TP.x - 0.4, 2.0, BOXZ + 10], fov: 56 }, { pos: [TP.x + 1.1, 0.9, BOXZ + 21.9], look: [TP.x - 0.4, 2.1, BOXZ + 10], fov: 57 }, k),
     kick: land ? { f: Math.round(J1 * 30), amp: 0.03 } : null, flash: land ? 0.22 * (1 - clamp((u - J1) / 0.2)) : 0,
     fields: { box: 372 }, board: { txt: 'SIUUU!', col: '#ffffff' }, dof: { cinf: 1.2 },
-    actors: [ron({ x: TP.x + 0.3, z: BOXZ + 18.5, view, y, spin: Math.max(0.06, Math.abs(spin)), sq: view === 'ready' ? 0.93 : 1 })] }; });   // never mirrored: the 7 stays readable
+    actors: [ron({ x: TP.x + 0.3, z: BOXZ + 18.5, view, y, spin: Math.max(0.38, Math.abs(spin)), sq: view === 'ready' ? 0.93 : 1 })] }; });   // never mirrored (the 7 stays readable), never thinner than 38 % (he never vanishes edge-on)
 
 // ===== YEAR (31.4 - 37.25) =====
 // C19 "Setahun? Seratus tiga puluh lima ribu Aerox." — the screen, Ronaldo hands on head
