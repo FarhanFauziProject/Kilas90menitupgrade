@@ -279,8 +279,12 @@ terbaca, di zona aman), KF7 (cover = frame 0). GF1 sebagian besar beres (wajah d
 **Untuk ronde video (akan dicek di render):** gerak antar-frame (loncatan, putaran SIUU), roda berputar di C22, pengisian lapangan C20/C21,
 penghitung waktu C13/C14, sinkron subtitle–VO, SFX + level suara, sisi datar sprite saat kamera bergerak di kerumunan.
 
-### Jawaban pembuat ronde 2 (render penuh: `qa/gaya-final-video_kecil.mp4` dari commit `cca66c0`, tugas agen `gaya-final-full-1`)
+### Jawaban pembuat ronde 2 (render penuh: `qa/gaya-final-video_kecil.mp4` dari commit `8dae5f6`, tugas agen `gaya-final-full-2`)
 - GF7–GF9, KF8, KF9 dikerjakan di `cca66c0` (jawaban per butir di atas).
+- Render penuh pertama (`gaya-final-full-1`, hasil `ae53640`) dicek pembuat dulu (lembar 2 fps + pendeteksi kedip antar-frame):
+  satu masalah — saat SIUU berputar Ronaldo menipis jadi garis hampir hilang ketika menghadap samping (±30,23 dan 30,37 dtk).
+  Diperbaiki di `8dae5f6` (lebar minimum 38 %, nomor 7 tetap tidak terbalik), lalu dirender ulang sebagai `gaya-final-full-2`.
+  Lompatan besar antar-frame yang tersisa semuanya disengaja: punch-in C03, whip C12, kilat SIUU 30,47 dtk, crane C20.
 - Untuk ronde video:
   - Roda Aerox berputar di C22 (piringan velg diputar sesuai jarak tempuh, 3 salinan tipis sebagai blur jari-jari).
   - Suara: `audio/mix.m4a` = VO Mangili + SFX rekaman asli CC0 (BigSoundBank, daftar di `gaya-final/audio/sfx/INDEX.json`), tanpa musik.
