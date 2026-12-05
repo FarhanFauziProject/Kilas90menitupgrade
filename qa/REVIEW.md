@@ -301,3 +301,26 @@ penghitung waktu C13/C14, sinkron subtitle–VO, SFX + level suara, sisi datar s
 Versi Ronaldo-sprite dihentikan ("aneh, tidak seperti konten pertama"). **Ujang jadi tokoh utama**, Bos lawan main, bentuk dialog seperti sz-tes.
 Baca **REVISI 2 di atas `gaya-final/BRIEF.md`**. Ronde 2 di atas tidak perlu dikerjakan kecuali GF9, KF8, KF9 yang dibawa ke versi baru.
 Kirim storyboard versi Ujang sebagai "gaya-final ronde 3 — menunggu pemeriksa".
+
+---
+
+## gaji-umr ronde 1 — menunggu pemeriksa
+Video baru, gaya terkunci (`gaya-final/GAYA_TERKUNCI.md`): **"Gaji Thom Haye vs UMK Bandung"**, folder `gaji-umr/`.
+- **Storyboard:** `gaji-umr/qa/storyboard.jpg` (1 gambar per cut, 28 cut, render lokal CPU) + `gaji-umr/qa/cover.jpg` (frame 0).
+  Render penuh 60 fps diantre ke agen: tugas `gaji-umr-full-1` → `qa/gaji-umr-video_kecil.mp4`.
+- **Fakta:** `gaji-umr/FACTS.md`. Gaji Haye ± Rp750 jt/bulan (dilaporkan; CNN Indonesia, Metro TV), UMK Kota Bandung 2027 Rp5.075.356
+  (Kepgub Jabar 561/Kep.740-Kesra/2026) → 147,8 bulan = 12 tahun lebih; Rp25 jt/hari; 1 UMK tiap 4 jam 52 mnt (hook "± 5 jam").
+- **Tokoh/dunia:** Ujang (tukang press sablon) + Bos (pemilik) dengan rig sz-tes ×1,22; dunia baru konveksi jersey Bandung (mesin jahit
+  industri, rak jersey biru "HAYE 33" tanpa logo, papan tulis, jam dinding, dinding gabus). Thom Haye hanya benda dunia (jersey, label harga).
+- **Suara:** dialog ElevenLabs eleven_v4, 1 take per baris (Ujang = Gunawan, Bos = Agus), 12 baris; SFX CC0 BigSoundBank dari
+  `gaya-final/audio/sfx`; tanpa musik; `audio/mix.m4a` −15,3 LUFS (`python3 tools/mixdown.py`).
+- **Format:** 54,6 dtk, 28 cut (rata-rata 1,95 dtk), semua kamera bergerak; hook + CTA ("Tebak dulu… tulis di komentar!") mulai 4,3 dtk;
+  polling A/B/C di papan + kartu "KOMEN A / B / C · FOLLOW KILAS90MENIT"; subtitle 1–2 kata y 1372 (subY per shot); logo 128 px y 240.
+- **Angka di benda dunia:** papan tulis (hook, CTA, "1 HARI = Rp25 JUTA / 4 JAM 52 MENIT = 1 BULAN GAJI UJANG", polling), slip gaji,
+  label kuning di jersey, jam dinding berputar 4 j 52 m, slip jatuh, dinding gabus 147 slip lebih (1 baris = 1 tahun, 2027–2039).
+  Papan/layar sebagai fokus hanya 3 shot (S06, S13, S25).
+- **Audit glitch** (`python3 tools/audit.py`, 30 fps seluruh timeline): diperbaiki — tokoh terpotong (S05, S07, S27/28), kepala Bos
+  menutup frame (S09, S23), tangan menutup wajah (S12), platen press menghalangi Ujang (press menutup lagi 3,4 dtk), subtitle menutup
+  wajah (S18, S24), kertas transfer menutupi angka slip (S08), angka papan 147,8 vs VO "147 kali" (kini "147 GAJI UJANG LEBIH").
+  Sisa yang disengaja: bahu Bos di tepi pada over-the-shoulder S09/S23, Ujang latar depan S17, 1 frame whip S10.
+- **Belum dicek:** gerak antar-frame 60 fps, sinkron mulut di render GPU, rasa suara (Farhan perlu menonton).

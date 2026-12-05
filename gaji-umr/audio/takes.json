@@ -1,0 +1,641 @@
+{
+ "_": "ElevenLabs eleven_v4, flow g1fRIiwNnKxVjEq8HI1W. Ujang = Gunawan (Bg6KNp66MkNAZdWJECjU), Bos = Agus (hTrWlhYMcFyGnJtLQRmv). One take per line; words = ElevenLabs alignment (tags removed).",
+ "l01": {
+  "who": "uj",
+  "text": "Bos! Gaji sebulan saya... Thom Haye dapet dalam lima jam!",
+  "url": "https://elevenlabsusercontent.com/database/workspace/bd4f5990796c464ab5aa7c3d9581cb37/content_generation/w1ySNLz15cueogGJQqjP/vJptPw4WVt1Wo5VIe5U6/content.mp3?Expires=1796490000&KeyName=assets-cdn-key-1&Signature=cqrm3BqJUFDMmUZZXw2PCVSEga8=",
+  "words": [
+   [
+    "Bos!",
+    0.08,
+    0.48
+   ],
+   [
+    "Gaji",
+    0.64,
+    0.88
+   ],
+   [
+    "sebulan",
+    0.92,
+    1.2
+   ],
+   [
+    "saya...",
+    1.28,
+    1.76
+   ],
+   [
+    "Thom",
+    1.92,
+    2.08
+   ],
+   [
+    "Haye",
+    2.16,
+    2.4
+   ],
+   [
+    "dapet",
+    2.48,
+    2.8
+   ],
+   [
+    "dalam",
+    2.88,
+    3.04
+   ],
+   [
+    "lima",
+    3.12,
+    3.28
+   ],
+   [
+    "jam!",
+    3.44,
+    4.0
+   ]
+  ],
+  "env": "00028;==ADGJIIIGFDCA???C=200000000000000000000000000000000000000037998;AGGEFFGC;=<:<<>?@><931012@>;<;==>=?BDEGJMKHJIGC:4236532024>A??=<===???AB>??BFHGEDDBA@>><:72000000000000000000000000000040000000@JIKKKH=6788:?CBA@?=>=>@?ACDEDCEGA;<=?BDED>76656660@HJADD><89<<>>;000000000005CFKJ100234766>IMIGGHIJJKIE=02359;98;<;:622002;>?>>>?@@AA921335643336:@FGEHKIGGFECB@>;431134532000000000000000000000000000000",
+  "dur": 4.0
+ },
+ "l02": {
+  "who": "uj",
+  "text": "Tebak dulu: saya kerja berapa tahun, biar sama sebulan dia? Tulis di komentar!",
+  "url": "https://elevenlabsusercontent.com/database/workspace/bd4f5990796c464ab5aa7c3d9581cb37/content_generation/1D0vMMz64eMTbKCYxftE/eZkeYVrOBK25dczvKBvi/content.mp3?Expires=1796490000&KeyName=assets-cdn-key-1&Signature=ju57BZsf6wHjiO57GiLGnWwHoTU=",
+  "words": [
+   [
+    "Tebak",
+    0.075,
+    0.24
+   ],
+   [
+    "dulu:",
+    0.32,
+    0.84
+   ],
+   [
+    "saya",
+    1.04,
+    1.28
+   ],
+   [
+    "kerja",
+    1.4,
+    1.52
+   ],
+   [
+    "berapa",
+    1.68,
+    1.84
+   ],
+   [
+    "tahun,",
+    2.08,
+    2.44
+   ],
+   [
+    "biar",
+    2.56,
+    2.72
+   ],
+   [
+    "sama",
+    2.8,
+    3.04
+   ],
+   [
+    "sebulan",
+    3.12,
+    3.44
+   ],
+   [
+    "dia?",
+    3.52,
+    3.88
+   ],
+   [
+    "Tulis",
+    4.08,
+    4.32
+   ],
+   [
+    "di",
+    4.36,
+    4.4
+   ],
+   [
+    "komentar!",
+    4.44,
+    5.12
+   ]
+  ],
+  "env": "000000AEA=?@>?>HJJJF>;8126679;;;;DFBBBCAAA?>>>?@CEGIJJIEDDCEDCA?><;98753310000000000000000000000000000000000<@>?AAACAA@B@A>??@>90000008AB68>>9:9546<CGGFE@943459>@7BDDCFC?00007?BAC@<00000000=@@@=?=><::99988888:9<=>ACDEFFDCB8443533200000000000000000000000000278:ABCDDFFBBA?=7::630000003;:9::;::;;;90000023:?AAA@>8100003>>;;;;9;:=?>?CCDDBAEFFFC?5656867656<=<==>@A=>?><;::81422111000000000000000000000000000000000000===>>?@@?;<EDC@;640003768?FD?60004@DHFC?74468;?====>63321000000=>>>=;::98746200000000000000000000000",
+  "dur": 5.12
+ },
+ "l03": {
+  "who": "bos",
+  "text": "Ngaco kamu! Gaji kamu kan UMK Bandung.",
+  "url": "https://elevenlabsusercontent.com/database/workspace/bd4f5990796c464ab5aa7c3d9581cb37/content_generation/PwkQwSv14i6GACAGUjbc/u5ReWC7S4zNcw0vT6S2c/content.mp3?Expires=1796490000&KeyName=assets-cdn-key-1&Signature=bSl5gEyM5QVyl4dCrgVH8CBJNY0=",
+  "words": [
+   [
+    "Ngaco",
+    0.16,
+    0.72
+   ],
+   [
+    "kamu!",
+    0.8,
+    1.32
+   ],
+   [
+    "Gaji",
+    1.52,
+    1.76
+   ],
+   [
+    "kamu",
+    1.84,
+    2.0
+   ],
+   [
+    "kan",
+    2.08,
+    2.24
+   ],
+   [
+    "UMK",
+    2.32,
+    2.72
+   ],
+   [
+    "Bandung.",
+    2.88,
+    3.44
+   ]
+  ],
+  "env": "000000000000000;99867:=ABCDEGGEBBCB???ABCDDD@=70000000000008>?AILLHFD@>=??><;;=>?CGIKKJIHFC?AABBCCDEFEEDDCB@?=<95000000000000000000000000000000000000000066878=@BA?EEFC?@?=>>>@ACDC@:600;6@IGJJIHD@ACCCDCAB@=8500<6=CFGGF@==<;:97;;9988;?CEECCEC?BA@CDEGCCCBBC?<7000==CGHGIHG>>=>==;>HHHIIIJGFADD>9>BBCCDDDEC@>>@DCCCBABA?A>=;<<<;::97630000000000000000",
+  "dur": 3.44
+ },
+ "l04": {
+  "who": "uj",
+  "text": "Lima juta tujuh puluh lima ribu, Bos. Haye? Dilaporkan tujuh ratus lima puluh juta. Sebulan.",
+  "url": "https://elevenlabsusercontent.com/database/workspace/bd4f5990796c464ab5aa7c3d9581cb37/content_generation/Q9zy7gP8KDmFLThckGBJ/Ri3ugzOiZpnOXHLCo7vv/content.mp3?Expires=1796490000&KeyName=assets-cdn-key-1&Signature=JG4L8HYdIsxujVEnSwqb4wTNe8o=",
+  "words": [
+   [
+    "Lima",
+    0.08,
+    0.24
+   ],
+   [
+    "juta",
+    0.4,
+    0.64
+   ],
+   [
+    "tujuh",
+    0.72,
+    0.92
+   ],
+   [
+    "puluh",
+    0.96,
+    1.08
+   ],
+   [
+    "lima",
+    1.12,
+    1.36
+   ],
+   [
+    "ribu,",
+    1.44,
+    1.707
+   ],
+   [
+    "Bos.",
+    1.733,
+    2.2
+   ],
+   [
+    "Haye?",
+    2.32,
+    2.84
+   ],
+   [
+    "Dilaporkan",
+    3.04,
+    3.68
+   ],
+   [
+    "tujuh",
+    3.76,
+    3.96
+   ],
+   [
+    "ratus",
+    4.0,
+    4.24
+   ],
+   [
+    "lima",
+    4.32,
+    4.48
+   ],
+   [
+    "puluh",
+    4.56,
+    4.72
+   ],
+   [
+    "juta.",
+    4.8,
+    5.36
+   ],
+   [
+    "Sebulan.",
+    5.52,
+    6.32
+   ]
+  ],
+  "env": "00000000<=:<@CECEA@>:;<;<@BCCDABBC?<:;9:69;@B@BCA60000000003?BB@??>??600000;BBBA=::8665;CDD>;2000003:<?@BBBBCDDCBBBB@?@ACBA852167:?@A@A?A>64>>;;>=>?>=>>?><9998957<=>?@@@=:;8;?CGDCBB><;:9780000000000000000000000000000000000000000000000000:;<;>??>?@??>>?ABAB@?>>;8641000000000000000000000000000000000000000689=CBCC=CEGFEGFGED4000000>BEDFFGE79C=400000000048>BBCBCAAA<64321101100004>CFGE@:89667<BCCFEEC27ADFDDCEBA?000000007?AA?<534000406<<:<>=312355;??>>=70000001:<=@==<BBCBCBA866653203;>B?>>??9000000000006<DEC@=:663200000000000000000000000000000000000000000000CF@?@?>>=<<=BBDFFEFDDFILLKIGFGGFEDBCCBB71667675442100000000000000000000000",
+  "dur": 6.32
+ },
+ "l05": {
+  "who": "bos",
+  "text": "Tujuh ratus lima puluh JUTA?!",
+  "url": "https://elevenlabsusercontent.com/database/workspace/bd4f5990796c464ab5aa7c3d9581cb37/content_generation/nnr2WTPmU2MESTVt6Sc7/HM4m1SnPueUEy0ojNxjd/content.mp3?Expires=1796490000&KeyName=assets-cdn-key-1&Signature=UByAQ0Ivri5bRDc_k8T9bdeynGI=",
+  "words": [
+   [
+    "Tujuh",
+    0.08,
+    0.36
+   ],
+   [
+    "ratus",
+    0.4,
+    0.64
+   ],
+   [
+    "lima",
+    0.72,
+    0.88
+   ],
+   [
+    "puluh",
+    0.96,
+    1.12
+   ],
+   [
+    "JUTA?!",
+    1.28,
+    2.08
+   ]
+  ],
+  "env": "000000000000;FJKJJJIJH@?><;>@AEJKLKJIHHGGFIIJFCCACE=:50008>EFEDA=:999:=?BCBCDGHGFFGGGHJIHGGA;9000005:@DGIIHIJIKKJJJH@>;97766348>BA@GKKKKKJJKI?00000000000<KLIIHHHFFGIIJKJIGECA@>;8410000000000000000000000000000",
+  "dur": 2.08
+ },
+ "l06": {
+  "who": "uj",
+  "text": "Sehari dua puluh lima juta. Tiap empat jam lima puluh dua menit... satu gaji saya.",
+  "url": "https://elevenlabsusercontent.com/database/workspace/bd4f5990796c464ab5aa7c3d9581cb37/content_generation/kFRnCAAdRSQOGQIQU2AR/55oLzB4RQzUSXQuVVpAs/content.mp3?Expires=1796490000&KeyName=assets-cdn-key-1&Signature=0hF7BLL_pmKFUazbvOOLo7r1g1k=",
+  "words": [
+   [
+    "Sehari",
+    0.24,
+    0.88
+   ],
+   [
+    "dua",
+    1.04,
+    1.2
+   ],
+   [
+    "puluh",
+    1.28,
+    1.4
+   ],
+   [
+    "lima",
+    1.44,
+    1.72
+   ],
+   [
+    "juta.",
+    1.84,
+    2.52
+   ],
+   [
+    "Tiap",
+    2.72,
+    2.88
+   ],
+   [
+    "empat",
+    2.96,
+    3.12
+   ],
+   [
+    "jam",
+    3.28,
+    3.52
+   ],
+   [
+    "lima",
+    3.6,
+    3.72
+   ],
+   [
+    "puluh",
+    3.76,
+    3.92
+   ],
+   [
+    "dua",
+    4.0,
+    4.12
+   ],
+   [
+    "menit...",
+    4.16,
+    4.88
+   ],
+   [
+    "satu",
+    4.92,
+    5.12
+   ],
+   [
+    "gaji",
+    5.2,
+    5.44
+   ],
+   [
+    "saya.",
+    5.52,
+    6.0
+   ]
+  ],
+  "env": "0000000000000000000000000000:>A?ABA@=:788799:=>@>??A???@???A???@60:?926>;<===<;<<<<<<<;<;;;;:::9000356888=AA@<;<?ACCCB@@?;400000000;;<><:<>===???>>=<=757:=<;3001015:?A@@@A@8444444200015<?>><:=:==50000000000000102:87765422212100000000000000000000000000000000000000000000000009>?BBCFGGEGF?0000000444465630003=EDBCCD@60110002344331129@DGHFDDDCCC>566677767:?A?;?EDF@;79976>ABAAA>500000039@@@A@?@ABCAB=6655;?@@BDCEEEFDB>8666667>?977767764:;<=?ABAA:000000000000000000000000000000000000000000000000000003>>>=<==<000000000?DDCCA>=<889<@CBDBB?976789<===:870000000<<;5799:97345404000204000000000000000000000000",
+  "dur": 6.0
+ },
+ "l07": {
+  "who": "bos",
+  "text": "Terus... sebulan dia?",
+  "url": "https://elevenlabsusercontent.com/database/workspace/bd4f5990796c464ab5aa7c3d9581cb37/content_generation/3anF2LUiu1hzFbC3hDNs/7ZsIAfghbxW2ymxzPrux/content.mp3?Expires=1796490000&KeyName=assets-cdn-key-1&Signature=ByPaEHNPdDEt0EwfCfI2Z4rNxSI=",
+  "words": [
+   [
+    "Terus...",
+    0.08,
+    0.88
+   ],
+   [
+    "sebulan",
+    1.28,
+    1.76
+   ],
+   [
+    "dia?",
+    1.84,
+    2.24
+   ]
+  ],
+  "env": "0000000000000100<@@B?69>>8??>?ABBBCCCCDDEDDDDDBB@>=;<<>=:;::<:9;:9:;9::9989988677776200000000000000000000000000000021799:;;;998898;8::<;BEDC?@????>?>?@@CCEFEDCCBCBABABCBBDCC???@AACDDEFDCEEDDDDEEFDCB@??>=;;8553100000000000000",
+  "dur": 2.24
+ },
+ "l08": {
+  "who": "uj",
+  "text": "Seratus empat puluh tujuh kali gaji saya. Dua belas tahun lebih, Bos!",
+  "url": "https://elevenlabsusercontent.com/database/workspace/bd4f5990796c464ab5aa7c3d9581cb37/content_generation/UO5DtFaZYf2fEPwm3BW4/DkACsldBKndninUyzLwz/content.mp3?Expires=1796490000&KeyName=assets-cdn-key-1&Signature=0sk43yt9t1zeW_dHBaV0N5yLKtg=",
+  "words": [
+   [
+    "Seratus",
+    0.16,
+    0.56
+   ],
+   [
+    "empat",
+    0.72,
+    0.88
+   ],
+   [
+    "puluh",
+    0.96,
+    1.12
+   ],
+   [
+    "tujuh",
+    1.2,
+    1.44
+   ],
+   [
+    "kali",
+    1.52,
+    1.76
+   ],
+   [
+    "gaji",
+    1.84,
+    2.08
+   ],
+   [
+    "saya.",
+    2.12,
+    2.88
+   ],
+   [
+    "Dua",
+    2.96,
+    3.04
+   ],
+   [
+    "belas",
+    3.12,
+    3.28
+   ],
+   [
+    "tahun",
+    3.36,
+    3.52
+   ],
+   [
+    "lebih,",
+    3.6,
+    4.0
+   ],
+   [
+    "Bos!",
+    4.04,
+    4.64
+   ]
+  ],
+  "env": "00000000000000000002<@@69==:ABAD@@@?>@AC?3000000003CGHFDA@>510000671049:75300008KHC@@?@:00000000018<BFECCFEFFC:0000000=?BDDA>:75009?BDDC<4000000000000008<?BA@>=@?A@AACDDGG@;=DDEFEDB>=;;69DKMKLKIC<:99:=ABC@?=83211119@AB@A?>>?=<<<<<;:876553200000000000000000000000000000000000000000000000000000026888<>>@AEJMLIHII@99:;;ACCGIFCB@=;<800000005DEB@@A@ABCDDB>456789;<<=>ALNG;:9:9998888754433>FFHIJJIGDDCDDB9876768?CEHJKMMKJHGDCCCCB?<64220000000000000000000000000000000000",
+  "dur": 4.64
+ },
+ "l09": {
+  "who": "bos",
+  "text": "Hadeuh... gaji saya juga kalah, Jang.",
+  "url": "https://elevenlabsusercontent.com/database/workspace/bd4f5990796c464ab5aa7c3d9581cb37/content_generation/SYl0Nb87B75Q8CWX4Of6/grmzxYS3z7Xn6Pz0VolH/content.mp3?Expires=1796490000&KeyName=assets-cdn-key-1&Signature=0fL913ygqKblx6J1fXY3U7uQqAA=",
+  "words": [
+   [
+    "Hadeuh...",
+    0.864,
+    2.08
+   ],
+   [
+    "gaji",
+    2.12,
+    2.4
+   ],
+   [
+    "saya",
+    2.44,
+    2.64
+   ],
+   [
+    "juga",
+    2.72,
+    2.88
+   ],
+   [
+    "kalah,",
+    3.04,
+    3.52
+   ],
+   [
+    "Jang.",
+    3.56,
+    4.08
+   ]
+  ],
+  "env": "000000000000;@@AA@?@>?><<:>>:=;<::9;8888877557375342200100000000000000000000000012012;:824746596508047065419:;<:;9:;====;<==<<;>:=<;><;><>;;;=<<><=<=>=====<;;::8668776443434231000000000000000000000000000000000760402144><=<===<87676768<>>=>=:;:8987769:<:888:98:;<;?>@?8:968:;=AB@;<:869?EECEB@>:1000000000009;4:<:=;=<;>=:?>>@=>>>:;;:<;<>=>=AAA==>=><:;<<;5443478;<@ACCDABAAA??>==<<;::987300000000000000000000000",
+  "dur": 4.08
+ },
+ "l10": {
+  "who": "uj",
+  "text": "Ya udah, naikin atuh gaji saya!",
+  "url": "https://elevenlabsusercontent.com/database/workspace/bd4f5990796c464ab5aa7c3d9581cb37/content_generation/0e0nBQzvd1VRq1Wg3aD9/CkIqgdcqgUM8Qn3hQWRa/content.mp3?Expires=1796490000&KeyName=assets-cdn-key-1&Signature=KqGSaEEfeMf-H2SOuFjNv269bDs=",
+  "words": [
+   [
+    "Ya",
+    0.16,
+    0.32
+   ],
+   [
+    "udah,",
+    0.4,
+    1.2
+   ],
+   [
+    "naikin",
+    1.28,
+    1.76
+   ],
+   [
+    "atuh",
+    1.88,
+    2.08
+   ],
+   [
+    "gaji",
+    2.16,
+    2.4
+   ],
+   [
+    "saya!",
+    2.44,
+    3.2
+   ]
+  ],
+  "env": "00000000000000001;??B@B@;??>BAAA@@?>@>>===<=<><<=>8576868788785CFKHFFHIHFEEFEFEFEDDCDBDBDBDBB@?@><;96200000000000000000000000000000<==;9:8:::;=?@@??@@?>:73000000000004005<?BB>22352;>>?@BAA=00000000005@AABCDDEDDDBBCA?866;GKIKJIIC<;:;;>ABDDA964210:AABBABBBBAAABBCCBBBABBAABAAAAA@??>>=<<:97620000000000000000000000000000000",
+  "dur": 3.2
+ },
+ "l11": {
+  "who": "bos",
+  "text": "Menurut kalian: A, wajar. B, kemahalan. C, UMR-nya yang kekecilan?",
+  "url": "https://elevenlabsusercontent.com/database/workspace/bd4f5990796c464ab5aa7c3d9581cb37/content_generation/rM3838K0gXxtUPA5WE0l/ibYfnyq3kmZxhhK3xzZU/content.mp3?Expires=1796490000&KeyName=assets-cdn-key-1&Signature=eQn9W1qTtz9LAIXntcwGf9HPpf0=",
+  "words": [
+   [
+    "Menurut",
+    0.084,
+    0.404
+   ],
+   [
+    "kalian:",
+    0.484,
+    1.124
+   ],
+   [
+    "A,",
+    1.364,
+    1.764
+   ],
+   [
+    "wajar.",
+    1.924,
+    2.644
+   ],
+   [
+    "B,",
+    2.884,
+    3.244
+   ],
+   [
+    "kemahalan.",
+    3.364,
+    4.244
+   ],
+   [
+    "C,",
+    4.484,
+    4.884
+   ],
+   [
+    "UMR-nya",
+    5.044,
+    5.604
+   ],
+   [
+    "yang",
+    5.644,
+    5.684
+   ],
+   [
+    "kekecilan?",
+    5.764,
+    6.56
+   ]
+  ],
+  "env": "00000000000000:<@CEFGFGFEEFHIHIF=EFFGFA60000000;8AFHIIHHGECCB@ABBAABBEFFEEDCC@<>>>=<;:98753000000000000000000000000000000000000000000DFIGHFGEFECB@?>=<9500001210000000000000000000000000000077=>?BFFGJJGGFEGEGDA==<;98:;<=AEDDCA??:<385330000000000000000000000000000000000000000000000058:<<<<;:=DEBAAAAAA@ABABBC@?><;97642000000000000000000000:3>DCBCCDDDDHIGB?>=<;=<=>?ACEGGHGEDCCCCDDDEGCAA>>;:955040300000000000000000000000000000000000000000001778999:99;;<;?EGHDECCDCDCBAAAA?>;9520000000000000000000000000000007DHHHGEBB>82BDGBABBCAAA@>972=?BBDBDDCC6BA@9::=?BCCCCDEEEDEEFFEEDDDA9?7?BB?;60004=@FE>8000127:=>=:=@A@?=<96279;<=>ACDCCEAA@@=::8544310000000000000000000",
+  "dur": 6.56
+ },
+ "l12": {
+  "who": "uj",
+  "text": "C! C! C!",
+  "url": "https://elevenlabsusercontent.com/database/workspace/bd4f5990796c464ab5aa7c3d9581cb37/content_generation/P4o78yB7Hee3IrOYKPIB/9JwUw2ax22jRiyBtSnTs/content.mp3?Expires=1796490000&KeyName=assets-cdn-key-1&Signature=nmkQZ5tGO-Xnk2r9weGD1Xfzx90=",
+  "words": [
+   [
+    "C!",
+    0.17,
+    0.4
+   ],
+   [
+    "C!",
+    0.79,
+    1.06
+   ],
+   [
+    "C!",
+    1.35,
+    1.69
+   ],
+   [
+    "C!",
+    2.05,
+    2.35
+   ]
+  ],
+  "env": "00000000000000003AIJJLLLLLLLMNNNNLHGFEAA<;8582000000000000000000000000000000009AGHFHHIIIIHIJKLMNPPKEEDDA>>:8420006000000000000000000007>FJGGGHIIIIJJKJJIHGGFGJLOQMDBFGEA@<99862100000000000000000000000001355>HNKKJJIIIIIIIHHHHGIIJLMH?CB@><:743300000000000000000000000",
+  "dur": 2.64
+ }
+}
