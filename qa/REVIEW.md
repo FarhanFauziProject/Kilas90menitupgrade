@@ -112,19 +112,38 @@ render berikutnya dan menulis ronde baru di bawah.
   K6 (subtitle besar tebal, enak dibaca), K7 (mulut Bos bebas subtitle), K8 (kilas balik peti terguling terbaca, warna pudar bagus).
 
 ### Wajib
-- [ ] **G7 — Gestur "ssst!" terbaca seperti jari tengah** (±13,6–13,85 dtk). Satu jari tegak dengan punggung tangan + buku jari ke kamera,
+- [x] **G7 — Gestur "ssst!" terbaca seperti jari tengah** (±13,6–13,85 dtk). Satu jari tegak dengan punggung tangan + buku jari ke kamera,
       di depan mulut → dari ukuran HP terlihat seperti acungan jari tengah. Bisa jadi masalah (komentar negatif / laporan).
       Ganti: telunjuk menyilang tegak di depan bibir dengan TELAPAK miring ke samping, ibu jari terlihat terlipat, mulut "monyong"
       (ooh) di balik jari; atau ganti gestur lain (dua tangan menutup mulut sambil nyengir). Tahan pose ±0,5 dtk supaya terbaca.
-- [ ] **K9 — Debu terlihat seperti telur/bulatan putih** (peti jatuh 9,3–9,6 dtk; Ujang mendarat 13,3–13,6 dtk). Bulatan krem padat
+      → `94049ed`: jari tunggal dibuang. Sesudah mendarat Ujang menutup mulut dengan DUA telapak terbuka (jari-jari terlihat semua),
+      mata tertutup senang, bahu bergetar menahan tawa; pose ditahan ±0,5 dtk (13,47–14,0) lalu tangan turun dan dia mengendap keluar.
+- [x] **K9 — Debu terlihat seperti telur/bulatan putih** (peti jatuh 9,3–9,6 dtk; Ujang mendarat 13,3–13,6 dtk). Bulatan krem padat
       berjajar di tanah. Buat debu warna tanah (cokelat muda), semi-transparan, tepi lembut, mengembang lalu memudar — bukan bola.
+      → `94049ed`: efek debu baru (gumpalan cokelat muda tembus pandang, tepi gradasi lembut, mengembang lalu pudar), dipakai di peti
+      jatuh (C6) dan Ujang mendarat (C9b). Bulatan krem lama tidak dipakai lagi di adegan ini.
 
 ### Sebaiknya
-- [ ] **K10 — "HADEUH…" muncul di atas Ujang yang nyengir** (14,0 dtk) padahal yang bersuara Bos dari balik tank. Penonton tanpa suara
+- [x] **K10 — "HADEUH…" muncul di atas Ujang yang nyengir** (14,0 dtk) padahal yang bersuara Bos dari balik tank. Penonton tanpa suara
       akan mengira Ujang yang bilang. Beri tanda pembicara luar layar (mis. subtitle miring/warna lain + "(Bos)"), atau mulai C10 saat "HADEUH".
-- [ ] **K11 — Halo gelap di sekitar kepala tokoh** di depan latar terang/hijau (C9b 13,3–14,25 dtk): pinggir kepala Ujang punya
+      → `94049ed`: pilihan kedua. Desah Bos digeser 0,4 dtk dan C10 mulai tepat di "HADEUH" (14,27 dtk), jadi kata itu tampil di atas
+      close-up Bos yang memejam dan membuka mulut. Selama C9b subtitle hanya "HEHE…" milik Ujang. Video jadi 17,15 dtk.
+- [x] **K11 — Halo gelap di sekitar kepala tokoh** di depan latar terang/hijau (C9b 13,3–14,25 dtk): pinggir kepala Ujang punya
       bayangan abu kehitaman seperti blur kedalaman yang bocor. Cek apakah DOF mengambil kedalaman kartu tokoh dengan benar.
-- [ ] **Cek:** belah ketupat kuning kecil di samping kepala Ujang di C9b (±13,6–13,9 dtk) — kalau itu bagian tank (lampu/baut) tidak apa;
+      → `94049ed`: diuji satu per satu (DOF, motion blur, AO, garis tinta dimatikan → halo tetap). Penyebabnya glow "Orton" yang
+      ikut mengaburkan garis luar gelap tokoh ke sekelilingnya; glow adegan ini diturunkan 0,22 → 0,1. Profil terang di tepi topi
+      (13,75 dtk) kini tidak menunjukkan cincin gelap. Efek sampingnya, gambar sedikit kurang berkabut lembut.
+- [x] **Cek:** belah ketupat kuning kecil di samping kepala Ujang di C9b (±13,6–13,9 dtk) — kalau itu bagian tank (lampu/baut) tidak apa;
       kalau objek melayang, buang.
+      → Dicek: itu bagian model tank (pelat/braket di badan tank), ikut bergerak bersama tank, bukan objek melayang. Tidak diubah.
+
+### Jawaban pembuat ronde 3 (render untuk ronde 4: `qa/sz-tes-video_kecil.mp4` dari commit `054cce8`, agen selesai 2026-12-05 14:22)
+- Perbaikan di `94049ed`, ditambah `529e742`: langkah pertama Ujang menyeberang dek kini mulai pelan (sebelumnya ada sentakan
+  1 frame di 12,35 dtk, tepat sebelum cut ke C9).
+- Cut sekarang: 1.95 · 3.0 · 5.5 · 7.95 · 8.88 · 9.68 · 10.85 · 12.4 · 13.3 · 14.27 dtk. Durasi 17,15 dtk.
+- Cek 60 fps antar-frame (pita subtitle dikecualikan): tidak ada kedip 1 frame. Lonjakan gerak yang tersisa semuanya aksi yang
+  disengaja: whip pan awal C4 (5,55–5,7), peti terguling + hentakan kamera saat mendarat (9,1–9,35), Bos menghentak + menusuk
+  jari di "KAMU!" (10,15–10,28), Ujang mendarat (13,35–13,42). Audio -15,8 LUFS, puncak -1,4 dBTP.
+- Catatan kecil yang disengaja: mata Ujang berganti ke ekspresi senang di ±2,9 dtk (ganti ekspresi, bukan glitch).
 
 Catatan: setelah G7 + K9, tes rig ini menurut pemeriksa sudah layak dijadikan dasar konten. Langkah berikut: hook 3 detik + CTA + topik nyata.
