@@ -29,6 +29,8 @@ const pj = (V, [x, y, z]) => [300 + x * V.c + z * V.s, 975 - y, -x * V.s + z * V
 // bend point of a two-bone rubber-hose limb of length L from a to b, bowing toward the preferred screen direction pref
 function bend(a, b, L, pref) { const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1, bow = d < L ? Math.sqrt(L * L - d * d) / 2 : 0;
   let nx = -dy / d, ny = dx / d; if (nx * pref[0] + ny * pref[1] < 0) { nx = -nx; ny = -ny; } return [(a[0] + b[0]) / 2 + nx * bow, (a[1] + b[1]) / 2 + ny * bow]; }
+// a thin limb: the line itself over a faint light keyline (reads on dark ground and over a dark tank as well as on light walls)
+function limbLine(g, a, k, b, w, col, rim = 6, ra = 0.5) { for (const [lw, c] of [[w + rim, `rgba(250,245,236,${ra})`], [w, col]]) { g.beginPath(); g.moveTo(a[0], a[1]); g.quadraticCurveTo(k[0], k[1], b[0], b[1]); g.lineWidth = lw; g.strokeStyle = c; g.lineCap = 'round'; g.stroke(); } }
 function hose(g, a, k, b, w, col, ink = 11) { for (const [lw, c] of ink ? [[w + ink, INK], [w, col]] : [[w, col]]) { g.beginPath(); g.moveTo(a[0], a[1]); g.quadraticCurveTo(k[0], k[1], b[0], b[1]); g.lineWidth = lw; g.strokeStyle = c; g.lineCap = 'round'; g.stroke(); } }
 
 // ---------- hands: drawn at the wrist; local +x = along the forearm (fingers), +y = thumb side ----------
@@ -261,7 +263,7 @@ export const UJANG = {
   torso: { W: 192, Dp: 158, y0: 313, y1: 615, col: '#36507e', front: ujangFront, back: ujangBack, side: ujangSide, over: ujangCollar },
   drawLeg(g, hip, kn, ank) { hose(g, hip, kn, ank, 46, '#30486f'); stitch(g, () => { g.beginPath(); g.moveTo(hip[0], hip[1] + 14); g.quadraticCurveTo(kn[0], kn[1], ank[0], ank[1] - 12); }, 'rgba(255,255,255,.35)', 2.5);
     inked(g, '#273c5e', 5, () => { g.beginPath(); g.roundRect(ank[0] - 25, ank[1] - 22, 50, 22, 5); }); },
-  drawArm(g, sh, el, hd) { hose(g, sh, el, hd, 10 * 0.85, INK, 0); },
+  drawArm(g, sh, el, hd) { limbLine(g, sh, el, hd, 10 * 0.85, INK); },
   drawNeck(g, V, c) { inked(g, SKIN, 6, () => { g.beginPath(); g.roundRect(300 - 26, 975 - (650 - c), 52, 50, 10); }); },
   drawHeadBack(g, H, s) { const B = capBrim(H, s); if (B.depth < 0) drawBrim(g, B); },
   drawHeadFront(g, H, s) {
@@ -295,8 +297,8 @@ export const BOS = {
   face: { mouthEl: -26, mustache: (g, R, s) => { if ((s.ex || 'smug') === 'shock') return; g.fillStyle = '#1e1716'; g.beginPath(); g.moveTo(-R * 0.28, R * 0.06); g.quadraticCurveTo(0, -R * 0.07, R * 0.3, R * 0.03); g.quadraticCurveTo(0, R * 0.01, -R * 0.28, R * 0.06); g.fill(); } },
   ex: 'smug',
   torso: { W: 196, Dp: 162, y0: 263, y1: 619, col: '#e9dcc0', shade: 'rgba(60,40,10,.22)', taper: 8, front: bosFront, back: bosBack, side: bosSide },
-  drawLeg(g, hip, kn, ank) { g.beginPath(); g.moveTo(hip[0], hip[1]); g.quadraticCurveTo(kn[0], kn[1], ank[0], ank[1]); g.lineWidth = 11 * 0.85; g.strokeStyle = '#3a3330'; g.lineCap = 'round'; g.stroke(); },
-  drawArm(g, sh, el, hd) { hose(g, sh, el, hd, 10 * 0.85, INK, 0); },
+  drawLeg(g, hip, kn, ank) { limbLine(g, hip, kn, ank, 12.5, '#3a3330', 4, 0.38); },
+  drawArm(g, sh, el, hd) { limbLine(g, sh, el, hd, 10 * 0.85, INK); },
   drawWrist(g, A, ang) { if (A.k !== 'L') return; g.save(); g.translate(A.hd[0], A.hd[1]); g.rotate(ang); inked(g, '#e8b830', 4, () => { g.beginPath(); g.roundRect(-36, -14, 16, 28, 4); }); g.restore(); },
   drawHeadFront(g, H, s) {
     const dome = { dx: 0.06 * H.c - 0.1 * H.s, dy: -0.1, rx: 1.06, ry: 1.12 };

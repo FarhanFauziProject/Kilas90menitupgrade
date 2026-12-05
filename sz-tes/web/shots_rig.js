@@ -38,8 +38,8 @@ function speech(k, t0, t, restFace) {   // restFace: between sounds the face kee
 
 // ---------- Ujang ----------
 const UW = walkPath(U.x - 1.05, 1, 0.9, 0.42, 2, -0.45);          // 2 steps + a braking half step, at rest by t = 0.95
-const UOUT = { t0: 12.46, v: 1.0, stride: 0.44, head: 168 };      // slinks off at the end, away from us into the yard (clear of the table)
-const uOutDist = (t) => { const r = t - UOUT.t0; return r <= 0 ? 0 : r < 0.25 ? UOUT.v * r * r / 0.5 : UOUT.v * (r - 0.125); };
+const UOUT = { t0: 12.52, v: 1.0, stride: 0.44, head: 190 };      // slinks off at the end, away from us into the yard (stops short of the table)
+const uOutDist = (t) => { const r = t - UOUT.t0; return r <= 0 ? 0 : r < 0.25 ? UOUT.v * r * r / 0.5 : Math.min(UOUT.v * (r - 0.125), 2.9); };   // (out of every shot before he would reach the table)
 const STEP = (t, t0, d = 0.16, h = 30) => (t > t0 && t < t0 + d ? h * Math.sin(Math.PI * (t - t0) / d) : 0);   // a quick foot lift (turning in place)
 const HIP = { L: [-128, 445, 6], R: [128, 445, 6] }, REST = { L: [-112, 380, 10], R: [112, 380, 10] };
 
@@ -102,8 +102,8 @@ function ujang(t) {
   const laugh = [0.068, 0.308, 0.468, 0.992, 1.157].reduce((m, b) => m + Math.exp(-Math.pow((t - T.he - b) / 0.05, 2)), 0);
   const down = E.io(clamp((t - 10.95) / 0.2)), scr = E.io(clamp((t - 11.1) / 0.26)) * (1 - E.io(clamp((t - 12.0) / 0.25))), jig = Math.sin(2 * Math.PI * 8.5 * (t - 11.2));
   if (t < UOUT.t0) {
-    const hdir = K(t, [[11.25, faceB], [11.5, faceB - 22, 'io'], [11.9, faceB - 22], [12.3, UOUT.head, 'io']]);
-    const face = K(t, [[11.95, faceB], [12.36, UOUT.head + 6], [12.46, UOUT.head]]);
+    const hdir = K(t, [[11.25, faceB], [11.5, faceB - 22, 'io'], [11.85, faceB - 22], [12.32, UOUT.head, 'io']]);
+    const face = K(t, [[11.9, faceB], [12.42, UOUT.head + 6], [12.52, UOUT.head]]);
     return { ...base, face, headYaw: hdir - face, ex: 'happy', eyes: t < 11.55 ? 'dot' : 'happy', mouth: 'teeth', brows: { tilt: -0.9, raise: 0.55 }, sweat: true,
       hands: { L: lerp([-98, 598, 112], REST.L, down), R: lerp(lerp([102, 606, 116], REST.R, down), [118, 792 + 8 * jig, 10], scr) }, hand: { L: 'mitten', R: 'mitten' },
       head: 7 * scr + 2 * jig * scr, crouch: 10 * (1 - down) + 5 + 7 * laugh, sq: id.sq + 0.02 * laugh, headNod: 3 * laugh, feet: { L: [-4, STEP(t, 12.05), 24, 0], R: [4, STEP(t, 12.2), -20, 0] } };
@@ -120,7 +120,7 @@ const ADV = (t) => 0.34 * E.io(clamp((t - 8.42) / 0.42));   // he closes in on U
 const bossAt = (t) => off(B, B2U, ADV(t));
 export const BOS_STEPS = BW.contacts.filter((c) => c > SH.R4 - 0.1);
 // sound cues for audio/rig_mix.py: when a foot lands, when a sleeve rubs, when a hand pats the chest
-const exitSteps = []; for (let k = 1; k < 9; k++) { const d = UOUT.stride * k, r = d < UOUT.v * 0.125 ? Math.sqrt(d * 0.5 / UOUT.v) : d / UOUT.v + 0.125; if (UOUT.t0 + r < T.end) exitSteps.push(+(UOUT.t0 + r).toFixed(3)); }
+const exitSteps = []; for (let k = 1; UOUT.stride * k <= 2.9; k++) { const d = UOUT.stride * k, r = d < UOUT.v * 0.125 ? Math.sqrt(d * 0.5 / UOUT.v) : d / UOUT.v + 0.125; if (UOUT.t0 + r < T.end) exitSteps.push(+(UOUT.t0 + r).toFixed(3)); }
 export const CUE = {
   he: T.he, ha: T.ha,
   ujSteps: [...UW.contacts.filter((c) => c >= 0), 1.13, 1.24, 12.21, 12.36, ...exitSteps], ujLight: [1.13, 1.24, 12.21, 12.36],
