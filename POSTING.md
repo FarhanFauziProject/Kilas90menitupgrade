@@ -1,4 +1,22 @@
-# Tugas aktif: POSTING "Laga Paling Brutal" (Chile vs Italia, Piala Dunia 1962)
+# Tugas aktif: POSTING "Gaji Ronaldo = berapa Aerox?" (folder `gaya-final`, versi Ujang)
+
+Farhan sudah bilang posting untuk video ini (5 Des 2026, 22.51 WIB: "posting semua" = keempat platform: Facebook, YouTube, Instagram, TikTok).
+
+1. `git pull` dulu. File video: `gaya-final\out\video.mp4` (1080x1920, 60 fps, hasil agen `gaya-final-full-3` 5 Des 22.42, suara dialog + SFX).
+   Cek dulu: durasi ±58,8 dtk dan ada suara. JANGAN pakai `qa\gaya-final-video_kecil.mp4` (itu versi kecil untuk cek).
+   Kalau `video.mp4` tidak ada atau durasinya beda, berhenti dan lapor ke Farhan.
+2. Jadwal: slot tetap 09.00, 14.00, 19.00 WIB. Cek dulu postingan terjadwal di kedua akun Zernio (zernio1 dan zernio2), lalu pakai slot
+   kosong berikutnya. Satu slot untuk satu video, keempat platform di slot yang sama. Kalau bentrok atau ragu, laporkan dulu.
+3. Upload video ke media Zernio: minta presigned URL, PUT file, lalu pakai publicUrl.
+4. MCP **zernio2**: Facebook fanspage Kilas90Menit + YouTube Shorts. Caption FB serta judul dan deskripsi YT diambil persis dari
+   `gaya-final\caption.md`: HANYA teks di dalam kotak ```text``` (judul YT ke kolom judul, deskripsi ke kolom deskripsi). Label/judul bagian jangan ikut.
+5. MCP **zernio1**: Instagram + TikTok. Caption diambil persis dari `gaya-final\caption.md`: HANYA teks di dalam kotak ```text```.
+6. Selesai: tampilkan ID/link jadwal keempat postingan. Kalau gagal, tulis error-nya, jangan diulang berkali-kali.
+
+---
+## Arsip (tugas lama, jangan dijalankan kecuali Farhan minta lagi)
+
+# Tugas lama: POSTING "Laga Paling Brutal" (Chile vs Italia, Piala Dunia 1962)
 
 Farhan sudah bilang posting untuk video ini (4 Des 2026, 14.10 WIB: "post sekarang").
 
@@ -8,9 +26,6 @@ Farhan sudah bilang posting untuk video ini (4 Des 2026, 14.10 WIB: "post sekara
 4. MCP **zernio2**: Facebook fanspage Kilas90Menit + YouTube Shorts. Caption FB serta judul dan deskripsi YT diambil persis dari `laga-brutal\caption.md`: HANYA teks di dalam kotak ```text``` (judul YT ke kolom judul, deskripsi ke kolom deskripsi). Label/judul bagian jangan ikut.
 5. MCP **zernio1**: Instagram + TikTok. Caption diambil persis dari `laga-brutal\caption.md`: HANYA teks di dalam kotak ```text```.
 6. Selesai: tampilkan ID/link keempat postingan. Kalau gagal, tulis error-nya, jangan diulang berkali-kali.
-
----
-## Arsip (tugas lama, jangan dijalankan kecuali Farhan minta lagi)
 
 # Tugas: POSTING "Dari £1.000 ke £200 Juta"
 
