@@ -103,3 +103,28 @@ render berikutnya dan menulis ronde baru di bawah.
 - Cek 60 fps antar-frame: tidak ada loncatan/kedip tokoh; lonjakan yang tersisa hanya saat subtitle besar muncul/hilang (7,92 · 8,92 ·
   15,15 · 15,73 · 16,65 dtk). Audio -16,1 LUFS.
 - Belum sempurna: gestur "ssst!" berupa satu jari di bibir — mohon dicek apakah terbaca jelas, bukan gestur lain.
+
+---
+
+## Ronde 3 — pemeriksa (render `159106c`, agen selesai 13:54)
+- Cek dari frame diam (2 fps + potongan ukuran penuh di 0,15 · 0,6 · 6,6 · 9,1 · 9,4 · 12,9 · 13,6–13,9 · 14,0 · 15,6 dtk).
+- **Lulus:** G4 (wajah Bos ¾ kini satu kelompok + telinga, terbaca), G5 (Ujang menapak di dek), K5 (frame 0 wajah + kunci pas),
+  K6 (subtitle besar tebal, enak dibaca), K7 (mulut Bos bebas subtitle), K8 (kilas balik peti terguling terbaca, warna pudar bagus).
+
+### Wajib
+- [ ] **G7 — Gestur "ssst!" terbaca seperti jari tengah** (±13,6–13,85 dtk). Satu jari tegak dengan punggung tangan + buku jari ke kamera,
+      di depan mulut → dari ukuran HP terlihat seperti acungan jari tengah. Bisa jadi masalah (komentar negatif / laporan).
+      Ganti: telunjuk menyilang tegak di depan bibir dengan TELAPAK miring ke samping, ibu jari terlihat terlipat, mulut "monyong"
+      (ooh) di balik jari; atau ganti gestur lain (dua tangan menutup mulut sambil nyengir). Tahan pose ±0,5 dtk supaya terbaca.
+- [ ] **K9 — Debu terlihat seperti telur/bulatan putih** (peti jatuh 9,3–9,6 dtk; Ujang mendarat 13,3–13,6 dtk). Bulatan krem padat
+      berjajar di tanah. Buat debu warna tanah (cokelat muda), semi-transparan, tepi lembut, mengembang lalu memudar — bukan bola.
+
+### Sebaiknya
+- [ ] **K10 — "HADEUH…" muncul di atas Ujang yang nyengir** (14,0 dtk) padahal yang bersuara Bos dari balik tank. Penonton tanpa suara
+      akan mengira Ujang yang bilang. Beri tanda pembicara luar layar (mis. subtitle miring/warna lain + "(Bos)"), atau mulai C10 saat "HADEUH".
+- [ ] **K11 — Halo gelap di sekitar kepala tokoh** di depan latar terang/hijau (C9b 13,3–14,25 dtk): pinggir kepala Ujang punya
+      bayangan abu kehitaman seperti blur kedalaman yang bocor. Cek apakah DOF mengambil kedalaman kartu tokoh dengan benar.
+- [ ] **Cek:** belah ketupat kuning kecil di samping kepala Ujang di C9b (±13,6–13,9 dtk) — kalau itu bagian tank (lampu/baut) tidak apa;
+      kalau objek melayang, buang.
+
+Catatan: setelah G7 + K9, tes rig ini menurut pemeriksa sudah layak dijadikan dasar konten. Langkah berikut: hook 3 detik + CTA + topik nyata.
