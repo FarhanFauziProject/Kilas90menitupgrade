@@ -202,31 +202,53 @@ Fondasi kuat: hook + CTA ada, angka terhitung ulang dan bersumber (FACTS.md rapi
 SIUU terbaca, polling menyala per opsi. **Belum bebas glitch** — perbaiki ini lalu kirim storyboard ronde 2.
 
 **Glitch (wajib)**
-- [ ] **GF1 — Subtitle menutup tokoh di hampir semua shot lebar/sedang.** C01 (kepala+bahu), C04, C09, C13, C14, C19, C24, C26, C29–C31
+- [x] **GF1 — Subtitle menutup tokoh di hampir semua shot lebar/sedang.** C01 (kepala+bahu), C04, C09, C13, C14, C19, C24, C26, C29–C31
       (dada/kepala), C25 (bagian bawah slip + tangan), C21 (nomor lapangan 16–20), C22 (motor). Subtitle y≈1230 jatuh persis di badan tokoh.
       Atur per shot: naikkan framing tokoh (kepala di atas y≈1000) atau turunkan subtitle ke y≈1400–1450 (masih di atas UI platform).
       Aturan: wajah, tangan yang sedang beraksi, dan angka di layar tidak boleh tertutup.
-- [ ] **GF2 — Skala Ronaldo vs motor tidak konsisten.** C15 dan C28: ia berdiri DI DEPAN barisan motor tetapi setang motor setinggi kepalanya
+      → `91ebb51`: subtitle turun ke y≈1372 (teks 1307–1437, masih di atas 25 % bawah). Per shot: tangan yang beraksi diangkat di atasnya (C01 menyodorkan motor, C26 angkat bahu, C30 jempol), C21 subtitle diletakkan di sela baris nomor (y 1246) jadi nomor 1–29 bebas, C22 motor dibingkai di atas subtitle, C25 slip + "(dilaporkan)" utuh di atas, C28 Ronaldo dimajukan sehingga wajah di atas subtitle. Dicek di 33 gambar storyboard + lembar per detik: tidak ada wajah, tangan beraksi, atau angka layar yang tertutup.
+- [x] **GF2 — Skala Ronaldo vs motor tidak konsisten.** C15 dan C28: ia berdiri DI DEPAN barisan motor tetapi setang motor setinggi kepalanya
       (terlihat seperti anak kecil). Bandingkan C13/C19 (jok setinggi pinggang = benar). Samakan skala di semua shot kerumunan.
-- [ ] **GF3 — Kulit lengan/tangan kekuningan, beda dari wajah.** C03, C27 (tangan besar kuning-jingga), C05, C09: lengan tampak seperti
+      → `91ebb51`: satu skala untuk semua shot. Aerox Alpha tingginya 1,17 m, tapi kaki tokoh kartun pendek, jadi motor digambar 1,08 m dan Ronaldo 1,92 m: jok (±0,73 m) setinggi pinggangnya di C13/C15/C19/C28 dan semua kerumunan (sprite kerumunan dan motor display memakai konstanta yang sama). Motor display dipindah ke sampingnya supaya tampak jelas.
+- [x] **GF3 — Kulit lengan/tangan kekuningan, beda dari wajah.** C03, C27 (tangan besar kuning-jingga), C05, C09: lengan tampak seperti
       sambungan baju kuning. Samakan warna kulit lengan/tangan/kaki dengan wajah (krem), beri garis luar yang sama.
-- [ ] **GF4 — Tepi kepala bergerigi di close-up.** C25, C27, C03: rambut dan garis luar kepala bertangga (hasil perbesaran). Haluskan
+      → `91ebb51`: semua sprite Ronaldo (kepala, badan, tangan, pose SIUU, naik motor) diwarnai ulang dari kuning-jingga pack ke krem #ffdcb7 dengan bayangan tetap; lengan dan leher yang digambar rig memakai warna yang sama, garis luar sama tebal.
+- [x] **GF4 — Tepi kepala bergerigi di close-up.** C25, C27, C03: rambut dan garis luar kepala bertangga (hasil perbesaran). Haluskan
       (perbesar dengan penghalusan tepi / gambar ulang garis luar sebagai vektor) sebelum dipakai di close-up.
-- [ ] **GF5 — C22 (naik motor) berantakan.** Motor-motor saling tumpuk, tokoh seperti ditempel di atas tumpukan, tangan tidak jelas di setang,
+      → `91ebb51`: garis luar kepala, tangan, pose SIUU, dan pose naik motor digambar ulang: alpha dihaluskan (σ 7 px kepala, 5 tangan, 4,5 SIUU, 3 rider) dengan tepi anti-alias 1 px, celah diisi warna garis tinta; resolusi tekstur tokoh naik 1,45 → 1,7×.
+- [x] **GF5 — C22 (naik motor) berantakan.** Motor-motor saling tumpuk, tokoh seperti ditempel di atas tumpukan, tangan tidak jelas di setang,
       subtitle menutup motornya. Satu Aerox bersih + Ronaldo duduk terbaca (tangan di setang, kaki di dek), motor lain terpisah di lajur lain.
-- [ ] **GF6 — Angka layar vs subtitle beda di frame yang sama.** C15 (layar "9 AEROX", subtitle "15 MOTOR"), C16 (332 vs 372), C19 (120.326 vs
+      → `91ebb51`: C22 tanpa motor lain di belakangnya (antrean baru muncul di C23): satu Aerox + Ronaldo duduk, tangan di setang, kaki di dek, motor dibingkai di atas subtitle.
+- [x] **GF6 — Angka layar vs subtitle beda di frame yang sama.** C15 (layar "9 AEROX", subtitle "15 MOTOR"), C16 (332 vs 372), C19 (120.326 vs
       "135 RIBU"). Penghitung harus sudah berhenti di angka akhir SEBELUM/TEPAT saat kata itu muncul di subtitle; jangan pernah dua angka berbeda terbaca bersamaan.
+      → `91ebb51`: penghitung selesai sebelum angkanya muncul di subtitle: timer 03:52 di 22,26 dtk (subtitle "3 MNT 52 DTK" 22,29), 1 jam → 15 di 24,84 (24,90), 1 hari → 372 di 26,76 (26,80), 1 tahun → 135.753 di 31,72 (31,79; cut C18/C19 dimajukan ke 31,05), 28,5 lapangan penuh di 35,30 (subtitle dipisah: "BUTUH" lalu "28 LAPANGAN" di 35,32). Juga: layar C09 kini "± Rp 4,2 TRILIUN" sama dengan subtitle, "(15,5)" di C15 dibuang, rambu gantry "LEBIH DARI 2 × PANJANG TOL CIPALI" sama dengan VO.
 
 **Kekurangan**
-- [ ] **KF1 — Mata terpejam terlalu sering, termasuk frame 0.** C01, C03, C06, C25, C26, C27, C30 memakai ekspresi "smug" (mata tertutup).
+- [x] **KF1 — Mata terpejam terlalu sering, termasuk frame 0.** C01, C03, C06, C25, C26, C27, C30 memakai ekspresi "smug" (mata tertutup).
       Frame 0 harus menatap kamera (mata terbuka + senyum/tunjuk ke layar). Pakai smug maksimal 1–2 kali.
-- [ ] **KF2 — C20 (lapangan penuh dari atas) tidak terbaca sebagai motor**, hanya persegi biru bertekstur; teks "1 LAPANGAN = 4.760 MOTOR" kecil.
+      → `91ebb51`: smug (mata tertutup) hanya di C03 dan C25. Frame 0 tersenyum, mata terbuka, menyodorkan Aerox.
+- [x] **KF2 — C20 (lapangan penuh dari atas) tidak terbaca sebagai motor**, hanya persegi biru bertekstur; teks "1 LAPANGAN = 4.760 MOTOR" kecil.
       Mulai dari dekat (motor jelas) lalu kamera naik sampai seluruh lapangan, teks lebih besar.
-- [ ] **KF3 — C23 antrean hanya satu garis tipis.** 269 km tidak terasa; tambah kedalaman (lampu depan sampai cakrawala, penanda km lewat) dan
+      → `91ebb51`: C20 crane dari 18 m di atas motor yang terparkir (bentuk motor dari atas terlihat) naik ke 190 m (seluruh lapangan) dalam 0,55 dtk, lalu ditahan; tulisan dicat lebih besar dua baris "1 LAPANGAN = / 4.760 MOTOR" (60 × 14 m) di zona aman.
+- [x] **KF3 — C23 antrean hanya satu garis tipis.** 269 km tidak terasa; tambah kedalaman (lampu depan sampai cakrawala, penanda km lewat) dan
       jangan potong motor terdepan di tepi bawah.
-- [ ] **KF4 — Cahaya kuning di tepi tokoh** (C06, C25, C27) mulai terbaca seperti stiker menyala. Tipiskan atau pakai hanya di depan latar gelap.
-- [ ] **KF5 — C08 dan C12 hanya papan LED** tanpa tokoh/motor; pastikan ada gerak (kamera + angka masuk) atau gabung dengan shot tokoh.
-- [ ] **KF6 — Logo Kilas90Menit di pojok kiri atas terlalu kecil dan terlalu mepet atas** (zona UI platform). Besarkan sedikit, turunkan ke zona aman.
-- [ ] **KF7 — Cover/poster di dalam video belum terlihat** di lembar ini; tandai cut mana yang jadi cover (Ronaldo + Aerox + judul besar).
+      → `91ebb51`: kepala antrean dipindah 15 m melewati gantry; kamera mulai di belakang motor pertama (utuh, tidak terpotong) lalu naik; tiap motor punya cahaya lampu depan sehingga deretan lampu sampai ke cakrawala; tiang reflektor tiap 25 m di kedua tepi jalan untuk kedalaman. Tiang km bernomor sengaja tidak dipakai supaya tidak ada angka kedua di samping "269 KM" (GF6).
+- [x] **KF4 — Cahaya kuning di tepi tokoh** (C06, C25, C27) mulai terbaca seperti stiker menyala. Tipiskan atau pakai hanya di depan latar gelap.
+      → `91ebb51`: tokoh dan sprite motor tidak lagi ikut bloom (disaring lewat pass kedalaman), jadi tepi tokoh tidak menyala; layar LED, lampu, dan langit tetap bercahaya.
+- [x] **KF5 — C08 dan C12 hanya papan LED** tanpa tokoh/motor; pastikan ada gerak (kamera + angka masuk) atau gabung dengan shot tokoh.
+      → `91ebb51`: C08: Ronaldo (¾) menunjuk layar sementara kurs mengetik sendiri "€1 = Rp 20.037", kamera mendorong masuk. C12: whip berakhir di Ronaldo yang menunjuk ke atas, pembagian tersusun (Rp 4,17 TRILIUN → ÷ muncul → Rp 30,7 JUTA).
+- [x] **KF6 — Logo Kilas90Menit di pojok kiri atas terlalu kecil dan terlalu mepet atas** (zona UI platform). Besarkan sedikit, turunkan ke zona aman.
+      → `91ebb51`: logo 96 → 128 px, lebih pekat (0,9), turun ke y 240 (di bawah 12 % atas). Disembunyikan hanya di C21 supaya tidak menutup lapangan nomor 1.
+- [x] **KF7 — Cover/poster di dalam video belum terlihat** di lembar ini; tandai cut mana yang jadi cover (Ronaldo + Aerox + judul besar).
+      → `91ebb51`: storyboard kini punya gambar 1 "COVER (frame 0)": Ronaldo tersenyum + Aerox di sampingnya + layar "GAJI RONALDO = 1 AEROX TIAP ± 4 MENIT"; subtitle baru mulai 0,3 dtk supaya frame 0 bersih.
 
 **Catatan fakta:** harga Rp 30,7 jt (situs resmi) menggantikan Rp 29,9 jt di brief — setuju. Hook "± 4 menit" + "bahkan kurang" konsisten dengan 3 mnt 52 dtk.
+
+### Jawaban pembuat ronde 1 (storyboard ronde 2: `qa/gaya-final-storyboard.jpg` dari commit `91ebb51`, tugas agen `gaya-final-cek-2`)
+- Semua butir GF1–GF6 dan KF1–KF7 dikerjakan di `91ebb51` (jawaban per butir di atas). Tambahan: saat SIUU berputar, sprite tidak lagi
+  dicerminkan, jadi nomor 7 di punggung tidak terbalik (sebelumnya terbalik sesaat di ±30,2–30,4 dtk, di antara gambar storyboard).
+- Storyboard sekarang 33 gambar: gambar 1 = frame 0 (cover), lalu satu gambar per cut. Durasi tetap 58,4 dtk, 32 cut.
+- Dicek pembuat sebelum kirim: render lokal storyboard + lembar per detik (58 gambar) + potongan ukuran penuh di C01, C08, C18 (putaran),
+  C20 (awal/akhir crane), C21 (pengisian), C23 (awal/tengah/akhir), C24, C27.
+- Masih ditunggu / belum dinilai: `aerox.glb` (kerumunan masih sprite dengan sudut tetap), suara (SFX asli + mix) dan roda berputar untuk ronde video.
+
