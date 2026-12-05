@@ -1,3 +1,4 @@
+import { CARD_K } from "./cardshade";
 // The whole place as one three.js scene: sky, river, banks, town, the chain bridge (deck, rails, hangers, chains,
 // backstays, anchors, bunting, flags) deformed every frame from the story physics, the park swing, smoke, clouds
 // and the cast. update(id, f, camera) poses everything for shot `id` at frame f (pure function of id + f).
@@ -376,6 +377,8 @@ export class World {
     su.e.value.set(e[1], e[2], e[3], e[4]);
     this.sky.position.copy(cam.position);
     untone(L.fog, this.fog.color); this.fog.near = L.fogNear; this.fog.far = L.fogFar;
+    // sz-look R2: cards normalise their tint to a fixed face value; at night the whole card must drop (faces ~.6, not ~.93)
+    CARD_K.uGain.value = s.light === "night" ? 0.64 : 1.03;
     // sz-look: window glow only at night (HDR > 1 so bloom picks the panes up)
     for (const m of GLOW_MATS) m.emissive.setRGB(s.light === "night" ? 2.2 : 0, s.light === "night" ? 1.5 : 0, s.light === "night" ? 0.8 : 0);
     scene.fog = this.fog; scene.background = null;
@@ -420,7 +423,7 @@ export class World {
       creakFx(t, [3, 5.5, 8].map((dz) => [-2.7, chainY(F + dz, b) + 0.35, F + dz] as V3), st);
     }
     this.frustum.setFromProjectionMatrix(this.m4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
-    const tint = s.light === "golden" ? "#ffcf9e" : s.light === "night" ? "#c8d4ff" : "#ffffff";
+    const tint = s.light === "golden" ? "#ffcf9e" : s.light === "night" ? "#8f9ed0" : "#ffffff";
     let ai = 0;
     const used: Actor[] = [];
     for (const p of st.places) {

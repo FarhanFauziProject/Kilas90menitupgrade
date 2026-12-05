@@ -26986,6 +26986,156 @@ void main() {
     return lerp2(a, b, 1 - 0.125);
   }
 
+  // src/bridge/shade.ts
+  var TONE = {
+    uLitCol: { value: new Vector3(1.5, 1.44, 1.32) },
+    uShadeCol: { value: new Vector3(0.6, 0.58, 0.86) },
+    uShadeLift: { value: new Vector3() },
+    uLambert: { value: 0.35 },
+    uSideK: { value: 0.84 },
+    uTerm: { value: 0.2 },
+    uBounce: { value: new Vector3() },
+    // warm bounce on shaded faces turned to the camera (golden only; day = 0)
+    uSat: { value: 1 }
+    // world albedo saturation around its luminance (characters are not twoTone, so unaffected)
+  };
+  var CHAR = {
+    uCharTint: { value: new Vector3(1, 0.94, 0.92) },
+    uCharShade: { value: 0.86 },
+    uGrad: { value: 0.07 },
+    uBodyGrad: { value: 0.2 },
+    uSideTint: { value: new Vector3(0.92, 0.9, 0.96) }
+  };
+  var LFB = ShaderChunk.lights_fragment_begin.replace(
+    "directLight.color *= ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap[ i ]",
+    "sunVis = ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap[ i ]"
+  ).replace("vDirectionalShadowCoord[ i ] ) : 1.0;", "vDirectionalShadowCoord[ i ] ) : 1.0;\n		directLight.color *= sunVis;");
+  if (!LFB.includes("directLight.color *= sunVis")) throw new Error("shade.ts: three lights_fragment_begin changed");
+  var TWO_TONE = (
+    /* glsl */
+    `
+#if NUM_DIR_LIGHTS > 0
+{
+  vec3 sunV = directionalLights[ 0 ].direction;                               // view space, towards the sun
+  vec3 upV = normalize( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz );
+  float ndl = max( dot( geometryNormal, sunV ), 0.0 );
+  float sunTerm = sunVis * smoothstep( 0.0, uTerm, ndl );                     // 0 = cast/form shadow, 1 = lit
+  float skyK = mix( uSideK, 1.0, 0.5 + 0.5 * dot( geometryNormal, upV ) );    // up-facing a bit brighter
+  vec3 lit = uLitCol * mix( 1.0, ndl, uLambert );                             // keep some cosine modelling
+  float facing = max( dot( geometryNormal, geometryViewDir ), 0.0 );        // 1 = faces the lens
+  vec3 alb = max( mix( vec3( dot( diffuseColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) ) ), diffuseColor.rgb, uSat ), 0.0 );
+  reflectedLight.directDiffuse = alb * ( mix( uShadeCol, lit, sunTerm ) * skyK + uBounce * facing * clamp( 1.0 - dot( geometryNormal, upV ), 0.0, 1.0 ) * ( 1.0 - sunTerm ) )
+    + uShadeLift * LIFT_K * ( 1.0 - sunTerm );
+  reflectedLight.indirectDiffuse = vec3( 0.0 );                               // hemisphere/fill no longer used here
+}
+#endif
+`
+  );
+  var DECL = "#include <common>\nuniform vec3 uLitCol; uniform vec3 uShadeCol; uniform vec3 uShadeLift; uniform float uLambert; uniform float uSideK; uniform float uTerm; uniform vec3 uBounce; uniform float uSat;";
+  function twoTone(m, liftK = 1) {
+    m.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, TONE);
+      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", DECL + `
+#define LIFT_K ${liftK.toFixed(3)}`).replace("#include <lights_fragment_begin>", "float sunVis = 1.0;\n" + LFB).replace("#include <lights_fragment_end>", "#include <lights_fragment_end>\n" + TWO_TONE);
+    };
+    m.customProgramCacheKey = () => "twoTone5_" + liftK.toFixed(3);
+    return m;
+  }
+  var neutral = (c) => {
+    const x = Math.min(c[0], c[1], c[2]), off = x < 0.08 ? x - 6.25 * x * x : 0.04;
+    const v = c.map((k) => k - off), peak = Math.max(v[0], v[1], v[2]), S = 0.76;
+    if (peak < S) return v;
+    const d = 1 - S, np = 1 - d * d / (peak + d - S), g = 1 - 1 / (0.15 * (peak - np) + 1);
+    return v.map((k) => k * np / peak * (1 - g) + np * g);
+  };
+  var untone = (target, out = new Color()) => {
+    const t = new Color(target);
+    const tt = [t.r, t.g, t.b].map((k) => Math.min(k, 0.985));
+    let c = tt.slice();
+    for (let i = 0; i < 60; i++) {
+      const y = neutral(c);
+      c = c.map((k, j) => Math.max(0, k + (tt[j] - y[j])));
+    }
+    return out.setRGB(c[0], c[1], c[2]);
+  };
+
+  // src/bridge/cardshade.ts
+  var GRAD_K = 5.5;
+  var GRAD_KB = 1.6;
+  var TINT_K = 0.55;
+  var CARD = (
+    /* glsl */
+    `
+vec3 tintK = mix( vec3( 1.0 ), uCharTint, uTintK );
+tintK /= pow( max( dot( tintK, vec3( 0.2126, 0.7152, 0.0722 ) ), 0.2 ), uNorm );             // same face value day and golden
+vec3 outgoingLight = diffuseColor.rgb * tintK;
+#if NUM_DIR_LIGHTS > 0
+{
+  vec3 sunV = directionalLights[ 0 ].direction;                                          // view space, towards the sun
+  vec3 upV = normalize( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz );
+  float side = sign( sunV.x ) * smoothstep( 0.0, 0.35, abs( sunV.x ) );                     // saturates: even a near-frontal sun shades one side                                          // + = sun on screen right
+  float head = smoothstep( 0.565, 0.6, vMapUv.y );                                        // head zone vs body
+  float hw = mix( 0.15, 0.2, head );
+  float uu = clamp( ( vMapUv.x - 0.5 ) / hw, -1.0, 1.0 ) * sign( dFdx( vMapUv.x ) + 1e-7 ); // -1..1 screen left..right
+  float t = uu * side;                                                                     // +1 = edge facing the sun
+  float g = mix( uBodyGrad * uGradKB, min( uGrad * uGradK, 0.4 ), head );
+  float dark = smoothstep( -0.15, 0.9, -t );                                                 // far side
+  vec3 sideK = mix( vec3( 1.0 ), uSideTint, dark * clamp( g / max( min( uGrad * uGradK, 0.4 ), 1e-3 ), 0.0, 1.5 ) * 0.5 );
+  float top = 1.0 + 0.05 * clamp( ( vMapUv.y - 0.69 ) / 0.11, -1.0, 1.0 ) * clamp( dot( sunV, upV ) * 2.0, 0.0, 1.0 ) * head;
+  float lift = 1.0 + 0.04 * smoothstep( 0.0, 0.9, t );
+  outgoingLight *= mix( uCharShade, 1.0, sunVis ) * ( 1.0 - g * dark ) * sideK * top * lift * uGain;
+  #ifdef USE_MAP
+  {
+    // INNER warm rim, golden only: the outermost ~2 px (at 1080 wide) of the HEAD skin / TORSO silhouette on the
+    // sun-facing edge. No offset copy: we only test whether the next pixels toward the sun are outside the card.
+    // Hats, legs, rifles and other thin parts are skipped (inner sample must be skin, or torso at least ~40 units thick).
+    float warm = smoothstep( 0.2, 0.4, 1.0 - uCharTint.b );
+    float sl = length( sunV.xy );
+    vec2 d2 = sunV.xy / max( sl, 1e-4 );
+    vec2 duv = 2.0 * uPx * ( d2.x * dFdx( vMapUv ) + d2.y * dFdy( vMapUv ) );
+    float edge = step( texture2D( map, vMapUv + duv ).a, 0.5 );
+    vec2 dirU = normalize( duv + vec2( 1e-9 ) );
+    vec4 c1 = texture2D( map, vMapUv - dirU * vec2( 0.027, 0.016 ) );   // ~16 design units inward (past the ink line)
+    vec4 c2 = texture2D( map, vMapUv - dirU * vec2( 0.067, 0.04 ) );    // ~40 units inward: thick parts only
+    float skin = step( 0.5, c1.a ) * step( 0.3, c1.r ) * step( c1.b + 0.12, c1.r ) * step( c1.g, c1.r + 0.02 );
+    float torso = step( 0.27, vMapUv.y ) * step( vMapUv.y, 0.57 ) * step( 0.5, c1.a ) * step( 0.5, c2.a ) * step( 0.04, max( c1.r, max( c1.g, c1.b ) ) );
+    float rim = warm * smoothstep( 0.1, 0.4, sl ) * edge * max( skin * head, torso ) * mix( 0.6, 1.0, sunVis );
+    outgoingLight += vec3( 0.95, 0.52, 0.16 ) * rim;
+  }
+  #endif
+}
+#endif
+`
+  );
+  var DECL2 = "#include <common>\nuniform vec3 uCharTint; uniform float uCharShade; uniform float uGrad; uniform float uBodyGrad; uniform vec3 uSideTint; uniform float uGradK; uniform float uGradKB; uniform float uTintK; uniform float uNorm; uniform float uGain; uniform float uPx;";
+  var CARD_K = { uGradK: { value: GRAD_K }, uGradKB: { value: GRAD_KB }, uTintK: { value: TINT_K }, uNorm: { value: 0.7 }, uGain: { value: 1.03 }, uPx: { value: 0.5 } };
+  function cardShade(m) {
+    m.emissive.set(0);
+    m.emissiveIntensity = 0;
+    m.emissiveMap = null;
+    m.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, CHAR, CARD_K);
+      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", DECL2).replace("#include <lights_fragment_begin>", "float sunVis = 1.0;\n" + LFB).replace("vec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + totalEmissiveRadiance;", CARD);
+    };
+    m.customProgramCacheKey = () => "card9";
+    return m;
+  }
+  var blobMaterial = (map) => new MeshBasicMaterial({
+    map,
+    transparent: false,
+    depthWrite: false,
+    fog: false,
+    toneMapped: false,
+    blending: CustomBlending,
+    blendEquation: AddEquation,
+    blendSrc: ZeroFactor,
+    blendDst: SrcColorFactor,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+    polygonOffsetUnits: -2,
+    side: DoubleSide
+  });
+
   // ../../szlook/node_modules/three/examples/jsm/utils/BufferGeometryUtils.js
   function mergeGeometries(geometries, useGroups = false) {
     const isIndexed = geometries[0].index !== null;
@@ -30843,79 +30993,6 @@ void main() {
     }
   });
 
-  // src/bridge/shade.ts
-  var TONE = {
-    uLitCol: { value: new Vector3(1.5, 1.44, 1.32) },
-    uShadeCol: { value: new Vector3(0.6, 0.58, 0.86) },
-    uShadeLift: { value: new Vector3() },
-    uLambert: { value: 0.35 },
-    uSideK: { value: 0.84 },
-    uTerm: { value: 0.2 },
-    uBounce: { value: new Vector3() },
-    // warm bounce on shaded faces turned to the camera (golden only; day = 0)
-    uSat: { value: 1 }
-    // world albedo saturation around its luminance (characters are not twoTone, so unaffected)
-  };
-  var CHAR = {
-    uCharTint: { value: new Vector3(1, 0.94, 0.92) },
-    uCharShade: { value: 0.86 },
-    uGrad: { value: 0.07 },
-    uBodyGrad: { value: 0.2 },
-    uSideTint: { value: new Vector3(0.92, 0.9, 0.96) }
-  };
-  var LFB = ShaderChunk.lights_fragment_begin.replace(
-    "directLight.color *= ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap[ i ]",
-    "sunVis = ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap[ i ]"
-  ).replace("vDirectionalShadowCoord[ i ] ) : 1.0;", "vDirectionalShadowCoord[ i ] ) : 1.0;\n		directLight.color *= sunVis;");
-  if (!LFB.includes("directLight.color *= sunVis")) throw new Error("shade.ts: three lights_fragment_begin changed");
-  var TWO_TONE = (
-    /* glsl */
-    `
-#if NUM_DIR_LIGHTS > 0
-{
-  vec3 sunV = directionalLights[ 0 ].direction;                               // view space, towards the sun
-  vec3 upV = normalize( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz );
-  float ndl = max( dot( geometryNormal, sunV ), 0.0 );
-  float sunTerm = sunVis * smoothstep( 0.0, uTerm, ndl );                     // 0 = cast/form shadow, 1 = lit
-  float skyK = mix( uSideK, 1.0, 0.5 + 0.5 * dot( geometryNormal, upV ) );    // up-facing a bit brighter
-  vec3 lit = uLitCol * mix( 1.0, ndl, uLambert );                             // keep some cosine modelling
-  float facing = max( dot( geometryNormal, geometryViewDir ), 0.0 );        // 1 = faces the lens
-  vec3 alb = max( mix( vec3( dot( diffuseColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) ) ), diffuseColor.rgb, uSat ), 0.0 );
-  reflectedLight.directDiffuse = alb * ( mix( uShadeCol, lit, sunTerm ) * skyK + uBounce * facing * clamp( 1.0 - dot( geometryNormal, upV ), 0.0, 1.0 ) * ( 1.0 - sunTerm ) )
-    + uShadeLift * LIFT_K * ( 1.0 - sunTerm );
-  reflectedLight.indirectDiffuse = vec3( 0.0 );                               // hemisphere/fill no longer used here
-}
-#endif
-`
-  );
-  var DECL = "#include <common>\nuniform vec3 uLitCol; uniform vec3 uShadeCol; uniform vec3 uShadeLift; uniform float uLambert; uniform float uSideK; uniform float uTerm; uniform vec3 uBounce; uniform float uSat;";
-  function twoTone(m, liftK = 1) {
-    m.onBeforeCompile = (sh) => {
-      Object.assign(sh.uniforms, TONE);
-      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", DECL + `
-#define LIFT_K ${liftK.toFixed(3)}`).replace("#include <lights_fragment_begin>", "float sunVis = 1.0;\n" + LFB).replace("#include <lights_fragment_end>", "#include <lights_fragment_end>\n" + TWO_TONE);
-    };
-    m.customProgramCacheKey = () => "twoTone5_" + liftK.toFixed(3);
-    return m;
-  }
-  var neutral = (c) => {
-    const x = Math.min(c[0], c[1], c[2]), off = x < 0.08 ? x - 6.25 * x * x : 0.04;
-    const v = c.map((k) => k - off), peak = Math.max(v[0], v[1], v[2]), S = 0.76;
-    if (peak < S) return v;
-    const d = 1 - S, np = 1 - d * d / (peak + d - S), g = 1 - 1 / (0.15 * (peak - np) + 1);
-    return v.map((k) => k * np / peak * (1 - g) + np * g);
-  };
-  var untone = (target, out = new Color()) => {
-    const t = new Color(target);
-    const tt = [t.r, t.g, t.b].map((k) => Math.min(k, 0.985));
-    let c = tt.slice();
-    for (let i = 0; i < 60; i++) {
-      const y = neutral(c);
-      c = c.map((k, j) => Math.max(0, k + (tt[j] - y[j])));
-    }
-    return out.setRGB(c[0], c[1], c[2]);
-  };
-
   // src/bridge/build.ts
   var GLOW_MATS = /* @__PURE__ */ new Set();
   var withGlow = (m, key) => {
@@ -32740,8 +32817,8 @@ void main() {
     golden: {
       az: 6,
       el: 7,
-      lit: [1.62, 0.86, 0.36],
-      shade: [0.21, 0.18, 0.3],
+      lit: [1.58, 0.94, 0.46],
+      shade: [0.24, 0.21, 0.31],
       lift: [0.06, 0.06, 0.14],
       lambert: 0.35,
       sideK: 0.82,
@@ -32778,8 +32855,8 @@ void main() {
       lambert: 0.35,
       sideK: 0.84,
       term: 0.15,
-      charTint: [0.72, 0.8, 1],
-      charShade: 0.84,
+      charTint: [0.5, 0.58, 0.86],
+      charShade: 0.8,
       charGrad: 0.1,
       bodyGrad: 0.25,
       sideTint: [0.7, 0.76, 0.98],
@@ -32817,7 +32894,8 @@ void main() {
       water: { near: "#1e3a6e", mid: "#355f96", far: "#d4a48e", crest: "#d9a088", trough: "#16294f", glint: "#ffe2b0", shade: [0.42, 0.46, 0.72] },
       cloud: { lit: "#ffd2a8", mid: "#f2a08f", shade: "#a98fc4" },
       bounce: [0.04, 0.02, 0],
-      sat: 1.1
+      sat: 0.98
+      // R2: cobbles read burnt orange at 1.1
     },
     night: {
       sky: { c: ["#3d5a96", "#304c86", "#243c72", "#1a2c5e", "#101d44"], e: [0, 3, 8, 16, 40] },
@@ -33237,83 +33315,6 @@ void main() {
       if (card || noDepth || basicCut) o.layers.set(NOINK);
     });
   }
-
-  // src/bridge/cardshade.ts
-  var GRAD_K = 5.5;
-  var GRAD_KB = 1.6;
-  var TINT_K = 0.55;
-  var CARD = (
-    /* glsl */
-    `
-vec3 tintK = mix( vec3( 1.0 ), uCharTint, uTintK );
-tintK /= pow( max( dot( tintK, vec3( 0.2126, 0.7152, 0.0722 ) ), 0.2 ), uNorm );             // same face value day and golden
-vec3 outgoingLight = diffuseColor.rgb * tintK;
-#if NUM_DIR_LIGHTS > 0
-{
-  vec3 sunV = directionalLights[ 0 ].direction;                                          // view space, towards the sun
-  vec3 upV = normalize( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz );
-  float side = sign( sunV.x ) * smoothstep( 0.0, 0.35, abs( sunV.x ) );                     // saturates: even a near-frontal sun shades one side                                          // + = sun on screen right
-  float head = smoothstep( 0.565, 0.6, vMapUv.y );                                        // head zone vs body
-  float hw = mix( 0.15, 0.2, head );
-  float uu = clamp( ( vMapUv.x - 0.5 ) / hw, -1.0, 1.0 ) * sign( dFdx( vMapUv.x ) + 1e-7 ); // -1..1 screen left..right
-  float t = uu * side;                                                                     // +1 = edge facing the sun
-  float g = mix( uBodyGrad * uGradKB, min( uGrad * uGradK, 0.4 ), head );
-  float dark = smoothstep( -0.15, 0.9, -t );                                                 // far side
-  vec3 sideK = mix( vec3( 1.0 ), uSideTint, dark * clamp( g / max( min( uGrad * uGradK, 0.4 ), 1e-3 ), 0.0, 1.5 ) * 0.5 );
-  float top = 1.0 + 0.05 * clamp( ( vMapUv.y - 0.69 ) / 0.11, -1.0, 1.0 ) * clamp( dot( sunV, upV ) * 2.0, 0.0, 1.0 ) * head;
-  float lift = 1.0 + 0.04 * smoothstep( 0.0, 0.9, t );
-  outgoingLight *= mix( uCharShade, 1.0, sunVis ) * ( 1.0 - g * dark ) * sideK * top * lift * uGain;
-  #ifdef USE_MAP
-  {
-    // INNER warm rim, golden only: the outermost ~2 px (at 1080 wide) of the HEAD skin / TORSO silhouette on the
-    // sun-facing edge. No offset copy: we only test whether the next pixels toward the sun are outside the card.
-    // Hats, legs, rifles and other thin parts are skipped (inner sample must be skin, or torso at least ~40 units thick).
-    float warm = smoothstep( 0.2, 0.4, 1.0 - uCharTint.b );
-    float sl = length( sunV.xy );
-    vec2 d2 = sunV.xy / max( sl, 1e-4 );
-    vec2 duv = 2.0 * uPx * ( d2.x * dFdx( vMapUv ) + d2.y * dFdy( vMapUv ) );
-    float edge = step( texture2D( map, vMapUv + duv ).a, 0.5 );
-    vec2 dirU = normalize( duv + vec2( 1e-9 ) );
-    vec4 c1 = texture2D( map, vMapUv - dirU * vec2( 0.027, 0.016 ) );   // ~16 design units inward (past the ink line)
-    vec4 c2 = texture2D( map, vMapUv - dirU * vec2( 0.067, 0.04 ) );    // ~40 units inward: thick parts only
-    float skin = step( 0.5, c1.a ) * step( 0.3, c1.r ) * step( c1.b + 0.12, c1.r ) * step( c1.g, c1.r + 0.02 );
-    float torso = step( 0.27, vMapUv.y ) * step( vMapUv.y, 0.57 ) * step( 0.5, c1.a ) * step( 0.5, c2.a ) * step( 0.04, max( c1.r, max( c1.g, c1.b ) ) );
-    float rim = warm * smoothstep( 0.1, 0.4, sl ) * edge * max( skin * head, torso ) * mix( 0.6, 1.0, sunVis );
-    outgoingLight += vec3( 0.95, 0.52, 0.16 ) * rim;
-  }
-  #endif
-}
-#endif
-`
-  );
-  var DECL2 = "#include <common>\nuniform vec3 uCharTint; uniform float uCharShade; uniform float uGrad; uniform float uBodyGrad; uniform vec3 uSideTint; uniform float uGradK; uniform float uGradKB; uniform float uTintK; uniform float uNorm; uniform float uGain; uniform float uPx;";
-  var CARD_K = { uGradK: { value: GRAD_K }, uGradKB: { value: GRAD_KB }, uTintK: { value: TINT_K }, uNorm: { value: 0.7 }, uGain: { value: 1.03 }, uPx: { value: 0.5 } };
-  function cardShade(m) {
-    m.emissive.set(0);
-    m.emissiveIntensity = 0;
-    m.emissiveMap = null;
-    m.onBeforeCompile = (sh) => {
-      Object.assign(sh.uniforms, CHAR, CARD_K);
-      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", DECL2).replace("#include <lights_fragment_begin>", "float sunVis = 1.0;\n" + LFB).replace("vec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + totalEmissiveRadiance;", CARD);
-    };
-    m.customProgramCacheKey = () => "card9";
-    return m;
-  }
-  var blobMaterial = (map) => new MeshBasicMaterial({
-    map,
-    transparent: false,
-    depthWrite: false,
-    fog: false,
-    toneMapped: false,
-    blending: CustomBlending,
-    blendEquation: AddEquation,
-    blendSrc: ZeroFactor,
-    blendDst: SrcColorFactor,
-    polygonOffset: true,
-    polygonOffsetFactor: -2,
-    polygonOffsetUnits: -2,
-    side: DoubleSide
-  });
 
   // src/bridge/cast.ts
   var makeEntry = (w2, h) => {
@@ -34326,6 +34327,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       untone(L.fog, this.fog.color);
       this.fog.near = L.fogNear;
       this.fog.far = L.fogFar;
+      CARD_K.uGain.value = s.light === "night" ? 0.64 : 1.03;
       for (const m of GLOW_MATS) m.emissive.setRGB(s.light === "night" ? 2.2 : 0, s.light === "night" ? 1.5 : 0, s.light === "night" ? 0.8 : 0);
       scene2.fog = this.fog;
       scene2.background = null;
@@ -34374,7 +34376,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
         creakFx(t, [3, 5.5, 8].map((dz) => [-2.7, chainY(F + dz, b) + 0.35, F + dz]), st);
       }
       this.frustum.setFromProjectionMatrix(this.m4.multiplyMatrices(cam2.projectionMatrix, cam2.matrixWorldInverse));
-      const tint = s.light === "golden" ? "#ffcf9e" : s.light === "night" ? "#c8d4ff" : "#ffffff";
+      const tint = s.light === "golden" ? "#ffcf9e" : s.light === "night" ? "#8f9ed0" : "#ffffff";
       let ai = 0;
       const used = [];
       for (const p of st.places) {
@@ -34804,6 +34806,59 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor)
     fx.amount = GRADE_STRENGTH[light];
   }
 
+  // src/lamps.ts
+  var poolTex = (() => {
+    const c = document.createElement("canvas");
+    c.width = c.height = 256;
+    const g = c.getContext("2d"), r = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+    r.addColorStop(0, "rgba(255,190,110,0.85)");
+    r.addColorStop(0.35, "rgba(255,160,80,0.45)");
+    r.addColorStop(1, "rgba(255,140,60,0)");
+    g.fillStyle = r;
+    g.fillRect(0, 0, 256, 256);
+    const t = new CanvasTexture(c);
+    t.colorSpace = SRGBColorSpace;
+    return t;
+  })();
+  var SPOTS = [[-11, -29.4], [0.8, -29.4], [9.5, -29.4], [-8, 29.4], [6, 29.4], [64, -71.5], [76.5, -80.5]];
+  var Lamps = class {
+    constructor() {
+      __publicField(this, "root", new Group());
+      __publicField(this, "lights", []);
+      const postM = new MeshLambertMaterial({ color: "#2a2f3a" });
+      const glassM = new MeshBasicMaterial({ color: new Color(3.2, 2.1, 1.1), toneMapped: false });
+      const poolM = new MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false, blending: AdditiveBlending, fog: false });
+      for (const [x, z] of SPOTS) {
+        const g = new Group();
+        g.position.set(x, D0, z);
+        const post = new Mesh(new CylinderGeometry(0.06, 0.09, 3.2, 10), postM);
+        post.position.y = 1.6;
+        g.add(post);
+        const cap = new Mesh(new ConeGeometry(0.28, 0.25, 4), postM);
+        cap.position.y = 3.62;
+        cap.rotation.y = Math.PI / 4;
+        g.add(cap);
+        const glass = new Mesh(new BoxGeometry(0.3, 0.38, 0.3), glassM);
+        glass.position.y = 3.3;
+        g.add(glass);
+        const pool = new Mesh(new PlaneGeometry(7, 7), poolM);
+        pool.rotation.x = -Math.PI / 2;
+        pool.position.y = 0.03;
+        pool.layers.set(NOINK);
+        g.add(pool);
+        const L = new PointLight("#ffb36b", 0, 9, 2);
+        L.position.y = 3.1;
+        g.add(L);
+        this.lights.push(L);
+        this.root.add(g);
+      }
+    }
+    set(night) {
+      this.root.visible = night;
+      for (const l of this.lights) l.intensity = night ? 28 : 0;
+    }
+  };
+
   // src/main.ts
   var W = 1080;
   var H = 1920;
@@ -34837,6 +34892,8 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor)
   loadKit().then((kit) => {
     const world = new World(kit);
     scene.add(world.root);
+    const lamps = new Lamps();
+    scene.add(lamps.root);
     const composer = new EffectComposer(renderer, { multisampling: 4, frameBufferType: HalfFloatType });
     composer.addPass(new RenderPass(scene, cam));
     const ink = new InkPass(scene, cam);
@@ -34856,6 +34913,7 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor)
       const f = Math.round(s.a + 8 + (s.b - s.a - 16) * u);
       const keep = s.light;
       s.light = lab.light;
+      lamps.set(lab.light === "night");
       const target = world.update(s.id, f, cam, scene);
       noInkFallback(world.root);
       const d = dofAt(f);

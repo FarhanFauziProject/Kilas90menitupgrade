@@ -14,3 +14,5 @@ Render hanya di laptop: tugas lewat AGEN (`jobs/antrian.json`, proyek `sz-look`,
 - R0: baseline template apa adanya (jembatan 1831) — memastikan mesin jalan di laptop.
 - R1: lab cahaya — 12 shot uji (dermaga, kota lebar, close-up wajah, sungai, taman) dengan cahaya siang / senja / MALAM
   (preset baru: cahaya bulan biru + jendela menyala hangat). Senja dibuat lebih hangat (R0 terlalu ungu), air siang lebih dalam.
+- R2: malam — lampu jalan dengan genangan cahaya hangat di tanah, karakter ikut gelap di malam hari; senja: lantai tidak gosong
+  lagi (saturasi turun), bayangan kurang ungu.

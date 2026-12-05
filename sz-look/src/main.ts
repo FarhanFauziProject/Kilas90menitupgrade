@@ -7,6 +7,7 @@ import { InkPass, noInkFallback } from "./bridge/ink";
 import { LensBlur } from "./bridge/lensblur";
 import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "./bridge/grade";
 import { SHOTS, dofAt } from "./bridge/story";
+import { Lamps } from "./lamps";
 
 const W = 1080, H = 1920;
 const canvas = document.getElementById("c") as HTMLCanvasElement;
@@ -34,6 +35,7 @@ w.TOTAL_SEC = LAB.length;
 loadKit().then((kit) => {
   const world = new World(kit);
   scene.add(world.root);
+  const lamps = new Lamps(); scene.add(lamps.root);
   const composer = new EffectComposer(renderer, { multisampling: 4, frameBufferType: THREE.HalfFloatType });
   composer.addPass(new RenderPass(scene, cam));
   const ink = new InkPass(scene, cam);
@@ -53,6 +55,7 @@ loadKit().then((kit) => {
     const f = Math.round(s.a + 8 + (s.b - s.a - 16) * u);
     const keep = s.light;
     s.light = lab.light; // the world, cast and grade all read the shot's light
+    lamps.set(lab.light === "night");
     const target = world.update(s.id, f, cam, scene);
     noInkFallback(world.root);
     const d = dofAt(f);

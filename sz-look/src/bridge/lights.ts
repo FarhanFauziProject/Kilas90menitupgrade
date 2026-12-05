@@ -24,7 +24,7 @@ export const LIGHTS: Record<"day" | "golden" | "night", LightPreset> = {
   },
   golden: {
     az: 6, el: 7,
-    lit: [1.62, 0.86, 0.36], shade: [0.21, 0.18, 0.3], lift: [0.06, 0.06, 0.14], lambert: 0.35, sideK: 0.82, term: 0.07,
+    lit: [1.58, 0.94, 0.46], shade: [0.24, 0.21, 0.31], lift: [0.06, 0.06, 0.14], lambert: 0.35, sideK: 0.82, term: 0.07,
     charTint: [1.0, 0.78, 0.56], charShade: 0.88, charGrad: 0.1, bodyGrad: 0.25, sideTint: [0.85, 0.80, 0.95],
     blob: [0.75, 0.74, 0.9], actorShadow: true,
     top: "#6a4f8c", hor: "#ffd08a", skyCurve: [0.05, 0.6, 1.0], fog: "#efb489", fogNear: 50, fogFar: 380, sunDisc: "#ffcf9e",
@@ -35,7 +35,7 @@ export const LIGHTS: Record<"day" | "golden" | "night", LightPreset> = {
   night: {
     az: 140, el: 38,
     lit: [0.5, 0.64, 1.12], shade: [0.1, 0.12, 0.27], lift: [0.03, 0.045, 0.12], lambert: 0.35, sideK: 0.84, term: 0.15,
-    charTint: [0.72, 0.8, 1.0], charShade: 0.84, charGrad: 0.1, bodyGrad: 0.25, sideTint: [0.7, 0.76, 0.98],
+    charTint: [0.5, 0.58, 0.86], charShade: 0.8, charGrad: 0.1, bodyGrad: 0.25, sideTint: [0.7, 0.76, 0.98],
     blob: [0.55, 0.58, 0.8], actorShadow: false,
     top: "#0f1c42", hor: "#33508a", skyCurve: [0.0, 0.5, 0.7], fog: "#2c4277", fogNear: 20, fogFar: 260, sunDisc: "#000000",
     sunCol: "#9fb8ff", sunI: 1.6, sky: "#3a4f8a", ground: "#1a1f35", hemiI: 0.35,
@@ -68,7 +68,7 @@ export const LOOK: Record<"day" | "golden" | "night", WorldLook> = {
     water: { near: "#1e3a6e", mid: "#355f96", far: "#d4a48e", crest: "#d9a088", trough: "#16294f", glint: "#ffe2b0", shade: [0.42, 0.46, 0.72] },
     cloud: { lit: "#ffd2a8", mid: "#f2a08f", shade: "#a98fc4" },
     bounce: [0.04, 0.02, 0.0],
-    sat: 1.1,
+    sat: 0.98, // R2: cobbles read burnt orange at 1.1
   },
   night: {
     sky: { c: ["#3d5a96", "#304c86", "#243c72", "#1a2c5e", "#101d44"], e: [0, 3, 8, 16, 40] },
