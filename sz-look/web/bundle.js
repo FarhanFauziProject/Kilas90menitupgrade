@@ -29428,8 +29428,8 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       cInf: 7,
       az: 160,
       el: 58,
-      focus: [2.5, 1.4, -34],
-      cast: [{ o: TROFFEA, x: 2.5, z: -34, front: dance(0.8, "pained"), roll: -0.12, hop: 0.15 }, { o: COUNCIL, x: -1.9, z: -39, front: stand("stern", 1) }]
+      focus: [1.9, 1.4, -37],
+      cast: [{ o: TROFFEA, x: 1.9, z: -37, front: dance(0.8, "pained"), roll: -0.12, hop: 0.15 }, { o: COUNCIL, x: -1.9, z: -39, front: stand("stern", 1) }]
     },
     {
       name: "councillor CU",
@@ -29451,7 +29451,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       az: 120,
       el: 52,
       gaz: 50,
-      cast: [{ o: WOMAN2, x: -14.2, z: -20.9, front: stand("smile", 1) }, { o: PEASANT, x: -12.6, z: -21.4, front: stand("shock", 1) }, { o: PEASANT2, x: -17.9, z: -22.4, front: stand("nervous", -1) }]
+      cast: [{ o: WOMAN2, x: -13.23, z: -20.79, front: stand("smile", 1) }, { o: PEASANT, x: -11.31, z: -20.77, front: stand("shock", 1) }, { o: PEASANT2, x: -13.94, z: -21.63, front: stand("nervous", -1) }]
     }
   ];
   var Stras = class {

@@ -183,12 +183,12 @@ export const FRAMINGS: Framing[] = [
   { name: "stage square", pos: [-1.5, 2.2, -14], look: [-11, 1.9, -27], fov: 46, cInf: 0, az: 110, el: 52, gaz: 60,
     cast: [{ o: TROFFEA, x: -11.5, z: -27, front: dance(0.6), roll: 0.18, hop: 0.2 }, { o: WOMAN2, x: -9.6, z: -27.6, front: dance(0.2, "pained"), roll: -0.2, hop: 0.05 }, { o: PEASANT2, x: -13.2, z: -27.4, front: dance(0.85), roll: 0.12, hop: 0.3 },
       { o: COUNCIL, x: -5.2, z: -21.5, front: stand("stern", -1) }, { o: PEASANT, x: -7.6, z: -20.6, front: stand("shock", -1) }] },
-  { name: "low angle cathedral", pos: [1.4, 0.4, -29], look: [0, 9.5, -60], fov: 46, roll: 0.07, cInf: 7, az: 160, el: 58, focus: [2.5, 1.4, -34],
-    cast: [{ o: TROFFEA, x: 2.5, z: -34, front: dance(0.8, "pained"), roll: -0.12, hop: 0.15 }, { o: COUNCIL, x: -1.9, z: -39, front: stand("stern", 1) }] },
+  { name: "low angle cathedral", pos: [1.4, 0.4, -29], look: [0, 9.5, -60], fov: 46, roll: 0.07, cInf: 7, az: 160, el: 58, focus: [1.9, 1.4, -37],
+    cast: [{ o: TROFFEA, x: 1.9, z: -37, front: dance(0.8, "pained"), roll: -0.12, hop: 0.15 }, { o: COUNCIL, x: -1.9, z: -39, front: stand("stern", 1) }] },
   { name: "councillor CU", pos: [-3.1, 1.62, -19.4], look: [-5.2, 1.62, -21.5], fov: 30, cInf: 15, az: 80, el: 45, gaz: 70,
     cast: [{ o: COUNCIL, x: -5.2, z: -21.5, front: stand("stern", 0) }] },
   { name: "market corner", pos: [-6.6, 1.55, -23.6], look: [-16.4, 2.0, -19.4], fov: 46, cInf: 0, az: 120, el: 52, gaz: 50,
-    cast: [{ o: WOMAN2, x: -14.2, z: -20.9, front: stand("smile", 1) }, { o: PEASANT, x: -12.6, z: -21.4, front: stand("shock", 1) }, { o: PEASANT2, x: -17.9, z: -22.4, front: stand("nervous", -1) }] },
+    cast: [{ o: WOMAN2, x: -13.23, z: -20.79, front: stand("smile", 1) }, { o: PEASANT, x: -11.31, z: -20.77, front: stand("shock", 1) }, { o: PEASANT2, x: -13.94, z: -21.63, front: stand("nervous", -1) }] },
 ];
 
 export class Stras {
