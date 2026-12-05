@@ -32818,7 +32818,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       az: 6,
       el: 7,
       lit: [1.58, 0.94, 0.46],
-      shade: [0.24, 0.21, 0.31],
+      shade: [0.27, 0.22, 0.29],
       lift: [0.06, 0.06, 0.14],
       lambert: 0.35,
       sideK: 0.82,
@@ -32893,7 +32893,8 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       sky: { c: ["#ffcf85", "#fbb77a", "#f19f78", "#d58f86", "#9c7a90"], e: [0, 4, 10, 20, 40] },
       water: { near: "#1e3a6e", mid: "#355f96", far: "#d4a48e", crest: "#d9a088", trough: "#16294f", glint: "#ffe2b0", shade: [0.42, 0.46, 0.72] },
       cloud: { lit: "#ffd2a8", mid: "#f2a08f", shade: "#a98fc4" },
-      bounce: [0.04, 0.02, 0],
+      bounce: [0.11, 0.06, 0.02],
+      // R2b: warm fill on shaded facades (park read purple)
       sat: 0.98
       // R2: cobbles read burnt orange at 1.1
     },
@@ -34327,7 +34328,8 @@ void main() {
       untone(L.fog, this.fog.color);
       this.fog.near = L.fogNear;
       this.fog.far = L.fogFar;
-      CARD_K.uGain.value = s.light === "night" ? 0.64 : 1.03;
+      CARD_K.uGain.value = s.light === "night" ? 0.54 : 1.03;
+      CARD_K.uTintK.value = s.light === "night" ? 0.85 : 0.55;
       for (const m of GLOW_MATS) m.emissive.setRGB(s.light === "night" ? 2.2 : 0, s.light === "night" ? 1.5 : 0, s.light === "night" ? 0.8 : 0);
       scene2.fog = this.fog;
       scene2.background = null;

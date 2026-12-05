@@ -16,3 +16,4 @@ Render hanya di laptop: tugas lewat AGEN (`jobs/antrian.json`, proyek `sz-look`,
   (preset baru: cahaya bulan biru + jendela menyala hangat). Senja dibuat lebih hangat (R0 terlalu ungu), air siang lebih dalam.
 - R2: malam — lampu jalan dengan genangan cahaya hangat di tanah, karakter ikut gelap di malam hari; senja: lantai tidak gosong
   lagi (saturasi turun), bayangan kurang ungu.
+- R2b: karakter malam lebih gelap dan kebiruan; senja: sisi bayangan rumah diberi pantulan hangat (taman tidak ungu lagi).

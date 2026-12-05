@@ -378,7 +378,7 @@ export class World {
     this.sky.position.copy(cam.position);
     untone(L.fog, this.fog.color); this.fog.near = L.fogNear; this.fog.far = L.fogFar;
     // sz-look R2: cards normalise their tint to a fixed face value; at night the whole card must drop (faces ~.6, not ~.93)
-    CARD_K.uGain.value = s.light === "night" ? 0.64 : 1.03;
+    CARD_K.uGain.value = s.light === "night" ? 0.54 : 1.03; CARD_K.uTintK.value = s.light === "night" ? 0.85 : 0.55; // R2b: bluer, darker night cards
     // sz-look: window glow only at night (HDR > 1 so bloom picks the panes up)
     for (const m of GLOW_MATS) m.emissive.setRGB(s.light === "night" ? 2.2 : 0, s.light === "night" ? 1.5 : 0, s.light === "night" ? 0.8 : 0);
     scene.fog = this.fog; scene.background = null;

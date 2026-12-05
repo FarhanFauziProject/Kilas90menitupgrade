@@ -24,7 +24,7 @@ export const LIGHTS: Record<"day" | "golden" | "night", LightPreset> = {
   },
   golden: {
     az: 6, el: 7,
-    lit: [1.58, 0.94, 0.46], shade: [0.24, 0.21, 0.31], lift: [0.06, 0.06, 0.14], lambert: 0.35, sideK: 0.82, term: 0.07,
+    lit: [1.58, 0.94, 0.46], shade: [0.27, 0.22, 0.29], lift: [0.06, 0.06, 0.14], lambert: 0.35, sideK: 0.82, term: 0.07,
     charTint: [1.0, 0.78, 0.56], charShade: 0.88, charGrad: 0.1, bodyGrad: 0.25, sideTint: [0.85, 0.80, 0.95],
     blob: [0.75, 0.74, 0.9], actorShadow: true,
     top: "#6a4f8c", hor: "#ffd08a", skyCurve: [0.05, 0.6, 1.0], fog: "#efb489", fogNear: 50, fogFar: 380, sunDisc: "#ffcf9e",
@@ -67,7 +67,7 @@ export const LOOK: Record<"day" | "golden" | "night", WorldLook> = {
     sky: { c: ["#ffcf85", "#fbb77a", "#f19f78", "#d58f86", "#9c7a90"], e: [0, 4, 10, 20, 40] },
     water: { near: "#1e3a6e", mid: "#355f96", far: "#d4a48e", crest: "#d9a088", trough: "#16294f", glint: "#ffe2b0", shade: [0.42, 0.46, 0.72] },
     cloud: { lit: "#ffd2a8", mid: "#f2a08f", shade: "#a98fc4" },
-    bounce: [0.04, 0.02, 0.0],
+    bounce: [0.11, 0.06, 0.02], // R2b: warm fill on shaded facades (park read purple)
     sat: 0.98, // R2: cobbles read burnt orange at 1.1
   },
   night: {
