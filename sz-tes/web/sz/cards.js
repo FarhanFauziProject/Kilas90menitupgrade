@@ -241,6 +241,12 @@ const FX = {
     for (const [x, y, r] of pts) { g.beginPath(); g.arc(x, y, r + w * 0.007, 0, 7); g.fillStyle = '#7d6f62'; g.fill(); }
     for (const [x, y, r] of pts) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = '#bba893'; g.fill(); g.beginPath(); g.arc(x - r * 0.25, y - r * 0.3, r * 0.5, 0, 7); g.fillStyle = 'rgba(222,210,194,.75)'; g.fill(); }
     g.globalAlpha = 1; },
+  // soft dust from a landing in dry mud: see-through light-brown puffs with soft edges that billow out low and fade (drawn blended)
+  softdust(g, w, h, k) { const a = 0.95 * (1 - Math.pow(k, 1.25)); if (a <= 0.02) return; const rr = (i) => 0.5 + 0.5 * Math.sin(i * 7.31 + 1.7);
+    for (let i = 0; i < 11; i++) { const side = i % 2 ? 1 : -1, sp = (0.05 + 0.36 * Math.pow(k, 0.6)) * (0.35 + 0.8 * rr(i)), x = w / 2 + side * w * sp * (i < 3 ? 0.35 : 1),
+        y = h * (0.88 - (0.1 + 0.3 * rr(i + 3)) * Math.pow(k, 0.8)), R = w * (0.08 + 0.12 * Math.pow(k, 0.7)) * (0.6 + 0.6 * rr(i + 5));
+      const gr = g.createRadialGradient(x, y, 0, x, y, R); gr.addColorStop(0, `rgba(178,152,120,${0.5 * a})`); gr.addColorStop(0.5, `rgba(168,140,108,${0.3 * a})`); gr.addColorStop(1, 'rgba(160,132,100,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, R, 0, 7); g.fill(); } },
   // dirt kicked up by tracks / a heavy landing: a loose brown-grey cloud that rises, spreads and thins
   dirt(g, w, h, k) { const a = 0.75 * (1 - Math.pow(Math.max(0, k - 0.25) / 0.75, 1.3)); if (a <= 0.02) return; const rr = (i) => 0.5 + 0.5 * Math.sin(i * 12.9898 + 4.1);
     g.globalAlpha = a; const bl = []; for (let i = 0; i < 10; i++) { const ang = i * 0.66 + rr(i) * 0.5, dist = w * (0.05 + 0.25 * k) * (0.5 + 0.7 * rr(i + 3)), R0 = w * (0.07 + 0.06 * rr(i + 7)) * (0.6 + 0.7 * Math.min(1, k * 1.5));
@@ -258,7 +264,9 @@ const FX = {
 };
 export class Fx {
   constructor(kind, sizeM, aspect = 1) { this.kind = kind; const px = 256; Object.assign(this, makeCard(px, px * aspect, sizeM * aspect, false)); this.root = this.me; this.size = sizeM; this.me.geometry.translate(0, -sizeM * aspect / 2, 0);
-    this.me.material.depthTest = false; this.me.material.depthWrite = false; this.me.renderOrder = kind === 'smoke' ? 19 : 20; this.me.castShadow = false; this.me.userData.nd = ndFx(this.tex); this.me.userData.fx = true; }
+    this.me.material.depthTest = false; this.me.material.depthWrite = false; this.me.renderOrder = kind === 'smoke' ? 19 : 20; this.me.castShadow = false; this.me.userData.nd = ndFx(this.tex); this.me.userData.fx = true;
+    if (kind === 'softdust') { this.me.material.alphaTest = 0; this.me.material.transparent = true; this.me.material.needsUpdate = true; }   // see-through, blended
+  }
   draw(k = 1, txt) { const g = this.g, w = this.c.width, h = this.c.height; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); FX[this.kind](g, w, h, k, txt); this.tex.needsUpdate = true; }
   place(x, y, z, cam, s = 1, roll = 0) { this.me.position.set(x, y, z); this.me.quaternion.copy(cam.quaternion); this.me.rotateZ(roll); this.me.scale.setScalar(Math.max(1e-3, s)); }
 }

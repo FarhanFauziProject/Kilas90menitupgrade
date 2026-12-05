@@ -17,9 +17,9 @@ export const SUBS = [];
 export const END = { top: '', big: '', sub: [] };
 
 // ---------- timeline (s) ----------
-export const T = { uj: 1.05, bos: 5.7, he: 11.0, ha: 13.1, end: 16.75 };
+export const T = { uj: 1.05, bos: 5.7, he: 11.0, ha: 13.5, end: 17.15 };
 const at = (clip, s) => clip + s;   // a time inside a voice clip -> scene time
-const SH = { C1: 0, C2: 1.95, C3: 3.0, C4: 5.5, C5: 7.95, C6: 8.88, C7: 9.68, C8: 10.85, C9: 12.4, C9b: 13.3, C10: 14.25 };
+const SH = { C1: 0, C2: 1.95, C3: 3.0, C4: 5.5, C5: 7.95, C6: 8.88, C7: 9.68, C8: 10.85, C9: 12.4, C9b: 13.3, C10: 14.27 };
 
 // ---------- places (zone B coordinates; the hero T-34 sits at x 1.5, z 3.0, rear end at x -1.95, left side at z 4.3) ----------
 const hd = (a, b) => Math.atan2(b.x - a.x, b.z - a.z) * 180 / Math.PI;   // world heading from a to b (deg; 0 = +z, 90 = +x)
@@ -78,11 +78,11 @@ export const SUBC = [
 const HIP = { L: [-128, 445, 6], R: [128, 445, 6] }, REST = { L: [-114, 382, 10], R: [114, 382, 10] };
 const STEP = (t, t0, d = 0.16, h = 30) => (t > t0 && t < t0 + d ? h * Math.sin(Math.PI * (t - t0) / d) : 0);   // a quick foot lift (turning in place)
 // the way off: a turn away from us, two tiptoe steps across the deck to the far side, a hop down behind the tank, then off toward the hall
-const EXIT = { turn: 12.02, step: 12.3, hop: 12.9, land: 13.38, walk: 13.84, sst: 13.47, edge: { x: -0.82, z: 2.25 }, edgeY: 1.44, landAt: { x: -0.1, z: 0.75 }, head: 125, v: 0.72, stride: 0.36 };
+const EXIT = { turn: 12.02, step: 12.3, hop: 12.9, land: 13.38, walk: 14.02, sst: 13.47, edge: { x: -0.82, z: 2.25 }, edgeY: 1.44, landAt: { x: -0.1, z: 0.75 }, head: 125, v: 0.72, stride: 0.36 };
 const EXH = UFACE - wrapA(UFACE - hd(U, EXIT.edge));   // straight across the deck (the short way round from UFACE)
 const EXW = EXH + wrapA(EXIT.head - EXH);               // the walk heading, reached the short way round from EXH
 const C9B = { from: { x: -1.95, y: 1.0, z: -1.45 }, to: { x: -1.8, y: 1.0, z: -1.2 }, look: { x: -0.25, y: 0.85, z: 0.95 } };   // behind the tank
-const SST_FACE = hd(EXIT.landAt, C9B.from);              // Ujang looks straight at that camera for the "ssst"
+const SST_FACE = hd(EXIT.landAt, C9B.from);              // Ujang turns straight to that camera for the giggle
 const exitDist = (t) => { const r = t - EXIT.walk; return r <= 0 ? 0 : r < 0.25 ? EXIT.v * r * r / 0.5 : EXIT.v * (r - 0.125); };
 
 function ujang(t) {
@@ -165,17 +165,18 @@ function ujang(t) {
     return { ...base, ...sheep, mouth: 'O2', x: 80 + px, z: pz, y, face: EXH, look: [0, 0.6], sq: lerp(lerp(0.86, 1.1, r), 1.02, E.in(air)), crouch: lerp(74, 0, r),
       feet: { L: lerp([-4, 0, 0, 0], [-6, 40 + 20 * air, 30, 0.3], ra), R: lerp([4, 0, 0, 0], [6, 60 - 20 * air, -30, -0.3], ra) }, hands: { L: lerp(CROUCH_H.L, UP_H.L, ra), R: lerp(CROUCH_H.R, UP_H.R, ra) }, hand: { L: 'open', R: 'open' }, leanF: lerp(12, 6, ra) };
   }
-  // landed behind the tank (out of the boss's sight): a squash, a turn to us with a finger on his lips ("ssst!"), then a hunched
-  // tiptoe away
+  // landed behind the tank (out of the boss's sight): a squash, a turn to us with both hands over his mouth, giggling (held half a
+  // second), then a hunched tiptoe away
   const land = t - EXIT.land, sqL = Math.exp(-land * 9), dd = exitDist(t), w = walk3(dd, UJANG, { stride: EXIT.stride, lift: 40 }), wk = E.io(clamp((t - EXIT.walk) / 0.3)), p = off(EXIT.landAt, EXIT.head, dd), dn = E.out(clamp(land / 0.14)), da = E.io(clamp(land / 0.24));
   const FL = { L: [-6, 60, 30, 0.3], R: [6, 40, -30, -0.3] }, STAND = { L: lerp(FL.L, UJANG.stance.L, dn), R: lerp(FL.R, UJANG.stance.R, dn) }, ARMS = { L: lerp(UP_H.L, REST.L, da), R: lerp(UP_H.R, REST.R, da) };
-  const sst = E.io(clamp((t - EXIT.sst) / 0.2)) * (1 - E.io(clamp((t - (EXIT.walk - 0.1)) / 0.2)));
+  const sst = E.io(clamp((t - EXIT.sst) / 0.16)) * (1 - E.io(clamp((t - (EXIT.walk - 0.08)) / 0.18)));
   const faceL = t < EXIT.walk - 0.06 ? lerp(EXH, EXH + wrapA(SST_FACE - EXH), E.io(clamp((t - EXIT.land - 0.06) / 0.18))) : lerp(EXH + wrapA(SST_FACE - EXH), EXW, E.io(clamp((t - (EXIT.walk - 0.06)) / 0.42)));
-  const LIPS = [-4, 640, 132], R = lerp(lerp(ARMS.R, w.hands.R, wk), LIPS, sst);
-  return { ...base, ...sheep, sweat: t < 14.2, x: 80 + p.x, z: p.z, y: 0, face: faceL, headNod: 4 - 6 * sst,
-    ex: sst > 0.5 ? 'neutral' : 'happy', eyes: sst > 0.5 ? 'dot' : sheep.eyes, mouth: sst > 0.5 ? 'U' : sheep.mouth, look: [0, 0], brows: sst > 0.5 ? { tilt: -0.6, raise: 0.9 } : sheep.brows,
-    feet: { L: lerp(STAND.L, w.feet.L, wk), R: lerp(STAND.R, w.feet.R, wk) }, hands: { L: lerp(ARMS.L, w.hands.L, wk), R }, hand: { R: sst > 0.5 ? 'point' : 'mitten' }, handDir: sst > 0.5 ? { R: -90 } : undefined,
-    crouch: w.crouch * wk + 6 * dn + 34 * wk + 14 * sst + 80 * sqL * Math.min(1, land / 0.035), sq: (w.sq - 1) * wk + 1 + 0.02 * (1 - dn) - 0.2 * sqL * Math.min(1, land / 0.035), head: w.head * wk, capLag: w.capLag * wk, leanF: 16 * wk + 4 * sst };
+  const gig = Math.sin(2 * Math.PI * 7 * (t - EXIT.sst)) * sst, MOUTH_L = [-34, 652 + 6 * gig, 150], MOUTH_R = [30, 664 + 6 * gig, 158];
+  const L = lerp(lerp(ARMS.L, w.hands.L, wk), MOUTH_L, sst), R = lerp(lerp(ARMS.R, w.hands.R, wk), MOUTH_R, sst);
+  return { ...base, ...sheep, sweat: t < 14.2, x: 80 + p.x, z: p.z, y: 0, face: faceL, headNod: 4 - 4 * sst, eyes: sst > 0.3 ? 'happy' : sheep.eyes, look: [0, 0],
+    feet: { L: lerp(STAND.L, w.feet.L, wk), R: lerp(STAND.R, w.feet.R, wk) }, hands: { L, R }, hand: { L: sst > 0.3 ? 'open' : 'mitten', R: sst > 0.3 ? 'open' : 'mitten' }, handDir: sst > 0.3 ? { L: -62, R: -118 } : undefined,
+    crouch: w.crouch * wk + 6 * dn + 34 * wk + 16 * sst + 5 * gig + 80 * sqL * Math.min(1, land / 0.035), sq: (w.sq - 1) * wk + 1 + 0.02 * (1 - dn) + 0.015 * gig - 0.2 * sqL * Math.min(1, land / 0.035),
+    head: w.head * wk + 3 * gig, capLag: w.capLag * wk, leanF: 16 * wk + 6 * sst };
 }
 
 // ---------- the boss ----------
@@ -218,7 +219,7 @@ function bos(t) {
   const cr = E.back(clamp((t - 11.02) / 0.3)), sigh = E.io(clamp((t - at(T.ha, 0.1)) / 0.3)) * (1 - E.io(clamp((t - at(T.ha, 0.75)) / 0.3)));
   const hadeuh = clamp((t - at(T.ha, 0.8)) / 0.15) * (1 - clamp((t - at(T.ha, 1.95)) / 0.2)), shake = 13 * Math.sin(2 * Math.PI * 1.5 * (t - at(T.ha, 0.8))) * hadeuh
     + 6 * Math.sin(2 * Math.PI * 1.8 * (t - at(T.ha, 2.1))) * clamp((t - at(T.ha, 2.1)) / 0.1) * (1 - clamp((t - at(T.ha, 3.2)) / 0.2));
-  const faceE = K(t, [[11.0, FB], [11.45, 25]]), watch = clamp(wrapA(hd(B, ujang(t)) - faceE), -90, 90), back = E.io(clamp((t - 13.2) / 0.4)), toUs = E.io(clamp((t - at(T.ha, 1.9)) / 0.3));
+  const faceE = K(t, [[11.0, FB], [11.45, 25]]), watch = clamp(wrapA(hd(B, ujang(t)) - faceE), -90, 90), back = E.io(clamp((t - at(T.ha, 0.1)) / 0.4)), toUs = E.io(clamp((t - at(T.ha, 1.9)) / 0.3));
   return { ...base, face: faceE, ex: 'tired', hands: { L: lerp([-104, 370, 8], CROSS.L, cr), R: lerp([70, 770, 190], CROSS.R, cr) }, hand: { R: cr > 0.4 ? 'fist' : 'point', L: cr > 0.4 ? 'fist' : 'mitten' },
     leanF: 6 * (1 - cr) - 2 * cr, headYaw: watch * (1 - back), cheat: lerp(0.25, 0.7, back) + 0.3 * toUs, headAdd: shake, headNod: lerp(-16, 3 + 9 * sigh, E.io(clamp((t - 10.85) / 0.4))),
     look: [back > 0.5 ? 0 : 0.5, back > 0.5 ? 0 : -0.2], head: id.head * 0.4 + 4 * hadeuh, sq: id.sq - 0.03 * sigh, crouch: 7 * sigh, blink: sigh > 0.5 ? 1 : base.blink,
@@ -239,7 +240,7 @@ export const CUE = {
 const UH = (dy = 1.0) => Z(U.x, UY + dy, U.z);            // a point on Ujang (dy above the deck)
 export function buildShots() {
   // over: per-shot stage cheats for an actor, e.g. { bosR: { cheat: 0.1 } }
-  const scene = (t, over = {}) => ({ set: 'pabrik', sun: [-50, 60, 30], sunI: 2.6, actors: [ujang(t), bos(t)].filter(Boolean).map((a) => (over[a.id] ? { ...a, ...over[a.id] } : a)), bl: { sat: 1.0 },
+  const scene = (t, over = {}) => ({ set: 'pabrik', sun: [-50, 60, 30], sunI: 2.6, glow: 0.1, actors: [ujang(t), bos(t)].filter(Boolean).map((a) => (over[a.id] ? { ...a, ...over[a.id] } : a)), bl: { sat: 1.0 },
     move: { crate: CRATE_MOVE } });
   const kick = (t0, amp) => ({ f: Math.round(t0 * 30), amp });
   return [
@@ -258,7 +259,7 @@ export function buildShots() {
     // C6: flashback, yesterday (faded warm, vignette): the crate tips off the front of the deck, falls onto its side in the mud, the lid
     //     flies off, dust: "jatuh". The camera tilts down with it. Nobody on the tank in the flashback.
     { id: 'C6', dur: SH.C7 - SH.C6, fn: (u, lf, t) => { const r = t - SH.C6, k = E.io(u), th = r - FALL.land, tilt = E.io(clamp((r - FALL.teeter) / (FALL.land - FALL.teeter)));
-      const fx = th < 0 ? [] : [{ key: 'crthud', kind: 'ring', p: Z(CRATE.x, 0.3, CRATE.z + 0.25), size: 1.7, aspect: 0.5, k: clamp(th / 0.55), s: 1 }, { key: 'crdirt', kind: 'dirt', p: Z(CRATE.x + 0.2, 0.3, CRATE.z + 0.35), size: 1.25, k: clamp(th / 0.6), s: 1 }];
+      const fx = th < 0 ? [] : [{ key: 'crdust', kind: 'softdust', p: Z(CRATE.x, 0.42, CRATE.z + 0.4), size: 2.4, aspect: 0.5, k: clamp(th / 0.7), s: 1 }, { key: 'crdust2', kind: 'softdust', p: Z(CRATE.x + 0.3, 0.55, CRATE.z + 0.2), size: 1.5, aspect: 0.6, k: clamp(th / 0.6), s: 1 }];
       return { ...scene(t), actors: [], move: { crate: crateFall(r) }, fx, sat: 0.3, gain: '#ffd9a8', vig: 0.55, bl: { sat: 0.3 }, mb: 0.35, kick: kick(SH.C6 + FALL.land, 0.03),
         cam: cam(lerp(Z(-0.2, 1.3, 9.5), Z(-0.25, 1.2, 9.1), k), lerp(Z(-0.55, 1.3, 4.3), Z(-0.5, 0.85, 4.7), tilt), 46), dof: { cinf: 5 }, shadow: { ext: 7 } }; } },
     // C7: over the boss's shoulder, low, pushing in on Ujang up on the tank: "gara-gara kamu!" (his finger in front; a kick on KA-MU)
@@ -272,7 +273,7 @@ export function buildShots() {
     // C9b: behind the tank, low: he drops into the mud, turns to us with a finger on his lips ("ssst!") and tiptoes away (the boss's
     //      sigh is heard from the other side)
     { id: 'C9b', dur: SH.C10 - SH.C9b, fn: (u, lf, t) => { const k = E.io(u), P = (a) => Z(a.x, a.y, a.z), lnd = t - EXIT.land;
-      const fx = lnd < 0 || lnd > 0.35 ? [] : [{ key: 'ujland', kind: 'ring', p: Z(EXIT.landAt.x, 0.12, EXIT.landAt.z), size: 0.7, aspect: 0.5, k: clamp(lnd / 0.35), s: 1 }];
+      const fx = lnd < 0 || lnd > 0.55 ? [] : [{ key: 'ujland', kind: 'softdust', p: Z(EXIT.landAt.x, 0.2, EXIT.landAt.z + 0.1), size: 1.1, aspect: 0.5, k: clamp(lnd / 0.55), s: 1 }];
       return { ...scene(t), fx, mb: 0.5, kick: kick(EXIT.land, 0.02), cam: cam(lerp(P(C9B.from), P(C9B.to), k), P(C9B.look), 44), dof: { cinf: 7 }, shadow: { ext: 7 } }; } },
     // C10: the boss alone, square to us, a slow push in: "Hadeuh... Ujang, Ujang." (the end; his face high, the subtitles under it)
     { id: 'C10', dur: T.end - SH.C10, fn: (u, lf, t) => { const c = C10cam(t); return { ...scene(t), mb: 0.5, cam: cam(Z(c.x, 1.3, c.z), Z(B.x, 1.12, B.z), 30), dof: { cinf: 10 }, shadow: { ext: 6 } }; } },
