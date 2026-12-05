@@ -1,12 +1,14 @@
-// gaya-final "Gaji Ronaldo = berapa Aerox?" (Kilas90Menit) — 1080x1920. Same engine as the sz-tes rig test (three.js world + cards +
-// ink/grade/DOF/bloom/motion-blur post); new world (sets/stadion.js), Ronaldo + Aerox cards (gf/rig.js), in-world LED screen.
+// gaya-final "Gaji Ronaldo = berapa Aerox?" (Kilas90Menit), the Ujang version — 1080x1920. The sz-tes engine (three.js world +
+// cartoon cards + ink/grade/DOF/bloom/motion-blur post) with its 2.5D rig (Ujang & Bos, sz/rig2.js); a new world (sets/bengkel.js:
+// the workshop, its yard, the street, the pitch grid, the toll road), code-built bikes (gf/skuter.js), held props (gf/held.js).
 import * as THREE from './lib/three.module.js';
-import { stadion, preloadTex, drawLED, drawBoard } from './sets/stadion.js';
-import { preloadRig, Rona, Motor } from './gf/rig.js';
-import { Fx } from './sz/cards.js';
-const SHOTMOD = await import('./shots_ronaldo.js');
-const { buildShots, buildFields } = SHOTMOD, SUBS = [], END = {};
-const SUBC = await (await fetch('gf/subs.json')).json();
+import { bengkel, preloadTex } from './sets/bengkel.js';
+import { loadModels } from './sets/models.js';
+import { Toon, Fx } from './sz/cards.js';
+import { heldProps } from './gf/held.js';
+const SHOTMOD = await import('./shots_ujang.js');
+const { buildShots } = SHOTMOD, SUBS = [], END = {};
+const SUBC = SHOTMOD.SUBC;
 
 const W = 1080, H = 1920, Q = new URLSearchParams(location.search), FPS = +(Q.get('fps') || 30), LAYER = Q.get('layer') || 'full';
 const canvas = document.getElementById('c');
@@ -17,7 +19,7 @@ renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.N
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(40, W / H, 0.1, 90000);
 const LOG = (m) => console.log('T: ' + m);
-async function fonts() { for (const [fam, file, w] of [['Montserrat', 'montserrat-latin-800-normal.woff2', '800'], ['Montserrat', 'montserrat-latin-900-normal.woff2', '900'], ['Manrope', 'manrope-800.ttf', '800'], ['Anton', 'anton.ttf', '400']]) { const f = new FontFace(fam, `url(fonts/${file})`, { weight: w }); await f.load(); document.fonts.add(f); } }
+async function fonts() { for (const [fam, file, w] of [['Montserrat', 'montserrat-latin-800-normal.woff2', '800'], ['Montserrat', 'montserrat-latin-900-normal.woff2', '900'], ['Manrope', 'manrope-800.ttf', '800'], ['Anton', 'anton.ttf', '400'], ['Permanent Marker', 'permanent-marker.ttf', '400']]) { const f = new FontFace(fam, `url(fonts/${file})`, { weight: w }); await f.load(); document.fonts.add(f); } }
 const img = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
 let SETS = {}, hemi, sky, skyU, SHOTS = [], TOTAL = 0, LOGO = null;
 const SKY0 = [[0.83, 0.9, 0.98], [0.33, 0.56, 0.9]];
@@ -136,8 +138,8 @@ function envFor(key, L) {
 const lookOf = (set, st) => { const L0 = set.userData.look; if (LAYER === 'world') return { ...L0, sat: 0, bloom: 0, tone: 0, gain: '#ffffff' }; return { ...L0, ...(st.look || {}) }; };
 
 // ---------- cast: 2D cards + effects ----------
-const TOONS = {}, FXS = {};   // TOONS: the cards in play (Ronaldo = Rona, bikes = Motor), by actor id
-const toon = (id, kind) => TOONS[id] || (TOONS[id] = (() => { const t = kind === 'motor' ? new Motor() : new Rona(); scene.add(t.root); return t; })());
+const TOONS = {}, FXS = {};   // TOONS: the cards in play (ujangR, bosR: the rig characters), by actor id
+const toon = (id) => TOONS[id] || (TOONS[id] = (() => { const t = new Toon(id.replace(/\d+$/, ''), 1.72); scene.add(t.root); return t; })());
 const fxo = (key, kind, size, aspect) => FXS[key] || (FXS[key] = (() => { const f = new Fx(kind, size, aspect); scene.add(f.root); return f; })());
 
 function autoFocus(st, acts) {
@@ -181,10 +183,11 @@ function poseState(st, f) {
   const sl = set.userData.sun, sh0 = set.userData.sunHome; const c = st.cam;
   setCamera(c, f, st.kick);
   const acts = st.actors || [];
-  for (const a of acts) { const t = toon(a.id, a.kind); t.place(a.x, a.z, camera, a.y || 0); }
+  for (const a of acts) { const t = toon(a.id); t.place(a.x, a.z, camera, a.y || 0); }
   const focus = st.dof?.focus ?? autoFocus(st, acts);
   const offTags = tagsHidden(set, st); for (const [k, arr] of Object.entries(set.userData.tags || {})) for (const o of arr) o.visible = !offTags.includes(k);
-  for (const [k, o] of Object.entries(set.userData.props || {})) { const p = (st.props || {})[k]; o.visible = !!p; if (p) o.userData.update(p, camera); }
+  for (const [k, o] of Object.entries(set.userData.props || {})) { const p = (st.props || {})[k]; o.visible = !!p; if (p && !p.on) o.userData.update(p, camera); }
+  set.userData.update?.(st);
   for (const [k, o] of Object.entries(set.userData.movers || {})) { const m = (st.move || {})[k.replace('mover_', '')] || {}, h = o.userData.home;   // moving tanks: offset along the zone axes
     o.position.set(h.p.x + (m.dx || 0), h.p.y + (m.dy || 0), h.p.z + (m.dz || 0)); o.rotation.set(m.drx || 0, h.ry + (m.dry || 0), m.drz || 0, 'YXZ');
     // road wheels, sprocket and idler (nodes named wheel_*) roll with the distance moved along the tank's own length
@@ -201,18 +204,17 @@ function poseState(st, f) {
   // rig characters may give a world heading (face, deg: 0 = toward +z, 90 = toward +x): the drawn yaw is that heading seen from the camera
   // cheat (0..1): the head's drawn angle swings that much toward the camera (staging: a face stays readable while it looks past us);
   // cheatB: the same for the body
-  for (const a of acts) { const t = toon(a.id, a.kind); t.root.visible = true; t.place(a.x, a.z, camera, a.y || 0); if (a.kind === 'motor') t.draw(a, camera); else t.draw(a);
-    const k = a.scale || 1; t.root.scale.set(k * (a.sx || 1), k * (a.sy || 1), 1); }
-  // in-world LED screen (redrawn only when its content changes), pitch-grid carpets, sprite crowds of parked Aerox
-  if (set.userData.led) { const L = st.led || { mode: 'hook' }, key = JSON.stringify(L); if (key !== set.userData.ledKey) { set.userData.ledKey = key; const t = set.userData.led.material.map, c = t.userData.canvas;
-      const gg = t.userData.g; gg.setTransform(1, 0, 0, 1, 0, 0); drawLED(gg, c.width, c.height, L); t.needsUpdate = true; } }
-  if (set.userData.tpCarpet) set.userData.tpCarpet.visible = !!st.tpCarpet; if (set.userData.paint) set.userData.paint.visible = !!st.tpCarpet;
-  if (set.userData.board) { const B = st.board || {}, key = JSON.stringify(B); if (key !== set.userData.boardKey) { set.userData.boardKey = key; const t = set.userData.board.material.map, c = t.userData.canvas;
-      const gg = t.userData.g; gg.setTransform(1, 0, 0, 1, 0, 0); drawBoard(gg, c.width, c.height, B); t.needsUpdate = true; } }
-  for (const [k, p] of (set.userData.grid || []).entries()) { const f = Math.max(0, Math.min(1, (st.grid ?? 0) - k)); p.carpet.visible = f > 0.001;
-    if (f > 0.001) { p.carpet.scale.y = f; p.carpet.position.z = p.z - 105 * (1 - f) / 2; p.carpet.material.map.repeat.set(68 / 15, 105 / 16 * f); } }
-  for (const [k, me] of Object.entries(set.userData.fields || {})) { const v = (st.fields || {})[k]; me.visible = !!v; if (me.userData.shadow) me.userData.shadow.visible = !!v;
-    if (v) { const n = Math.min(me.userData.count, v === true ? 1e9 : Math.round(v)); me.geometry.setDrawRange(0, n * 6); if (me.userData.shadow) me.userData.shadow.geometry.setDrawRange(0, n * 6); } }
+  // rig characters may give a world heading (face, deg: 0 = toward +z, 90 = toward +x): the drawn yaw is that heading seen from the camera
+  // cheat (0..1): the head's drawn angle swings that much toward the camera (staging: a face stays readable while it looks past us);
+  // cheatB: the same for the body
+  for (const a0 of acts) { const a = a0.face === undefined ? a0 : faceYaw(a0, camera);
+    const t = toon(a.id); t.root.visible = true; t.draw(a); t.place(a.x, a.z, camera, a.y || 0); const k = a.scale || 1; t.root.scale.set(k * (a.sx || 1), k * (a.sy || 1), 1);
+    // roll (deg, + = topples to the screen-right like a plank, pivoting on the right edge of the feet): the whole card turns in its own
+    // plane, so nothing is clipped at the drawing's edge (a 2D lean past ~30 deg cuts the head off) and the body comes to rest on its side
+    if (a.roll) { const th = a.roll * Math.PI / 180, hw = a.rollW ?? 0.24, m = t.me, right = new THREE.Vector3(1, 0, 0).applyQuaternion(m.quaternion), up = new THREE.Vector3(0, 1, 0).applyQuaternion(m.quaternion);
+      m.position.addScaledVector(right, hw * (1 - Math.cos(th))).addScaledVector(up, hw * Math.sin(th)); m.rotateZ(-th); } }
+  // held props (calculator, newspaper) ride on a hand of a drawn character
+  for (const [k, o] of Object.entries(set.userData.props || {})) { const p = (st.props || {})[k]; if (p && p.on && TOONS[p.on]) { TOONS[p.on].root.updateMatrixWorld(); const P = TOONS[p.on].spot(p.at[0], p.at[1]).toArray(); P[2] += 0; o.userData.update({ ...p, pos: P.map((v, i) => v + ((p.off || [0, 0, 0])[i])) }, camera); } }
   for (const e of st.fx || []) { if ((e.k ?? 1) <= 0) continue; const o = fxo(e.key || e.kind, e.kind, e.size || 0.6, e.aspect || 1); o.root.visible = true; o.draw(e.k ?? 1, e.txt); o.me.userData.nd.uniforms.fd.value = focus; const P = e.on ? toon(e.on).spot(...e.at).toArray() : e.cp ? camRel(...e.cp) : e.p; o.place(...P, camera, e.s ?? 1, e.roll || 0); }
   return { set, L, acts, focus };
 }
@@ -295,7 +297,8 @@ window.renderAt = (t) => { const sh = shotAt(t), st = stAt(sh, t); if (CAMO) { s
 
 async function boot() {
   await fonts(); LOGO = await img('assets/logo_kilas.png'); LOG('fonts, logo');
-  await preloadTex(); LOG('textures'); LOG('rig images ' + await preloadRig()); const t0 = performance.now(); SETS = { stadion: stadion() }; buildFields(SETS.stadion); LOG('set built in ' + ((performance.now() - t0) / 1000).toFixed(1) + 's');
+  await preloadTex(); LOG('textures'); LOG('models ' + await loadModels()); const t0 = performance.now(); SETS = { bengkel: bengkel() };
+  const HP = heldProps(); SETS.bengkel.userData.props = HP; for (const k in HP) SETS.bengkel.add(HP[k]); LOG('set built in ' + ((performance.now() - t0) / 1000).toFixed(1) + 's');
   for (const k in SETS) { SETS[k].visible = false; scene.add(SETS[k]); }
   hemi = new THREE.HemisphereLight('#ffffff', '#444444', 1); scene.add(hemi);
   scene.fog = new THREE.Fog('#c9b9a6', 22, 70);
@@ -330,9 +333,9 @@ async function boot() {
       }
       gl_FragColor = vec4(pow(col, vec3(2.2)), 1.); }` }));
   sky.userData.sky = true; sky.renderOrder = -1; scene.add(sky);
-  skyU.sunDir.value.set(...SETS.stadion.userData.sunHome.pos).normalize();
+  skyU.sunDir.value.set(...SETS.bengkel.userData.sunHome.pos).normalize();
   SHOTS = buildShots(); let t = 0; for (const s of SHOTS) { s.t0 = t; t += s.dur; s.t1 = t; } TOTAL = t;
-  window.SHOTS_INFO = SHOTS.map((s) => ({ id: s.id, t0: s.t0, t1: s.t1 })); window.TOTAL_SEC = TOTAL;
+  window.SHOTS_INFO = SHOTS.map((s) => ({ id: s.id, t0: s.t0, t1: s.t1, ...(s.su !== undefined ? { su: s.su } : {}) }));   // su: where in the cut its storyboard still is taken window.TOTAL_SEC = TOTAL;
   LOG('ready ' + TOTAL.toFixed(2) + 's, ' + SHOTS.length + ' shots'); window.ready = true;
 }
 boot().catch((e) => { window.err = 'boot: ' + e.message; console.log('ERR ' + e.stack); });

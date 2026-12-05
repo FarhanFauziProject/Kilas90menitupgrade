@@ -77,7 +77,7 @@ def main():
                 us = [float(x) for x in os.environ.get('SHEET_U', '0.5').split(',')]   # storyboard: one still per cut
                 jobs.append((0.0, 'COVER'))   # frame 0 = the cover/poster inside the video
                 for s in shots:
-                    for u in us: jobs.append((s['t0'] + (s['t1'] - s['t0']) * u, s['id']))
+                    for u in ([s['su']] if 'su' in s and len(us) == 1 else us): jobs.append((s['t0'] + (s['t1'] - s['t0']) * u, s['id']))
             else:
                 jobs = [(t + 0.5, None) for t in range(int(total))]
             tw, th = 360, 640; cols = int(os.environ.get('COLS', 8 if MODE == 'sheet' else 10))

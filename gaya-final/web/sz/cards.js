@@ -200,6 +200,7 @@ export function tool(g, kind, at, ang, ghost) {
     inked(g, steel, ink, () => { g.beginPath(); g.arc(0, 26, 21, 0, 7); }); g.fillStyle = '#4a4f57'; g.beginPath(); g.arc(0, 26, 10, 0, 7); g.fill();
     g.fillStyle = 'rgba(255,255,255,.6)'; g.fillRect(-4, -136, 5, 128); }
   if (kind === 'hammer') { inked(g, '#9c6b3e', 5, () => { g.beginPath(); g.roundRect(-8, -170, 16, 170, 6); }); inked(g, '#8f969e', 6, () => { g.beginPath(); g.roundRect(-46, -200, 92, 40, 8); }); }
+  if (kind === 'chalk') { inked(g, '#f6f3ea', 4, () => { g.beginPath(); g.roundRect(-7, -46, 14, 46, 5); }); g.fillStyle = 'rgba(0,0,0,.08)'; g.fillRect(-7, -14, 14, 14); }
   if (kind === 'phone') { inked(g, '#2b2b30', 5, () => { g.beginPath(); g.roundRect(-20, -70, 40, 70, 8); }); g.fillStyle = '#6fb6ff'; g.fillRect(-13, -62, 26, 50); }
   g.restore();
 }
@@ -267,7 +268,7 @@ const FX = {
     g.fillStyle = '#fff6d8'; g.strokeStyle = '#151214'; g.lineWidth = w * 0.012; g.lineJoin = 'round';
     g.beginPath(); g.moveTo(x0 + W * 0.12, y0); g.lineTo(x0 + W, y0); g.lineTo(x0 + W, y0 + H); g.lineTo(x0 + W * 0.12, y0 + H); g.lineTo(x0, y0 + H / 2); g.closePath(); g.fill(); g.stroke();
     g.beginPath(); g.arc(x0 + W * 0.1, y0 + H / 2, H * 0.07, 0, 7); g.stroke();
-    g.fillStyle = '#c8261d'; g.font = `400 ${H * 0.5}px Anton`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(a, x0 + W * 0.57, y0 + H * 0.4);
+    g.fillStyle = '#c8261d'; g.font = `400 ${H * 0.42}px Anton`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(a, x0 + W * 0.56, y0 + H * 0.4, W * 0.8);
     g.fillStyle = '#3b3934'; g.font = `800 ${H * 0.16}px Manrope`; g.fillText(b || '', x0 + W * 0.57, y0 + H * 0.8); },
   // gaya-final: a comment bubble with an avatar, a line being typed (k = typing progress) and a blinking cursor
   comment(g, w, h, k, txt) { const x0 = w * 0.04, y0 = h * 0.08, W = w * 0.92, H = h * 0.62, r = H * 0.22;
