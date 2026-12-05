@@ -373,3 +373,13 @@ Video baru, gaya terkunci (`gaya-final/GAYA_TERKUNCI.md`): **"Gaji Thom Haye vs 
   crane lapangan, papan tulis sudah berisi hitungan sejak pembuka (kini kosong sampai 15,2 dtk), colekan ke lensa yang terbaca seperti
   bros (kini menunjuk ke kanan bawah), CTA mulai 5,08 dtk (kini 4,6 dtk).
 - **Belum:** SFX + mix (ronde video), gerak antar-frame 60 fps, sinkron mulut di render GPU.
+
+### Render penuh versi Ujang (Farhan, 22.28: "render" — langsung render tanpa menunggu ronde storyboard)
+- `qa/gaya-final-video_kecil.mp4` (agen `gaya-final-full-3`, kode `88138e6`), 58,81 dtk; file 1080×1920 60 fps di laptop (`gaya-final/out/video.mp4`).
+- **Suara** `gaya-final/audio/mix.m4a`: dialog + SFX rekaman asli CC0 (BigSoundBank, `audio/sfx/INDEX.json`), tanpa musik, −15,5 LUFS,
+  puncak −0,8 dBFS. Suasana per dunia (kampung siang, angin crane/lapangan, jalan tol), langkah Bos, koran, kalkulator, kapur, jam,
+  truk (mesin, klakson, rem angin), papan rampa + skuter, mesin motor saat halaman terisi, Bos lari di tempat, Bos jatuh, pendaratan SIUU,
+  ketukan di opsi polling; whoosh hanya di pergantian dunia. Level per 3 dtk rata.
+- **Dicek pembuat:** lembar per detik (59 gambar), strip 0,05–0,1 dtk di pan S03, kalkulator S08, pingsan S24, SIUU S25; pemindai kedip
+  1 frame (bersih; getaran 14,0–14,2 dtk = guncangan kamera yang disengaja saat "triliun!"); suara video = mix (selisih ≤ 0,2 dB/dtk).
+- **Catatan kecil:** subtitle "TOL CIPALI!" tertahan ±0,25 dtk di awal S24, di atas Bos yang belum jatuh (bisa terbaca seperti Bos yang bilang).
