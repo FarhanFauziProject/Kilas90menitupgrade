@@ -193,6 +193,12 @@ export function tool(g, kind, at, ang, ghost) {
   if (ghost) { g.fillStyle = '#e8e4dc'; g.beginPath(); g.roundRect(-46, -200, 92, 40, 8); g.fill(); g.fillStyle = '#b08a60'; g.fillRect(-7, -165, 14, 120); g.restore(); return; }
   if (kind === 'wrench') { inked(g, '#b9c0c8', 5, () => { g.beginPath(); g.roundRect(-9, -150, 18, 150, 8); }); inked(g, '#b9c0c8', 5, () => { g.beginPath(); g.arc(0, -158, 26, 0.35 * Math.PI, 2.65 * Math.PI); g.lineTo(0, -150); g.closePath(); });
     g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(-3, -140, 4, 120); }
+  if (kind === 'spanner') {   // a mechanic's combination spanner: open jaw at the far end, ring at the near end, steel with a shine
+    const steel = '#a7b0ba', ink = 5.5;
+    inked(g, steel, ink, () => { g.beginPath(); g.roundRect(-10, -150, 20, 168, 9); });
+    inked(g, steel, ink, () => { g.beginPath(); g.moveTo(-12, -146); g.lineTo(-30, -176); g.quadraticCurveTo(-36, -200, -18, -210); g.lineTo(-8, -184); g.lineTo(8, -184); g.lineTo(18, -210); g.quadraticCurveTo(36, -200, 30, -176); g.lineTo(12, -146); g.closePath(); });
+    inked(g, steel, ink, () => { g.beginPath(); g.arc(0, 26, 21, 0, 7); }); g.fillStyle = '#4a4f57'; g.beginPath(); g.arc(0, 26, 10, 0, 7); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.6)'; g.fillRect(-4, -136, 5, 128); }
   if (kind === 'hammer') { inked(g, '#9c6b3e', 5, () => { g.beginPath(); g.roundRect(-8, -170, 16, 170, 6); }); inked(g, '#8f969e', 6, () => { g.beginPath(); g.roundRect(-46, -200, 92, 40, 8); }); }
   if (kind === 'phone') { inked(g, '#2b2b30', 5, () => { g.beginPath(); g.roundRect(-20, -70, 40, 70, 8); }); g.fillStyle = '#6fb6ff'; g.fillRect(-13, -62, 26, 50); }
   g.restore();

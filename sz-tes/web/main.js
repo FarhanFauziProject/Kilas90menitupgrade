@@ -210,7 +210,7 @@ function renderState(st, f, mbv) {
   const fog = scene.fog; scene.fog = null; renderer.shadowMap.autoUpdate = false;
   swapForNd(true); renderer.setRenderTarget(rtNd); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, camera); swapForNd(false);
   scene.fog = fog; renderer.shadowMap.autoUpdate = true;
-  inkU.sat.value = L.sat; inkU.gain.value.set(st.gain || L.gain || '#ffffff'); inkU.fade.value = st.fade || 0; inkU.flash.value = 0; dsU.flash.value = st.flash || 0; inkU.px.value = (st.ink ?? L.ink ?? 2.4) * SS; inkU.inkFar.value = L.inkFar || 1e9; inkU.aoK.value = st.ao ?? L.ao ?? 0.42; inkU.tone.value = L.tone ?? 1; inkU.vig.value = st.vig ?? 0.16; inkU.inkMix.value = L.inkMix ?? 0.85; inkU.curve.value = L.curve ?? 0.18;
+  inkU.sat.value = st.sat ?? L.sat; inkU.gain.value.set(st.gain || L.gain || '#ffffff'); inkU.fade.value = st.fade || 0; inkU.flash.value = 0; dsU.flash.value = st.flash || 0; inkU.px.value = (st.ink ?? L.ink ?? 2.4) * SS; inkU.inkFar.value = L.inkFar || 1e9; inkU.aoK.value = st.ao ?? L.ao ?? 0.42; inkU.tone.value = L.tone ?? 1; inkU.vig.value = st.vig ?? 0.16; inkU.inkMix.value = L.inkMix ?? 0.85; inkU.curve.value = L.curve ?? 0.18;
   renderer.setRenderTarget(rtInk); renderer.render(inkScene, fsCam);
   dofU.focus.value = focus; dofU.cinf.value = (LAYER === 'full' ? (st.dof?.cinf ?? 0) : 0) * SS; dofU.cmax.value = (st.dof?.cmax ?? 40) * SS;
   renderer.setRenderTarget(rtDof); renderer.render(dofScene, fsCam);
@@ -231,20 +231,21 @@ function renderState(st, f, mbv) {
 const ov = document.createElement('canvas'); ov.width = W; ov.height = H; const g = ov.getContext('2d');
 const ovT = new THREE.CanvasTexture(ov); ovT.colorSpace = THREE.SRGBColorSpace;
 const ovScene = fs(new THREE.MeshBasicMaterial({ map: ovT, transparent: true, depthTest: false, toneMapped: false }));
-// Kilas90Menit subtitles: capitals, heavy, black outline, at most 3 words, the word being spoken in yellow (y ~1230, inside the safe zone)
-function subtitleK(t) {
+// Kilas90Menit subtitles: big heavy capitals (like the "offside" videos), thick black outline and drop shadow, 1-2 words at a time,
+// the word being spoken in yellow; y ~1230 inside the safe zone (a shot may move it with subY, e.g. below a close-up face)
+function subtitleK(t, y = 1230) {
   const i = SUBC.findIndex((c, k) => t >= c[0][1] - 0.06 && t < Math.min(c[c.length - 1][2] + 0.3, k + 1 < SUBC.length ? SUBC[k + 1][0][1] - 0.06 : 1e9)); if (i < 0) return;
-  const c = SUBC[i], k0 = Math.min(1, (t - (c[0][1] - 0.06)) / 0.08), sc = 0.9 + 0.1 * k0;
-  g.save(); g.font = '800 88px Manrope'; g.textBaseline = 'middle'; g.lineJoin = 'round';
-  const gap = 22, ws = c.map((w) => g.measureText(w[0]).width), tot = ws.reduce((a, b) => a + b, 0) + gap * (c.length - 1), y = 1230;
+  const c = SUBC[i], k0 = Math.min(1, (t - (c[0][1] - 0.06)) / 0.08), FS = 136;
+  g.save(); g.font = `800 ${FS}px Manrope`; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  const gap = 30, ws = c.map((w) => g.measureText(w[0]).width), tot = ws.reduce((a, b) => a + b, 0) + gap * (c.length - 1), fit = Math.min(1, 960 / tot), sc = (0.88 + 0.12 * k0) * fit;
   g.translate(W / 2, y); g.scale(sc, sc); let x = -tot / 2;
   c.forEach((w, j) => { const on = t >= w[1] - 0.04 && t < (j + 1 < c.length ? c[j + 1][1] - 0.04 : w[2] + 0.3);
-    g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 10; g.shadowOffsetY = 5; g.lineWidth = 17; g.strokeStyle = '#0d0b0c'; g.strokeText(w[0], x, 0);
-    g.shadowColor = 'transparent'; g.fillStyle = on ? '#FFD84A' : '#ffffff'; g.fillText(w[0], x, 0); x += ws[j] + gap; });
+    g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 16; g.shadowOffsetY = 10; g.lineWidth = 30; g.strokeStyle = '#0d0b0c'; g.strokeText(w[0], x, 0);
+    g.shadowColor = 'transparent'; g.lineWidth = 12; g.strokeText(w[0], x, 0); g.fillStyle = on ? '#FFD84A' : '#ffffff'; g.fillText(w[0], x, 0); x += ws[j] + gap; });
   g.restore();
 }
-function subtitle(t) {
-  if (SUBC) return subtitleK(t);
+function subtitle(t, subY) {
+  if (SUBC) return subtitleK(t, subY);
   const s = SUBS.find((x) => t >= x[0] && t < x[1]); if (!s) return;
   g.save(); g.font = '800 78px Montserrat'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
   const y = 1300; g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 14; g.shadowOffsetY = 4; g.lineWidth = 7; g.strokeStyle = '#141014'; g.strokeText(s[2], W / 2, y);
@@ -263,7 +264,7 @@ function paintOverlay(st, t, forBl) {
   g.clearRect(0, 0, W, H);
   if (LAYER !== 'full') { g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, 0, 360, 70); g.fillStyle = '#ffd84a'; g.font = '700 40px Manrope'; g.textBaseline = 'alphabetic'; g.fillText('LAYER: ' + LAYER.toUpperCase(), 18, 50); }
   else { if (forBl && st.flash) { g.fillStyle = `rgba(255,255,255,${Math.min(1, st.flash)})`; g.fillRect(0, 0, W, H); }   // impact flash (the web render flashes in the ink pass; Blender gets it from the overlay)
-    if (!(st.ov || {}).noSub) subtitle(t); if ((st.ov || {}).end !== undefined) endCard(st.ov.end);
+    if (!(st.ov || {}).noSub) subtitle(t, st.subY); if ((st.ov || {}).end !== undefined) endCard(st.ov.end);
     if (LOGO) { g.save(); g.globalAlpha = 0.62; const s = 96; g.drawImage(LOGO, 74 - s / 2, 104 - s * LOGO.height / LOGO.width / 2, s, s * LOGO.height / LOGO.width); g.restore(); } }
 }
 

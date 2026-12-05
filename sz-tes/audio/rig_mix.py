@@ -17,16 +17,20 @@ SLAP = [0.265, 2.045, 2.945, 3.93]                                              
 LID = [0.28, 1.68, 3.82]                                                            # metal ticks in tutup-kotak-logam (a quiet file)
 RUB = [1.375, 2.56, 3.49, 5.05, 5.875, 6.37, 7.165]                                 # sleeve rubs in jaket-gesek
 FX = [[0.0, R + 'pedesaan-siang.mp3', 3.0, 89.5, DUR + 0.15, 0.05, 0.4]]   # a steady stretch of the bed: birds, no passing rumble
-# Ujang on the deck: two pats on a hatch (a hand slap with a little steel in it), light steps, the stomp on "di sini!"
-FX += [[t - 0.01, R + 'tamparan.mp3', 0.12, SLAP[i] - 0.01, 0.25, 0.003, 0.1] for i, t in enumerate(C['deckPat'])]
-FX += [[t - 0.005, R + 'tutup-kotak-logam.mp3', 3.5, LID[i] - 0.005, 0.25, 0.002, 0.1] for i, t in enumerate(C['deckPat'])]
+# Ujang on the deck: the spanner ratcheting a bolt, the spanner slipped into his pocket, light steps, the stomp on "di sini!"
+FX += [[0.0, R + 'ratchet-kecil.mp3', 2.6, 2.24, 0.46, 0.005, 0.08], [C['pocket'] - 0.05, R + 'kain.mp3', 0.4, 0.105 - 0.01, 0.2, 0.004, 0.08]]
 FX += [[t - 0.008, R + 'langkah-beton.mp3', 0.3, CONC[i % len(CONC)] - 0.008, 0.25, 0.004, 0.1] for i, t in enumerate(C['deckStep'])]
 FX += [[C['stomp'] - 0.01, R + 'langkah-beton.mp3', 0.75, 1.05 - 0.01, 0.3, 0.003, 0.12], [C['stomp'] - 0.004, R + 'tutup-kotak-logam.mp3', 6.0, LID[2] - 0.004, 0.3, 0.002, 0.12]]
 # the boss in the mud: his steps as he comes round the tank, the stomp on "KA-MU!"
 FX += [[t - 0.01, R + 'langkah-lumpur.mp3', 0.75 if i == len(C['bosSteps']) - 1 else 0.42, (7.99 if i == len(C['bosSteps']) - 1 else MUD[i % len(MUD)]) - 0.01, 0.24, 0.004, 0.08] for i, t in enumerate(C['bosSteps'])]
-# Ujang's jump off the far side, the landing in the mud behind the tank, then a tiptoe away that fades into the yard
-far = lambda t: max(0.25, 1 - 0.45 * (t - C['land']))
-FX += [[C['land'] - 0.48 - 0.02, R + 'lompat-rumput.mp3', 0.35, 0.86, 0.35, 0.005, 0.15], [C['land'] - 0.01, R + 'langkah-lumpur.mp3', 0.55, 7.99 - 0.01, 0.3, 0.004, 0.12]]
+# Ujang's jump off the far side, the landing in the mud behind the tank, then a tiptoe away
+far = lambda t: max(0.4, 1 - 0.35 * (t - C['land']))
+FX += [[C['jump'] - 0.02, R + 'lompat-rumput.mp3', 0.35, 0.86, 0.35, 0.005, 0.15], [C['land'] - 0.01, R + 'langkah-lumpur.mp3', 0.6, 7.99 - 0.01, 0.3, 0.004, 0.12]]
+# the flashback (yesterday): a soft whoosh in and out, the crate creaks on the edge, falls, THUD in the mud, the lid slaps down
+K = C['crate']
+FX += [[K['start'] - 0.06, EL + 'whoosh.mp3', 0.22, 0.0, 0.4, 0.02, 0.2], [K['end'] - 0.12, EL + 'whoosh.mp3', 0.16, 0.0, 0.35, 0.02, 0.2],
+       [K['creak'], R + 'kriet-pintu.mp3', 0.3, 1.3, 0.3, 0.01, 0.1], [K['thud'] - 0.01, R + 'jatuh-berat.mp3', 0.95, 0.105 - 0.01, 0.9, 0.003, 0.35],
+       [K['lid'] - 0.01, R + 'jatuh-berat.mp3', 0.35, 0.76 - 0.01, 0.4, 0.003, 0.15]]
 FX += [[t - 0.01, R + 'langkah-lumpur.mp3', 0.26 * far(t), MUD[(i + 3) % len(MUD)] - 0.01, 0.22, 0.004, 0.08] for i, t in enumerate(C['ujSteps'])]
 FX += [[t, R + 'jaket-gesek.mp3', 0.32 * w, RUB[i % len(RUB)] - 0.02, 0.4, 0.03, 0.15] for i, (t, w) in enumerate(C['rub'])]
 FX += [[t - 0.01, R + 'kain.mp3', 0.45, s - 0.01, 0.2, 0.004, 0.08] for t, s in zip(C['pat'], [0.105, 0.83])]
