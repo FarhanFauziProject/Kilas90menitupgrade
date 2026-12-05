@@ -154,7 +154,7 @@ function ujang(t) {
   const ACROSS = Math.hypot(EXIT.edge.x - U.x, EXIT.edge.z - U.z);
   const CROUCH_H = { L: [-112, 460, 30], R: [112, 460, 30] }, UP_H = { L: [-150, 760, 20], R: [150, 760, 20] }, PRE = 0.12;
   if (t < EXIT.hop) {   // three tiptoe steps across the deck (planted feet: the walk cycle over the distance), then a crouch to jump
-    const r = t - EXIT.step, q = clamp(r / 0.54), k = q * q * (3 - 2 * q), w = walk3(ACROSS * k, UJANG, { stride: ACROSS / 3.5, end: ACROSS, lift: 30 }), wk = E.io(clamp(r / 0.1)), pre = clamp((t - (EXIT.hop - PRE)) / PRE);
+    const r = t - EXIT.step, q = clamp(r / 0.54), k = q * q * (3 - 2 * q), w = walk3(ACROSS * k, UJANG, { stride: ACROSS / 3.5, end: ACROSS, lift: 30 }), wk = E.io(clamp(r / 0.22)), pre = clamp((t - (EXIT.hop - PRE)) / PRE);
     return { ...base, ...sheep, x: 80 + lerp(U.x, EXIT.edge.x, k), z: lerp(U.z, EXIT.edge.z, k), y: lerp(UY, EXIT.edgeY, k), face, headYaw: hdir - face, look: [0, 0.3],
       feet: { L: lerp(UJANG.stance.L, w.feet.L, wk), R: lerp(UJANG.stance.R, w.feet.R, wk) }, hands: { L: lerp(lerp(REST.L, w.hands.L, wk), CROUCH_H.L, E.io(pre)), R: lerp(lerp(REST.R, w.hands.R, wk), CROUCH_H.R, E.io(pre)) },
       crouch: 5 + 9 * wk + w.crouch * wk * 0.5 + 60 * Math.sin(Math.PI / 2 * pre), sq: lerp(id.sq, 1, wk) - 0.14 * pre, leanF: 6 * wk + 6 * pre, headNod: 6 * (1 - wk) };
