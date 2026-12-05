@@ -2,6 +2,7 @@
 // stick limbs, ball hands, costume shapes with stitching. Drawn on a canvas every frame, shown as a camera-facing
 // card that takes the scene light and casts a silhouette shadow. Effects / markers are unlit cards.
 import * as THREE from '../lib/three.module.js';
+import { drawRig, UJANG, BOS } from './rig2.js';
 
 export const DW = 1300, DH = 1000, OFF = 350;  // design units (character drawn centred at x = 300 + OFF; wide so big swings and flails never clip); soles at y = 975
 const RES = 1.6;                              // canvas px per design unit
@@ -91,6 +92,8 @@ function head(g, cx, cy, R) {
 // ---------------- characters ----------------
 // pose: { ex, blink, armL:[x,y], armR:[x,y] (hand positions, design units), tool:'wrench'|'hammer'|null, toolAng, legs:[dxL,dxR], lean }
 export const CHARS = {
+  ujangR(g, s) { drawRig(g, UJANG, s); },   // the 2.5D rig (turns, hand poses, visemes): sz/rig2.js
+  bosR(g, s) { drawRig(g, BOS, s); },
   ujang(g, s) {   // mechanic: backwards red cap, navy coverall with name patch, oil smudge
     const cx = 300, hy = 230, R = 112, R_ = rig(g, s), c = R_.crouch;
     // legs: rubber-hose trousers from the hips (they sink when he crouches) to the feet (which can lift and step)
@@ -185,7 +188,7 @@ function hose(g, a, k, b, w, col) { for (const [lw, c] of [[w + 11, INK], [w, co
 function arm(g, sh, hd, side, bend) { const d = Math.hypot(hd[0] - sh[0], hd[1] - sh[1]), L = 250, bow = (d < L ? Math.sqrt(L * L - d * d) / 2 : 0) * (bend ?? 1) + 14;
   const mx = (sh[0] + hd[0]) / 2, my = (sh[1] + hd[1]) / 2, nx = (hd[1] - sh[1]) / (d || 1), ny = -(hd[0] - sh[0]) / (d || 1), sg = (nx * side >= 0 ? 1 : -1);
   limb(g, sh, hd, [mx + nx * bow * sg, my + ny * bow * sg], 10); }
-function tool(g, kind, at, ang, ghost) {
+export function tool(g, kind, at, ang, ghost) {
   if (!kind) return; g.save(); g.translate(at[0], at[1]); g.rotate(ang);
   if (ghost) { g.fillStyle = '#e8e4dc'; g.beginPath(); g.roundRect(-46, -200, 92, 40, 8); g.fill(); g.fillStyle = '#b08a60'; g.fillRect(-7, -165, 14, 120); g.restore(); return; }
   if (kind === 'wrench') { inked(g, '#b9c0c8', 5, () => { g.beginPath(); g.roundRect(-9, -150, 18, 150, 8); }); inked(g, '#b9c0c8', 5, () => { g.beginPath(); g.arc(0, -158, 26, 0.35 * Math.PI, 2.65 * Math.PI); g.lineTo(0, -150); g.closePath(); });

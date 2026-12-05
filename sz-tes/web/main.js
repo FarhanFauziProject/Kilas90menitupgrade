@@ -4,7 +4,7 @@ import { gang, preloadTex } from './sets/gang.js';
 import { pabrik } from './sets/pabrik.js';
 import { loadModels } from './sets/models.js';
 import { Toon, Fx } from './sz/cards.js';
-const SHOTMOD = await import({ match: './shots_match.js', dunia: './shots_dunia.js', aksi: './shots_aksi.js' }[new URLSearchParams(location.search).get('shots')] || './shots.js');
+const SHOTMOD = await import({ match: './shots_match.js', dunia: './shots_dunia.js', aksi: './shots_aksi.js', rig: './shots_rig.js' }[new URLSearchParams(location.search).get('shots')] || './shots.js');
 const { buildShots, SUBS, END } = SHOTMOD;
 
 const W = 1080, H = 1920, Q = new URLSearchParams(location.search), FPS = +(Q.get('fps') || 30), LAYER = Q.get('layer') || 'full';
@@ -182,7 +182,9 @@ function poseState(st, f) {
     sl.shadow.camera.updateProjectionMatrix(); sl.target.updateMatrixWorld(); }
   sky.position.copy(camera.position);
   for (const k in TOONS) TOONS[k].root.visible = false; for (const k in FXS) FXS[k].root.visible = false;
-  for (const a of acts) { const t = toon(a.id); t.root.visible = true; t.draw(a); t.place(a.x, a.z, camera, a.y || 0); const k = a.scale || 1; t.root.scale.set(k * (a.sx || 1), k * (a.sy || 1), 1); }
+  // rig characters may give a world heading (face, deg: 0 = toward +z, 90 = toward +x): the drawn yaw is that heading seen from the camera
+  for (const a0 of acts) { const a = a0.face === undefined ? a0 : { ...a0, yaw: (((a0.face - Math.atan2(camera.position.x - a0.x, camera.position.z - a0.z) * 180 / Math.PI + 180) % 360 + 360) % 360) - 180 };
+    const t = toon(a.id); t.root.visible = true; t.draw(a); t.place(a.x, a.z, camera, a.y || 0); const k = a.scale || 1; t.root.scale.set(k * (a.sx || 1), k * (a.sy || 1), 1); }
   for (const e of st.fx || []) { if ((e.k ?? 1) <= 0) continue; const o = fxo(e.key || e.kind, e.kind, e.size || 0.6, e.aspect || 1); o.root.visible = true; o.draw(e.k ?? 1, e.txt); o.me.userData.nd.uniforms.fd.value = focus; const P = e.on ? toon(e.on).spot(...e.at, camera).toArray() : e.cp ? camRel(...e.cp) : e.p; o.place(...P, camera, e.s ?? 1, e.roll || 0); }
   return { set, L, acts, focus };
 }
