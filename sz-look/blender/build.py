@@ -323,16 +323,17 @@ L = ng.links
 L.new(rl.outputs['Image'], gl.inputs['Image']); L.new(gl.outputs['Image'], mx.inputs[6])
 # ---- sz-look "Finalisasi": ink lines from the normal + depth passes (cards are cut out by the alpha threshold), drawn before the bloom ----
 try:
-    def sobel(src):
+    def sobel(src, kind='Sobel'):
         fn = ng.nodes.new('CompositorNodeFilter')
-        try: fn.inputs['Type'].default_value = 'Sobel'
-        except Exception: fn.filter_type = 'SOBEL'
+        try: fn.inputs['Type'].default_value = kind
+        except Exception: fn.filter_type = kind.upper()
         L.new(src, fn.inputs['Image']); return fn.outputs['Image']
     def gain(src, g):
         mn = ng.nodes.new('ShaderNodeMath'); mn.operation = 'MULTIPLY'; mn.use_clamp = True; mn.inputs[1].default_value = g; L.new(src, mn.inputs[0]); return mn.outputs[0]
     dz = rl.outputs.get('Depth') or rl.outputs.get('Z'); nr = rl.outputs.get('Normal')
     lg = ng.nodes.new('ShaderNodeMath'); lg.operation = 'LOGARITHM'; lg.inputs[1].default_value = 2.0; L.new(dz, lg.inputs[0])
-    e_n = gain(sobel(nr), float(os.environ.get('BL_INK_N', '1.6'))); e_d = gain(sobel(lg.outputs[0]), float(os.environ.get('BL_INK_D', '14')))
+    e_n = gain(sobel(nr), float(os.environ.get('BL_INK_N', '0.75')))
+    ab = ng.nodes.new('ShaderNodeMath'); ab.operation = 'ABSOLUTE'; L.new(sobel(lg.outputs[0], 'Laplace'), ab.inputs[0]); e_d = gain(ab.outputs[0], float(os.environ.get('BL_INK_D', '5')))
     mxm = ng.nodes.new('ShaderNodeMath'); mxm.operation = 'MAXIMUM'; L.new(e_n, mxm.inputs[0]); L.new(e_d, mxm.inputs[1])
     thr = ng.nodes.new('ShaderNodeMath'); thr.operation = 'SMOOTHSTEP' if False else 'SUBTRACT'; thr.use_clamp = True; thr.inputs[1].default_value = 0.35; L.new(mxm.outputs[0], thr.inputs[0])
     edge = gain(thr.outputs[0], 3.0 * float(os.environ.get('BL_INK', '0.9')))

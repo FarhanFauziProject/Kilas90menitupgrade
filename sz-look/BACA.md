@@ -28,3 +28,5 @@ Render hanya di laptop: tugas lewat AGEN (`jobs/antrian.json`, proyek `sz-look`,
   Baru siang + senja (belum ada langit malam untuk Blender).
 - R7 "Finalisasi" (Blender = mesin render akhir): garis tinta dari pass normal + depth di compositor, warna lebih jenuh, kabut dikurangi,
   dan MALAM (langit gelap, cahaya bulan, jendela menyala, lentera sebagai lampu sungguhan). three.js tetap untuk menyusun adegan + storyboard cepat.
+- R8 Finalisasi: garis tinta diperbaiki (Laplace untuk depth, ambang normal dinaikkan: bintik hitam dan lantai menghitam di R7 hilang),
+  malam dibuat biru (langit tidak hitam), lentera dan jendela diredupkan.
