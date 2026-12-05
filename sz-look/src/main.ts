@@ -1,0 +1,56 @@
+// sz-look runner: the claude-animated-shorts template (MIT) without Remotion/R3F, rendered by render.py through Playwright.
+// window.renderAt(t) poses the world for time t (s), renders the post chain into canvas#c and returns the shot id.
+import * as THREE from "three";
+import { EffectComposer, RenderPass, EffectPass, BloomEffect, ToneMappingEffect, ToneMappingMode, BlendFunction } from "postprocessing";
+import { World, loadKit } from "./bridge/world";
+import { InkPass, noInkFallback } from "./bridge/ink";
+import { LensBlur } from "./bridge/lensblur";
+import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "./bridge/grade";
+import { FPS, TOTAL, SHOTS, shotAt, dofAt } from "./bridge/story";
+
+const W = 1080, H = 1920;
+const canvas = document.getElementById("c") as HTMLCanvasElement;
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, stencil: false, powerPreference: "high-performance", preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H, false);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.NoToneMapping;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(40, W / H, 0.2, 1500);
+
+const w = window as any;
+w.SHOTS_INFO = SHOTS.map((s) => ({ id: s.id, t0: s.a / FPS, t1: s.b / FPS }));
+w.TOTAL_SEC = TOTAL / FPS;
+
+loadKit().then((kit) => {
+  const world = new World(kit);
+  scene.add(world.root);
+  const composer = new EffectComposer(renderer, { multisampling: 4, frameBufferType: THREE.HalfFloatType });
+  composer.addPass(new RenderPass(scene, cam));
+  const ink = new InkPass(scene, cam);
+  const lens = new LensBlur({ maxCoC: 24, nearScale: 1.2 });
+  const bloom = new BloomEffect({ blendFunction: BlendFunction.ADD, intensity: 0.5, luminanceThreshold: 1.0, luminanceSmoothing: 0.2, mipmapBlur: true, levels: 6, radius: 0.6 });
+  const tone = new ToneMappingEffect({ mode: ToneMappingMode.NEUTRAL });
+  const grade = new GradeEffect(GRADES.day, GRADE_STRENGTH.day);
+  composer.addPass(ink);
+  composer.addPass(new EffectPass(cam, lens.pre));
+  composer.addPass(new EffectPass(cam, lens.main));
+  composer.addPass(new EffectPass(cam, bloom, tone, grade));
+  composer.setSize(W, H, false);
+  const fwd = new THREE.Vector3(), fpt = new THREE.Vector3();
+  w.renderAt = (t: number) => {
+    const f = Math.min(TOTAL - 1, Math.max(0, Math.round(t * FPS)));
+    const s = shotAt(f);
+    const target = world.update(s.id, f, cam, scene);
+    noInkFallback(world.root);
+    const d = dofAt(f);
+    cam.getWorldDirection(fwd);
+    if (d.focus) fpt.set(...d.focus(f)); else fpt.copy(target);
+    lens.focus = Math.max(0.3, fpt.sub(cam.position).dot(fwd));
+    lens.cInf = d.cInf;
+    gradeFor(grade, s.light);
+    composer.render();
+    return s.id;
+  };
+  w.ready = true;
+}).catch((e) => { w.err = String(e && e.stack || e); });

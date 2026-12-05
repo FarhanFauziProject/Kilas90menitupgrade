@@ -1,0 +1,14 @@
+# sz-look — lab gaya "2D di dunia 3D" (target: setara Segment Zero, karakter milik kita)
+
+Tujuan: mengunci GAYA dulu (dunia, cahaya, garis tinta, blur, grading, kamera) sampai mendekati 1:1 dengan acuan,
+baru setelah itu video dibuat. Belum ada konten di sini.
+
+- Mesin: template skill `claude-animated-shorts` (MIT, lihat src/bridge/LICENSE-template.txt) tanpa Remotion,
+  dijalankan di browser (`web/bundle.js`) dan dirender `render.py` di laptop (GPU), sama seperti sz-tes.
+- `src/` = kode sumber; `web/bundle.js` dibuat Claude (esbuild) dan ikut di-push, jadi laptop tidak perlu Node.
+- Frame acuan gaya TIDAK disimpan di repo ini (repo publik); perbandingan dikerjakan Claude di claude.ai.
+
+Render hanya di laptop: tugas lewat AGEN (`jobs/antrian.json`, proyek `sz-look`, job `cek`) → `qa/sz-look-storyboard.jpg`.
+
+## Ronde
+- R0: baseline template apa adanya (jembatan 1831) — memastikan mesin jalan di laptop.
