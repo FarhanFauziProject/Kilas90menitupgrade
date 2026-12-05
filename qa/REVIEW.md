@@ -59,3 +59,28 @@ render berikutnya dan menulis ronde baru di bawah.
 - Tekstur dunia (batu jalan, rumah, tank), cahaya hangat, blur latar.
 - Ekspresi wajah, pose tangan (lambai, jempol, tunjuk, telapak), mulut ikut suara.
 - Tempo potong ±2 dtk per cut.
+
+---
+
+## Ronde 2 — pemeriksa (render `9381754`, agen selesai 13:02)
+- Cut: 2.0 · 3.07 · 5.57 · 8.0 · 8.93 · 9.53 · 10.9 · 12.47 · 14.8 dtk. Cek dari frame diam (2 fps + ukuran penuh); gerak & suara belum didengar.
+- **Ronde 1 lulus:** telinga/topi Ujang beres, Bos utuh di frame, celana & sepatu Bos serasi, garis stiker hilang, lengan dari bahu,
+  kamera bergerak, subtitle sudah ada. Dunia pabrik + tank jauh lebih hidup daripada halaman rumah. Naik kelas.
+
+### Glitch
+- [ ] **G4 — Wajah Bos masih penyok saat ¾** (±5,6–7,9 dtk, "PALING JAGO?"). Mata & mulut berdempet di sisi kanan kepala, separuh kiri
+      kepala kosong. Fitur wajah harus bergeser sebagai satu kelompok (jarak mata tetap), dan sisi kepala yang kosong diberi rambut/telinga.
+- [ ] **G5 — Tiang A-frame lewat di depan tubuh Ujang** (±12,5–13,3 dtk). Ujang terlihat melayang di depan lengkungan pintu, tiang
+      kayu memotong lengannya, tidak jelas dia menapak di mana. Beri pijakan yang terbaca (dek/tangga) dan pastikan urutan kedalaman benar.
+- [ ] **G6 — Setelah lompat, Ujang cuma kelihatan bulatan merah di balik tank** (±13,8–14,8 dtk). Disengaja, tapi bagi penonton terbaca
+      sebagai glitch "ketutup". Tunjukkan setengah badan/kepala yang mengintip, atau buang shot itu.
+
+### Kekurangan
+- [ ] **K5 — Frame 0 lemah** (0–2 dtk). Ujang jongkok dengan topi menghadap kamera, wajah tidak terlihat, badan kartu miring kaku.
+      Frame pertama harus wajah + aksi yang terbaca (mis. Ujang menoleh ke kamera sambil memegang kunci).
+- [ ] **K6 — Subtitle terlalu kecil untuk selera Farhan.** Tinggi huruf ±1/20 lebar layar; Farhan minta besar dan tebal seperti video
+      "offside"/"lempar koin". Naikkan ±1,6× dan tambah stroke/bayangan tebal. Jaga di zona aman (y 1230 sudah oke).
+- [ ] **K7 — Subtitle menempel ke wajah/dagu di close-up Bos** ("UJANG, UJANG.", 14,8–16,8 dtk; "HADEUH…" 13,8 dtk). Di close-up,
+      geser subtitle ke bawah dada atau framing kamera sedikit naik supaya mulut tidak tertutup.
+- [ ] **K8 — Insert "JATUH"** (8,93–9,53 dtk): peti sudah tergeletak dan diam; tanpa gerak, kata "jatuh" tidak diperagakan.
+      Beri flashback singkat peti terguling (atau minimal goyang + debu) supaya visual yang menjelaskan, bukan subtitle.
