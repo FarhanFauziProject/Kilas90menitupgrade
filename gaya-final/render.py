@@ -75,6 +75,7 @@ def main():
             if MODE == 'sheet':
                 jobs = []
                 us = [float(x) for x in os.environ.get('SHEET_U', '0.5').split(',')]   # storyboard: one still per cut
+                jobs.append((0.0, 'COVER'))   # frame 0 = the cover/poster inside the video
                 for s in shots:
                     for u in us: jobs.append((s['t0'] + (s['t1'] - s['t0']) * u, s['id']))
             else:
@@ -88,7 +89,7 @@ def main():
             for k, (t, sid0) in enumerate(jobs):
                 t0 = time.time(); sid, jpg = grab(page, t)
                 im = Image.open(io.BytesIO(jpg)).convert('RGB').resize((tw, th), Image.LANCZOS)
-                d = ImageDraw.Draw(im); d.rectangle([0, 0, tw, 30], fill='#000'); d.text((6, 4), f'{k + 1}. {sid}  {t:.1f}s', fill='#ffd84a', font=font)
+                d = ImageDraw.Draw(im); d.rectangle([0, 0, tw, 30], fill='#000'); d.text((6, 4), (f'{k + 1}. COVER (frame 0)' if sid0 == 'COVER' else f'{k + 1}. {sid}  {t:.1f}s'), fill='#ffd84a', font=font)
                 tiles.append(im); print(f'{MODE} {k + 1}/{len(jobs)} {sid} t={t:.2f} ({time.time() - t0:.1f}s)', flush=True)
             rows = (len(tiles) + cols - 1) // cols
             sheet = Image.new('RGB', (cols * tw, rows * th), '#111')

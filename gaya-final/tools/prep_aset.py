@@ -30,6 +30,38 @@ def smooth(im, r=1.1, lo=0.38, hi=0.62):
     return Image.fromarray(out)
 
 
+SKIN0 = np.array([252, 198, 130], np.float32)   # the pack's skin tone (same in every file)
+SKIN1 = np.array([255, 221, 186], np.float32)   # lighter cream skin: reads as skin next to the yellow shirt, not as a sleeve
+
+
+def reskin(im):
+    """shift skin pixels (same hue as SKIN0, any shade) to SKIN1, keeping the shading; shirt, hair, blush, ink untouched"""
+    a = np.asarray(im).astype(np.float32); rgb = a[..., :3]
+    ch = rgb / (rgb.sum(-1, keepdims=True) + 1e-3); d = np.sqrt(((ch - SKIN0 / SKIN0.sum()) ** 2).sum(-1))
+    w = np.clip(1 - d / 0.035, 0, 1) * np.clip((rgb.mean(-1) - 50) / 40, 0, 1)
+    k = (rgb @ SKIN0) / (SKIN0 @ SKIN0); a[..., :3] = rgb * (1 - w[..., None]) + (k[..., None] * SKIN1) * w[..., None]
+    return Image.fromarray(a.clip(0, 255).astype(np.uint8))
+
+
+def reskin_hex(h):
+    c = np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], np.float32)[None, None]; c = np.dstack([c, [[255]]]).astype(np.uint8)
+    r = np.asarray(reskin(Image.fromarray(c, 'RGBA')))[0, 0]; return '#%02x%02x%02x' % tuple(int(v) for v in r[:3])
+
+
+INKC = np.array([22, 15, 14], np.float32)
+
+
+def clean_edge(im, sigma):
+    """redraw the outer silhouette of an upscaled drawing as a smooth curve: blur the alpha by sigma (kills the stair steps,
+    keeps curls and fingers), threshold with a ~1 px anti-aliased ramp, and paint any pixel the new edge takes in with the ink colour"""
+    from scipy import ndimage
+    a = np.asarray(im).astype(np.float32); A = a[..., 3] / 255
+    As = ndimage.gaussian_filter(A, sigma); dl = 0.2 / sigma
+    t = np.clip((As - (0.5 - dl)) / (2 * dl), 0, 1); t = t * t * (3 - 2 * t)
+    new = (t > 0) & (A < 0.9); a[new, :3] = INKC; a[..., 3] = t * 255
+    return Image.fromarray(a.clip(0, 255).astype(np.uint8))
+
+
 def mask(size, polys):
     m = Image.new('L', size, 0); d = ImageDraw.Draw(m)
     for p in polys: d.polygon([tuple(v) for v in p], fill=255)
@@ -95,10 +127,10 @@ BODIES = {
 
 
 def body(view):
-    B = BODIES[view]; im = load(os.path.join(R, B['src']))
+    B = BODIES[view]; im = reskin(load(os.path.join(R, B['src'])))
     if view == 'r45':   # boots: paint the swoosh-like blue marks on the uppers white (soles stay blue)
         a = np.asarray(im).copy(); m = color_mask(im, BLUE, (120, 925, 520, 988)); a[m, :3] = (244, 246, 250); im = Image.fromarray(a)
-    skin = sample(im, [(B['neck'][0], B['neck'][1] + 18), (B['neck'][0] - 10, B['neck'][1] + 22)]) if view == 'front' else '#f7c48e'
+    skin = sample(im, [(B['neck'][0], B['neck'][1] + 18), (B['neck'][0] - 10, B['neck'][1] + 22)]) if view == 'front' else '#ffdcb7'
     sleeves = {}
     for s in 'LR':
         x0, y0, x1, y1 = B['sleeve' + s]; m = color_mask(im, lambda r, g, b: BLUE(r, g, b) | DARK(r, g, b), (x0, y0, x1, y1))
@@ -112,7 +144,7 @@ def body(view):
 
 # ------------------------------------------------------------------ heads, hands, siuu, rider
 def back():
-    im = smooth(largest(load(os.path.join(R, 'A_body', 'back.png')), 1)); im, _ = trim(im, 2); im.save(os.path.join(OR, 'body_back.png'))
+    im = smooth(largest(reskin(load(os.path.join(R, 'A_body', 'back.png'))), 1)); im, _ = trim(im, 2); im.save(os.path.join(OR, 'body_back.png'))
     a = np.asarray(im)[..., 3]; ys, xs = np.nonzero(a > 128); META['body_back'] = dict(w=im.width, h=im.height, foot=int(ys.max()))
 
 
@@ -121,9 +153,9 @@ def heads():
         for ex in ('neutral', 'smile', 'smug', 'shout'):
             p = os.path.join(R, 'B_heads', f'{src}_{ex}.png')
             if not os.path.exists(p): continue
-            im = largest(load(p), 1); a = np.asarray(im).astype(np.int32); gr = (a[..., 1] > a[..., 0] + 22) & (a[..., 1] > a[..., 2] + 22) & (a[..., 3] > 0)
+            im = largest(reskin(load(p)), 1); a = np.asarray(im).astype(np.int32); gr = (a[..., 1] > a[..., 0] + 22) & (a[..., 1] > a[..., 2] + 22) & (a[..., 3] > 0)
             a[gr, 3] = 0; im = Image.fromarray(a.astype(np.uint8))   # green speckles left from the sheet background
-            im, _ = trim(smooth(im), 2); im.save(os.path.join(OR, f'head_{view}_{ex}.png'))
+            im, _ = trim(clean_edge(im, 7.0), 2); im.save(os.path.join(OR, f'head_{view}_{ex}.png'))
             META[f'head_{view}_{ex}'] = dict(w=im.width, h=im.height)
     # "kaget": front head with the pack's big round eyes and an O mouth over the neutral face (old eyes + mouth painted skin first)
     base = load(os.path.join(OR, 'head_front_neutral.png')); W, H = base.size; skin = sample(base, [(int(W * 0.5), int(H * 0.55)), (int(W * 0.35), int(H * 0.66))])
@@ -146,26 +178,26 @@ HANDS = {   # wrist point (px in the trimmed image is recomputed) and the wrist-
 
 def hands():
     for k, h in HANDS.items():
-        im = smooth(largest(load(os.path.join(R, 'E_parts', f'hand_{k}.png')), 1)); im, (ox, oy) = trim(im, 2); im.save(os.path.join(OR, f'hand_{k}.png'))
+        im = clean_edge(largest(reskin(load(os.path.join(R, 'E_parts', f'hand_{k}.png'))), 1), 5.0); im, (ox, oy) = trim(im, 2); im.save(os.path.join(OR, f'hand_{k}.png'))
         META['hand_' + k] = dict(w=im.width, h=im.height, wrist=(h['wrist'][0] - ox, h['wrist'][1] - oy), dir=h['dir'])
 
 
 def siuu():
     for k in ('ready', 'jump', 'siuu'):
-        im = smooth(largest(load(os.path.join(R, 'F_siuu', f'{k}.png')), 1)); im, _ = trim(im, 2); im.save(os.path.join(OR, f'siuu_{k}.png'))
+        im = clean_edge(largest(reskin(load(os.path.join(R, 'F_siuu', f'{k}.png'))), 1), 4.5); im, _ = trim(im, 2); im.save(os.path.join(OR, f'siuu_{k}.png'))
         a = np.asarray(im)[..., 3]; ys, xs = np.nonzero(a > 128)
         META['siuu_' + k] = dict(w=im.width, h=im.height, foot=int(ys.max()))
 
 
 def rider():
-    im = load(os.path.join(R, 'G_motor', 'side.png'))
+    im = reskin(load(os.path.join(R, 'G_motor', 'side.png')))
     poly = [(300, 0), (560, 0), (566, 238), (530, 282), (500, 345), (530, 356), (560, 366), (600, 370), (630, 368), (650, 374), (675, 385), (697, 398),
             (700, 422), (690, 446), (660, 451), (620, 443), (580, 447), (540, 445), (510, 449), (497, 463), (500, 500), (570, 514), (610, 509), (650, 514),
             (671, 545), (669, 600), (661, 618), (663, 700), (656, 742), (706, 748), (716, 775), (706, 803), (640, 816), (577, 806), (571, 770), (588, 744),
             (596, 700), (594, 630), (585, 616), (555, 614), (470, 586), (400, 561), (368, 541), (345, 531), (334, 470), (334, 330), (298, 252)]
     out = largest(keep(im, [poly]), 1)
     a = np.asarray(out).copy(); m = color_mask(out, lambda r, g, b: BLUE(r, g, b) | ((r + g + b) < 420), (347, 318, 380, 420)); a[m, :3] = (252, 214, 26); out = Image.fromarray(a)   # half "7" on the back
-    out = smooth(out).transpose(Image.FLIP_LEFT_RIGHT); out, (ox, oy) = trim(out, 2); out.save(os.path.join(OR, 'ride_side.png'))
+    out = clean_edge(out, 3.0).transpose(Image.FLIP_LEFT_RIGHT); out, (ox, oy) = trim(out, 2); out.save(os.path.join(OR, 'ride_side.png'))
     W0 = im.width
     def P(x, y): return (W0 - 1 - x - ox, y - oy)
     META['ride_side'] = dict(w=out.width, h=out.height, seat=P(430, 560), grip=P(675, 420), foot=P(640, 815), hip=P(420, 520))

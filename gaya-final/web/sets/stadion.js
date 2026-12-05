@@ -133,13 +133,15 @@ export function drawLED(g, w, h, L) {
     case 'hook': T('GAJI RONALDO =', w / 2, 140, 120, '#ffffff'); T('1 AEROX', w / 2, 360, 300, Y); T('TIAP ± 4 MENIT', w / 2, 620, 190, '#ffffff'); break;
     case 'tebak': T('TEBAK DULU!', w / 2, 140, 130, RED); T('SETAHUN = ??? AEROX', w / 2, 380, 210, Y); T('TULIS DI KOMENTAR', w / 2, 620, 150, '#ffffff'); break;
     case 'gaji': T('GAJI POKOK RONALDO / TAHUN', w / 2, 140, 104, '#ffffff'); T('€208 JUTA', w / 2, 400, 330, Y); T('(DILAPORKAN)', w / 2, 650, 110, '#c9d3e6'); break;
-    case 'kurs1': T('KURS MINGGU INI', w / 2, 150, 120, '#ffffff'); T('€1 = Rp 20.037', w / 2, 410, 270, Y); T('KURS PAJAK KEMENKEU 2–8 DES 2026', w / 2, 660, 84, '#c9d3e6'); break;
-    case 'kurs': T('KURS 2–8 DES 2026: €1 = Rp 20.037', w / 2, 140, 96, '#c9d3e6'); T('Rp 4,17', w / 2, 390, 300, Y); T('TRILIUN / TAHUN', w / 2, 640, 170, '#ffffff'); break;
+    case 'kurs1': { const full = '€1 = Rp 20.037', head = '€1 = Rp ', r = L.roll ?? 1, n = head.length + Math.round(r * (full.length - head.length));   // digits type in one by one
+      T('KURS MINGGU INI', w / 2, 150, 120, '#ffffff'); g.font = '400 270px Anton'; const x0 = w / 2 - g.measureText(full).width / 2; g.textAlign = 'left'; T(full.slice(0, n), x0, 410, 270, Y); g.textAlign = 'center';
+      T('KURS PAJAK KEMENKEU 2–8 DES 2026', w / 2, 660, 84, '#c9d3e6'); break; }
+    case 'kurs': T('€208 JUTA × Rp 20.037', w / 2, 140, 110, '#c9d3e6'); T('± Rp 4,2', w / 2, 390, 300, Y); T('TRILIUN / TAHUN', w / 2, 640, 170, '#ffffff'); break;
     case 'harga': T('AEROX ALPHA STANDARD', w / 2, 140, 120, '#ffffff'); T('Rp 30,7 JUTA', w / 2, 390, 290, Y); T('HARGA RESMI OTR JAKARTA', w / 2, 640, 110, '#c9d3e6'); break;
-    case 'bagi': T('Rp 4,17 TRILIUN', w / 2, 170, 190, Y); T('÷', w / 2, 360, 170, '#ffffff'); T('Rp 30,7 JUTA', w / 2, 560, 190, Y); break;
+    case 'bagi': { const b = L.b ?? 1; T('Rp 4,17 TRILIUN', w / 2, 170, 190, Y); if (b >= 0.4) T('÷', w / 2, 360, b < 0.55 ? 230 : 170, '#ffffff'); if (b >= 0.7) T('Rp 30,7 JUTA', w / 2, 560, 190, Y); break; }
     case 'timer': { const s = Math.max(0, L.sec || 0), mm = String(Math.floor(s / 60)).padStart(2, '0'), ss = String(Math.floor(s % 60)).padStart(2, '0');
       T('1 AEROX TIAP', w / 2, 150, 120, '#ffffff'); T(`${mm}:${ss}`, w / 2, 430, 380, L.ding ? Y : '#ffffff', 'Anton'); if (L.ding) T('TING!', w * 0.84, 210, 130, RED); break; }
-    case 'jam': T('1 JAM', w / 2, 170, 190, '#ffffff'); T(`${L.n ?? 15} AEROX`, w / 2, 450, 300, Y); T(L.n >= 15 ? '(15,5)' : '', w / 2, 680, 100, '#c9d3e6'); break;
+    case 'jam': T('1 JAM', w / 2, 170, 190, '#ffffff'); T(`${L.n ?? 15} AEROX`, w / 2, 450, 300, Y); if ((L.n ?? 15) >= 15) T('LEBIH', w / 2, 680, 130, '#ffffff'); break;
     case 'hari': T('1 HARI', w / 2, 170, 190, '#ffffff'); T(`${L.n ?? 372} AEROX`, w / 2, 450, 300, Y); break;
     case 'tahun': T('1 TAHUN', w / 2, 170, 190, '#ffffff'); T(`${(L.n ?? 135753).toLocaleString('id-ID')}`, w / 2, 420, 300, Y); T('AEROX', w / 2, 660, 170, '#ffffff'); break;
     case 'lap': T('1 LAPANGAN = 4.760 MOTOR', w / 2, 150, 120, '#ffffff'); T(`${L.n ?? '28,5'} LAPANGAN`, w / 2, 420, 260, Y); T('(SRP 0,75 × 2 m)', w / 2, 660, 100, '#c9d3e6'); break;
@@ -165,9 +167,16 @@ export function drawBoard(g, w, h, B) {   // pitch-side LED board: one line of t
 
 // ---------------- sprite crowds of Aerox ----------------
 // many parked bikes as one mesh: upright quads of one sprite view, all turned to `yaw` (radians, quad normal heading), feet on y=0
+export function headlights(pts, o = {}) {   // warm additive glows on the headlamps of a line of bikes (dots to the horizon)
+  const pos = new Float32Array(pts.length * 3); pts.forEach((p, i) => { pos[i * 3] = p[0] + (o.dx || 0); pos[i * 3 + 1] = o.y ?? 0.72; pos[i * 3 + 2] = p[1] + (o.dz || 0); });
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const tex = canvasTex(128, 128, (g, w, h) => { const gr = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.25, 'rgba(255,236,200,.85)'); gr.addColorStop(1, 'rgba(255,200,140,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+  const pm = new THREE.PointsMaterial({ size: o.size || 0.8, map: tex, color: o.col || '#fff1d6', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true });
+  const P = new THREE.Points(geo, pm); P.userData.ndSkip = true; P.renderOrder = 3; return P;
+}
 export function bikeField(par, name, pts, view, yaw, o = {}) {
   const m = META['aerox_' + view], im = img('aerox_' + view); if (!m || !im) return null;
-  const hM = (o.h || 1.22) * m.h / (m.bottom + 1 - m.top), wM = hM * m.w / m.h, foot = hM * (m.h - m.bottom - 1) / m.h;
+  const hM = (o.h || 1.08) * m.h / (m.bottom + 1 - m.top), wM = hM * m.w / m.h, foot = hM * (m.h - m.bottom - 1) / m.h;
   const tex = new THREE.Texture(im); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; tex.needsUpdate = true;
   const q = new THREE.PlaneGeometry(wM, hM); q.translate(0, hM / 2 - foot, 0);
   const M = new Merger(), S = new Merger(), sq = new THREE.PlaneGeometry(1, 1); sq.rotateX(-Math.PI / 2);
@@ -230,8 +239,9 @@ export function stadion() {
   for (let x = -44; x <= 44; x += 4) for (const z of [-64, 64]) cyl(TP, 0.05, 0.05, 2.2, mat('#2f3a33'), x, 1.1, z, 6);
   const tpc = new THREE.MeshStandardMaterial({ map: carpetTex(), roughness: 0.8 }); tpc.map.wrapS = tpc.map.wrapT = THREE.RepeatWrapping; tpc.map.repeat.set(68 / 15, 105 / 16);
   const tpCarpet = flat(TP, 68, 105, tpc, 0, 0, 0.035); tpCarpet.visible = false;
-  const paint = flat(TP, 54, 6.9, new THREE.MeshStandardMaterial({ map: canvasTex(2048, 262, (g, w, h) => { g.clearRect(0, 0, w, h);
-    g.fillStyle = 'rgba(255,255,255,.94)'; g.font = '400 190px Anton'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('1 LAPANGAN = 4.760 MOTOR', w / 2, h / 2 + 8); }), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), 0, -69, 0.04);
+  const paint = flat(TP, 60, 14, new THREE.MeshStandardMaterial({ map: canvasTex(2048, 478, (g, w, h) => { g.clearRect(0, 0, w, h);   // two lines, readable from the sky
+    g.fillStyle = 'rgba(255,255,255,.95)'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '400 170px Anton'; g.fillText('1 LAPANGAN =', w / 2, 120);
+    g.fillStyle = 'rgba(255,216,74,.97)'; g.font = '400 220px Anton'; g.fillText('4.760 MOTOR', w / 2, 345); }), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), 0, -74, 0.04);
   paint.userData.ndSkip = true; paint.visible = false;
   const BOARD = new THREE.Mesh(new THREE.PlaneGeometry(16, 2.4 * 16 / 22 * 1.375), new THREE.MeshStandardMaterial({ map: canvasTex(2048, 224, (g, w, h) => drawBoard(g, w, h, {})), emissive: '#ffffff', emissiveIntensity: 1.2, roughness: 0.4 }));
   BOARD.material.emissiveMap = BOARD.material.map; BOARD.position.set(0, 3.9, -57.5); BOARD.castShadow = false; TP.add(BOARD); box(TP, 16.4, 2.75, 0.4, mat('#1b1d22'), 0, 3.85, -57.8);
@@ -256,6 +266,10 @@ export function stadion() {
   const barrier = mat('#d8d4cc', { roughness: 0.8 });
   for (const z of [0, -16.4, 16.4]) { const b = box(RD, 8000, 0.85, 0.5, barrier, 0, 0.42, z); }
   for (let x = -1200; x <= 2400; x += 40) if (x !== 0) lamp(RD, x, 0, 11, Math.PI / 2);
+  { const P = new Merger(), Rf = new Merger(), pg = new THREE.BoxGeometry(0.14, 1.0, 0.14), rg = new THREE.BoxGeometry(0.16, 0.16, 0.16);
+    for (let x = -300; x <= 3200; x += 25) for (const z of [-15.6, 15.6]) { P.add(pg, new THREE.Matrix4().makeTranslation(x, 0.5, z)); Rf.add(rg, new THREE.Matrix4().makeTranslation(x, 0.86, z)); }
+    RD.add(new THREE.Mesh(P.build(), mat('#f2efe8', { roughness: 0.6 })));
+    RD.add(new THREE.Mesh(Rf.build(), new THREE.MeshStandardMaterial({ color: '#ff9a2e', emissive: '#ff7a1a', emissiveIntensity: 1.4 }))); }
   // gantry: two posts, truss, green sign facing west-bound traffic (seen from the east)
   const GT = new THREE.Group(); GT.position.set(-60, 0, 0); RD.add(GT); const steel = mat('#8c939c', { roughness: 0.4, metalness: 0.5 });
   for (const z of [-17, 17.5]) cyl(GT, 0.3, 0.3, 12.6, steel, 0, 6.3, z, 10);
@@ -265,7 +279,7 @@ export function stadion() {
     g.fillStyle = '#ffffff'; g.textBaseline = 'middle'; g.font = '800 64px Manrope'; g.textAlign = 'left'; g.fillText('TOL CIPALI', 60, 130); g.textAlign = 'right'; g.fillText('116,75 km', w - 60, 130);
     g.fillRect(60, 220, w - 120, 6);
     g.fillStyle = '#ffd84a'; g.textAlign = 'left'; g.font = '800 64px Manrope'; g.fillText('ANTREAN AEROX', 60, 320); g.textAlign = 'right'; g.font = '900 96px Anton'; g.fillText('269 km', w - 60, 322);
-    g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.font = '800 46px Manrope'; g.fillText('= 2,3 × PANJANG TOL CIPALI', w / 2, 440); }), emissive: '#ffffff', emissiveIntensity: 0.35, roughness: 0.6, side: THREE.DoubleSide }));
+    g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.font = '800 46px Manrope'; g.fillText('LEBIH DARI 2 × PANJANG TOL CIPALI', w / 2, 440); }), emissive: '#ffffff', emissiveIntensity: 0.35, roughness: 0.6, side: THREE.DoubleSide }));
   sign.material.emissiveMap = sign.material.map; sign.position.set(0.5, 9.2, 8.6); sign.rotation.y = Math.PI / 2; GT.add(sign); sign.name = 'gantrySign';
   const sign2 = sign.clone(); sign2.position.set(-0.2, 9.2, 8.6); sign2.rotation.y = -Math.PI / 2; GT.add(sign2);
   box(GT, 0.2, 5.6, 14.4, mat('#2a2d33'), 0.35, 9.2, 8.6);

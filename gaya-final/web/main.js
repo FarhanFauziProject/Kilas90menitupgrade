@@ -89,10 +89,11 @@ const dofScene = fs(new THREE.ShaderMaterial({ uniforms: dofU, vertexShader: VS,
     float rot = ign(gl_FragCoord.xy)*6.2832; vec3 acc = vec3(0.); float ws = 0.;
     for (int i=0;i<64;i++){ float fi=float(i); float r = sqrt((fi+.5)/64.); float a = fi*2.39996 + rot; vec2 o = vec2(cos(a),sin(a))*r*c0/res; float cs = coc(vUv+o); float w = smoothstep(r*c0-1.5, r*c0+.5, cs+.5); acc += texture2D(src, vUv+o).rgb*w; ws += w; }
     gl_FragColor = vec4(acc/max(ws,1e-3),1.); }` }));
-const brU = { src: { value: rtDof.texture }, res: { value: new THREE.Vector2(SW, SH) }, thr: { value: 0.85 } };
-const brScene = fs(new THREE.ShaderMaterial({ uniforms: brU, vertexShader: VS, fragmentShader: `uniform sampler2D src; uniform vec2 res; uniform float thr; varying vec2 vUv;
+const brU = { src: { value: rtDof.texture }, nd: { value: rtNd.texture }, res: { value: new THREE.Vector2(SW, SH) }, thr: { value: 0.85 }, cardK: { value: 0.9 } };
+const brScene = fs(new THREE.ShaderMaterial({ uniforms: brU, vertexShader: VS, fragmentShader: `uniform sampler2D src, nd; uniform vec2 res; uniform float thr, cardK; varying vec2 vUv;
   void main(){ vec2 p = 1./res; vec3 c = (texture2D(src, vUv+p).rgb + texture2D(src, vUv-p).rgb + texture2D(src, vUv+vec2(p.x,-p.y)).rgb + texture2D(src, vUv+vec2(-p.x,p.y)).rgb)*.25;
-    float l = max(c.r, max(c.g, c.b)); gl_FragColor = vec4(c*max(l-thr, 0.)/max(l, 1e-3), 1.); }` }));
+    float l = max(c.r, max(c.g, c.b)); vec4 n = texture2D(nd, vUv); float card = (dot(n.rgb,n.rgb) < .01 && n.a > 0.) ? cardK : 0.;
+    gl_FragColor = vec4(c*max(l-thr, 0.)/max(l, 1e-3)*(1.-card), 1.); }` }));
 const blU = { src: { value: rtB1.texture }, dir: { value: new THREE.Vector2(1, 0) }, res: { value: new THREE.Vector2(BW, BH) } };
 const blScene = fs(new THREE.ShaderMaterial({ uniforms: blU, vertexShader: VS, fragmentShader: `uniform sampler2D src; uniform vec2 dir, res; varying vec2 vUv;
   void main(){ vec2 o = dir/res; vec3 c = texture2D(src, vUv).rgb*.2270;
@@ -243,8 +244,8 @@ const ov = document.createElement('canvas'); ov.width = W; ov.height = H; const 
 const ovT = new THREE.CanvasTexture(ov); ovT.colorSpace = THREE.SRGBColorSpace;
 const ovScene = fs(new THREE.MeshBasicMaterial({ map: ovT, transparent: true, depthTest: false, toneMapped: false }));
 // Kilas90Menit subtitles: big heavy capitals (like the "offside" videos), thick black outline and drop shadow, 1-2 words at a time,
-// the word being spoken in yellow; y ~1230 inside the safe zone (a shot may move it with subY, e.g. below a close-up face)
-function subtitleK(t, y = 1230) {
+// the word being spoken in yellow; y ~1372 (text 1307-1437, above the bottom 25 %), below faces and hands (a shot may move it with subY)
+function subtitleK(t, y = 1372) {
   const i = SUBC.findIndex((c, k) => t >= c[0][1] - 0.06 && t < Math.min(c[c.length - 1][2] + 0.3, k + 1 < SUBC.length ? SUBC[k + 1][0][1] - 0.06 : 1e9)); if (i < 0) return;
   const c = SUBC[i], k0 = Math.min(1, (t - (c[0][1] - 0.06)) / 0.08), FS = 136;
   g.save(); g.font = `800 ${FS}px Manrope`; g.textBaseline = 'middle'; g.lineJoin = 'round';
@@ -276,7 +277,7 @@ function paintOverlay(st, t, forBl) {
   if (LAYER !== 'full') { g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, 0, 360, 70); g.fillStyle = '#ffd84a'; g.font = '700 40px Manrope'; g.textBaseline = 'alphabetic'; g.fillText('LAYER: ' + LAYER.toUpperCase(), 18, 50); }
   else { if (forBl && st.flash) { g.fillStyle = `rgba(255,255,255,${Math.min(1, st.flash)})`; g.fillRect(0, 0, W, H); }   // impact flash (the web render flashes in the ink pass; Blender gets it from the overlay)
     if (!(st.ov || {}).noSub) subtitle(t, st.subY); if ((st.ov || {}).end !== undefined) endCard(st.ov.end);
-    if (LOGO) { g.save(); g.globalAlpha = 0.62; const s = 96; g.drawImage(LOGO, 74 - s / 2, 104 - s * LOGO.height / LOGO.width / 2, s, s * LOGO.height / LOGO.width); g.restore(); } }
+    if (LOGO && st.logo !== false) { g.save(); g.globalAlpha = 0.9; const s = 128; g.drawImage(LOGO, 40, 240, s, s * LOGO.height / LOGO.width); g.restore(); } }
 }
 
 // ---------- timeline + camera motion blur ----------

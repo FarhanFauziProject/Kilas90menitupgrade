@@ -18,10 +18,12 @@ while i < len(W):
     if hit:
         shown, n = hit; end = W[i + n - 1][0]; toks.append([shown + (end[-1] if end[-1] in '.,!?:' else ''), W[i][1], W[i + n - 1][2]]); i += n
     else: toks.append(list(W[i])); i += 1
+BREAK_BEFORE = {'28'}
 chunks, cur = [], []
 for t in toks:
     txt = t[0]; stop = txt[-1] in '.!?:,' or txt.endswith('...')
     word = re.sub(r'(\.\.\.|[.,!?:])$', '', txt).upper().replace('SIUUUU', 'SIUUU!').replace('RP ', 'Rp ')
+    if word in BREAK_BEFORE and cur: chunks.append(cur); cur = []   # the number appears only when it is spoken (visuals reach it first)
     cur.append([word, t[1], t[2]])
     if stop or len(cur) == 2: chunks.append(cur); cur = []
 if cur: chunks.append(cur)

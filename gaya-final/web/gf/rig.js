@@ -50,8 +50,8 @@ const wrapD = (d) => (((d + 180) % 360) + 360) % 360 - 180;
 export function relYaw(face, x, z, cam) { return wrapD(face - Math.atan2(cam.position.x - x, cam.position.z - z) * 180 / Math.PI); }
 
 // ---------------- Ronaldo ----------------
-const DW = 1500, DH = 1500, RES = 1.45, FOOTY = 1440;   // design px = body-sprite px; soles at y = FOOTY, body centred at x = DW/2
-const HM = 1.80;                                         // metres for 1024 design px (sprite height incl. hair)
+const DW = 1500, DH = 1500, RES = 1.7, FOOTY = 1440;   // design px = body-sprite px; soles at y = FOOTY, body centred at x = DW/2
+const HM = 1.92;                                         // metres for 1024 design px (sprite height incl. hair); with the cartoon's short legs this puts the Aerox seat at his waist
 const HANDK = { open: 0.205, point: 0.2, thumb: 0.2, fist: 0.2 };
 const INK = '#151214';
 const D2R = Math.PI / 180;
@@ -142,7 +142,7 @@ function drawRona(g, s) {
 }
 
 // ---------------- Aerox ----------------
-const AXH = 1.22;   // metres, ground to mirror top, every view
+const AXH = 1.08;   // metres, ground to mirror top, every view (Aerox Alpha 1,17 m, scaled 0,92 to match the cartoon's proportions)
 export function aeroxView(rel) {   // rel: bike heading relative to the camera (0 = facing camera, -90 = facing screen-left)
   const a = Math.abs(rel); if (a < 22.5) return 'front'; if (a > 140) return 'rear';
   if (rel < 0) return a < 67.5 ? 'tq_left' : 'side_left';
