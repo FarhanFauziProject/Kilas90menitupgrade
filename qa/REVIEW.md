@@ -162,3 +162,37 @@ Catatan: setelah G7 + K9, tes rig ini menurut pemeriksa sudah layak dijadikan da
 - 0–2 dtk belum ada teks sama sekali; di konten, frame 0 harus sudah membawa janji/pertanyaan.
 - Wide shot "PALING JAGO?" (5,5–7,95 dtk): subtitle menutup badan Bos; di shot lebar, turunkan subtitle atau naikkan framing.
 - Farhan perlu menonton sendiri di laptop untuk menilai rasa gerak dan suara (pemeriksa hanya melihat frame + angka).
+
+---
+
+## gaya-final ronde 1 — menunggu pemeriksa
+Video konten pertama dari `gaya-final/BRIEF.md`: **"Gaji Ronaldo = berapa Aerox?"** — kode di commit `196e669`.
+- **Storyboard:** `qa/gaya-final-storyboard.jpg` (1 gambar per cut, 32 cut) dibuat agen lewat tugas `gaya-final-cek-1` (`09e4112`).
+  Pukul 16.40 WIB laptop belum mengambil tugas itu (agen/laptop sepertinya mati); file muncul begitu AGEN.bat jalan lagi.
+- **Fakta:** `gaya-final/FACTS.md` (≥2 sumber per angka). Gaji pokok €208 jt/tahun (dilaporkan) × kurs pajak Kemenkeu 2–8 Des 2026
+  (Rp 20.036,67) = Rp 4,17 T. Aerox Alpha Standard **Rp 30,7 jt** OTR Jakarta (situs resmi Yamaha sekarang; Rp 29,9 jt di brief =
+  harga peluncuran Des 2024) → **135.753 Aerox/tahun, 372/hari, 15,5/jam, 1 tiap 3 mnt 52 dtk**; 1 lapangan = 4.760 motor (SRP 0,75 × 2 m)
+  → **28,5 lapangan**; antrean 1,98 m/motor → **269 km = 2,3× Tol Cipali** (116,75 km).
+- **VO:** Mangili, 1 take (65,4 dtk), jeda dirapatkan + tempo 1,06 → 56,7 dtk. Video 58,4 dtk, 32 cut (rata-rata 1,8 dtk), kamera bergerak di tiap cut.
+- **Dunia baru:** parkiran plaza stadion saat senja + layar LED raksasa, lapangan latihan (kotak penalti diisi motor), 30 lapangan bernomor
+  di gurun, jalan tol + gantry. Ronaldo ada di 24 dari 32 cut, Aerox sejak frame 0.
+- **Wajib brief:** frame 0 = Ronaldo + Aerox + layar "GAJI RONALDO = 1 AEROX TIAP ± 4 MENIT"; CTA di 4,7 dtk (layar "TEBAK DULU! SETAHUN = ???
+  AEROX / TULIS DI KOMENTAR") + gelembung komentar mengetik sendiri (6,3 dtk); SIUU di C18 (30,0–31,4 dtk: ancang-ancang, lompat + putar,
+  mendarat); polling A/B/C 46,7–58,4 dtk, tiap opsi menyala saat dibacakan, akhir "KOMEN A/B/C · FOLLOW KILAS90MENIT".
+- **Angka tanpa VO:** penghitung di layar/papan (timer ke 03:52 lalu motor kedua jatuh ke parkiran, 1 jam → 15, 1 hari → 372, 1 tahun → 135.753),
+  motor muncul satu per satu di baris parkir, kotak penalti terisi sampai tersisa satu baris, 28,5 lapangan terisi berurutan sesuai nomor,
+  antrean lampu depan sampai cakrawala, rambu gantry "ANTREAN AEROX 269 km = 2,3 × PANJANG TOL CIPALI".
+
+### Sudah dicek pembuat (render lokal CPU, lembar per cut + lembar per detik, potongan ukuran penuh di cut rawan)
+- Subtitle (y ±1230) tidak menutup wajah di semua cut; teks di layar ada di zona aman; layar LED tampil utuh atau keluar frame
+  (tidak setengah); papan pinggir lapangan boleh terpotong ujungnya, teksnya utuh.
+- Slip gaji (C06, C25) kini terbaca penuh termasuk "(dilaporkan)"; dipegang di sudut bawah, lengan di belakang kertas.
+- Tidak ada tokoh terpotong tepi di momen penting (C17 tangan menunjuk, C18 pose SIUU sudah digeser masuk frame).
+- Kerumunan motor (baris jam, kotak penalti, plaza 372, antrean tol) dilihat dari depan-serong dengan sudut rendah sampai ±25°,
+  jadi sisi datar sprite tidak terlihat.
+
+### Kekurangan yang diketahui / pertanyaan
+- **`gaya-final/assets/aerox.glb` masih ditunggu.** Semua kerumunan memakai sprite Aerox dengan sudut tetap (sesuai brief).
+- Belum ada suara di tahap ini: SFX asli + mix (`audio/mix.m4a`) dipasang sebelum render penuh.
+- Roda motor di shot naik motor (C22) belum berputar; rencananya ditambah untuk ronde video (blur gerak sudah ada).
+- Logo Al Nassr tidak dipakai (slip hanya teks "AL NASSR"). Kalau mau logo di slip, Farhan kirim filenya dulu.
