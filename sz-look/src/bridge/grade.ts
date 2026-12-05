@@ -161,18 +161,25 @@ export const GRADE_DAY2: GradeParams = {
   vig: [0.12, 0.45],
 };
 export const GRADE_GOLDEN2: GradeParams = {
-  ky: [0, 0.09, 0.245, 0.54, 0.8, 0.93, 1],
+  ky: [0, 0.1, 0.27, 0.57, 0.82, 0.94, 1], // sz-look R1: lifted (R0 golden read murky)
   sat: [1.0, 1.12, 1.15],
-  tintS: [0.02, 0.002], tintM: [0, 0], tintH: [-0.012, 0.006],
-  vig: [0.2, 0.4],
+  tintS: [0.016, 0.002], tintM: [0, 0], tintH: [-0.014, 0.008],
+  vig: [0.18, 0.42],
 };
-export const GRADES: Record<"day" | "golden", GradeParams> = { day: GRADE_DAY2, golden: GRADE_GOLDEN2 };
+/** sz-look night: dark but readable mids, blue shadows, warm highlights (windows), heavier vignette */
+export const GRADE_NIGHT: GradeParams = {
+  ky: [0, 0.085, 0.23, 0.52, 0.78, 0.92, 1],
+  sat: [1.0, 1.06, 1.1],
+  tintS: [0.028, -0.004], tintM: [0.01, 0], tintH: [-0.012, 0.01],
+  vig: [0.24, 0.4],
+};
+export const GRADES: Record<"day" | "golden" | "night", GradeParams> = { day: GRADE_DAY2, golden: GRADE_GOLDEN2, night: GRADE_NIGHT };
 /** One strength (0..1, the effect's `amount`) per preset, set against the NEW world (bridge_world, 2026-10-31): full-strength
  *  presets overshot (day median Y' .59-.67 vs target .571, golden .58 vs .52); day 0.65 / golden 0.45 land at
  *  .54-.62 / ~.52. Re-fit the presets (grade.md 5.C) after the merge and raise these again. */
-export const GRADE_STRENGTH: Record<"day" | "golden", number> = { day: 1, golden: 1 };
+export const GRADE_STRENGTH: Record<"day" | "golden" | "night", number> = { day: 1, golden: 1, night: 1 };
 /** Apply the preset of a light to the effect (only touches uniforms when the light changes). */
-export function gradeFor(fx: GradeEffect, light: "day" | "golden") {
+export function gradeFor(fx: GradeEffect, light: "day" | "golden" | "night") {
   const tag = fx as unknown as { _light?: string };
   if (tag._light !== light) { fx.set(GRADES[light]); tag._light = light; }
   fx.amount = GRADE_STRENGTH[light];

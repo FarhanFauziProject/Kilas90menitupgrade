@@ -12,7 +12,7 @@ export type LightPreset = {
   sunCol: string; sunI: number; sky: string; ground: string; hemiI: number;         // three lights (unpatched mats only)
   bias: number; normalBias: number;
 };
-export const LIGHTS: Record<"day" | "golden", LightPreset> = {
+export const LIGHTS: Record<"day" | "golden" | "night", LightPreset> = {
   day: {
     az: 75, el: 48,
     lit: [1.58, 1.5, 1.33], shade: [0.3, 0.29, 0.36], lift: [0.05, 0.06, 0.11], lambert: 0.35, sideK: 0.84, term: 0.2,
@@ -24,12 +24,22 @@ export const LIGHTS: Record<"day" | "golden", LightPreset> = {
   },
   golden: {
     az: 6, el: 7,
-    lit: [1.5, 0.68, 0.24], shade: [0.15, 0.15, 0.3], lift: [0.04, 0.06, 0.17], lambert: 0.35, sideK: 0.82, term: 0.07,
+    lit: [1.62, 0.86, 0.36], shade: [0.21, 0.18, 0.3], lift: [0.06, 0.06, 0.14], lambert: 0.35, sideK: 0.82, term: 0.07,
     charTint: [1.0, 0.78, 0.56], charShade: 0.88, charGrad: 0.1, bodyGrad: 0.25, sideTint: [0.85, 0.80, 0.95],
     blob: [0.75, 0.74, 0.9], actorShadow: true,
     top: "#6a4f8c", hor: "#ffd08a", skyCurve: [0.05, 0.6, 1.0], fog: "#efb489", fogNear: 50, fogFar: 380, sunDisc: "#ffcf9e",
     sunCol: "#ffab5e", sunI: 5.5, sky: "#d8b0b8", ground: "#8a6a60", hemiI: 0.5,
     bias: -0.0006, normalBias: 0.03,
+  },
+  // sz-look night: blue moonlight from behind-left, deep blue shade (never black), warm windows carry the frame
+  night: {
+    az: 140, el: 38,
+    lit: [0.5, 0.64, 1.12], shade: [0.1, 0.12, 0.27], lift: [0.03, 0.045, 0.12], lambert: 0.35, sideK: 0.84, term: 0.15,
+    charTint: [0.72, 0.8, 1.0], charShade: 0.84, charGrad: 0.1, bodyGrad: 0.25, sideTint: [0.7, 0.76, 0.98],
+    blob: [0.55, 0.58, 0.8], actorShadow: false,
+    top: "#0f1c42", hor: "#33508a", skyCurve: [0.0, 0.5, 0.7], fog: "#2c4277", fogNear: 20, fogFar: 260, sunDisc: "#000000",
+    sunCol: "#9fb8ff", sunI: 1.6, sky: "#3a4f8a", ground: "#1a1f35", hemiI: 0.35,
+    bias: -0.00025, normalBias: 0.015,
   },
 };
 
@@ -42,11 +52,11 @@ export type WorldLook = {
   sat: number;                                                // shade.ts uSat: world albedo saturation (1 = as painted)
   cloud: { lit: string; mid: string; shade: string };
 };
-export const LOOK: Record<"day" | "golden", WorldLook> = {
+export const LOOK: Record<"day" | "golden" | "night", WorldLook> = {
   day: {
     // depth.md 2.2: horizon #9fb6e6 just above the skyline, upper sky #5e93d9 at ~20 deg (grade: frame top #5997e2)
     sky: { c: ["#b8d0ec", "#9cbfea", "#6a9fe0", "#4f8cdb", "#3373cc"], e: [0, 3, 8, 16, 40] },
-    water: { near: "#22a7b6", mid: "#167fb2", far: "#1a5596", crest: "#7ddfe8", trough: "#0e4a80", glint: "#ffffff", shade: [0.5, 0.56, 0.72] },
+    water: { near: "#1f8ea6", mid: "#156c9e", far: "#1a4f8c", crest: "#74cfe0", trough: "#0c3f72", glint: "#ffffff", shade: [0.5, 0.56, 0.72] },
     cloud: { lit: "#fbf8f1", mid: "#e1e5f3", shade: "#c3cbe9" },
     bounce: [0, 0, 0],
     sat: 1.08,
@@ -54,10 +64,17 @@ export const LOOK: Record<"day" | "golden", WorldLook> = {
   golden: {
     // sunset, not dusk: #ffd08a horizon, peach/orange through ~10 deg, warm rose at 20, muted warm mauve only near the top
     // (the golden grade adds ~+11/255 blue to shadows/mids, so these lean warm)
-    sky: { c: ["#ffc47c", "#f7ae78", "#e8967c", "#c4848e", "#8a6f8a"], e: [0, 4, 10, 20, 40] },
+    sky: { c: ["#ffcf85", "#fbb77a", "#f19f78", "#d58f86", "#9c7a90"], e: [0, 4, 10, 20, 40] },
     water: { near: "#1e3a6e", mid: "#355f96", far: "#d4a48e", crest: "#d9a088", trough: "#16294f", glint: "#ffe2b0", shade: [0.42, 0.46, 0.72] },
     cloud: { lit: "#ffd2a8", mid: "#f2a08f", shade: "#a98fc4" },
     bounce: [0.04, 0.02, 0.0],
     sat: 1.1,
+  },
+  night: {
+    sky: { c: ["#3d5a96", "#304c86", "#243c72", "#1a2c5e", "#101d44"], e: [0, 3, 8, 16, 40] },
+    water: { near: "#16305c", mid: "#112650", far: "#2e4f84", crest: "#5274b4", trough: "#081633", glint: "#ffd9a0", shade: [0.42, 0.46, 0.72] },
+    cloud: { lit: "#6274a6", mid: "#46568a", shade: "#2a365e" },
+    bounce: [0, 0, 0.01],
+    sat: 1.05,
   },
 };

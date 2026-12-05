@@ -6,7 +6,7 @@ import { World, loadKit } from "./bridge/world";
 import { InkPass, noInkFallback } from "./bridge/ink";
 import { LensBlur } from "./bridge/lensblur";
 import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "./bridge/grade";
-import { FPS, TOTAL, SHOTS, shotAt, dofAt } from "./bridge/story";
+import { SHOTS, dofAt } from "./bridge/story";
 
 const W = 1080, H = 1920;
 const canvas = document.getElementById("c") as HTMLCanvasElement;
@@ -19,8 +19,17 @@ const scene = new THREE.Scene();
 const cam = new THREE.PerspectiveCamera(40, W / H, 0.2, 1500);
 
 const w = window as any;
-w.SHOTS_INFO = SHOTS.map((s) => ({ id: s.id, t0: s.a / FPS, t1: s.b / FPS }));
-w.TOTAL_SEC = TOTAL / FPS;
+// R1 look lab: the same framings under day / golden / night, 1 s of sheet time per lab shot (render.py samples 3 stills each).
+// base = template shot whose cameras, cast and DOF are reused; light overrides that shot's light for the lab frame.
+type Lab = { base: number; light: "day" | "golden" | "night"; name: string };
+const LAB: Lab[] = [
+  { base: 14, light: "day", name: "quay day" }, { base: 14, light: "golden", name: "quay golden" }, { base: 14, light: "night", name: "quay night" },
+  { base: 2, light: "day", name: "town wide day" }, { base: 2, light: "golden", name: "town wide golden" }, { base: 2, light: "night", name: "town wide night" },
+  { base: 5, light: "day", name: "faces MS day" }, { base: 5, light: "golden", name: "faces MS golden" }, { base: 5, light: "night", name: "faces MS night" },
+  { base: 9, light: "day", name: "river day" }, { base: 9, light: "night", name: "river night" }, { base: 12, light: "golden", name: "park golden" },
+];
+w.SHOTS_INFO = LAB.map((l, i) => ({ id: i + 1, t0: i, t1: i + 1, name: l.name }));
+w.TOTAL_SEC = LAB.length;
 
 loadKit().then((kit) => {
   const world = new World(kit);
@@ -39,8 +48,11 @@ loadKit().then((kit) => {
   composer.setSize(W, H, false);
   const fwd = new THREE.Vector3(), fpt = new THREE.Vector3();
   w.renderAt = (t: number) => {
-    const f = Math.min(TOTAL - 1, Math.max(0, Math.round(t * FPS)));
-    const s = shotAt(f);
+    const i = Math.min(LAB.length - 1, Math.max(0, Math.floor(t))), u = Math.min(1, Math.max(0, t - i));
+    const lab = LAB[i], s = SHOTS[lab.base - 1];
+    const f = Math.round(s.a + 8 + (s.b - s.a - 16) * u);
+    const keep = s.light;
+    s.light = lab.light; // the world, cast and grade all read the shot's light
     const target = world.update(s.id, f, cam, scene);
     noInkFallback(world.root);
     const d = dofAt(f);
@@ -50,7 +62,8 @@ loadKit().then((kit) => {
     lens.cInf = d.cInf;
     gradeFor(grade, s.light);
     composer.render();
-    return s.id;
+    s.light = keep;
+    return i + 1;
   };
   w.ready = true;
 }).catch((e) => { w.err = String(e && e.stack || e); });

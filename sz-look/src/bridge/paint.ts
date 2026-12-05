@@ -522,9 +522,30 @@ export const grassHD = () => ctex("grassHD", 1024, 1024, (g, r) => {
 /** Plaster / timber / brick facade at 96 px/m (2x the old 48, capped at 2048 px a side). Windows as in the ref:
  *  white trim with a thin dark line (no heavy ink), mid-tone blue-violet glass (never near-black), two diagonal
  *  glints, curtains in about a third, louvred shutters. Same options object as facade(). */
+/** sz-look: window rects of every facadeHD (px), so a night glow map can light them from inside */
+const WINRECTS = new Map<string, { W: number; H: number; rects: [number, number, number, number][] }>();
+/** emissive map for a facade: warm lit panes (about 60 %, seeded) on black; the material's emissive colour switches it on at night */
+export const facadeGlow = (key: string) => {
+  const w = WINRECTS.get(key);
+  if (!w) return null;
+  const t = ctex("glow" + key, Math.max(4, Math.round(w.W / 2)), Math.max(4, Math.round(w.H / 2)), (g, r) => {
+    g.fillStyle = "#000"; g.fillRect(0, 0, w.W, w.H);
+    for (const [x, y, ww, hh] of w.rects) {
+      if (r() > 0.62) continue;
+      const k = 0.55 + 0.45 * r();
+      const gr = g.createLinearGradient(0, y / 2, 0, (y + hh) / 2);
+      gr.addColorStop(0, `rgba(255,${Math.round(196 * k)},${Math.round(120 * k)},1)`); gr.addColorStop(1, `rgba(255,${Math.round(150 * k)},${Math.round(70 * k)},1)`);
+      g.fillStyle = gr; g.fillRect(x / 2, y / 2, ww / 2, hh / 2);
+    }
+  });
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+};
 export const facadeHD = (key: string, wm: number, hm: number, o: { wall: string; shutter: string; door?: boolean; timber?: boolean; brick?: boolean }) => {
   const PX = Math.min(72, 2048 / Math.max(wm, hm)); // 72 px/m: half the GPU memory of 96 (textures.md 4)
   const W = Math.round(wm * PX), H = Math.round(hm * PX), m = (v: number) => v * PX;
+  const rec = WINRECTS.get(key) ?? { W, H, rects: [] as [number, number, number, number][] };
+  WINRECTS.set(key, rec); // a cached texture does not redraw, so keep the rects of the first draw
   return ctex("facHD" + key, W, H, (g, r) => {
     if (o.brick) { // real-size bricks 0.25 x 0.085 m with light mortar (ref brick #cf5e30 / mortar #f6d9b1)
       g.fillStyle = "#e9d3b4"; g.fillRect(0, 0, W, H);
@@ -599,6 +620,7 @@ export const facadeHD = (key: string, wm: number, hm: number, o: { wall: string;
       const gl = g.createLinearGradient(0, y0, 0, y0 + wh);
       gl.addColorStop(0, "#8d9cdb"); gl.addColorStop(1, "#5761a8"); // ref glass #6670b0
       g.fillStyle = gl; g.fillRect(x0, y0, ww, wh);
+      rec.rects.push([x0, y0, ww, wh]);
       if (r() < 0.35) { // curtains from the top corners
         g.fillStyle = pick(r, ["#f5c4c8", "#f3e3c6", "#d7e6cf"]);
         g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + ww * 0.42, y0); g.lineTo(x0, y0 + wh * 0.75); g.fill();

@@ -29729,7 +29729,6 @@ void main() {
     { id: 14, a: 1735, b: 1863, light: "day", crowd: "bank", tau: (t) => t },
     { id: 15, a: 1863, b: TOTAL, light: "day", crowd: "tourists", tau: (t) => t, towns: true }
   ];
-  var shotAt = (f) => SHOTS.find((s) => f >= s.a && f < s.b) ?? SHOTS[SHOTS.length - 1];
   var bridgeState = (id, t) => {
     const s = SHOTS[id - 1];
     const tau = s.tau(t);
@@ -30530,9 +30529,31 @@ void main() {
       });
     }
   });
+  var WINRECTS = /* @__PURE__ */ new Map();
+  var facadeGlow = (key) => {
+    const w2 = WINRECTS.get(key);
+    if (!w2) return null;
+    const t = ctex("glow" + key, Math.max(4, Math.round(w2.W / 2)), Math.max(4, Math.round(w2.H / 2)), (g, r) => {
+      g.fillStyle = "#000";
+      g.fillRect(0, 0, w2.W, w2.H);
+      for (const [x, y, ww, hh2] of w2.rects) {
+        if (r() > 0.62) continue;
+        const k = 0.55 + 0.45 * r();
+        const gr = g.createLinearGradient(0, y / 2, 0, (y + hh2) / 2);
+        gr.addColorStop(0, `rgba(255,${Math.round(196 * k)},${Math.round(120 * k)},1)`);
+        gr.addColorStop(1, `rgba(255,${Math.round(150 * k)},${Math.round(70 * k)},1)`);
+        g.fillStyle = gr;
+        g.fillRect(x / 2, y / 2, ww / 2, hh2 / 2);
+      }
+    });
+    t.colorSpace = SRGBColorSpace;
+    return t;
+  };
   var facadeHD = (key, wm, hm, o) => {
     const PX = Math.min(72, 2048 / Math.max(wm, hm));
     const W2 = Math.round(wm * PX), H2 = Math.round(hm * PX), m = (v) => v * PX;
+    const rec = WINRECTS.get(key) ?? { W: W2, H: H2, rects: [] };
+    WINRECTS.set(key, rec);
     return ctex("facHD" + key, W2, H2, (g, r) => {
       if (o.brick) {
         g.fillStyle = "#e9d3b4";
@@ -30655,6 +30676,7 @@ void main() {
         gl.addColorStop(1, "#5761a8");
         g.fillStyle = gl;
         g.fillRect(x0, y0, ww, wh);
+        rec.rects.push([x0, y0, ww, wh]);
         if (r() < 0.35) {
           g.fillStyle = pick(r, ["#f5c4c8", "#f3e3c6", "#d7e6cf"]);
           g.beginPath();
@@ -30895,6 +30917,19 @@ void main() {
   };
 
   // src/bridge/build.ts
+  var GLOW_MATS = /* @__PURE__ */ new Set();
+  var withGlow = (m, key) => {
+    if (!m.emissiveMap) {
+      const g = facadeGlow(key);
+      if (g) {
+        m.emissiveMap = g;
+        m.emissive.set(0);
+        m.needsUpdate = true;
+        GLOW_MATS.add(m);
+      }
+    }
+    return m;
+  };
   var V = (x, y, z) => new Vector3(x, y, z);
   var mats = /* @__PURE__ */ new Map();
   var CHAIN_MATS = /* @__PURE__ */ new WeakSet();
@@ -31443,8 +31478,8 @@ void main() {
     if (inTheWay(x - hx, x + hx, y, y + h + d * 0.42 + 1.2, z - hz, z + hz)) return;
     const st = STYLES[si % STYLES.length];
     const m = new Matrix4().makeRotationY(yaw).setPosition(x, y, z);
-    const front2 = lam(`hf${si}_${w2}_${h}`, () => ({ map: facadeHD(`hf${si}_${w2}_${h}`, w2, h, { ...st, door: true }) }));
-    const side = lam(`hs${si}_${h}`, () => ({ map: facadeHD(`hs${si}_${h}`, 8, h, st) }));
+    const front2 = withGlow(lam(`hf${si}_${w2}_${h}`, () => ({ map: facadeHD(`hf${si}_${w2}_${h}`, w2, h, { ...st, door: true }) })), `hf${si}_${w2}_${h}`);
+    const side = withGlow(lam(`hs${si}_${h}`, () => ({ map: facadeHD(`hs${si}_${h}`, 8, h, st) })), `hs${si}_${h}`);
     const wall = lam("wall" + st.wall, () => ({ color: st.brick ? "#c8643f" : st.wall }));
     const hw = w2 / 2, hd = d / 2, rh = d * 0.42, o = 0.35;
     b.add(quad(V(-hw, 0, hd), V(hw, 0, hd), V(hw, h, hd), V(-hw, h, hd)), front2, m);
@@ -31609,8 +31644,8 @@ void main() {
     b.add(spire, sl, new Matrix4().makeTranslation(24, D0 + 19.4 + 6.5, 54.3));
     b.add(tri(V(29.5, D0 + 9, 57), V(18.5, D0 + 9, 57), V(24, D0 + 13.5, 57)), st);
     b.add(quad(V(25.1, D0 + 12.4, 51.55), V(22.9, D0 + 12.4, 51.55), V(22.9, D0 + 14.6, 51.55), V(25.1, D0 + 14.6, 51.55)), lam("clock", () => ({ map: clockTex(), alphaTest: 0.5 })));
-    const mill = lam("mill", () => ({ map: facadeHD("mill", 30, 13, { wall: "#b5543c", shutter: "#3b3f52", brick: true }) }));
-    const millS = lam("mills", () => ({ map: facadeHD("mills", 12, 13, { wall: "#b5543c", shutter: "#3b3f52", brick: true }) }));
+    const mill = withGlow(lam("mill", () => ({ map: facadeHD("mill", 30, 13, { wall: "#b5543c", shutter: "#3b3f52", brick: true }) })), "mill");
+    const millS = withGlow(lam("mills", () => ({ map: facadeHD("mills", 12, 13, { wall: "#b5543c", shutter: "#3b3f52", brick: true }) })), "mills");
     b.add(quad(V(-58, D0, -70), V(-28, D0, -70), V(-28, D0 + 13, -70), V(-58, D0 + 13, -70)), mill);
     b.add(quad(V(-28, D0, -82), V(-58, D0, -82), V(-58, D0 + 13, -82), V(-28, D0 + 13, -82)), mill);
     b.add(quad(V(-58, D0, -82), V(-58, D0, -70), V(-58, D0 + 13, -70), V(-58, D0 + 13, -82)), millS);
@@ -32705,9 +32740,9 @@ void main() {
     golden: {
       az: 6,
       el: 7,
-      lit: [1.5, 0.68, 0.24],
-      shade: [0.15, 0.15, 0.3],
-      lift: [0.04, 0.06, 0.17],
+      lit: [1.62, 0.86, 0.36],
+      shade: [0.21, 0.18, 0.3],
+      lift: [0.06, 0.06, 0.14],
       lambert: 0.35,
       sideK: 0.82,
       term: 0.07,
@@ -32732,13 +32767,45 @@ void main() {
       hemiI: 0.5,
       bias: -6e-4,
       normalBias: 0.03
+    },
+    // sz-look night: blue moonlight from behind-left, deep blue shade (never black), warm windows carry the frame
+    night: {
+      az: 140,
+      el: 38,
+      lit: [0.5, 0.64, 1.12],
+      shade: [0.1, 0.12, 0.27],
+      lift: [0.03, 0.045, 0.12],
+      lambert: 0.35,
+      sideK: 0.84,
+      term: 0.15,
+      charTint: [0.72, 0.8, 1],
+      charShade: 0.84,
+      charGrad: 0.1,
+      bodyGrad: 0.25,
+      sideTint: [0.7, 0.76, 0.98],
+      blob: [0.55, 0.58, 0.8],
+      actorShadow: false,
+      top: "#0f1c42",
+      hor: "#33508a",
+      skyCurve: [0, 0.5, 0.7],
+      fog: "#2c4277",
+      fogNear: 20,
+      fogFar: 260,
+      sunDisc: "#000000",
+      sunCol: "#9fb8ff",
+      sunI: 1.6,
+      sky: "#3a4f8a",
+      ground: "#1a1f35",
+      hemiI: 0.35,
+      bias: -25e-5,
+      normalBias: 0.015
     }
   };
   var LOOK = {
     day: {
       // depth.md 2.2: horizon #9fb6e6 just above the skyline, upper sky #5e93d9 at ~20 deg (grade: frame top #5997e2)
       sky: { c: ["#b8d0ec", "#9cbfea", "#6a9fe0", "#4f8cdb", "#3373cc"], e: [0, 3, 8, 16, 40] },
-      water: { near: "#22a7b6", mid: "#167fb2", far: "#1a5596", crest: "#7ddfe8", trough: "#0e4a80", glint: "#ffffff", shade: [0.5, 0.56, 0.72] },
+      water: { near: "#1f8ea6", mid: "#156c9e", far: "#1a4f8c", crest: "#74cfe0", trough: "#0c3f72", glint: "#ffffff", shade: [0.5, 0.56, 0.72] },
       cloud: { lit: "#fbf8f1", mid: "#e1e5f3", shade: "#c3cbe9" },
       bounce: [0, 0, 0],
       sat: 1.08
@@ -32746,11 +32813,18 @@ void main() {
     golden: {
       // sunset, not dusk: #ffd08a horizon, peach/orange through ~10 deg, warm rose at 20, muted warm mauve only near the top
       // (the golden grade adds ~+11/255 blue to shadows/mids, so these lean warm)
-      sky: { c: ["#ffc47c", "#f7ae78", "#e8967c", "#c4848e", "#8a6f8a"], e: [0, 4, 10, 20, 40] },
+      sky: { c: ["#ffcf85", "#fbb77a", "#f19f78", "#d58f86", "#9c7a90"], e: [0, 4, 10, 20, 40] },
       water: { near: "#1e3a6e", mid: "#355f96", far: "#d4a48e", crest: "#d9a088", trough: "#16294f", glint: "#ffe2b0", shade: [0.42, 0.46, 0.72] },
       cloud: { lit: "#ffd2a8", mid: "#f2a08f", shade: "#a98fc4" },
       bounce: [0.04, 0.02, 0],
       sat: 1.1
+    },
+    night: {
+      sky: { c: ["#3d5a96", "#304c86", "#243c72", "#1a2c5e", "#101d44"], e: [0, 3, 8, 16, 40] },
+      water: { near: "#16305c", mid: "#112650", far: "#2e4f84", crest: "#5274b4", trough: "#081633", glint: "#ffd9a0", shade: [0.42, 0.46, 0.72] },
+      cloud: { lit: "#6274a6", mid: "#46568a", shade: "#2a365e" },
+      bounce: [0, 0, 0.01],
+      sat: 1.05
     }
   };
 
@@ -33456,7 +33530,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       size: [w2, h, k]
     };
   };
-  var CONTACT = { day: [0.2, 0.21, 0.33], golden: [0.24, 0.2, 0.33] };
+  var CONTACT = { day: [0.2, 0.21, 0.33], golden: [0.24, 0.2, 0.33], night: [0.16, 0.18, 0.34] };
   var TAIL = [0.42, 0.44, 0.62];
   var toSrgb = (v) => {
     const c = clamp01(v);
@@ -33945,7 +34019,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       this.sun.shadow.mapSize.set(4096, 4096);
       this.fill = new DirectionalLight("#9fb8ff", 0.35);
       R.add(this.hemi, this.sun, this.sun.target, this.fill, this.fill.target);
-      this.cloudMaps = { day: [0, 1, 2, 3].map((k) => cloudHD(k, LOOK.day.cloud)), golden: [0, 1, 2, 3].map((k) => cloudHD(k, LOOK.golden.cloud)) };
+      this.cloudMaps = { day: [0, 1, 2, 3].map((k) => cloudHD(k, LOOK.day.cloud)), golden: [0, 1, 2, 3].map((k) => cloudHD(k, LOOK.golden.cloud)), night: [0, 1, 2, 3].map((k) => cloudHD(k, LOOK.night.cloud)) };
       for (let i = 0; i < 9; i++) {
         const a = i / 9 * Math.PI * 2 + 0.3, d = 620 + i % 3 * 60;
         const m = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ map: this.cloudMaps.day[i % 4], color: new Color(1.1, 1.1, 1.1), transparent: true, depthWrite: false, fog: false }));
@@ -34252,6 +34326,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       untone(L.fog, this.fog.color);
       this.fog.near = L.fogNear;
       this.fog.far = L.fogFar;
+      for (const m of GLOW_MATS) m.emissive.setRGB(s.light === "night" ? 2.2 : 0, s.light === "night" ? 1.5 : 0, s.light === "night" ? 0.8 : 0);
       scene2.fog = this.fog;
       scene2.background = null;
       const showSun = s.light === "golden";
@@ -34299,7 +34374,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
         creakFx(t, [3, 5.5, 8].map((dz) => [-2.7, chainY(F + dz, b) + 0.35, F + dz]), st);
       }
       this.frustum.setFromProjectionMatrix(this.m4.multiplyMatrices(cam2.projectionMatrix, cam2.matrixWorldInverse));
-      const tint = s.light === "golden" ? "#ffcf9e" : "#ffffff";
+      const tint = s.light === "golden" ? "#ffcf9e" : s.light === "night" ? "#c8d4ff" : "#ffffff";
       let ai = 0;
       const used = [];
       for (const p of st.places) {
@@ -34702,15 +34777,24 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor)
     vig: [0.12, 0.45]
   };
   var GRADE_GOLDEN2 = {
-    ky: [0, 0.09, 0.245, 0.54, 0.8, 0.93, 1],
+    ky: [0, 0.1, 0.27, 0.57, 0.82, 0.94, 1],
+    // sz-look R1: lifted (R0 golden read murky)
     sat: [1, 1.12, 1.15],
-    tintS: [0.02, 2e-3],
+    tintS: [0.016, 2e-3],
     tintM: [0, 0],
-    tintH: [-0.012, 6e-3],
-    vig: [0.2, 0.4]
+    tintH: [-0.014, 8e-3],
+    vig: [0.18, 0.42]
   };
-  var GRADES = { day: GRADE_DAY2, golden: GRADE_GOLDEN2 };
-  var GRADE_STRENGTH = { day: 1, golden: 1 };
+  var GRADE_NIGHT = {
+    ky: [0, 0.085, 0.23, 0.52, 0.78, 0.92, 1],
+    sat: [1, 1.06, 1.1],
+    tintS: [0.028, -4e-3],
+    tintM: [0.01, 0],
+    tintH: [-0.012, 0.01],
+    vig: [0.24, 0.4]
+  };
+  var GRADES = { day: GRADE_DAY2, golden: GRADE_GOLDEN2, night: GRADE_NIGHT };
+  var GRADE_STRENGTH = { day: 1, golden: 1, night: 1 };
   function gradeFor(fx, light) {
     const tag = fx;
     if (tag._light !== light) {
@@ -34734,8 +34818,22 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor)
   var scene = new Scene();
   var cam = new PerspectiveCamera(40, W / H, 0.2, 1500);
   var w = window;
-  w.SHOTS_INFO = SHOTS.map((s) => ({ id: s.id, t0: s.a / FPS, t1: s.b / FPS }));
-  w.TOTAL_SEC = TOTAL / FPS;
+  var LAB = [
+    { base: 14, light: "day", name: "quay day" },
+    { base: 14, light: "golden", name: "quay golden" },
+    { base: 14, light: "night", name: "quay night" },
+    { base: 2, light: "day", name: "town wide day" },
+    { base: 2, light: "golden", name: "town wide golden" },
+    { base: 2, light: "night", name: "town wide night" },
+    { base: 5, light: "day", name: "faces MS day" },
+    { base: 5, light: "golden", name: "faces MS golden" },
+    { base: 5, light: "night", name: "faces MS night" },
+    { base: 9, light: "day", name: "river day" },
+    { base: 9, light: "night", name: "river night" },
+    { base: 12, light: "golden", name: "park golden" }
+  ];
+  w.SHOTS_INFO = LAB.map((l, i) => ({ id: i + 1, t0: i, t1: i + 1, name: l.name }));
+  w.TOTAL_SEC = LAB.length;
   loadKit().then((kit) => {
     const world = new World(kit);
     scene.add(world.root);
@@ -34753,8 +34851,11 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor)
     composer.setSize(W, H, false);
     const fwd = new Vector3(), fpt = new Vector3();
     w.renderAt = (t) => {
-      const f = Math.min(TOTAL - 1, Math.max(0, Math.round(t * FPS)));
-      const s = shotAt(f);
+      const i = Math.min(LAB.length - 1, Math.max(0, Math.floor(t))), u = Math.min(1, Math.max(0, t - i));
+      const lab = LAB[i], s = SHOTS[lab.base - 1];
+      const f = Math.round(s.a + 8 + (s.b - s.a - 16) * u);
+      const keep = s.light;
+      s.light = lab.light;
       const target = world.update(s.id, f, cam, scene);
       noInkFallback(world.root);
       const d = dofAt(f);
@@ -34765,7 +34866,8 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor)
       lens.cInf = d.cInf;
       gradeFor(grade, s.light);
       composer.render();
-      return s.id;
+      s.light = keep;
+      return i + 1;
     };
     w.ready = true;
   }).catch((e) => {
