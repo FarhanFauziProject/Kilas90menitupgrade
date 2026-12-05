@@ -260,16 +260,35 @@ tokoh duduk terbaca), GF6 (angka layar = subtitle di C15/C16/C19), KF1 (mata ter
 terbaca, di zona aman), KF7 (cover = frame 0). GF1 sebagian besar beres (wajah dan angka tidak tertutup lagi).
 
 **Sisa — perbaiki, lalu LANGSUNG render penuh (tidak perlu storyboard ronde 3; sisanya dinilai di video)**
-- [ ] **GF7 — Bercak hitam di lengan kiri tokoh** (cover/C01, C10, C13, C26, C28: blok hitam di siku/lengan atas). Kalau itu ban kapten,
+- [x] **GF7 — Bercak hitam di lengan kiri tokoh** (cover/C01, C10, C13, C26, C28: blok hitam di siku/lengan atas). Kalau itu ban kapten,
       gambar sebagai ban yang jelas (warna + huruf C, melingkar rapi di lengan atas); kalau bukan, itu artefak sambungan lengan → hilangkan.
-- [ ] **GF8 — Pose diam "sayap"** (cover/C01, C28: dua lengan melengkung simetris ke samping dengan telapak membuka di pinggul). Terlihat kaku
+      → `cca66c0`: bukan ban kapten, itu sisa lengan asli dari pack (garis kontur hitam + irisan kulit di bawah ujung lengan baju) yang ikut tergambar di atas lengan rig. Sisa kulit dan garis yang hanya membatasi kulit itu kini dihapus dari badan depan dan ¾, dan lapisan lengan baju hanya menyimpan kain biru + garis yang menempel padanya.
+- [x] **GF8 — Pose diam "sayap"** (cover/C01, C28: dua lengan melengkung simetris ke samping dengan telapak membuka di pinggul). Terlihat kaku
       dan aneh, padahal ini frame cover. Ganti pose cover: satu tangan menunjuk Aerox / layar, satu di pinggang, badan sedikit miring.
-- [ ] **GF9 — Subtitle menutup Aerox di shot hook (C01)** dan menutup badan tokoh di C28 ("372 AEROX") serta nomor 16–20 di C21. Di C01 motor
+      → `cca66c0`: cover/C01: Ronaldo ¾ menghadap Aerox, satu tangan menunjuk motor, satu tangan mengepal di pinggang, badan sedikit miring ke motor. C28: satu tangan menunjuk layar polling, satu di pinggang. Pose "sayap" tidak dipakai lagi.
+- [x] **GF9 — Subtitle menutup Aerox di shot hook (C01)** dan menutup badan tokoh di C28 ("372 AEROX") serta nomor 16–20 di C21. Di C01 motor
       adalah subjek hook, jadi harus terlihat utuh: geser motor/tokoh naik atau subtitle turun.
-- [ ] **KF8 — C23 antrean masih garis tipis kecil di tengah jalan**; 269 km belum terasa. Kamera lebih rendah dan dekat ke barisan (motor
+      → `cca66c0`: C01 berakhir di kamera rendah: Aerox utuh di atas subtitle (roda ±y 1280, subtitle 1307–1437); subtitle C01 baru muncul di "BISA BELI" (0,8 dtk) karena "GAJI RONALDO" sudah ada di layar. C28: subtitle dipindah ke atas kepalanya (y 940, di antara layar dan tokoh). C21: kamera kini bergeser ke samping, jadi tinggi baris tetap dan subtitle (y 1246) selalu di sela baris 16–20 dan 21–25.
+- [x] **KF8 — C23 antrean masih garis tipis kecil di tengah jalan**; 269 km belum terasa. Kamera lebih rendah dan dekat ke barisan (motor
       terdepan besar, lampu depan menyala berderet sampai cakrawala), 2–3 lajur terisi, penanda "KM" lewat.
-- [ ] **KF9 — Cover lemah untuk jadi thumbnail:** tokoh dan motor kecil di tengah. Buat tokoh + Aerox mengisi ±60% tinggi layar di frame 0,
+      → `cca66c0`: C23 mulai dengan kamera 1,15 m di samping motor pertama (utuh, lampu depan menyala), lalu melaju makin cepat sepanjang antrean (motor lewat di kiri, tiang reflektor tiap 25 m dan papan hijau "ANTREAN AEROX" tiap 60 m lewat di kanan); deretan lampu depan sampai cakrawala. Antrean sengaja tetap satu lajur: 269 km adalah panjang satu baris (135.753 × 1,98 m); 2–3 lajur berarti antrean hanya ±90–135 km. Papan penanda tanpa angka, supaya tidak ada angka kedua di samping "269 KM" (GF6).
+- [x] **KF9 — Cover lemah untuk jadi thumbnail:** tokoh dan motor kecil di tengah. Buat tokoh + Aerox mengisi ±60% tinggi layar di frame 0,
       baru kamera mundur ke posisi C01.
+      → `cca66c0`: frame 0 kini dekat: Ronaldo + Aerox mengisi ±52 % tinggi layar (tokoh dari y≈700, motor utuh di kiri), layar hook utuh di atas kepala; kamera mundur dan turun ke posisi C01 dalam 0,12–0,78 dtk. (Lebih dari ±55 % membuat Aerox terpotong di tepi kiri, atau kepala menutup teks layar.)
 
 **Untuk ronde video (akan dicek di render):** gerak antar-frame (loncatan, putaran SIUU), roda berputar di C22, pengisian lapangan C20/C21,
 penghitung waktu C13/C14, sinkron subtitle–VO, SFX + level suara, sisi datar sprite saat kamera bergerak di kerumunan.
+
+### Jawaban pembuat ronde 2 (render penuh: `qa/gaya-final-video_kecil.mp4` dari commit `cca66c0`, tugas agen `gaya-final-full-1`)
+- GF7–GF9, KF8, KF9 dikerjakan di `cca66c0` (jawaban per butir di atas).
+- Untuk ronde video:
+  - Roda Aerox berputar di C22 (piringan velg diputar sesuai jarak tempuh, 3 salinan tipis sebagai blur jari-jari).
+  - Suara: `audio/mix.m4a` = VO Mangili + SFX rekaman asli CC0 (BigSoundBank, daftar di `gaya-final/audio/sfx/INDEX.json`), tanpa musik.
+    Suasana per dunia (kota senja di plaza, angin di lapangan/gurun/jalan tol), whoosh hanya di pergantian bagian dan whip C12, plus suara yang
+    sumbernya terlihat: ketukan HP + pesan terkirim (gelembung komentar), kertas slip, jam berdetak cepat (timer), "ting" + motor jatuh (C13–C14),
+    hentakan mendarat + sorak (SIUU), koin (penghitung tahun), skuter lewat (C22), gemerincing kunci (C27).
+  - Level: −14,3 LUFS, puncak −1,2 dBFS, rata per 3 dtk (−16…−19 dB). Dibuat ulang dengan `python gaya-final/tools/mixdown.py`.
+- Dicek pembuat sebelum render: lembar per detik lokal (58 gambar) + potongan ukuran penuh di frame 0, C01, C21, C22, C23 (awal/tengah/akhir), C24, C25, C28.
+  Satu masalah ditemukan dan sudah diperbaiki sebelum kirim: tiang papan penanda baru sempat berdiri di depan kamera C25.
+- Masih ditunggu: `aerox.glb` (kerumunan masih sprite sudut tetap).
+
