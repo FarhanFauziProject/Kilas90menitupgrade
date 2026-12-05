@@ -23,3 +23,6 @@ Render hanya di laptop: tugas lewat AGEN (`jobs/antrian.json`, proyek `sz-look`,
   penonton/close-up/sudut rendah diperbaiki, katedral lebih kaya dan lebih merah, topi datar anggota dewan.
 - R5: senja dibuat hangat (bayangan tidak lagi ungu, matahari lebih tinggi), tokoh di shot lebar lebih dekat, Troffea di sudut
   rendah digeser ke tengah, kerudung wimple melingkar di bawah dagu.
+- R6: jalur Blender (pendamping). Dunia Strasbourg diekspor ke GLB lalu dirender Blender 5.3 Cycles di laptop (cahaya pantul asli,
+  bayangan lembut, langit HDRI) lewat tugas agen `blcek` -> qa/sz-look-bl-storyboard.jpg. Memakai ulang sz-tes/blender (HDRI di sana).
+  Baru siang + senja (belum ada langit malam untuk Blender).

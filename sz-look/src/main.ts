@@ -6,6 +6,8 @@ import { InkPass, noInkFallback } from "./bridge/ink";
 import { LensBlur } from "./bridge/lensblur";
 import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "./bridge/grade";
 import { Stras, FRAMINGS, LightName } from "./stras";
+import { GLTFExporter } from "three/examples/jsm/exporters/GLTFExporter.js";
+import { SU } from "./bridge/cast";
 
 const W = 1080, H = 1920;
 const canvas = document.getElementById("c") as HTMLCanvasElement;
@@ -38,5 +40,29 @@ try {
     composer.render();
     return i + 1;
   };
+  // ---- Blender path (same contract as sz-tes/blender): world GLB once, camera + cards per frame, empty overlay ----
+  const lightAt = (t: number) => { const i = Math.min(FRAMINGS.length - 1, Math.max(0, Math.floor(t))), u = Math.min(0.999, Math.max(0, t - i)); return { i, u, light: (["day", "golden", "night"] as const)[Math.floor(u * 3)] as LightName }; };
+  const b64 = (buf: ArrayBuffer) => { let s = ""; const u8 = new Uint8Array(buf); for (let k = 0; k < u8.length; k += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(k, k + 0x8000) as any); return btoa(s); };
+  w.blInfo = () => ({ total: FRAMINGS.length, tags: [], sun: [40, 60, 30], shots: w.SHOTS_INFO });
+  w.blScene = async () => {
+    world.update(0, "day", 0, cam, scene);
+    const off: THREE.Object3D[] = [], cards = new Set(world.cardMeshes());
+    world.root.traverse((o: any) => { const m = o.material, fogless = m && (Array.isArray(m) ? m.some((x: any) => x.fog === false) : m.fog === false);
+      if (o.visible && (o.isLight || fogless || cards.has(o))) { o.visible = false; off.push(o); } });
+    const glb = (await new GLTFExporter().parseAsync(world.root, { binary: true, onlyVisible: true, maxTextureSize: 2048 })) as ArrayBuffer;
+    for (const o of off) o.visible = true;
+    return b64(glb);
+  };
+  w.blFrame = (t: number) => {
+    const { i, u, light } = lightAt(t), r = world.update(i, light, u, cam, scene);
+    cam.getWorldDirection(fwd);
+    const sun = world.lastSun.clone().multiplyScalar(100).toArray();
+    return { t, shot: i + 1, hide: [], watch: null, movers: {},
+      cam: { pos: cam.position.toArray(), quat: cam.quaternion.toArray(), fov: cam.fov, focus: Math.max(0.3, r.focus.clone().sub(cam.position).dot(fwd)), cinf: r.cInf, mb: 0 },
+      actors: world.lastCards.map((c) => ({ id: c.id, pos: [c.mesh.position.x, c.mesh.position.y - 25 * SU * c.mesh.scale.y, c.mesh.position.z], quat: c.mesh.quaternion.toArray(), scale: c.mesh.scale.toArray(), w: 600 * SU, h: 1000 * SU, png: c.canvas.toDataURL("image/png") })),
+      bl: { env: light === "day" ? "noon" : "dusk", sun, sky: null, expo: null, sat: null } };
+  };
+  const blank = document.createElement("canvas"); blank.width = W; blank.height = H;
+  w.blOverlay = () => blank.toDataURL("image/png");
   w.ready = true;
 } catch (e: any) { w.err = String((e && e.stack) || e); }

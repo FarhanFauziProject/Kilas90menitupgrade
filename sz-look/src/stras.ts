@@ -195,7 +195,11 @@ export class Stras {
   private hemi = new THREE.HemisphereLight("#cfe6ff", "#6c5c8c", 1); private sun = new THREE.DirectionalLight("#fff0d6", 2.6);
   private sky: THREE.Mesh; private skyMat: THREE.ShaderMaterial; private fog = new THREE.Fog("#bccbec", 25, 300);
   private glowMats: THREE.MeshLambertMaterial[] = []; private lanterns = new THREE.Group(); private lanternLights: THREE.PointLight[] = [];
-  private clouds: THREE.Mesh[] = []; private cloudMaps: Record<LightName, THREE.Texture[]>;
+  private clouds: THREE.Mesh[] = [];
+  /** Blender export: the cards in the last posed frame and that frame's sun direction */
+  lastCards: { id: string; mesh: THREE.Mesh; canvas: HTMLCanvasElement }[] = []; lastSun = new THREE.Vector3(0.4, 0.8, 0.3);
+  /** objects that must not go into the exported world (cards, blobs) */
+  cardMeshes() { return [...this.actors.map((a) => a.mesh), ...this.fxs.map((f) => f.mesh)]; } private cloudMaps: Record<LightName, THREE.Texture[]>;
   constructor() {
     const R = this.root;
     this.skyMat = new THREE.ShaderMaterial({
@@ -343,6 +347,8 @@ export class Stras {
     for (let j = ai; j < this.actors.length; j++) this.actors[j].mesh.visible = false;
     for (let j = fi; j < this.fxs.length; j++) this.fxs[j].mesh.visible = false;
     this.pool.flush(); for (const a of used) a.bind(); for (const b of fused) b.bind();
+    this.lastSun.copy(sunDir);
+    this.lastCards = used.map((a, j) => ({ id: `a${j}`, mesh: a.mesh, canvas: (a.r!.tex!.image as HTMLCanvasElement) }));
     return { focus, cInf: F.cInf };
   }
 }
