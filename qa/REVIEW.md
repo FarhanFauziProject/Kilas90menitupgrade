@@ -147,3 +147,18 @@ render berikutnya dan menulis ronde baru di bawah.
 - Catatan kecil yang disengaja: mata Ujang berganti ke ekspresi senang di ±2,9 dtk (ganti ekspresi, bukan glitch).
 
 Catatan: setelah G7 + K9, tes rig ini menurut pemeriksa sudah layak dijadikan dasar konten. Langkah berikut: hook 3 detik + CTA + topik nyata.
+
+---
+
+## Ronde 4 — pemeriksa (render `054cce8`, agen selesai 14:22) — **LULUS sebagai tes rig**
+- Cek: lembar 3 fps seluruh video, potongan ukuran penuh di 9,2–9,45 · 13,4–14,5 dtk, deret frame berurutan di 3,8 · 4,23 · 5,57 · 8,03 · 10,17 dtk
+  (titik lonjakan gerak), deteksi frame beku (tidak ada), audio −15,9 LUFS / puncak −1,2 dBTP. Suara tidak didengar, hanya diukur.
+- **Lulus:** G7 (dua telapak menutup mulut, terbaca jelas, aman), K9 (debu cokelat tembus pandang), K10 ("HADEUH…" kini di atas Bos),
+  K11 (halo gelap hilang). Lonjakan di 5,57–5,77 dtk = whip pan masuk Bos (disengaja, terbaca); 3,8–4,3 dtk = orbit cepat, mulus.
+- Tidak ada glitch wajib yang tersisa. Ronde tes rig ditutup.
+
+### Bawa ke video konten pertama (bukan penahan)
+- Hook 3 detik pertama + CTA di awal, topik nyata (dialog sekarang hanya contoh).
+- 0–2 dtk belum ada teks sama sekali; di konten, frame 0 harus sudah membawa janji/pertanyaan.
+- Wide shot "PALING JAGO?" (5,5–7,95 dtk): subtitle menutup badan Bos; di shot lebar, turunkan subtitle atau naikkan framing.
+- Farhan perlu menonton sendiri di laptop untuk menilai rasa gerak dan suara (pemeriksa hanya melihat frame + angka).
