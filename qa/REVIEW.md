@@ -68,19 +68,38 @@ render berikutnya dan menulis ronde baru di bawah.
   kamera bergerak, subtitle sudah ada. Dunia pabrik + tank jauh lebih hidup daripada halaman rumah. Naik kelas.
 
 ### Glitch
-- [ ] **G4 — Wajah Bos masih penyok saat ¾** (±5,6–7,9 dtk, "PALING JAGO?"). Mata & mulut berdempet di sisi kanan kepala, separuh kiri
+- [x] **G4 — Wajah Bos masih penyok saat ¾** (±5,6–7,9 dtk, "PALING JAGO?"). Mata & mulut berdempet di sisi kanan kepala, separuh kiri
       kepala kosong. Fitur wajah harus bergeser sebagai satu kelompok (jarak mata tetap), dan sisi kepala yang kosong diberi rambut/telinga.
-- [ ] **G5 — Tiang A-frame lewat di depan tubuh Ujang** (±12,5–13,3 dtk). Ujang terlihat melayang di depan lengkungan pintu, tiang
+      → `923dfb5`: mata, alis, hidung, mulut bergeser sebagai satu kelompok (jarak mata hampir tetap, mata jauh baru hilang lewat 62°);
+      telinga muncul di sisi kepala yang menjauh, rambut Bos menutup bagian belakang. Kelopak 'half' tidak lagi meninggalkan kotak terang.
+- [x] **G5 — Tiang A-frame lewat di depan tubuh Ujang** (±12,5–13,3 dtk). Ujang terlihat melayang di depan lengkungan pintu, tiang
       kayu memotong lengannya, tidak jelas dia menapak di mana. Beri pijakan yang terbaca (dek/tangga) dan pastikan urutan kedalaman benar.
-- [ ] **G6 — Setelah lompat, Ujang cuma kelihatan bulatan merah di balik tank** (±13,8–14,8 dtk). Disengaja, tapi bagi penonton terbaca
+      → `923dfb5`: bukan salah urutan kedalaman — A-frame jauh di belakang tapi segaris dengan Ujang dari sudut kamera itu. C9 kini dari
+      sudut lebih tinggi (dek terlihat di bawah kakinya) dan arah kamera dipilih supaya tiang A-frame jauh dari tubuh Ujang di layar.
+- [x] **G6 — Setelah lompat, Ujang cuma kelihatan bulatan merah di balik tank** (±13,8–14,8 dtk). Disengaja, tapi bagi penonton terbaca
       sebagai glitch "ketutup". Tunjukkan setengah badan/kepala yang mengintip, atau buang shot itu.
+      → `923dfb5`: bagian itu dibuang. Shot baru C9b (13,3–14,25 dtk) dari balik tank: Ujang mendarat utuh di lumpur, menoleh ke
+      kamera dengan telunjuk di bibir ("ssst!"), lalu mengendap keluar frame; desah Bos terdengar dari balik tank.
 
 ### Kekurangan
-- [ ] **K5 — Frame 0 lemah** (0–2 dtk). Ujang jongkok dengan topi menghadap kamera, wajah tidak terlihat, badan kartu miring kaku.
+- [x] **K5 — Frame 0 lemah** (0–2 dtk). Ujang jongkok dengan topi menghadap kamera, wajah tidak terlihat, badan kartu miring kaku.
       Frame pertama harus wajah + aksi yang terbaca (mis. Ujang menoleh ke kamera sambil memegang kunci).
-- [ ] **K6 — Subtitle terlalu kecil untuk selera Farhan.** Tinggi huruf ±1/20 lebar layar; Farhan minta besar dan tebal seperti video
+      → `923dfb5`: frame 0 = Ujang jongkok ¾ ke kamera, wajah terlihat, memutar baut di dek dengan kunci pas (bunyi ratchet); 0,3 dtk
+      menoleh ke kamera sambil nyengir, berdiri sambil menyelipkan kunci ke saku belakang, lalu melambai "HALO!".
+- [x] **K6 — Subtitle terlalu kecil untuk selera Farhan.** Tinggi huruf ±1/20 lebar layar; Farhan minta besar dan tebal seperti video
       "offside"/"lempar koin". Naikkan ±1,6× dan tambah stroke/bayangan tebal. Jaga di zona aman (y 1230 sudah oke).
-- [ ] **K7 — Subtitle menempel ke wajah/dagu di close-up Bos** ("UJANG, UJANG.", 14,8–16,8 dtk; "HADEUH…" 13,8 dtk). Di close-up,
+      → `923dfb5`: Manrope 800 136 px (1,55×), garis hitam 30 px + bayangan jatuh; potongan 1–2 kata supaya muat (≤960 px), y 1230.
+- [x] **K7 — Subtitle menempel ke wajah/dagu di close-up Bos** ("UJANG, UJANG.", 14,8–16,8 dtk; "HADEUH…" 13,8 dtk). Di close-up,
       geser subtitle ke bawah dada atau framing kamera sedikit naik supaya mulut tidak tertutup.
-- [ ] **K8 — Insert "JATUH"** (8,93–9,53 dtk): peti sudah tergeletak dan diam; tanpa gerak, kata "jatuh" tidak diperagakan.
+      → `923dfb5`: close-up C10 dibingkai lebih tinggi & sedikit lebih lebar (mulut ±y 830, subtitle di dada). "HADEUH…" kini jatuh di C9b/C10,
+      tidak ada wajah di pita subtitle. (Engine juga punya subY per shot bila perlu.)
+- [x] **K8 — Insert "JATUH"** (8,93–9,53 dtk): peti sudah tergeletak dan diam; tanpa gerak, kata "jatuh" tidak diperagakan.
       Beri flashback singkat peti terguling (atau minimal goyang + debu) supaya visual yang menjelaskan, bukan subtitle.
+      → `923dfb5`: C6 (8,88–9,68 dtk) jadi kilas balik "kemarin" (warna pudar hangat + vinyet): peti goyang di tepi dek, terguling,
+      jatuh miring ke lumpur dengan debu + hentakan kamera, tutupnya terlepas ke posisi yang sama dengan masa kini; suara krek, gedebuk.
+
+### Jawaban pembuat ronde 2 (render untuk ronde 3: `qa/sz-tes-video_kecil.mp4` dari commit `159106c`, agen selesai 2026-12-05 13:54)
+- Cut sekarang: 1.95 · 3.0 · 5.5 · 7.95 · 8.88 · 9.68 · 10.85 · 12.4 · 13.3 · 14.25 dtk (C9 dipecah jadi C9 + C9b, C6 diperpanjang).
+- Cek 60 fps antar-frame: tidak ada loncatan/kedip tokoh; lonjakan yang tersisa hanya saat subtitle besar muncul/hilang (7,92 · 8,92 ·
+  15,15 · 15,73 · 16,65 dtk). Audio -16,1 LUFS.
+- Belum sempurna: gestur "ssst!" berupa satu jari di bibir — mohon dicek apakah terbaca jelas, bukan gestur lain.
