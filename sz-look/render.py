@@ -29,6 +29,8 @@ srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler)
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 URL = f'http://127.0.0.1:{srv.server_address[1]}/index.html?fps={FPS}' + (f"&layer={os.environ['LAYER']}" if os.environ.get('LAYER') else '') + (f"&ss={os.environ['SS']}" if os.environ.get('SS') else '') + (f"&cam={os.environ['CAM']}" if os.environ.get('CAM') else '') + ('&model=1' if os.environ.get('MODEL') else '') + ('&sprites=1' if os.environ.get('SPRITES') else '') + (f"&boneka={os.environ['BONEKA']}" if os.environ.get('BONEKA') else '') + (f"&shots={os.environ['SHOTS']}" if os.environ.get('SHOTS') else '')
 GRAB = "(t)=>{const id=window.renderAt(t);return [id, document.getElementById('c').toDataURL('image/jpeg',0.93)]}"
+# video frames go to ffmpeg as lossless PNG (no JPEG blocks on ink lines and sky gradients); stills/sheets stay JPEG
+GRABP = "(t)=>{const id=window.renderAt(t);return [id, document.getElementById('c').toDataURL('image/png')]}"
 
 
 def ffmpeg():
@@ -56,8 +58,8 @@ def open_page(p):
     return b, page
 
 
-def grab(page, t):
-    sid, data = page.evaluate(GRAB, t)
+def grab(page, t, png=False):
+    sid, data = page.evaluate(GRABP if png else GRAB, t)
     return sid, base64.b64decode(data.split(',')[1])
 
 
@@ -100,11 +102,11 @@ def main():
                 part = os.path.join(OUT, f"part_{s['id']}.mp4"); tmp = part + '.tmp.mp4'
                 if ONLY is not None and s['id'] not in ONLY and os.path.exists(part):
                     parts.append(part); continue
-                ff = subprocess.Popen([ffmpeg(), '-v', 'error', '-y', '-f', 'image2pipe', '-framerate', str(FPS), '-c:v', 'mjpeg', '-i', '-',
+                ff = subprocess.Popen([ffmpeg(), '-v', 'error', '-y', '-f', 'image2pipe', '-framerate', str(FPS), '-c:v', 'png', '-i', '-',
                                        '-c:v', 'libx264', '-crf', '16', '-preset', 'medium' if GPU else 'veryfast', '-pix_fmt', 'yuv420p', '-r', str(FPS), tmp], stdin=subprocess.PIPE)
                 t0 = time.time()
                 for f in range(n0, n1):
-                    _, jpg = grab(page, f / FPS); ff.stdin.write(jpg)
+                    _, jpg = grab(page, f / FPS, png=True); ff.stdin.write(jpg)
                 ff.stdin.close(); ff.wait()
                 if ff.returncode != 0: print('ffmpeg failed on', s['id']); sys.exit(1)
                 os.replace(tmp, part); parts.append(part); print(f"{s['id']}: {n1 - n0} frames in {time.time() - t0:.0f}s", flush=True)
