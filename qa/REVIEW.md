@@ -334,3 +334,42 @@ Video baru, gaya terkunci (`gaya-final/GAYA_TERKUNCI.md`): **"Gaji Thom Haye vs 
 - S27: lompatan Ujang amblas terlalu dalam saat mendarat (terlihat loncat 1 frame) → squash/crouch dikurangi. S23: guncangan kamera diperhalus.
 - S24/S27/S28 dibingkai ulang (tidak ada tokoh terpotong); subtitle S24 di atas kepala Bos (y 980).
 - Audit ulang: sisa hanya yang disengaja (OTS S09/S23, latar depan S17, 1 frame whip S10). Render ulang: `gaji-umr-full-2`.
+
+---
+
+## gaya-final ronde 3 — menunggu pemeriksa (versi Ujang, REVISI 2)
+- **Storyboard:** `qa/gaya-final-storyboard.jpg` (agen GPU, tugas `gaya-final-cek-4`, kode `7584f09`): gambar 1 = cover (frame 0), lalu
+  1 gambar per cut (31 cut, label = nomor shot S01–S30).
+- **Cerita (dialog, bukan presentasi):** Ujang (montir + dealer) vs Bos, 16 baris, ElevenLabs eleven_v4, suara beda per tokoh, 1 take per
+  baris (`gaya-final/tools/dialog.py`: jeda dirapatkan, kata diselaraskan ulang → `web/gf/dialog.json`). 58,81 dtk, 31 cut (rata-rata
+  1,9 dtk, terpanjang 3,1 dtk), kamera bergerak di tiap cut.
+  Alur: cover papan A-frame "GAJI RONALDO = 1 AEROX TIAP ±4 MENIT" → hook Ujang (0–2,9 dtk) → Bos menyela "Ngaco!" → CTA "Tebak dulu!
+  Tulis di komentar" (4,6–6,4 dtk; tangan menunjuk ke kanan bawah = tombol komentar) → koran Bos (€208 juta/tahun, dilaporkan, belum
+  bonus) → kalkulator 4.167.627.360.000 → label harga di spion Rp 30,7 JT → papan tulis: 1 Aerox tiap 3 mnt 52 dtk → klakson, truk
+  menurunkan Aerox (sejam = 15 berjejer) → sehari 372: halaman penuh, Bos panik "parkirnya di mana?!" → setahun 135.753: crane di atas
+  kampung, 28,5 lapangan, antrean tol 269 km (rambu "lebih dari 2 × panjang Tol Cipali") → Bos pingsan kaku → Ujang SIUU → Bos dari
+  lantai: "baru gaji pokok, belum bonus" → polling A/B/C di papan (Bos mengacungkan jari di C) → "Komen!".
+- **Dunia baru** (`web/sets/bengkel.js`): Bengkel Ujang (servis + dealer skuter) di pinggir jalan kampung, halaman parkir berpaving,
+  trotoar + got, kampung, grid lapangan, jalan tol. Tekstur + 36 model glTF Poly Haven (CC0): rolling door, rak + kaleng oli, ban bekas,
+  drum, jam dinding, lampu TL, kursi plastik, meja + ragum, kompresor, dll. Cahaya sore hangat, DOF, garis tinta seperti sz-tes.
+- **Skuter:** paket styloo (CC0) kini berbayar ($3), jadi skuter dibangun dengan kode (`web/gf/skuter.js`, diukur dari foto samping:
+  lampu V, bodi depan, lekuk biru, velg biru, shock emas), biru-hitam tanpa logo merek; ratusan motor = InstancedMesh. Bila Farhan membeli
+  paket styloo, GLB-nya tinggal ditaruh di `gaya-final/assets/skuter/`.
+- **Ronaldo** hanya objek: poster + mural jersey kuning nomor 7 "RONALDO", foto jersey di koran. Tanpa wajah.
+- **Angka di benda dunia:** papan A-frame (cover), koran, kalkulator, label harga, papan tulis bengkel (hitungan, polling), nomor + cat
+  "1 LAPANGAN = 4.760 MOTOR" di grid, rambu gantry tol. Shot yang fokus ke papan/rambu: S11 (hitungan), S23 (rambu tol), S28–S29
+  (polling, satu momen). Semua angka dari `gaya-final/FACTS.md`.
+- **GF9 (subtitle):** 1–3 kata, y 1372 (teks 1307–1437) di semua cut. Shot lebar: tokoh utuh di atas pita subtitle (S02, S03, S09, S13,
+  S15, S18, S25: kaki ±y 1270). Shot sedang/dekat: subtitle di dada/perut, wajah dan tangan yang beraksi di atasnya; koran, kalkulator,
+  label harga di atasnya. Shot papan tanpa subtitle karena papan sudah menulisnya (S11, S28, S29).
+- **KF8 (antrean tol):** S22 kamera rendah di samping barisan, motor terdepan besar, barisan sampai cakrawala; S23 rambu "ANTREAN AEROX
+  269 km". Satu lajur (269 km = satu baris, 135.753 × 1,98 m).
+- **KF9 (cover):** frame 0 = Ujang tersenyum di belakang papan, Aerox di kiri (lampu V + velg biru), tulisan papan di zona aman
+  (±y 820–1410), logo kiri atas, tanpa subtitle.
+- **Sudah dicek & diperbaiki pembuat** (storyboard lokal berulang kali, gambar ukuran penuh di cover, S06, S08, S11, S21, S24–S26, S29b, S30):
+  subtitle di bawah 1440 (dulu S06/S08/S10/S16/S23), angka kalkulator di zona atas, logo menutup tulisan papan (S11/S28/S29), tokoh
+  terpotong tepi (S04/S07/S11/S30), motor parkir tepat di depan kamera (S24/S28: trotoar depan bengkel dikosongkan), kepala Bos hilang
+  saat pingsan (rig: kartu kini berguling utuh dan rebah menyamping di lantai), garis-garis z-fighting trotoar/halaman, tepi tanah di
+  crane lapangan, papan tulis sudah berisi hitungan sejak pembuka (kini kosong sampai 15,2 dtk), colekan ke lensa yang terbaca seperti
+  bros (kini menunjuk ke kanan bawah), CTA mulai 5,08 dtk (kini 4,6 dtk).
+- **Belum:** SFX + mix (ronde video), gerak antar-frame 60 fps, sinkron mulut di render GPU.
