@@ -116,14 +116,28 @@ BODIES = {
                   armR=[(392, 448), (448, 431), (470, 429), (558, 429), (558, 722), (420, 722), (420, 600), (404, 560), (397, 520), (393, 470)],
                   head=[(0, 0), (558, 0), (558, 296), (0, 296)],
                   sleeveL=(80, 300, 186, 470), sleeveR=(372, 300, 478, 470),
-                  pivL=(150, 398), pivR=(410, 398), handL=(70, 590), handR=(490, 590), neck=(278, 300), neckW=92, headAt=(279, 4), headW=280),
+                  pivL=(150, 398), pivR=(410, 398), handL=(70, 590), handR=(490, 590), neck=(278, 300), neckW=92, headAt=(279, 4), headW=280,
+                  zones=[[(0, 380), (176, 380), (176, 760), (0, 760)], [(384, 380), (558, 380), (558, 760), (384, 760)]]),
     'r45': dict(src='A_body/right_45.png',
                 armL=[(0, 410), (85, 428), (120, 433), (150, 444), (166, 456), (164, 470), (160, 520), (150, 565), (140, 600), (130, 722), (0, 722)],
                 armR=[(370, 450), (398, 444), (420, 448), (537, 448), (537, 722), (405, 722), (405, 565), (390, 545), (378, 500), (374, 455)],
                 head=[(0, 0), (537, 0), (537, 290), (345, 288), (318, 302), (298, 318), (250, 300), (205, 286), (175, 286), (0, 286)],
                 sleeveL=(84, 290, 236, 475), sleeveR=(356, 300, 446, 456),
-                pivL=(150, 400), pivR=(388, 400), handL=(90, 600), handR=(470, 600), neck=(250, 300), neckW=66, headAt=(292, 0), headW=268),
+                pivL=(150, 400), pivR=(388, 400), handL=(90, 600), handR=(470, 600), neck=(250, 300), neckW=66, headAt=(292, 0), headW=268,
+                zones=[[(0, 380), (168, 380), (168, 760), (0, 760)], [(366, 380), (537, 380), (537, 760), (366, 760)]]),
 }
+
+
+def arm_remnants(im, zones):
+    """skin left from the erased arms (any shade of the cream skin) inside the arm zones, plus the ink lines that only border that skin;
+    the shirt/sleeve outlines stay because they touch yellow or blue"""
+    from scipy import ndimage
+    a = np.asarray(im).copy(); rgb = a[..., :3].astype(np.float32); al = a[..., 3] > 40; z = mask(im.size, zones)
+    r, g, b = [a[..., i].astype(np.int32) for i in range(3)]; dark = al & ((r + g + b) < 210)
+    rb = b / np.maximum(r, 1); skin = al & z & (r > 90) & (r >= g) & (g >= b) & (rb > 0.25) & (rb < 0.86) & (g / np.maximum(r, 1) < 0.93)   # cream skin and its orange shadow tones (not the yellow shirt)
+    keepn = ndimage.binary_dilation(al & (YEL(r, g, b) | BLUE(r, g, b)), iterations=4)
+    kill = skin | (dark & z & ndimage.binary_dilation(skin, iterations=12) & ~keepn)
+    a[kill, 3] = 0; return Image.fromarray(a)
 
 
 def body(view):
@@ -133,9 +147,11 @@ def body(view):
     skin = sample(im, [(B['neck'][0], B['neck'][1] + 18), (B['neck'][0] - 10, B['neck'][1] + 22)]) if view == 'front' else '#ffdcb7'
     sleeves = {}
     for s in 'LR':
-        x0, y0, x1, y1 = B['sleeve' + s]; m = color_mask(im, lambda r, g, b: BLUE(r, g, b) | DARK(r, g, b), (x0, y0, x1, y1))
+        from scipy import ndimage
+        x0, y0, x1, y1 = B['sleeve' + s]; bl = color_mask(im, BLUE, (x0, y0, x1, y1)); dk = color_mask(im, DARK, (x0, y0, x1, y1))
+        m = bl | (dk & ndimage.binary_dilation(bl, iterations=9))
         m &= ~mask(im.size, [B['head']]); a = np.asarray(im).copy(); a[~m, 3] = 0; sleeves[s] = smooth(Image.fromarray(a), 0.8)
-    out = erase(im, [B['armL'], B['armR'], B['head']]); out = largest(out, 1); out = smooth(out)
+    out = erase(im, [B['armL'], B['armR'], B['head']]); out = arm_remnants(out, B['zones']); out = largest(out, 1); out = smooth(out)
     out.save(os.path.join(OR, f'body_{view}.png'))
     for s in 'LR': sleeves[s].save(os.path.join(OR, f'sleeve{s}_{view}.png'))
     nums = {'r45': [(276, 366, 344, 474), (334, 623, 375, 686)]}.get(view, [])
@@ -233,6 +249,8 @@ def aerox():
         im2.save(os.path.join(OA, f'aerox_{k}.png'))
         A2 = np.asarray(im2)[..., 3]; ys, xs = np.nonzero(A2 > 128)
         META['aerox_' + k] = dict(w=im2.width, h=im2.height, bottom=int(ys.max()), x0=int(xs.min()), x1=int(xs.max()), top=int(ys.min()))
+        if k == 'side_left':   # rim openings (source px) -> trimmed px; radius = rim + spokes, the tyre stays still
+            META['aerox_' + k]['wheels'] = [[c[1] - ox, c[2] - oy, int(max(c[3], c[4]) * 1.08)] for c in CLEAR[k] if c[0] == 'e']
 
 
 if __name__ == '__main__':

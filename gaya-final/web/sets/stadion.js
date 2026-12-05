@@ -270,6 +270,13 @@ export function stadion() {
     for (let x = -300; x <= 3200; x += 25) for (const z of [-15.6, 15.6]) { P.add(pg, new THREE.Matrix4().makeTranslation(x, 0.5, z)); Rf.add(rg, new THREE.Matrix4().makeTranslation(x, 0.86, z)); }
     RD.add(new THREE.Mesh(P.build(), mat('#f2efe8', { roughness: 0.6 })));
     RD.add(new THREE.Mesh(Rf.build(), new THREE.MeshStandardMaterial({ color: '#ff9a2e', emissive: '#ff7a1a', emissiveIntensity: 1.4 }))); }
+  { // small green marker boards along the queue (text only: no second number next to "269 KM")
+    const tex = canvasTex(512, 224, (g, w, h) => { g.fillStyle = '#0b6b3a'; g.fillRect(0, 0, w, h); g.strokeStyle = '#ffffff'; g.lineWidth = 10; g.strokeRect(10, 10, w - 20, h - 20);
+      g.fillStyle = '#ffffff'; g.font = '800 64px Manrope'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('ANTREAN', w / 2, 78); g.fillStyle = '#ffd84a'; g.fillText('AEROX', w / 2, 150); });
+    const SB = new Merger(), SP = new Merger(), pl = new THREE.PlaneGeometry(1.7, 0.74), pg = new THREE.BoxGeometry(0.08, 1.6, 0.08);
+    for (let x = -50; x <= 3000; x += 60) { SB.add(pl, new THREE.Matrix4().compose(V(x, 1.95, 14.4), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -Math.PI / 2 + 0.35, 0)), V(1, 1, 1))); SP.add(pg, new THREE.Matrix4().makeTranslation(x + 0.05, 0.8, 14.4)); }
+    const sm = new THREE.MeshStandardMaterial({ map: tex, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 0.3, roughness: 0.6, side: THREE.DoubleSide });
+    RD.add(new THREE.Mesh(SB.build(), sm)); RD.add(new THREE.Mesh(SP.build(), mat('#8c939c', { roughness: 0.5 }))); }
   // gantry: two posts, truss, green sign facing west-bound traffic (seen from the east)
   const GT = new THREE.Group(); GT.position.set(-60, 0, 0); RD.add(GT); const steel = mat('#8c939c', { roughness: 0.4, metalness: 0.5 });
   for (const z of [-17, 17.5]) cyl(GT, 0.3, 0.3, 12.6, steel, 0, 6.3, z, 10);

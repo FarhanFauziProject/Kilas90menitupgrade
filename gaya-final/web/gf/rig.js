@@ -156,7 +156,13 @@ export class Motor {
     if (!im) return; const g = this.g, W = this.c.width, H = this.c.height; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H);
     // every view: 1004 card px from the lowest tyre pixel to the mirror tops = AXH metres; tyres on the card's bottom edge
     const dh = 1004 * m.h / (m.bottom + 1 - m.top), dw = m.w * dh / m.h;
-    g.save(); g.translate(W / 2 - dw / 2 + (st.dx || 0), H - 2 - dh * (m.bottom + 1) / m.h); g.drawImage(im, 0, 0, dw, dh); g.restore();
+    g.save(); g.translate(W / 2 - dw / 2 + (st.dx || 0), H - 2 - dh * (m.bottom + 1) / m.h); g.drawImage(im, 0, 0, dw, dh);
+    // spinning wheels (side view): cut each rim disc out and draw it back rotated, three ghost copies = spoke blur
+    if (st.roll !== undefined && m.wheels) { const k = dw / m.w;
+      for (const [cx, cy, r] of m.wheels) { g.save(); g.beginPath(); g.arc(cx * k, cy * k, r * k, 0, 7); g.clip(); g.clearRect((cx - r) * k, (cy - r) * k, 2 * r * k, 2 * r * k);
+        for (const [da, al] of [[0, 1], [0.09, 0.45], [0.18, 0.25]]) { g.save(); g.globalAlpha = al; g.translate(cx * k, cy * k); g.rotate(st.roll / (r * k * AXH / 1004) + da); g.translate(-cx * k, -cy * k); g.drawImage(im, 0, 0, dw, dh); g.restore(); }
+        g.restore(); } }
+    g.restore();
     if (st.rider && view === 'side_left') this.drawRider(g, W, H, dh, dw, m, st);
     if (st.tag) drawTag(g, W, H, dh, dw, view, st.tag);
     this.tex.needsUpdate = true; this.view = view;

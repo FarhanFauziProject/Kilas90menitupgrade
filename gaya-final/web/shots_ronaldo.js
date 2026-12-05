@@ -37,7 +37,7 @@ export function buildFields(S) {
   add('box', boxp.slice(0, 372), 'tq_left', 0, { shadowYaw: BAY * D2R });
   const q = []; for (let i = 0; i < 1100; i++) q.push([-40 + i * 1.98, ROAD + 6.8]);
   add('queue', q.slice(0, 380), 'side_left', 0, { shadowYaw: Math.PI / 2 });
-  add('queueF', q, 'front', -Math.PI / 2, { shadowYaw: Math.PI / 2, emi: 0.55 }); if (F.queueF) F.queueF.add(headlights(q, { dx: -0.2, y: 0.72, size: 0.9 }));
+  add('queueF', q, 'front', -Math.PI / 2, { shadowYaw: Math.PI / 2, emi: 0.55 }); if (F.queueF) F.queueF.add(headlights(q, { dx: -0.2, y: 0.72, size: 0.6 }));
 }
 
 const SH = [];
@@ -45,9 +45,11 @@ const shot = (id, t0, t1, fn) => SH.push({ id, t0, t1, fn });
 
 // ===== HOOK (0 - 4.7) =====
 // C01 cover: Ronaldo presents the Aerox, the screen states the promise
-shot('C01', 0, 1.7, (t) => { const k = io(t / 1.7);
-  return { ...PLAZA, cam: cam(SCR(0.05, 5.1, 55), SCR(0.0, 4.55, 54), k), led: { mode: 'hook' }, dof: { cinf: 1.5 }, ov: t < 0.3 ? { noSub: true } : undefined,   // frame 0 = clean cover
-    actors: [bike(), ron({ ex: 'smile', bob: breathe(t), armL: { at: [-55, 430], hand: 'open', roll: -40 }, armR: { at: [560, 430], hand: 'open', roll: 40 } })] }; });
+const COVER = { pos: [0.25, 1.3, 2.35], look: [0.0, 2.6, -30], fov: 60 }, C01END = { pos: [0.3, 0.5, 4.4], look: [0.1, 3.6, -30], fov: 55 };
+shot('C01', 0, 1.7, (t) => { const k = io(clamp((t - 0.12) / 0.66)), d = clamp((t - 0.78) / 0.92);
+  return { ...PLAZA, cam: k < 1 ? cam(COVER, C01END, k) : cam(C01END, { ...C01END, pos: [0.36, 0.52, 4.2] }, io(d)), led: { mode: 'hook' }, dof: { cinf: 1.2 },
+    ov: t < 0.8 ? { noSub: true } : undefined,   // frame 0 = clean cover; "GAJI RONALDO" is on the screen, the subtitle starts at "bisa beli"
+    actors: [bike(), ron({ view: 'r45m', ex: 'smile', lean: -3, bob: breathe(t), armL: { at: [168, 612], hand: 'fist', bend: 1.4, roll: 90 }, armR: { at: [720, 520], hand: 'point', bend: 0.4 } })] }; });
 // C02 the bike, low and close (screen out of frame)
 shot('C02', 1.7, 3.62, (t) => { const k = io((t - 1.7) / 1.92);
   return { ...PLAZA, cam: cam({ pos: [0.46, 0.53, 1.02], look: [-0.4, 0.37, -1.55], fov: 38 }, { pos: [0.35, 0.55, 0.71], look: [-0.4, 0.4, -1.55], fov: 37 }, k), led: { mode: 'hook' }, dof: { cinf: 4 },
@@ -156,7 +158,7 @@ shot('C20', 33.75, 35.0, (t) => { const u = clamp((t - 33.75) / 0.55), k = io(u)
     tpCarpet: true, board: { txt: '1 LAPANGAN = 4.760 MOTOR' }, actors: [] }; });
 // C21 "butuh dua puluh delapan lapangan bola lebih." — the desert grid fills pitch after pitch
 shot('C21', 35.0, 37.25, (t) => { const k = io((t - 35.0) / 2.25), n = 28.5 * oc(clamp((t - 35.0) / 0.3));   // all 28,5 full before "28" shows (35.32)
-  return { set: 'stadion', mb: 0, look: { fog: ['#f0b890', 2500, 12000] }, shadow: { ext: 450, c: [1050, -700] }, cam: cam({ pos: [1050, 770, -548], look: [1050, 0, -706], fov: 52 }, { pos: [1050, 820, -560], look: [1050, 0, -702], fov: 52 }, k),
+  return { set: 'stadion', mb: 0, look: { fog: ['#f0b890', 2500, 12000] }, shadow: { ext: 450, c: [1050, -700] }, cam: cam({ pos: [1040, 820, -560], look: [1040, 0, -702], fov: 52 }, { pos: [1060, 820, -560], look: [1060, 0, -702], fov: 52 }, k),
     grid: n, subY: 1246, logo: false, actors: [] }; });
 
 // ===== TOLL ROAD (37.25 - 45.55) =====
@@ -164,10 +166,10 @@ shot('C21', 35.0, 37.25, (t) => { const k = io((t - 35.0) / 2.25), n = 28.5 * oc
 shot('C22', 37.25, 39.3, (t) => { const u = t - 37.25, x = 8 - 7.0 * u;
   return { set: 'stadion', shadow: { ext: 16, c: [x, ROAD + 9] }, mb: 0.25,
     cam: { pos: [x - 0.35, 1.2, ROAD + 15.2], look: [x - 0.25, 0.53, ROAD + 9.0], fov: 46 }, dof: { cinf: 1.2 },
-    actors: [{ id: 'ride', kind: 'motor', x, z: ROAD + 10.4, face: -90, view: 'side_left', rider: true, bob: 2 * Math.sin(u * 22) }] }; });
+    actors: [{ id: 'ride', kind: 'motor', x, z: ROAD + 10.4, face: -90, view: 'side_left', rider: true, roll: x - 8, bob: 2 * Math.sin(u * 22) }] }; });
 // C23 "antreannya 269 kilometer." — low aerial along the line of headlights to the horizon
 shot('C23', 39.3, 41.5, (t) => { const k = io((t - 39.3) / 2.2);
-  return { set: 'stadion', mb: 0, look: { fog: ['#f0b890', 300, 4500] }, shadow: { ext: 60, c: [-20, ROAD + 7] }, cam: cam({ pos: [-52, 1.9, ROAD + 8.7], look: [400, 0.4, ROAD + 6.8], fov: 44 }, { pos: [-57, 5.6, ROAD + 8.9], look: [300, -2.0, ROAD + 6.8], fov: 42 }, k),
+  return { set: 'stadion', look: { fog: ['#f0b890', 300, 4500] }, shadow: { ext: 80, c: [10, ROAD + 7] }, mb: 0.35, cam: cam({ pos: [-47.5, 1.15, ROAD + 8.0], look: [300, 0.3, ROAD + 6.0], fov: 46 }, { pos: [55, 2.4, ROAD + 8.9], look: [900, 0.2, ROAD + 6.6], fov: 46 }, ic(clamp((t - 39.3) / 2.2)) * 0.85 + 0.15 * io(clamp((t - 39.3) / 2.2))),
     fields: { queueF: true }, actors: [] }; });
 // C24 "Lebih dari dua kali Tol Cipali." — the gantry sign, the queue coming at us, Ronaldo points up at it
 shot('C24', 41.5, 43.45, (t) => { const k = io((t - 41.5) / 1.95);
@@ -194,7 +196,7 @@ shot('C27', 46.68, 48.85, (t) => { const k = io((t - 46.68) / 2.17), sw = Math.s
 shot('C28', 48.85, 51.35, (t) => { const k = io((t - 48.85) / 2.5);
   return { ...PLAZA, shadow: { ext: 40, c: [0, -10] }, cam: cam({ pos: [0.5, 1.3, 7.6], look: [0.1, 6.7, -30], fov: 56 }, { pos: [0.6, 1.5, 7.2], look: [0.1, 7.0, -30], fov: 56 }, k),
     led: { mode: 'poll', hi: -1 }, fields: { plaza: true }, dof: { cinf: 0.8 },
-    actors: [bike(), ron({ z: 2.0, ex: 'smile', bob: breathe(t), armL: { at: [-60, 400], hand: 'open', roll: -30 }, armR: { at: [620, 400], hand: 'open', roll: 30 } })] }; });
+    subY: 940, actors: [bike(), ron({ z: 2.0, ex: 'smile', lean: 2, bob: breathe(t), armL: { at: [-30, 120], hand: 'point', bend: 0.5 }, armR: { at: [392, 612], hand: 'fist', bend: 1.4, roll: -90 } })] }; });
 // C29 - C31 the options light up as they are read
 shot('C29', 51.35, 52.85, (t) => { const k = io((t - 51.35) / 1.5);
   return { ...PLAZA, cam: cam(SCR(0.25, 4.9, 55), SCR(0.2, 4.5, 54), k), led: { mode: 'poll', hi: 0 }, fields: { plaza: true }, dof: { cinf: 1.2 },
