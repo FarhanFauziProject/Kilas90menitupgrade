@@ -1,0 +1,1 @@
+30 individual PNG crops from generated reference sheet. Background removed approximately; upscaled to 1024 px longest side, not native HD. Parts are reference sprites, not a tested rig; complete body includes wheels. Inspect edges and alignment before production.

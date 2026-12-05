@@ -1,0 +1,1 @@
+Draft A-G. PNG transparent, longest side 1024 pixels. B,D,E,F,G are crops from the original 1536x1024 sheet, enlarged, not native HD. Some crops may contain adjacent marks or clipped edges. Heads contain baked mouths; arms may contain hands; motor poses include scooter. Not a tested rig. Originals included.
