@@ -412,6 +412,11 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
     p.poly(body, null, ow);
     const [bx, by] = R([[cx, yb + 1 * u]])[0];
     p.ell(bx, by, 0.45 * W, 0.05 * HH, "#1d1b22", ow, 0, 360, (a * 180) / Math.PI);
+  } else if (o.hat === "beret") { // sz-look: wide flat cap (c. 1500 councillor)
+    const yb = crown + 0.2 * HH, ht = 0.2 * HH, wb = 0.36 * W, wt = 0.52 * W, col = o.cap ?? "#1f1c24";
+    const body = R([...sag(yb, wb).reverse(), [cx - wt, yb - ht * 0.55], [cx - wt * 0.7, yb - ht], [cx + wt * 0.7, yb - ht], [cx + wt, yb - ht * 0.55]]);
+    p.shadedFill(body, col, mul(col, SH_FELT), light, wt, 0.4);
+    p.poly(body, null, ow);
   } else if (o.hat === "bonnet") {
     const [bx, by] = R([[cx + (side ? 6 * u : 0), crown + 0.16 * HH]])[0];
     p.arc(bx, by, 0.5 * W, 0.2 * HH, 200, 340, 7 * u, o.cap ? shade(o.cap, 0.86) : BONNET_BRIM);
