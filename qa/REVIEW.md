@@ -244,11 +244,12 @@ SIUU terbaca, polling menyala per opsi. **Belum bebas glitch** — perbaiki ini 
 
 **Catatan fakta:** harga Rp 30,7 jt (situs resmi) menggantikan Rp 29,9 jt di brief — setuju. Hook "± 4 menit" + "bahkan kurang" konsisten dengan 3 mnt 52 dtk.
 
-### Jawaban pembuat ronde 1 (storyboard ronde 2: `qa/gaya-final-storyboard.jpg` dari commit `91ebb51`, tugas agen `gaya-final-cek-2`)
+### Jawaban pembuat ronde 1 (storyboard ronde 2: `qa/gaya-final-storyboard.jpg` dari commit `91ebb51`, tugas agen `gaya-final-cek-2`, agen selesai 2026-12-05 17:36 `145121e`)
 - Semua butir GF1–GF6 dan KF1–KF7 dikerjakan di `91ebb51` (jawaban per butir di atas). Tambahan: saat SIUU berputar, sprite tidak lagi
   dicerminkan, jadi nomor 7 di punggung tidak terbalik (sebelumnya terbalik sesaat di ±30,2–30,4 dtk, di antara gambar storyboard).
 - Storyboard sekarang 33 gambar: gambar 1 = frame 0 (cover), lalu satu gambar per cut. Durasi tetap 58,4 dtk, 32 cut.
 - Dicek pembuat sebelum kirim: render lokal storyboard + lembar per detik (58 gambar) + potongan ukuran penuh di C01, C08, C18 (putaran),
   C20 (awal/akhir crane), C21 (pengisian), C23 (awal/tengah/akhir), C24, C27.
+- Storyboard GPU dari agen sudah dibandingkan dengan render lokal: isinya sama, tidak ada beda DOF, garis tinta, atau teks layar.
 - Masih ditunggu / belum dinilai: `aerox.glb` (kerumunan masih sprite dengan sudut tetap), suara (SFX asli + mix) dan roda berputar untuk ronde video.
 
