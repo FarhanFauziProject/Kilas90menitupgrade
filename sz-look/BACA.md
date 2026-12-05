@@ -26,3 +26,5 @@ Render hanya di laptop: tugas lewat AGEN (`jobs/antrian.json`, proyek `sz-look`,
 - R6: jalur Blender (pendamping). Dunia Strasbourg diekspor ke GLB lalu dirender Blender 5.3 Cycles di laptop (cahaya pantul asli,
   bayangan lembut, langit HDRI) lewat tugas agen `blcek` -> qa/sz-look-bl-storyboard.jpg. Memakai ulang sz-tes/blender (HDRI di sana).
   Baru siang + senja (belum ada langit malam untuk Blender).
+- R7 "Finalisasi" (Blender = mesin render akhir): garis tinta dari pass normal + depth di compositor, warna lebih jenuh, kabut dikurangi,
+  dan MALAM (langit gelap, cahaya bulan, jendela menyala, lentera sebagai lampu sungguhan). three.js tetap untuk menyusun adegan + storyboard cepat.

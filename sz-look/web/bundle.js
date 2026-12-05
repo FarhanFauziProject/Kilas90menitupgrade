@@ -29459,6 +29459,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       __publicField(this, "lanternLights", []);
       __publicField(this, "clouds", []);
       /** Blender export: the cards in the last posed frame and that frame's sun direction */
+      __publicField(this, "lanternPos", []);
       __publicField(this, "lastCards", []);
       __publicField(this, "lastSun", new Vector3(0.4, 0.8, 0.3));
       __publicField(this, "cloudMaps");
@@ -29722,7 +29723,12 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
         g.add(L);
         this.lanternLights.push(L);
         this.lanterns.add(g);
+        this.lanternPos.push([lx, 2.6, lz]);
       }
+    }
+    /** Blender export: glow materials get a small emissive so the exporter keeps their emissive texture */
+    glowForExport(on) {
+      for (const m of this.glowMats) m.emissive.setRGB(on ? 0.02 : 0, on ? 0.02 : 0, on ? 0.02 : 0);
     }
     /** objects that must not go into the exported world (cards, blobs) */
     cardMeshes() {
@@ -31803,9 +31809,10 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       for (let k = 0; k < u8.length; k += 32768) s += String.fromCharCode.apply(null, u8.subarray(k, k + 32768));
       return btoa(s);
     };
-    w.blInfo = () => ({ total: FRAMINGS.length, tags: [], sun: [40, 60, 30], shots: w.SHOTS_INFO });
+    w.blInfo = () => ({ total: FRAMINGS.length, tags: [], sun: [40, 60, 30], shots: w.SHOTS_INFO, lanterns: world.lanternPos });
     w.blScene = async () => {
       world.update(0, "day", 0, cam, scene);
+      world.glowForExport(true);
       const off = [], cards = new Set(world.cardMeshes());
       world.root.traverse((o) => {
         const m = o.material, fogless = m && (Array.isArray(m) ? m.some((x) => x.fog === false) : m.fog === false);
@@ -31830,7 +31837,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
         movers: {},
         cam: { pos: cam.position.toArray(), quat: cam.quaternion.toArray(), fov: cam.fov, focus: Math.max(0.3, r.focus.clone().sub(cam.position).dot(fwd)), cinf: r.cInf, mb: 0 },
         actors: world.lastCards.map((c) => ({ id: c.id, pos: [c.mesh.position.x, c.mesh.position.y - 25 * SU * c.mesh.scale.y, c.mesh.position.z], quat: c.mesh.quaternion.toArray(), scale: c.mesh.scale.toArray(), w: 600 * SU, h: 1e3 * SU, png: c.canvas.toDataURL("image/png") })),
-        bl: { env: light === "day" ? "noon" : "dusk", sun, sky: null, expo: null, sat: null }
+        bl: { env: light === "day" ? "noon" : light === "golden" ? "dusk" : "night", sun, sky: null, expo: null, sat: null }
       };
     };
     const blank2 = document.createElement("canvas");

@@ -197,6 +197,9 @@ export class Stras {
   private glowMats: THREE.MeshLambertMaterial[] = []; private lanterns = new THREE.Group(); private lanternLights: THREE.PointLight[] = [];
   private clouds: THREE.Mesh[] = [];
   /** Blender export: the cards in the last posed frame and that frame's sun direction */
+  lanternPos: [number, number, number][] = [];
+  /** Blender export: glow materials get a small emissive so the exporter keeps their emissive texture */
+  glowForExport(on: boolean) { for (const m of this.glowMats) m.emissive.setRGB(on ? 0.02 : 0, on ? 0.02 : 0, on ? 0.02 : 0); }
   lastCards: { id: string; mesh: THREE.Mesh; canvas: HTMLCanvasElement }[] = []; lastSun = new THREE.Vector3(0.4, 0.8, 0.3);
   /** objects that must not go into the exported world (cards, blobs) */
   cardMeshes() { return [...this.actors.map((a) => a.mesh), ...this.fxs.map((f) => f.mesh)]; } private cloudMaps: Record<LightName, THREE.Texture[]>;
@@ -293,7 +296,7 @@ export class Stras {
       const arm = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.06, 0.06), woodM); arm.position.set(lx > 0 ? 0.45 : -0.45, 3.0, 0); g.add(arm);
       const gl = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.32, 0.24), glassM); gl.position.y = 2.72; g.add(gl);
       const pl = new THREE.Mesh(new THREE.PlaneGeometry(7.5, 7.5), poolM); pl.rotation.x = -Math.PI / 2; pl.position.y = 0.03; pl.layers.set(NOINK); g.add(pl);
-      const L = new THREE.PointLight("#ffb36b", 0, 9, 2); L.position.y = 2.6; g.add(L); this.lanternLights.push(L); this.lanterns.add(g);
+      const L = new THREE.PointLight("#ffb36b", 0, 9, 2); L.position.y = 2.6; g.add(L); this.lanternLights.push(L); this.lanterns.add(g); this.lanternPos.push([lx, 2.6, lz]);
     }
   }
   private actor(i: number) { while (this.actors.length <= i) this.actors.push(new Actor(this.root)); return this.actors[i]; }

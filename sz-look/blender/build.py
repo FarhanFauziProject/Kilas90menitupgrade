@@ -91,6 +91,42 @@ for d in FR:
     blk = d.get('bl') or {}; on = blk.get('env') == 'dusk'; sun = blk.get('sun') or info['sun']
     dl.energy = float(os.environ.get('BL_DUSK_SUN', '3.2')) if on else 0.0; dl.keyframe_insert('energy', frame=d['f'])
     dsun.rotation_quaternion = (-P(sun)).normalized().to_track_quat('-Z', 'Y'); dsun.keyframe_insert('rotation_quaternion', frame=d['f'])
+# ---------------- sz-look "Finalisasi": night (dark blue sky, moon, glowing windows, lanterns) ----------------
+ENVOF = {d['f']: (d.get('bl') or {}).get('env', 'noon') for d in FR}
+SKY0 = bg.inputs['Strength'].default_value
+for f, e in ENVOF.items():
+    bg.inputs['Strength'].default_value = float(os.environ.get('BL_NIGHT_SKY', '0.03')) if e == 'night' else SKY0; bg.inputs['Strength'].keyframe_insert('default_value', frame=f)
+    fill.inputs['Color'].default_value = (0.03, 0.05, 0.14, 1) if e == 'night' else (0.86, 0.84, 0.9, 1); fill.inputs['Color'].keyframe_insert('default_value', frame=f)
+ml = bpy.data.lights.new('moon', 'SUN'); ml.color = (0.55, 0.68, 1.0); ml.angle = math.radians(3)
+moon = bpy.data.objects.new('moon', ml); sc.collection.objects.link(moon); moon.rotation_mode = 'QUATERNION'
+for d in FR:
+    sun = (d.get('bl') or {}).get('sun') or info['sun']
+    ml.energy = float(os.environ.get('BL_MOON', '0.5')) if ENVOF[d['f']] == 'night' else 0.0; ml.keyframe_insert('energy', frame=d['f'])
+    moon.rotation_quaternion = (-P(sun)).normalized().to_track_quat('-Z', 'Y'); moon.keyframe_insert('rotation_quaternion', frame=d['f'])
+def up_tex(sock, depth=0):
+    if not sock.is_linked or depth > 6: return None
+    n = sock.links[0].from_node
+    if n.type == 'TEX_IMAGE': return n
+    for i in n.inputs:
+        r = up_tex(i, depth + 1)
+        if r: return r
+    return None
+ng_glow = 0
+for m in bpy.data.materials:
+    if not m.use_nodes: continue
+    for n in m.node_tree.nodes:
+        if n.type != 'BSDF_PRINCIPLED': continue
+        tx = up_tex(n.inputs['Emission Color'])
+        if tx is None: continue
+        m.node_tree.links.new(tx.outputs['Color'], n.inputs['Emission Color']); ng_glow += 1
+        for f, e in ENVOF.items():
+            n.inputs['Emission Strength'].default_value = float(os.environ.get('BL_GLOW', '9')) if e == 'night' else 0.0; n.inputs['Emission Strength'].keyframe_insert('default_value', frame=f)
+log('window glow materials', ng_glow)
+for k, lp_ in enumerate(info.get('lanterns', [])):
+    pl = bpy.data.lights.new(f'lantern{k}', 'POINT'); pl.color = (1.0, 0.62, 0.3); pl.shadow_soft_size = 0.12
+    po = bpy.data.objects.new(f'lantern{k}', pl); sc.collection.objects.link(po); po.location = P(lp_)
+    for f, e in ENVOF.items():
+        pl.energy = float(os.environ.get('BL_LANTERN', '260')) if e == 'night' else 0.0; pl.keyframe_insert('energy', frame=f)
 def all_fcurves(act):
     try: return list(act.fcurves)
     except Exception: return [fc for ly in act.layers for st in ly.strips for cb in st.channelbags for fc in cb.fcurves]
@@ -266,7 +302,9 @@ for lk in (os.environ.get('BL_LOOK', 'Punchy'), 'AgX - ' + os.environ.get('BL_LO
 sc.view_settings.exposure = float(os.environ.get('BL_EXPO', '0.75'))
 
 # ---------------- compositor: bloom + warm haze from the mist pass + split tone ----------------
-vl = sc.view_layers[0]; vl.use_pass_mist = True
+vl = sc.view_layers[0]; vl.use_pass_mist = True; vl.use_pass_normal = True; vl.use_pass_z = True
+try: vl.pass_alpha_threshold = 0.5
+except Exception as e: log('alpha threshold', e)
 ng = bpy.data.node_groups.new('comp', 'CompositorNodeTree'); sc.compositing_node_group = ng
 ng.interface.new_socket(name='Image', in_out='OUTPUT', socket_type='NodeSocketColor')
 rl = ng.nodes.new('CompositorNodeRLayers'); out = ng.nodes.new('NodeGroupOutput')
@@ -283,6 +321,25 @@ except Exception:
     pass
 L = ng.links
 L.new(rl.outputs['Image'], gl.inputs['Image']); L.new(gl.outputs['Image'], mx.inputs[6])
+# ---- sz-look "Finalisasi": ink lines from the normal + depth passes (cards are cut out by the alpha threshold), drawn before the bloom ----
+try:
+    def sobel(src):
+        fn = ng.nodes.new('CompositorNodeFilter')
+        try: fn.inputs['Type'].default_value = 'Sobel'
+        except Exception: fn.filter_type = 'SOBEL'
+        L.new(src, fn.inputs['Image']); return fn.outputs['Image']
+    def gain(src, g):
+        mn = ng.nodes.new('ShaderNodeMath'); mn.operation = 'MULTIPLY'; mn.use_clamp = True; mn.inputs[1].default_value = g; L.new(src, mn.inputs[0]); return mn.outputs[0]
+    dz = rl.outputs.get('Depth') or rl.outputs.get('Z'); nr = rl.outputs.get('Normal')
+    lg = ng.nodes.new('ShaderNodeMath'); lg.operation = 'LOGARITHM'; lg.inputs[1].default_value = 2.0; L.new(dz, lg.inputs[0])
+    e_n = gain(sobel(nr), float(os.environ.get('BL_INK_N', '1.6'))); e_d = gain(sobel(lg.outputs[0]), float(os.environ.get('BL_INK_D', '14')))
+    mxm = ng.nodes.new('ShaderNodeMath'); mxm.operation = 'MAXIMUM'; L.new(e_n, mxm.inputs[0]); L.new(e_d, mxm.inputs[1])
+    thr = ng.nodes.new('ShaderNodeMath'); thr.operation = 'SMOOTHSTEP' if False else 'SUBTRACT'; thr.use_clamp = True; thr.inputs[1].default_value = 0.35; L.new(mxm.outputs[0], thr.inputs[0])
+    edge = gain(thr.outputs[0], 3.0 * float(os.environ.get('BL_INK', '0.9')))
+    ink = ng.nodes.new('ShaderNodeMix'); ink.data_type = 'RGBA'; ink.blend_type = 'MIX'; ink.inputs[7].default_value = (0.012, 0.01, 0.016, 1)
+    L.new(edge, ink.inputs[0]); L.new(rl.outputs['Image'], ink.inputs[6]); L.new(ink.outputs[2], gl.inputs['Image']); log('ink: on')
+except Exception as e:
+    log('ink gagal:', repr(e))
 mist = rl.outputs.get('Mist')
 if mist:   # haze on the set only: the sky (mist = 1) keeps its blue
     sky_m = ng.nodes.new('ShaderNodeMath'); sky_m.operation = 'LESS_THAN'; sky_m.inputs[1].default_value = 0.995
@@ -297,8 +354,8 @@ for nm, col in (('Lift', (1.0, 0.985, 0.97, 1)), ('Gamma', (1.0, 0.99, 0.97, 1))
 hsat = ng.nodes.new('CompositorNodeHueSat'); hsat.inputs['Saturation'].default_value = float(os.environ.get('BL_SAT', '1.02'))
 L.new(mx.outputs[2], cbal.inputs['Image']); L.new(cbal.outputs['Image'], hsat.inputs['Image']); L.new(hsat.outputs['Image'], out.inputs[0])
 # exposure and colour per sky: the noon shots a little brighter and calmer in colour, the dusk shots as they are (held per shot)
-EXPO = {'noon': float(os.environ.get('BL_EXPO', '0.95')), 'dusk': float(os.environ.get('BL_EXPO_DUSK', '0.6'))}
-SAT = {'noon': float(os.environ.get('BL_SAT', '0.86')), 'dusk': float(os.environ.get('BL_SAT_DUSK', '1.0'))}
+EXPO = {'noon': float(os.environ.get('BL_EXPO', '0.95')), 'dusk': float(os.environ.get('BL_EXPO_DUSK', '0.6')), 'night': float(os.environ.get('BL_EXPO_NIGHT', '0.4'))}
+SAT = {'noon': float(os.environ.get('BL_SAT', '0.86')), 'dusk': float(os.environ.get('BL_SAT_DUSK', '1.0')), 'night': float(os.environ.get('BL_SAT_NIGHT', '1.15'))}
 for d in FR:
     k = (d.get('bl') or {}).get('env', 'noon'); k = k if k in EXPO else 'noon'
     ov = d.get('bl') or {}
