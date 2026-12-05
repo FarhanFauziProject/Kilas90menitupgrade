@@ -29393,14 +29393,14 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
     },
     {
       name: "onlookers",
-      pos: [-1.8, 1.4, 3.2],
-      look: [1.9, 1.35, -5],
-      fov: 40,
-      cInf: 11,
+      pos: [-2.4, 1.2, 1.4],
+      look: [1.5, 1.5, -4.2],
+      fov: 38,
+      cInf: 10,
       az: 150,
       el: 56,
-      focus: [1.6, 1.5, -3.6],
-      cast: [{ o: PEASANT, x: 1.5, z: -3.4, front: stand("shock", -1) }, { o: WOMAN2, x: 2.8, z: -4.6, front: stand("nervous", -1) }, { o: PEASANT2, x: 0.6, z: -6.2, front: stand("stern", 1), scale: 1.04 }]
+      focus: [1.2, 1.5, -2.6],
+      cast: [{ o: PEASANT, x: 1.2, z: -2.6, front: stand("shock", -1), roll: -0.07 }, { o: WOMAN2, x: 2.5, z: -4.6, front: stand("nervous", -1), roll: 0.04 }, { o: PEASANT2, x: 0.3, z: -7, front: stand("stern", 1), scale: 1.04 }]
     },
     {
       name: "stage square",
@@ -29428,8 +29428,8 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       cInf: 7,
       az: 160,
       el: 58,
-      focus: [1.9, 1.4, -37],
-      cast: [{ o: TROFFEA, x: 1.9, z: -37, front: dance(0.8, "pained"), roll: -0.12, hop: 0.15 }, { o: COUNCIL, x: -1.9, z: -39, front: stand("stern", 1) }]
+      focus: [1.75, 1.4, -35.5],
+      cast: [{ o: TROFFEA, x: 1.75, z: -35.5, front: dance(0.8, "pained"), roll: -0.12, hop: 0.15 }, { o: COUNCIL, x: -1.9, z: -39, front: stand("stern", 1) }]
     },
     {
       name: "councillor CU",
@@ -29451,7 +29451,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       az: 120,
       el: 52,
       gaz: 50,
-      cast: [{ o: WOMAN2, x: -13.23, z: -20.79, front: stand("smile", 1) }, { o: PEASANT, x: -11.31, z: -20.77, front: stand("shock", 1) }, { o: PEASANT2, x: -13.94, z: -21.63, front: stand("nervous", -1) }]
+      cast: [{ o: WOMAN2, x: -12.96, z: -20.22, front: stand("smile", 1) }, { o: PEASANT, x: -11.16, z: -20.52, front: stand("shock", 1) }, { o: PEASANT2, x: -13.99, z: -20.54, front: stand("nervous", -1) }]
     }
   ];
   var Stras = class {

@@ -37,3 +37,5 @@ Render hanya di laptop: tugas lewat AGEN (`jobs/antrian.json`, proyek `sz-look`,
   garis tinta 2 px, bulan sedikit diredupkan.
 - R12: jemuran dipindah ke alun-alun (bentuk baju), framing baru "sudut pasar" (sumur, jemuran), sisi utara alun-alun ditutup rumah,
   Troffea di sudut rendah digeser; udara: kabut biru di siang, hangat di senja, biru gelap di malam (katedral tenggelam ke langit).
+- R13: sudut rendah (Troffea ukuran sedang di kanan), framing penonton dibuat berlapis (dekat-tengah-jauh), sumur terlihat di sudut pasar,
+  kabut siang dikurangi. Berikutnya: penilaian luar (ChatGPT, lihat ../gaya-final/KARTU_NILAI.md) pada 3 frame terbaik.
