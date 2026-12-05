@@ -164,27 +164,27 @@ const towerTex = () => tex(320, 768, (g) => { const r = rng(4); g.fillStyle = "#
   g.fillStyle = "#b5745f"; g.fillRect(0, 0, 320, 26); g.fillRect(0, 742, 320, 26); });
 
 // ---------------- world ----------------
-export type Who = { o: Outfit; x: number; z: number; side?: boolean; mirror?: boolean; scale?: number; front?: FrontOpts; sd?: SideOpts };
+export type Who = { o: Outfit; x: number; z: number; side?: boolean; mirror?: boolean; scale?: number; front?: FrontOpts; sd?: SideOpts; roll?: number; hop?: number };
 export type Framing = { name: string; pos: V3; look: V3; fov: number; roll?: number; cInf: number; az?: number; el?: number; gaz?: number; focus?: V3; cast: Who[] };
 const TROFFEA: Outfit = { jacket: "#9c3d3a", dress: "#9c3d3a", pants: "#6b3a2a", boots: "#5a3b2a", hat: "bonnet", cap: "#f1ece0", skin: "#ffe2c2" };
 const WOMAN2: Outfit = { jacket: "#56703e", dress: "#56703e", pants: "#5a3b2a", boots: "#5a3b2a", hat: "bonnet", cap: "#e9e2d2", skin: "#f5c9a0" };
 const PEASANT: Outfit = { jacket: "#6e5a44", pants: "#8a4a36", boots: "#5a3b2a", hat: "cap", cap: "#6b5138", skin: "#ecd0b6", belt: "#3d2a1e" };
 const PEASANT2: Outfit = { jacket: "#7d7f86", pants: "#5b4a3a", boots: "#4a3426", hat: "hair", hair: "#3a2a20", skin: "#c99067", belt: "#3d2a1e" };
 const COUNCIL: Outfit = { jacket: "#4a4458", dress: "#4a4458", pants: "#2a2630", boots: "#1f1a1a", hat: "beret", cap: "#1f1c24", skin: "#f5c9a0", moustache: "#6a5a4a", build: "stout" };
-const dance = (ph: number, ex: Expr = "dazed"): FrontOpts => ({ mode: "march", phase: ph, expr: ex, wave: 1, tilt: 0.12 * Math.sin(ph * 6.283), headTilt: -0.14 * Math.sin(ph * 6.283), lift: 0.6 });
+const dance = (ph: number, ex: Expr = "dazed"): FrontOpts => ({ mode: "march", phase: ph, expr: ex, wave: 1, tilt: 0.2 * Math.sin(ph * 6.283), headTilt: -0.22 * Math.sin(ph * 6.283), lift: 1 });
 const stand = (ex: Expr, look = 0): FrontOpts => ({ mode: "stand", expr: ex, look });
 export const FRAMINGS: Framing[] = [
   { name: "street wide", pos: [0.8, 1.5, 15], look: [0, 10, -30], fov: 52, cInf: 0, az: 155, el: 58,
-    cast: [{ o: TROFFEA, x: -0.3, z: 6.5, front: dance(0.1) }, { o: PEASANT, x: 2.5, z: 9.6, front: stand("shock", -1) }, { o: WOMAN2, x: -2.9, z: 3.5, front: stand("nervous", 1) }, { o: PEASANT2, x: 1.8, z: -4, front: stand("nervous", -1) }] },
+    cast: [{ o: TROFFEA, x: -0.3, z: 6.5, front: dance(0.1), roll: 0.16, hop: 0.14 }, { o: PEASANT, x: 2.5, z: 9.6, front: stand("shock", -1) }, { o: WOMAN2, x: -2.9, z: 3.5, front: stand("nervous", 1) }, { o: PEASANT2, x: 1.8, z: -4, front: stand("nervous", -1) }] },
   { name: "Troffea MS", pos: [1.1, 1.3, 4.6], look: [-0.3, 1.3, -1], fov: 38, cInf: 13, az: 150, el: 56, focus: [-0.4, 1.5, -1],
-    cast: [{ o: TROFFEA, x: -0.4, z: -1, front: dance(0.35, "pained") }, { o: PEASANT2, x: 3.0, z: -8, front: stand("nervous", -1) }] },
+    cast: [{ o: TROFFEA, x: -0.4, z: -1, front: dance(0.35, "pained"), roll: -0.17, hop: 0.16 }, { o: PEASANT2, x: 3.0, z: -8, front: stand("nervous", -1) }] },
   { name: "onlookers", pos: [-1.8, 1.4, 3.2], look: [1.9, 1.35, -5], fov: 40, cInf: 11, az: 150, el: 56, focus: [1.6, 1.5, -3.6],
     cast: [{ o: PEASANT, x: 1.5, z: -3.4, front: stand("shock", -1) }, { o: WOMAN2, x: 2.8, z: -4.6, front: stand("nervous", -1) }, { o: PEASANT2, x: 0.6, z: -6.2, front: stand("stern", 1), scale: 1.04 }] },
   { name: "stage square", pos: [-1.5, 2.2, -14], look: [-11, 1.9, -27], fov: 46, cInf: 0, az: 110, el: 52, gaz: 60,
-    cast: [{ o: TROFFEA, x: -11.5, z: -27, front: dance(0.6) }, { o: WOMAN2, x: -9.6, z: -27.6, front: dance(0.2, "pained") }, { o: PEASANT2, x: -13.2, z: -27.4, front: dance(0.85) },
+    cast: [{ o: TROFFEA, x: -11.5, z: -27, front: dance(0.6), roll: 0.18, hop: 0.2 }, { o: WOMAN2, x: -9.6, z: -27.6, front: dance(0.2, "pained"), roll: -0.2, hop: 0.05 }, { o: PEASANT2, x: -13.2, z: -27.4, front: dance(0.85), roll: 0.12, hop: 0.3 },
       { o: COUNCIL, x: -5.2, z: -21.5, front: stand("stern", -1) }, { o: PEASANT, x: -7.6, z: -20.6, front: stand("shock", -1) }] },
   { name: "low angle cathedral", pos: [1.4, 0.4, -29], look: [0, 9.5, -60], fov: 46, roll: 0.07, cInf: 7, az: 160, el: 58, focus: [1.35, 1.4, -34],
-    cast: [{ o: TROFFEA, x: 1.35, z: -34, front: dance(0.8, "pained") }, { o: COUNCIL, x: -1.9, z: -39, front: stand("stern", 1) }] },
+    cast: [{ o: TROFFEA, x: 1.35, z: -34, front: dance(0.8, "pained"), roll: 0.17, hop: 0.15 }, { o: COUNCIL, x: -1.9, z: -39, front: stand("stern", 1) }] },
   { name: "councillor CU", pos: [-3.1, 1.62, -19.4], look: [-5.2, 1.62, -21.5], fov: 30, cInf: 15, az: 80, el: 45, gaz: 70,
     cast: [{ o: COUNCIL, x: -5.2, z: -21.5, front: stand("stern", 0) }] },
 ];
@@ -275,6 +275,47 @@ export class Stras {
       const sf = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 1.9), darkWood); sf.position.set(s * 0.5, 0.75, 1.9); sf.rotation.x = 0.12; cart.add(sf); }
     R.add(cart);
     for (const [bx, bz, bs] of [[-3.4, 3.2, 1], [-3.0, 2.4, 0.85], [3.5, -15, 1], [-6.2, -15.5, 0.9], [-17.5, -20, 1]]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.34 * bs, 0.3 * bs, 0.9 * bs, 14), plankM); b.position.set(bx, 0.45 * bs, bz); R.add(b); }
+    // ---- R11 set dressing: shop signs, market stalls, a well, crates and sacks, a washing line ----
+    const PR = new THREE.Group(); R.add(PR);
+    const ironM = lam({ color: "#2b2a30" });
+    const signTex = (kind: number) => tex(256, 256, (g) => { g.fillStyle = ["#e9d9b0", "#d9c08a", "#efe2c4"][kind % 3]; g.fillRect(0, 0, 256, 256);
+      g.strokeStyle = "#4f3626"; g.lineWidth = 16; g.strokeRect(8, 8, 240, 240); g.lineWidth = 18; g.lineCap = "round";
+      if (kind === 0) { g.strokeStyle = "#8a4a22"; g.beginPath(); g.arc(98, 140, 42, 0.4, 5.6); g.stroke(); g.beginPath(); g.arc(158, 140, 42, -2.5, 2.7); g.stroke(); g.beginPath(); g.moveTo(80, 96); g.lineTo(176, 96); g.stroke(); } // pretzel
+      else if (kind === 1) { g.fillStyle = "#5e3c26"; g.beginPath(); g.moveTo(96, 60); g.lineTo(150, 60); g.lineTo(150, 150); g.lineTo(200, 170); g.lineTo(200, 200); g.lineTo(96, 200); g.closePath(); g.fill(); } // boot
+      else if (kind === 2) { g.fillStyle = "#8a5a32"; g.beginPath(); g.ellipse(128, 128, 62, 78, 0, 0, 7); g.fill(); g.strokeStyle = "#3a2416"; g.lineWidth = 8; for (const y of [84, 128, 172]) { g.beginPath(); g.moveTo(70, y); g.lineTo(186, y); g.stroke(); } } // barrel
+      else { g.fillStyle = "#b03a2e"; g.beginPath(); g.moveTo(128, 60); g.lineTo(190, 128); g.lineTo(128, 200); g.lineTo(66, 128); g.closePath(); g.fill(); g.fillStyle = "#e9d9b0"; g.beginPath(); g.arc(128, 128, 22, 0, 7); g.fill(); } });
+    [[4.3, 7, 0], [-4.3, -2.5, 1], [4.3, -8.5, 2], [-4.3, -10, 3], [4.3, -23, 0], [4.3, -31, 1]].forEach(([sx, sz, kind]) => {
+      const g = new THREE.Group(); g.position.set(sx as number, 3.7, sz as number);
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.07, 0.07), ironM); arm.position.x = sx > 0 ? 0.3 : -0.3; g.add(arm);
+      const bm = lam({ map: signTex(kind as number) }), em = lam({ color: "#4f3626" });
+      const board = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.78, 0.06), [em, em, em, em, bm, bm]); board.position.set(sx > 0 ? -0.15 : 0.15, -0.5, 0); g.add(board);
+      for (const cx of [-0.25, 0.25]) { const c = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.14, 0.03), ironM); c.position.set((sx > 0 ? -0.15 : 0.15) + cx, -0.06, 0); g.add(c); }
+      PR.add(g); });
+    const awning = (c1: string, c2: string) => { const t = tex(256, 64, (g) => { for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? c1 : c2; g.fillRect(i * 32, 0, 32, 64); } g.fillStyle = "rgba(0,0,0,0.12)"; g.fillRect(0, 52, 256, 12); }); return lam({ map: t, side: THREE.DoubleSide }); };
+    const stall = (x: number, z: number, yaw: number, c1: string, c2: string, goods: string[]) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = yaw;
+      for (const [px, pz, ph] of [[-1.2, -0.6, 2.5], [1.2, -0.6, 2.5], [-1.2, 0.6, 2.0], [1.2, 0.6, 2.0]]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.1, ph, 0.1), darkWood); p.position.set(px, ph / 2, pz); g.add(p); }
+      const tb = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.1, 1.2), plankM); tb.position.y = 0.95; g.add(tb);
+      const fr = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.7, 0.06), plankM); fr.position.set(0, 0.6, 0.6); g.add(fr);
+      const aw = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.04, 1.75), awning(c1, c2)); aw.position.set(0, 2.3, 0.05); aw.rotation.x = 0.39; g.add(aw);
+      goods.forEach((col, k) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), lam({ color: col })); m.position.set(-0.95 + (k % 6) * 0.38, 1.12, -0.25 + Math.floor(k / 6) * 0.42); m.scale.y = 0.8; g.add(m); });
+      PR.add(g); };
+    stall(-8.2, -15.6, 0.25, "#b03a2e", "#efe2c4", ["#c96a2e", "#c96a2e", "#d9a441", "#8a9a3a", "#b03a2e", "#d9a441", "#c96a2e", "#8a9a3a", "#b03a2e", "#d9a441"]);
+    stall(3.5, -19.5, -Math.PI / 2, "#2f5f6a", "#efe2c4", ["#d8c7a0", "#d8c7a0", "#b98a5a", "#d8c7a0", "#b98a5a", "#d8c7a0"]);
+    stall(-17.2, -29.5, Math.PI / 2, "#5d7a3a", "#efe2c4", ["#b03a2e", "#8a9a3a", "#b03a2e", "#d9a441", "#8a9a3a", "#b03a2e"]);
+    { const wl = new THREE.Group(); wl.position.set(-16.2, 0, -21.5); const stM = lam({ color: "#a89a8c" }); // the well
+      const ring = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.05, 0.9, 16), stM); ring.position.y = 0.45; wl.add(ring);
+      const hole = new THREE.Mesh(new THREE.CylinderGeometry(0.78, 0.78, 0.02, 16), lam({ color: "#20242e" })); hole.position.y = 0.91; wl.add(hole);
+      for (const sx of [-0.95, 0.95]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.4, 0.14), darkWood); p.position.set(sx, 1.2, 0); wl.add(p); }
+      const ax = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 2.0, 8), darkWood); ax.rotation.z = Math.PI / 2; ax.position.y = 2.0; wl.add(ax);
+      for (const s of [-1, 1]) { const rf = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.07, 0.95), roofM[0]); rf.position.set(0, 2.62, s * 0.36); rf.rotation.x = s * 0.6; wl.add(rf); }
+      const bk = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.16, 0.34, 10), plankM); bk.position.set(0.5, 1.08, 0.7); wl.add(bk); PR.add(wl); }
+    for (const [cx, cz, cs, cy] of [[-3.9, 9.5, 0.7, 0], [-3.5, 8.7, 0.55, 0], [-3.8, 9.3, 0.5, 0.7], [3.9, -3.5, 0.7, 0], [-6.4, -13.6, 0.6, 0], [-12, -31.5, 0.7, 0], [-11.3, -31.2, 0.5, 0], [3.9, -27, 0.65, 0]]) {
+      const c = new THREE.Mesh(new THREE.BoxGeometry(cs, cs, cs), plankM); c.position.set(cx, cs / 2 + cy, cz); c.rotation.y = cx * 1.7; PR.add(c); }
+    for (const [sx, sz] of [[3.6, 5.2], [3.9, 4.6], [-9.6, -14.9], [2.9, -18.2], [-16.4, -28.2]]) { const sk = new THREE.Mesh(new THREE.SphereGeometry(0.38, 12, 10), lam({ color: "#c9b48a" })); sk.scale.set(1, 0.72, 0.8); sk.position.set(sx, 0.26, sz); PR.add(sk); }
+    { const z = -9.5, y = 5.6, rope = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 2 * HALF, 6), ironM); rope.rotation.z = Math.PI / 2; rope.position.set(0, y, z); PR.add(rope); // washing line
+      [["#efe9da", 0.9, 1.1], ["#9c3d3a", 0.7, 0.9], ["#efe9da", 1.2, 0.8], ["#5a7fa8", 0.7, 1.0], ["#d9c08a", 0.9, 0.7], ["#efe9da", 0.6, 1.0]].forEach(([col, cw, chh], k) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(cw as number, chh as number, 0.03), lam({ color: col as string })); m.position.set(-3.6 + k * 1.45, y - (chh as number) / 2 - 0.02, z); m.rotation.z = (k % 2 ? 1 : -1) * 0.04; PR.add(m); }); }
+    PR.traverse((m) => { if (m instanceof THREE.Mesh) { m.castShadow = true; m.receiveShadow = true; } });
     // ---- cathedral ----
     const stoneM = lam({ color: "#b96f55" });
     const CG = new THREE.Group(); CG.position.set(0, 0, -108); CG.scale.setScalar(0.72); R.add(CG);
@@ -342,7 +383,7 @@ export class Stras {
       const a = this.actor(ai++), fo: FrontOpts = { ...(w.front ?? {}), light: lightAng, seed: ci + 2 }, so: SideOpts = { ...(w.sd ?? {}), light: lightAng, seed: ci + 2 };
       a.r = this.pool.req(`${w.side ? "S" : "F"}|${i}|${ci}|${lightAng}|${JSON.stringify(w.side ? so : fo)}`, cw, chh, ck, (p) => (w.side ? bodySide(p, w.o, so) : bodyFront(p, w.o, fo)));
       const s = w.scale ?? 1, onStage = w.x < -8 && w.x > -15 && w.z < -25 && w.z > -29 ? 1.04 : 0;
-      a.mesh.visible = true; a.mesh.position.set(w.x, onStage, w.z); a.mesh.rotation.set(0, Math.atan2(cam.position.x - w.x, cam.position.z - w.z), 0);
+      a.mesh.visible = true; a.mesh.position.set(w.x, onStage, w.z); a.mesh.rotation.set(0, Math.atan2(cam.position.x - w.x, cam.position.z - w.z), w.roll ?? 0); a.mesh.position.y += w.hop ?? 0;
       a.mesh.scale.set(w.mirror ? -s : s, s, s); a.mesh.castShadow = L.actorShadow; used.push(a);
       const b = this.fx(fi++); b.r = this.pool.req(`blob|contact|${blobCol}`, 128, 128, 1, (p) => fxContact(p, blobCol)); b.use(false);
       b.mesh.visible = true; b.mesh.position.set(w.x, onStage + 0.025, w.z); b.mesh.rotation.set(-Math.PI / 2, 0, 0); b.mesh.scale.set(0.62 * s, 0.46 * s, 1); fused.push(b);
