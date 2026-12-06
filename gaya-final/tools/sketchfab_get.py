@@ -15,19 +15,43 @@ def token():
     home = os.path.expanduser('~')
     for p in [os.path.join(home, 'Documents', 'FortuneFolly', 'sketchfab_token.txt'),
               os.path.join(home, 'OneDrive', 'Documents', 'FortuneFolly', 'sketchfab_token.txt')]:
-        if os.path.exists(p): return open(p, encoding='utf-8').read().strip()
+        if os.path.exists(p):
+            t = open(p, encoding='utf-8-sig').read().strip().strip('"\'')
+            for pre in ('Token ', 'Bearer ', 'token=', 'SKETCHFAB_TOKEN=', 'api_token='):
+                if t.lower().startswith(pre.lower()): t = t[len(pre):].strip()
+            t = t.splitlines()[0].strip() if t else t
+            print('token dibaca: panjang', len(t), 'karakter (isi tidak ditampilkan)')
+            return t
     sys.exit('Token Sketchfab tidak ditemukan (Documents\\FortuneFolly\\sketchfab_token.txt).')
+
+
+AUTH = {'skema': 'Token'}
+
+
+def cek_token(tok):
+    """Sketchfab API token pakai 'Token', token OAuth pakai 'Bearer'; coba keduanya di /v3/me."""
+    for sk in ('Token', 'Bearer'):
+        try:
+            req = urllib.request.Request('https://api.sketchfab.com/v3/me', headers={'Authorization': sk + ' ' + tok, 'User-Agent': 'kilas90menit-asset-fetch/1.0'})
+            with urllib.request.urlopen(req, timeout=60) as r: me = json.loads(r.read())
+            AUTH['skema'] = sk; print('login Sketchfab ok sebagai', me.get('username'), '(' + sk + ')'); return True
+        except Exception as e: print('cek', sk, '->', e)
+    return False
 
 
 def get(url, tok=None, raw=False):
     h = {'User-Agent': 'kilas90menit-asset-fetch/1.0'}
-    if tok: h['Authorization'] = 'Token ' + tok
+    if tok: h['Authorization'] = AUTH['skema'] + ' ' + tok
     with urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=300) as r:
         return r.read() if raw else json.loads(r.read())
 
 
 def main(listfile):
     tok = token(); items = json.load(open(listfile, encoding='utf-8')); os.makedirs(OUT, exist_ok=True)
+    if not cek_token(tok):
+        os.makedirs(os.path.join(GF, 'out'), exist_ok=True)
+        open(os.path.join(GF, 'out', 'sf_log.txt'), 'w', encoding='utf-8').write('gagal: token Sketchfab ditolak (401) untuk Token maupun Bearer. Token di Documents\\FortuneFolly\\sketchfab_token.txt kedaluwarsa/salah; buat baru di sketchfab.com/settings/password (API token).\n')
+        open(os.path.join(GF, 'out', 'sf_files.txt'), 'w').write(''); return 1
     credits_p = os.path.join(OUT, 'CREDITS.md'); credits = open(credits_p, encoding='utf-8').read() if os.path.exists(credits_p) else \
         '# Model Sketchfab yang dipakai (wajib dicantumkan untuk lisensi CC-BY)\n\n'
     new, gagal = [], []
