@@ -185,6 +185,11 @@ if __name__ == '__main__':
             sys.path.insert(0, os.path.join(ROOT, 'blender')); import aset; os.makedirs(OUT, exist_ok=True); aset.run(log, find_blender); LOGF.flush(); os._exit(0)
         t0 = time.time(); info, fs = export(); log(f'ekspor {len(fs)} frame ({time.time() - t0:.0f}s)')
         if '--export-only' not in sys.argv: blender(); finish(info, fs)
+        if JOB.get('tag') and '--export-only' not in sys.argv:   # Hybrid 4: keep every job's frames, clip and log apart (the next job wipes out/bl)
+            kd = os.path.join(ROOT, 'out', 'keep', JOB['tag']); shutil.rmtree(kd, ignore_errors=True); shutil.copytree(os.path.join(OUT, 'frames'), os.path.join(kd, 'frames'))
+            for fn in ('motion.mp4', 'storyboard.jpg', 'run.log'):
+                if os.path.exists(os.path.join(OUT, fn)): shutil.copy(os.path.join(OUT, fn), kd)
+            log('disimpan di', kd)
     except SystemExit as e:
         log('GAGAL:', e); sys.exit(1)
     except Exception as e:
