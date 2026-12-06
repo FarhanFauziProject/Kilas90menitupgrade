@@ -150,7 +150,7 @@ export function buildShots() {
     // C12 the tactics board: DATANG -> MENANG -> JUARA, the coach taps it, proud; dramatic push-in
     S('C12', (u, lf, t) => { const k = E.io(u); return { set: 'taktik', wb: 'DATANG\n↓\nMENANG\n↓\nJUARA', mb: 0, cam: cam(lerp([-0.5, 1.45, 2.7], [-0.3, 1.6, 1.4], k), [-0.15, 1.6, -3.3], 40), dof: { cinf: 2 }, shadow: { ext: 5 } }; }),
     // C13 Bandung: a high reveal over the blue stand, the koreo PERSIB, down to the pitch
-    S('C13', (u, lf, t) => { const k = E.io(u); return { set: 'bandung', mb: 0.3, cam: cam(lerp([34, 18, -46], [28, 9, -30], k), lerp([-40, 8, 6], [-38, 6, 12], k), 46), dof: { cinf: 0 } }; }),
+    S('C13', (u, lf, t) => { const k = E.io(u); return { set: 'bandung', mb: 0.3, cam: cam(lerp([38, 9, -38], [33, 6.5, -24], k), lerp([-46, 9, 2], [-46, 7, 10], k), 44), dof: { cinf: 0 } }; }),
     // C14 the MU players walk out, confident, the blue crowd behind; low and in front
     S('C14', (u, lf, t) => { const k = E.io(u), d = (t - SH.C14) * 1.1; return { set: 'bandung', mb: 0.2, cam: cam([0.5, 0.45, 15.8 + d], [0, 1.6, 11 + d], 44), dof: { cinf: 2 }, shadow: { ext: 8, c: [0, 13] } }; }),
     // C15 Persib's No.9 strikes, the ball flies past the diving keeper into the net (fast, tracking the ball)

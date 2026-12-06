@@ -278,7 +278,7 @@ export function stadion(o = {}) {
     const n = Math.floor(len / 4.2) * rows, I = new THREE.InstancedMesh(quad, CM, n); let k = 0; const m4 = new THREE.Matrix4();
     for (let r = 0; r < rows; r++) for (let i = 0; i < Math.floor(len / 4.2); i++) { m4.makeTranslation(-len / 2 + 2.1 + i * 4.2, 0.85 + r * 0.55, -r * 0.9 + 0.1); I.setMatrixAt(k++, m4); }
     I.castShadow = false; G.add(I); G.add(box(len, 1.0, 0.4, mat(C.home[2]), 0, 0.45 + rows * 0.55 + 0.6, -rows * 0.9));
-    const roof = box(len, 0.4, rows * 0.9 + 4, mat('#2b2f38'), 0, rows * 0.55 + 6, -rows * 0.45 + 1); roof.castShadow = false; G.add(roof); return G; };
+    const roof = box(len, 0.3, rows * 0.5, mat('#3a3f4a'), 0, rows * 0.55 + 9, -rows * 0.7); roof.castShadow = false; G.add(roof); return G; };
   side(0, -62, 0, 90, 26); side(0, 62, Math.PI, 90, 26); side(-45, 0, Math.PI / 2, 120, 26); side(45, 0, -Math.PI / 2, 120, 26);
   // the koreo on the long stand behind the camera's usual view: a huge two-colour banner
   const ko = textPlane(80, 12, (g, w, h) => { g.fillStyle = C.koreoCol[0]; g.fillRect(0, 0, w, h); g.fillStyle = C.koreoCol[1]; g.font = `900 ${h * 0.7}px Manrope`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(C.koreo, w / 2, h * 0.55); }, { pw: 2048, double: true });
