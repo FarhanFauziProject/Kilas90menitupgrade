@@ -287,7 +287,7 @@ function renderState(st, f, mbv) {
     for (let k = 0; k < 3; k++) { blU.src.value = rtG1.texture; blU.dir.value.set(1 + k * 2, 0); renderer.setRenderTarget(rtG2); renderer.render(blScene, fsCam);
       blU.src.value = rtG2.texture; blU.dir.value.set(0, 1 + k * 2); renderer.setRenderTarget(rtG1); renderer.render(blScene, fsCam); } }
   dsU.bk.value = L.bloom ?? 0.3; dsU.expo.value = L.expo ?? 1.0; dsU.tm.value = L.tm ?? 1.0; dsU.mbv.value.set(mbv ? mbv[0] : 0, mbv ? mbv[1] : 0);
-  dsU.gk.value = gk; dsU.lift.value = LAYER === 'full' ? (L.lift ?? 0) : 0; dsU.liftCol.value.set(L.liftCol || '#5a4a44');
+  dsU.gk.value = gk; dsU.lift.value = LAYER === 'full' ? (L.lift ?? 0.035) : 0;   // R11: a small default lift so foreground darks are not crushed dsU.liftCol.value.set(L.liftCol || '#5a4a44');
   renderer.setRenderTarget(null); renderer.render(dsScene, fsCam);
   if (BENCH) { gpuSync(); const tD = performance.now(), cm = window.__CANVAS_MS - c0; PERF.n++; PERF.canvas += cm; PERF.pose += tB - tA - cm; PERF.scene += tC - tB; PERF.color += tCol - tU; PERF.post += tD - tC; }
 }

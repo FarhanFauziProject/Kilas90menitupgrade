@@ -97,8 +97,12 @@ function pitchLines(L = 105, Wd = 68, mg = 6, num = null) {   // white markings 
     g.strokeRect(X(-Wd / 2), Y(-L / 2), Wd * ppm, L * ppm); g.beginPath(); g.moveTo(X(-Wd / 2), Y(0)); g.lineTo(X(Wd / 2), Y(0)); g.stroke();
     g.beginPath(); g.arc(X(0), Y(0), 9.15 * ppm, 0, 7); g.stroke();
     for (const s of [-1, 1]) { const gl = s * L / 2; g.strokeRect(X(-20.16), Math.min(Y(gl), Y(gl - s * 16.5)), 40.32 * ppm, 16.5 * ppm); g.strokeRect(X(-9.16), Math.min(Y(gl), Y(gl - s * 5.5)), 18.32 * ppm, 5.5 * ppm); }
-    if (num !== null) { g.font = `400 ${38 * ppm}px Anton`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 1.2 * ppm; g.strokeStyle = 'rgba(20,20,20,.55)'; g.strokeText(String(num), X(0), Y(0) + 2 * ppm);
-      g.fillStyle = 'rgba(255,255,255,.95)'; g.fillText(String(num), X(0), Y(0) + 2 * ppm); }
+    // R11: the rest of a real pitch: centre spot, penalty spots, the D arcs, corner arcs
+    g.fillStyle = 'rgba(250,250,245,.95)'; for (const y of [0, -L / 2 + 11, L / 2 - 11]) { g.beginPath(); g.arc(X(0), Y(y), 0.3 * ppm, 0, 7); g.fill(); }
+    for (const s of [-1, 1]) { const py = Y(s * (L / 2 - 11)), a0 = Math.acos(5.5 / 9.15); g.beginPath(); if (s < 0) g.arc(X(0), py, 9.15 * ppm, a0, Math.PI - a0); else g.arc(X(0), py, 9.15 * ppm, Math.PI + a0, 2 * Math.PI - a0); g.stroke(); }
+    for (const [cx, cy, a] of [[-1, -1, 0], [1, -1, Math.PI / 2], [1, 1, Math.PI], [-1, 1, -Math.PI / 2]]) { g.beginPath(); g.arc(X(cx * Wd / 2), Y(cy * L / 2), 1 * ppm, a, a + Math.PI / 2); g.stroke(); }
+    if (num !== null) { const nx = X(-Wd / 2) + 1.2 * ppm, ny = Y(-L / 2) - 1.2 * ppm; g.font = `400 ${7 * ppm}px Anton`; g.textAlign = 'left'; g.textBaseline = 'bottom'; g.lineWidth = 0.6 * ppm; g.strokeStyle = 'rgba(20,20,20,.55)'; g.strokeText(String(num), nx, ny);
+      g.fillStyle = 'rgba(255,232,120,.98)'; g.fillText(String(num), nx, ny); }
   });
 }
 // tiny bikes seen from above, packed in 0.75 x 2.0 m bays: the carpet for pitches seen from the sky (tile = 15 m x 16 m)
@@ -272,8 +276,9 @@ function clump(M, x, y, z, R, cen, rad, pal, r, flat = 1) {
     col.push(c.r, c.g, c.b); }
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals();
   M.add(g, new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, r * 6.28, 0)), V(R, R, R))); }
+const NOTREES = typeof location !== 'undefined' && new URLSearchParams(location.search).has('notrees');   // R11 perf probe
 function tree(par, x, z, h = 7, s = 2.6, seed = 1) {
-  const G = new THREE.Group(); G.position.set(x, 0, z); par.add(G); const r = rng(seed), kind = ['ketapang', 'mangga', 'kelapa'][seed % 3];
+  const G = new THREE.Group(); G.position.set(x, 0, z); par.add(G); if (NOTREES) return G; const r = rng(seed), kind = ['ketapang', 'mangga', 'kelapa'][seed % 3];
   BARK.m ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92 }); FOL.m ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, side: THREE.DoubleSide });
   const B = new Merger(), L = new Merger(), bark = ['#5e4636', '#6b4f3a', '#7a6a58'][seed % 3];
   const pal = { ketapang: ['#24502c', '#3f7f3a', '#86b85a'], mangga: ['#1f4a2a', '#356f37', '#6fa34c'], kelapa: ['#3a5f2a', '#6c8f3a', '#b3c56a'] }[kind];
@@ -395,7 +400,9 @@ export function bengkel() {
   const hero = skuter(); hero.name = 'hero'; S.add(hero); S.userData.hero = hero; hero.position.set(-0.35, 0.125, 2.5); hero.rotation.y = -2.04;
   const board = boardStand(S, -3.0, 1.2, 0.28); S.userData.board = board;
   const af = aframe(S, 0.78, 4.05, 0.05); af.scale.setScalar(1.1); S.userData.aframe = af;   // R7: the hook board bigger and nearer the cover lens (readable on a phone)
-  { const fb = skuter(); fb.position.set(16.25, 0.12, 5.72); fb.rotation.y = Math.PI - 0.55; S.add(fb); S.userData.fgBike = fb; }   // R7: a bike parked on the pavement (foreground depth for the yard shots)
+  { const fb = skuter(); fb.position.set(16.25, 0.12, 5.72); fb.rotation.y = Math.PI - 0.55; S.add(fb); S.userData.fgBike = fb;
+    // R11: in GM B this bike is in shade and crushed to black: its own material copies with lifted darks and more sky reflection
+    fb.traverse((o) => { if (!o.isMesh) return; o.material = o.material.clone(); const c = o.material.color, l = c.r + c.g + c.b; if (o.material.vertexColors) c.setScalar(1.45); else if (l < 0.25) c.lerp(new THREE.Color('#4a5466'), 0.45); o.material.envMapIntensity = (o.material.envMapIntensity ?? 1) * 1.6; }); }   // R7: a bike parked on the pavement (foreground depth for the yard shots)
   place(S, 'plastic_monobloc_chair_01', 3.4, 0.125, 1.0, -0.6); place(S, 'plastic_monobloc_chair_01', 2.7, 0.125, 0.6, 0.2, { tint: '#7fb1e8' });
   place(S, 'potted_plant_02', -4.6, 0.125, 3.5, 0.3); place(S, 'potted_plant_01', 4.6, 0.125, -0.6, 0); place(S, 'Barrel_01', 4.5, 0.125, 2.6, 0.4, { tint: '#2d62b6' });
   place(S, 'plastic_crate_02', -4.5, 0.125, 0.4, 0.2); place(S, 'cardboard_box_01', 4.4, 0.125, 1.6, 0.3);
@@ -428,11 +435,33 @@ export function bengkel() {
   for (const [x, z, h, s] of [[-6.5, -14, 8, 3.2], [6, -26, 9, 3.6], [20, -28, 9.5, 3.8], [36, -24, 8, 3.2], [-18, -16, 9, 3.4], [-34, -12, 7.5, 3.0], [48, -14, 8.5, 3.4], [64, -10, 9, 3.6], [70, 30, 9, 3.6], [-45, 28, 9, 3.4], [12, 32, 8, 3.0]])
     tree(S, x, z, h, s, Math.abs(Math.round(x * 3 + z)));
   const roofM = pbr('clay_roof_tiles', [3, 2], { color: '#d48a5c' }), roofG = pbr('grey_roof_01', [3, 2], { color: '#b9bec4' });
-  for (let i = 0; i < 46; i++) { const x = rr(-60, 80), z = rr(-34, -95); if (x > -8 && x < 36 && z > -30) continue; const w = rr(6, 10), d = rr(7, 10), h = rr(3.2, 4.4);
-    const H = new THREE.Group(); H.position.set(x, 0, z); H.rotation.y = rr(-0.15, 0.15) + (R() < 0.3 ? Math.PI / 2 : 0); S.add(H);
-    box(H, w, h, d, pbr('white_plaster_02', [w / 3, h / 3], { color: ['#f3ead8', '#e4eef0', '#f6e2c8', '#eaf1e1', '#f2d9d2'][i % 5] }), 0, h / 2, 0);
-    const rf = mesh(new THREE.ConeGeometry(Math.hypot(w, d) * 0.56, rr(1.8, 2.6), 4), R() < 0.75 ? roofM : roofG, 0, h + 1.0, 0); rf.rotation.y = Math.PI / 4; rf.scale.set(w / Math.hypot(w, d) * 1.42, 1, d / Math.hypot(w, d) * 1.42); H.add(rf);
-    box(H, 0.9, 2.0, 0.08, mat('#6b4a32'), rr(-w / 4, w / 4), 1.0, d / 2 + 0.02); box(H, 1.1, 0.9, 0.08, mat('#2c3a46', { roughness: 0.2 }), rr(-w / 3, w / 3), 2.0, d / 2 + 0.02); }
+  // R11 kampung behind the yard, laid out on purpose: rows of houses facing narrow lanes (gang) that run toward the mosque,
+  // one- and two-storey, hip and gable roofs in terracotta / brown / grey zinc / a few blue-glazed, water tanks (toren) on
+  // stands, low front walls, banana plants and papaya in the gaps; brighter walls near the yard, the dome is the focal point
+  const roofCols = ['#c9714a', '#d48a5c', '#a85a3c', '#8a5a44', '#b9bec4', '#9aa3ab', '#4f7fa8'], wallM = {}, roofMs = {};
+  const RM = (c) => (roofMs[c] ??= pbr(c === '#b9bec4' || c === '#9aa3ab' ? 'grey_roof_01' : 'clay_roof_tiles', [3, 2], { color: c }));
+  const WM = (c) => (wallM[c] ??= pbr('white_plaster_02', [3, 2], { color: c }));
+  const tankM = [mat('#f08a24', { roughness: 0.5 }), mat('#2f6fb3', { roughness: 0.5 }), mat('#e9e6df', { roughness: 0.5 })], legM = mat('#5d6268', { roughness: 0.7 });
+  const banana = (par, x, z, sc) => { const G = new THREE.Group(); G.position.set(x, 0, z); G.scale.setScalar(sc); par.add(G); cyl(G, 0.09, 0.13, 1.7, mat('#8a9a52'), 0, 0.85, 0, 8);
+    for (let k = 0; k < 6; k++) { const a = k * 1.05 + R(), lf = mesh(new THREE.PlaneGeometry(0.42, 1.5), mat('#5f9a3a', { roughness: 0.8, side: THREE.DoubleSide }), Math.cos(a) * 0.45, 1.85, Math.sin(a) * 0.45); lf.rotation.set(0.9, -a + Math.PI / 2, 0); G.add(lf); } };
+  for (let row = 0; row < 6; row++) { const z0 = -38 - row * 11.5, face = row % 2 ? Math.PI : 0;   // pairs of rows face each other across a gang
+    for (let x = -62; x < 84; ) { const w = rr(6, 9), d = rr(7, 9), two = R() < 0.22, h = two ? rr(5.8, 6.6) : rr(3.2, 4.0);
+      if (R() < 0.12) { banana(S, x + w / 2, z0 + rr(-2, 2), rr(0.9, 1.3)); x += w * 0.6; continue; }   // a gap with plants
+      const H = new THREE.Group(); H.position.set(x + w / 2, 0, z0); H.rotation.y = face + rr(-0.04, 0.04); S.add(H);
+      const wc = ['#f3ead8', '#e4eef0', '#f6e2c8', '#eaf1e1', '#f2d9d2', '#f7efc4', '#dfeaf5'][Math.floor(R() * 7)];
+      box(H, w, h, d, WM(wc), 0, h / 2, 0);
+      const rc = roofCols[Math.floor(R() * (R() < 0.08 ? 7 : 6))], hip = R() < 0.6;
+      if (hip) { const rf = mesh(new THREE.ConeGeometry(Math.hypot(w, d) * 0.56, rr(1.6, 2.4), 4), RM(rc), 0, h + 0.95, 0); rf.rotation.y = Math.PI / 4; rf.scale.set(w / Math.hypot(w, d) * 1.42, 1, d / Math.hypot(w, d) * 1.42); H.add(rf); }
+      else { const rh = rr(1.6, 2.2), sh = new THREE.Shape(); sh.moveTo(-d / 2 - 0.5, 0); sh.lineTo(0, rh); sh.lineTo(d / 2 + 0.5, 0); sh.lineTo(-d / 2 - 0.5, 0);   // a gable, ridge along x
+        const gg = new THREE.ExtrudeGeometry(sh, { depth: w + 0.6, bevelEnabled: false }); gg.translate(0, 0, -(w + 0.6) / 2); const rf = mesh(gg, RM(rc), 0, h, 0); rf.rotation.y = Math.PI / 2; H.add(rf); }
+      box(H, 0.9, 2.0, 0.08, mat('#6b4a32'), rr(-w / 4, w / 4), 1.0, d / 2 + 0.02); box(H, 1.1, 0.9, 0.08, mat('#2c3a46', { roughness: 0.2 }), rr(-w / 3, w / 3), 2.0, d / 2 + 0.02);
+      if (two) box(H, 1.1, 0.9, 0.08, mat('#2c3a46', { roughness: 0.2 }), rr(-w / 3, w / 3), h - 1.4, d / 2 + 0.02);
+      box(H, w, 0.9, 0.18, WM('#e7e1d4'), 0, 0.45, d / 2 + 1.6);   // low front wall
+      if (R() < 0.38) { const tx = rr(-w / 3, w / 3), tz = rr(-d / 4, d / 4), ty = h + (hip ? 0.4 : 0.2);   // toren on a steel stand
+        for (const [lx, lz] of [[-0.45, -0.45], [0.45, -0.45], [-0.45, 0.45], [0.45, 0.45]]) box(H, 0.07, 1.2, 0.07, legM, tx + lx, ty + 0.6, tz + lz);
+        cyl(H, 0.55, 0.55, 1.1, tankM[Math.floor(R() * 3)], tx, ty + 1.75, tz, 14); }
+      x += w + rr(0.8, 2.2); } }
+  for (let i = 0; i < 18; i++) banana(S, rr(-60, 80), -42 - Math.floor(rr(0, 6)) * 11.5 + 5.6, rr(0.9, 1.4));   // plants along the gangs
   { const MQ = new THREE.Group(); MQ.position.set(46, 0, -120); S.add(MQ); const wm = pbr('white_plaster_02', [4, 2], { color: '#f4f1e8' });
     box(MQ, 18, 7, 18, wm, 0, 3.5, 0); const dome = mesh(new THREE.SphereGeometry(6.5, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), mat('#3f8f6a', { roughness: 0.35, metalness: 0.3 }), 0, 7, 0); MQ.add(dome);
     cyl(MQ, 0.9, 1.1, 26, wm, 11, 13, 6, 16); cyl(MQ, 1.4, 1.4, 1.2, mat('#3f8f6a'), 11, 22, 6, 16); const tip = mesh(new THREE.ConeGeometry(1.2, 3.2, 16), mat('#3f8f6a', { metalness: 0.3, roughness: 0.4 }), 11, 27.6, 6); MQ.add(tip); }
@@ -450,7 +479,10 @@ export function bengkel() {
   const grass = new THREE.MeshStandardMaterial({ map: grassStripes(), roughness: 1 });
   S.userData.grid = [];
   for (let k = 0; k < 30; k++) { const i = k % 5, j = Math.floor(k / 5), x = -5 * 80 / 2 + 80 * (i + 0.5), z = -6 * 117 / 2 + 117 * (j + 0.5);
-    flat(GR, 68 + 8, 105 + 8, grass, x, z, 0.02);
+    { const gm = grass.clone(); gm.color = new THREE.Color().setHSL(0.27 + (rr(0, 1) - 0.5) * 0.025, 0.25 + rr(0, 0.12), 0.88 + rr(0, 0.12)); flat(GR, 68 + 8, 105 + 8, gm, x, z, 0.02); }
+    for (const s2 of [-1, 1]) { const gz = z + s2 * 52.5, post = mat('#f6f6f2', { roughness: 0.5 }), net = new THREE.MeshStandardMaterial({ color: '#ffffff', transparent: true, opacity: 0.35, roughness: 1, side: THREE.DoubleSide });   // R11: goals
+      for (const px of [-3.66, 3.66]) box(GR, 0.14, 2.44, 0.14, post, x + px, 1.22, gz); box(GR, 7.46, 0.14, 0.14, post, x, 2.44, gz);
+      const nb = box(GR, 7.32, 2.3, 1.8, net, x, 1.15, gz + s2 * 0.95); nb.castShadow = false; }
     const cm = carpet.clone(); cm.map = carpet.map.clone(); cm.map.needsUpdate = true; cm.map.repeat.set(68 / 15, 105 / 16);
     const c = flat(GR, 68, 105, cm, x, z, 0.04); c.visible = false;
     const nl = flat(GR, 80, 117, new THREE.MeshStandardMaterial({ map: pitchLines(105, 68, 6, k < 29 ? k + 1 : null), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), x, z, 0.06); nl.userData.ndSkip = true;
