@@ -45,3 +45,8 @@ Render hanya di laptop: tugas lewat AGEN (`jobs/antrian.json`, proyek `sz-look`,
   jendela mawar, deretan kolom; di Blender semua mesh di-bevel + material lapuk (AO kotoran, variasi warna/roughness, bump dari tekstur).
 - PASS 1b: P1a gagal di tinta (garis dari pass normal menangkap bump batu dan semua relief -> lantai berbintik hitam, rangka jadi massa
   hitam). Tinta sekarang hanya dari kedalaman (siluet), 1 px; bump dan kotoran AO dilemahkan.
+
+## Produksi aset hybrid (mulai 6 Des, izin Farhan): aset eksternal legal + harmonisasi gaya, bukan prosedural murni.
+- `assets/kandidat.json` = kandidat; `blender/aset.py` (job.json "mode":"aset") mengunduh yang lisensinya boleh komersial
+  (token Sketchfab hanya dibaca di laptop, tidak dicetak/di-commit; unduhan di `assets/cache/`, git-ignored) dan merender lembar evaluasi.
+- Pustaka lokal Poly Haven (Documents\PolyHaven, CC0) dipakai langsung dari laptop.

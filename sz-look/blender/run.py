@@ -153,6 +153,8 @@ def finish(info, fs):
 
 if __name__ == '__main__':
     try:
+        if JOB.get('mode') == 'aset':   # sz-look hybrid assets: fetch + evaluation sheet instead of a shot render
+            sys.path.insert(0, os.path.join(ROOT, 'blender')); import aset; os.makedirs(OUT, exist_ok=True); aset.run(log, find_blender); LOGF.flush(); os._exit(0)
         t0 = time.time(); info, fs = export(); log(f'ekspor {len(fs)} frame ({time.time() - t0:.0f}s)')
         if '--export-only' not in sys.argv: blender(); finish(info, fs)
     except SystemExit as e:
