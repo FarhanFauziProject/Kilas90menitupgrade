@@ -59,3 +59,6 @@ Render hanya di laptop: tugas lewat AGEN (`jobs/antrian.json`, proyek `sz-look`,
   genteng diredam; lantai diratakan; langit di tengah; bayangan diangkat (fill/sky/exposure); 2 rumah hero Sketchfab menggantikan 2 rumah prosedural.
 - Hybrid 2b: portal scan dipaskan ke bay tengah (5,9 m) — terlihat tapi warnanya masih abu pucat, belum menyatu dengan batu merah;
   batu pasir masih terbaca polos dari jauh. Palet/langit/genteng/lantai/bayangan membaik. Katedral BELUM lolos.
+- Hybrid 3 (brief ChatGPT, nilai luar Hybrid 2 = 5,8): katedral dibangun ulang jadi geometri gotik modular (src/cathedral.ts), karakter
+  dirombak (tinta cokelat, anggota badan meruncing, cel shading, pose "frenzy"), ink dari AOV (halo/gerigi/bintik hilang), jalan
+  berpenghuni, komposisi A/B/C. Rincian: arsip/HYBRID3_CHANGELOG.txt. Menunggu penilaian luar; animasi penuh tetap diblokir.

@@ -1,0 +1,51 @@
+STRASBOURG 1518 - HYBRID 3 REVIEW PACKAGE
+Stills only. Rendered locally: Blender Cycles, RTX 4050 Laptop (6 GB), 1080x1920, 64 samples + OpenImageDenoise.
+No full animation was rendered. No scores are claimed here; that is the external reviewer's job.
+
+FOLDERS
+1_validation/         cathedral_isolated, cathedral_detail, characters_isolated
+2_hero_alternatives/  A_intimate, B_street (environmental storytelling), C_cathedral_low_angle
+3_updated_frames/     0005, 0035, 0126 (same cameras as Hybrid 1 and 2)
+4_closeups/           character_closeup, material_closeup
+5_comparisons/        H1_H2_H3_0035, H1_H2_H3_0005, H2_H3_0126 (no Hybrid 1 render of 0126 exists),
+                      raw_vs_composited_0035 and _0305, raw_0035 (beauty pass, compositor bypassed)
+ASSET_LICENSE_MANIFEST.txt
+
+RENDER TIME AND VRAM (measured on the laptop, job sz-look-hy3raw / hy3b)
+- 15 frames: 130-134 s in total including scene build; about 8 s per frame.
+- GPU memory: peak 4701 MiB of 6141 MiB (512 MiB in use before the render started), sampled with nvidia-smi every 1.5 s.
+
+TECHNICAL CHANGE LOG
+Phase 0  Hybrid 2 preserved: git tag sz-look-hybrid2, branch sz-look-hybrid2-arsip, renders and settings in sz-look/arsip/hybrid2.
+         Hybrid 3 was developed on main, not on its own branch, because the laptop render agent only builds main.
+         Old cameras 1-7 are unchanged; new cameras were added after them.
+Phase 1  Cathedral rebuilt as modular Gothic geometry (src/cathedral.ts). The stacked-cone spire, the painted facade texture and the
+         pasted portal scan are gone. One wall slab with every opening cut through it (real depth 2.6 units); three recessed portals
+         with stepped archivolts, tympanum, doors, trumeau, crocketed gables; 16-petal rose with glass behind; four-light and two-light
+         tracery; free-standing harp mullion screens; apostle gallery; belfry; blind tracery; pierced parapets; four-stage buttresses
+         with niches, figures and pinnacles; single north tower = open octagon + four openwork stair turrets + six-tier openwork spire.
+         Proportions follow the real building (51.5 m front, 66 m platform, 142 m spire). One sandstone material for all of it.
+         Asset research: no complete Strasbourg model with a commercial-use licence was found, so it was reconstructed.
+Phase 2  Characters: ink changed from near-black to dark brown; outline thinner with stronger thick-thin variation; stick limbs replaced
+         by tapered sleeves and legs; mitten hands with thumb; shaped shoes; dress and torso use hard-edged cel shading instead of
+         gradients, with fold lines, hem band and waist cord; headscarf has folds and a knotted tail. New "frenzy" pose for Troffea:
+         knees buckling, torso thrown off axis, head lolling, one arm flung up with a limp wrist, the other trailing, a kicked foot, sweat.
+         Card emission lowered (0.38 -> 0.30) so the scene light does more of the work; shadows on the ground are real Cycles shadows.
+Phase 3  Street: 7 background townspeople in five new outfits, four striped awnings with market tables and goods, more baskets,
+         jugs, buckets, barrels; two Sketchfab hero houses kept from Hybrid 2.
+Phase 4  Hybrid 2 palette kept. Photoscanned props flattened (constant roughness, normal strength 0.3, lower saturation).
+         Sandstone: block detail by luminance only, large weathering patches, darker foot / lighter spire. Exposure, bloom, saturation unchanged.
+Phase 5  Root cause found in the compositor: ink lines were computed from the Z pass, which is neither anti-aliased nor lens-blurred.
+         That gave jagged lines, speckle where the lens is soft (ground edge at the cathedral foot), and grey halos around defocused
+         silhouettes. Fix: depth is now written by a shader AOV (filtered and defocused like the beauty pass); the sky writes a far depth;
+         the cards write a mask AOV so no compositor line is drawn over the characters' own outline (this was the double, too-thick
+         black outline). Line dilation removed. Depth of field reduced to 55 %.
+Phase 6  Three new compositions A / B / C.
+
+KNOWN PROBLEMS STILL IN THESE FRAMES (not hidden)
+- One Sketchfab hero house still has a dark slate roof piece (visible left in 0005 and in the material close-up).
+- Barrels and ladder still read more photographic than the flat-shaded walls (material close-up).
+- Cathedral: figures in niches are simple shapes; no sculpture in the tympana; the facade is one stone tone with little colour variation.
+- Characters: faces and body proportions are unchanged by design; background townspeople all stand still facing the camera.
+- A_intimate: an awning edge touches the top of Troffea's head. 0126 (old camera) has weaker composition than C.
+- Night and dusk versions were not re-rendered in this round.

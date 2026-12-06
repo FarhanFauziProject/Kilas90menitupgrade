@@ -17,8 +17,8 @@
    ],
    "material_config": "2 material glTF PBR",
    "role": "katedral: portal asli Strasbourg (scan)",
-   "status": "dipakai di hero shot (Hybrid 2), wajib kredit di deskripsi",
-   "dipakai": true
+   "status": "TIDAK dipakai sejak Hybrid 3 (portal dibangun sebagai geometri)",
+   "dipakai": false
   },
   {
    "asset_id": "sf_5ccd4be8",
