@@ -70,8 +70,8 @@ export function ruangGanti() {
 export function drawSearch(g, w, h, k = 1, res = 0) {
   g.fillStyle = '#f6f7f9'; g.fillRect(0, 0, w, h); g.fillStyle = '#e3e6ea'; g.fillRect(0, 0, w, h * 0.09);
   g.fillStyle = '#ffffff'; g.strokeStyle = '#b9bec7'; g.lineWidth = 4; g.beginPath(); g.roundRect(w * 0.06, h * 0.16, w * 0.88, h * 0.14, h * 0.07); g.fill(); g.stroke();
-  const q = 'liga sepak bola paling mudah di dunia', n = Math.round(q.length * Math.max(0, Math.min(1, k)));
-  g.fillStyle = '#202124'; g.font = `700 ${h * 0.058}px Manrope`; g.textBaseline = 'middle'; g.fillText(q.slice(0, n) + (k < 1 ? '|' : ''), w * 0.1, h * 0.23);
+  const q = 'liga paling mudah di dunia', n = Math.round(q.length * Math.max(0, Math.min(1, k)));
+  g.fillStyle = '#202124'; g.font = `800 ${h * 0.085}px Manrope`; g.textBaseline = 'middle'; g.fillText(q.slice(0, n) + (k < 1 ? '|' : ''), w * 0.1, h * 0.23);
   if (res > 0) { g.globalAlpha = Math.min(1, res); const rows = [['Liga Indonesia', '"kompetisi paling mudah dimenangkan"?', true], ['Liga Inggris', 'terlalu sulit', false], ['Liga Spanyol', 'terlalu sulit', false]];
     rows.forEach(([a, b, hi], i) => { const y = h * (0.42 + i * 0.18); if (hi) { g.fillStyle = '#fff3b0'; g.fillRect(w * 0.05, y - h * 0.07, w * 0.9, h * 0.16); }
       g.fillStyle = '#1a47b8'; g.font = `800 ${h * 0.07}px Manrope`; g.fillText(a, w * 0.08, y - h * 0.015); g.fillStyle = '#4d5156'; g.font = `700 ${h * 0.045}px Manrope`; g.fillText(b, w * 0.08, y + h * 0.05); });
@@ -150,11 +150,11 @@ export function awan() {
   // livery: paint the fuselage red-and-white (no airline marks): every bright material gets a slight red tail via vertex height is overkill; tint the whole a cool white
   const tex = cloudTex(), M = new THREE.SpriteMaterial({ map: tex, depthWrite: false, transparent: true, opacity: 0.92 });
   const rng = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
-  for (let i = 0; i < 160; i++) { const sp = new THREE.Sprite(M); const x = (rng() - 0.5) * 900, z = (rng() - 0.5) * 900, y = -40 - rng() * 40 + (Math.abs(x) < 60 && Math.abs(z) < 120 ? -30 : 0), s = 60 + rng() * 120;
+  for (let i = 0; i < 160; i++) { const sp = new THREE.Sprite(M); const x = (rng() - 0.5) * 900, z = (rng() - 0.5) * 900, y = -55 - rng() * 45, s = 60 + rng() * 120;
     sp.position.set(x, y, z); sp.scale.set(s, s * 0.55, 1); S.add(sp); }
-  for (let i = 0; i < 26; i++) { const sp = new THREE.Sprite(M); sp.position.set((rng() - 0.5) * 260, (rng() - 0.5) * 30, -60 - rng() * 400); const s = 30 + rng() * 60; sp.scale.set(s, s * 0.6, 1); S.add(sp); }
+  for (let i = 0; i < 26; i++) { const sp = new THREE.Sprite(M); sp.position.set(-120 - rng() * 300, -10 + (rng() - 0.5) * 40, (rng() - 0.5) * 600); const s = 40 + rng() * 80; sp.scale.set(s, s * 0.6, 1); S.add(sp); }
   sun(S, [40, 60, 30], 40, { color: '#fff3df', i: 2.8, map: 2048 });
-  S.userData.look = { sky: true, skyCols: [[0.9, 0.93, 0.98], [0.32, 0.55, 0.92]], clouds: 0.75, env: true, hemi: ['#dfe9ff', '#b9c4d6', 1.3], fog: ['#dfe8f5', 300, 1400],
+  S.userData.look = { sky: true, skyCols: [[0.9, 0.93, 0.98], [0.32, 0.55, 0.92]], clouds: 0.75, env: true, hemi: ['#dfe9ff', '#b9c4d6', 1.3], fog: ['#dfe8f5', 500, 2200],
     sat: 1.05, expo: 1.05, bloom: 0.2, ink: 1.6, inkMix: 0.3, ao: 0.3, tone: 1, gain: '#fff8ee', curve: 0.06, glow: 0.08, lift: 0.02, warm: 0.5, vig: 0.16 };
   S.userData.update = (st) => { plane.position.z = st.planeZ ?? 0; plane.rotation.z = st.bank ?? 0; };
   return S;

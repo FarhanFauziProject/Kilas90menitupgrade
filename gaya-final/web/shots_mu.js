@@ -63,7 +63,7 @@ function cast(t) {
       hands: { L: [-60, 470 + 14 * tap, 230], R: [60, 470 + 14 * (1 - tap), 230] }, hand: { L: 'mitten', R: 'mitten' } });
     const pt = sm(5.05, 5.3, t), eur = sm(5.3, 5.5, t);
     A.push({ id: 'muB', rig: 'C', x: -3.25, z: -1.05, face: -100, cheat: 0.75, cheatB: 0.45, ex: eur > 0.5 ? 'happy' : 'confused', brows: { tilt: -0.4, raise: 1.1 * eur }, eyes: eur > 0.5 ? 'wide' : undefined,
-      handsW: pt > 0.05 ? { R: MAP_ID } : undefined, handsAbsW: { R: pt }, hand: { L: 'mitten', R: 'point' }, hands: { L: [-104, 380, 8], R: [110, 520, 60] }, sq: 1 + 0.03 * Math.exp(-Math.pow((t - 5.32) / 0.06, 2)), crouch: -8 * eur, look: [-0.6, 0.1] });
+      handsW: pt > 0.05 ? { R: MAP_ID } : undefined, handsAbsW: { R: pt }, hand: { L: 'mitten', R: 'point' }, hands: { L: [-104, 380, 8], R: [118, 600, 90] }, sq: 1 + 0.03 * Math.exp(-Math.pow((t - 5.32) / 0.06, 2)), crouch: -8 * eur, look: [-0.6, 0.1] });
   }
   return A;
 }
@@ -77,18 +77,18 @@ export function buildShots() {
   const gdir = (lat, lon, d) => ll2v(lat, lon, d).toArray();
   return [
     // C01 COVER/hook: close on the No.10 slumped on the bench, head down; a slow dolly out reveals the lockers and the crest (frame 0 = cover)
-    S('C01', (u) => { const k = E.io(u); return { set: 'ruang', mb: 0, cam: cam(lerp([-0.42, 1.0, -1.22], [-0.2, 1.12, -0.25], k), lerp([-0.45, 0.92, -2.2], [-0.15, 1.05, -2.4], k), lerp(34, 44, k)), dof: { cinf: 3 }, shadow: { ext: 5 } }; }, 0.05),
+    S('C01', (u) => { const k = E.io(u); return { set: 'ruang', mb: 0, cam: cam(lerp([-0.15, 1.12, -0.55], [0.15, 1.3, 0.75], k), lerp([-0.3, 0.98, -2.3], [0.0, 1.05, -2.5], k), lerp(40, 46, k)), dof: { cinf: 2 }, shadow: { ext: 5 } }; }, 0.05),
     // C02 the coach by the rain window, both hands go to his head; medium, a little from below
     S('C02', (u) => { const k = E.io(u); return { set: 'ruang', mb: 0.3, cam: cam(lerp([-0.4, 1.15, 1.2], [-0.6, 1.12, 0.95], k), [-2.4, 1.45, -0.6], 36), dof: { cinf: 4 }, shadow: { ext: 5 } }; }),
     // C03 the office, over the manager's shoulder: the laptop, the query typing itself
-    S('C03', (u, lf, t) => { const k = E.io(u); return { set: 'kantor', type: clamp((t - 2.5) / 1.05), res: 0, mb: 0.2, cam: cam(lerp([1.05, 1.32, 0.45], [0.92, 1.25, 0.15], k), [0.45, 0.88, -1.27], 34), dof: { cinf: 4, focus: 1.4 }, shadow: { ext: 4 } }; }),
+    S('C03', (u, lf, t) => { const k = E.io(u); return { set: 'kantor', type: clamp((t - 2.5) / 1.05), res: 0, mb: 0.2, cam: cam(lerp([1.3, 1.5, 0.35], [1.15, 1.42, 0.05], k), [0.42, 0.9, -1.27], 30), dof: { cinf: 3, focus: 1.7 }, shadow: { ext: 4 } }; }),
     // C04 punch-in on the screen: the results, Indonesia highlighted
-    S('C04', (u, lf, t) => { const k = E.snap(clamp(u * 3)); return { set: 'kantor', type: 1, res: clamp((t - 3.85) / 0.3), mb: 0, cam: cam(lerp([0.45, 0.95, -0.78], [0.45, 0.91, -0.98], k), [0.45, 0.885, -1.27], 28), dof: { cinf: 0 }, shadow: { ext: 3 } }; }),
+    S('C04', (u, lf, t) => { const k = E.snap(clamp(u * 3)); return { set: 'kantor', type: 1, res: clamp((t - 3.85) / 0.3), mb: 0, cam: cam(lerp([0.45, 0.95, -0.62], [0.45, 0.93, -0.74], k), [0.45, 0.89, -1.27], 30), dof: { cinf: 0 }, shadow: { ext: 3 } }; }),
     // C05 a player at the wall map jabs Indonesia, eyes wide (the "solution"); a quick comic punch-in on the jab
-    S('C05', (u, lf, t) => { const k = sm(5.25, 5.4, t); return { set: 'kantor', type: 1, res: 1, pin: clamp((t - 5.25) / 0.2), mb: 0.3, cam: cam(lerp([-0.9, 1.5, 0.9], [-1.9, 1.55, -0.1], k), lerp([-3.4, 1.55, -1.15], [-3.5, 1.62, -1.3], k), lerp(42, 36, k)), dof: { cinf: 3 }, shadow: { ext: 5 } }; }),
+    S('C05', (u, lf, t) => { const k = sm(5.25, 5.4, t); return { set: 'kantor', type: 1, res: 1, pin: clamp((t - 5.25) / 0.2), mb: 0.3, cam: cam(lerp([-1.75, 1.55, 0.15], [-2.35, 1.6, -0.45], k), lerp([-3.45, 1.55, -1.2], [-3.55, 1.62, -1.35], k), lerp(40, 34, k)), dof: { cinf: 3 }, shadow: { ext: 5 } }; }),
     // C06 the globe: the camera swings from Europe to Asia as the arc draws from Manchester to Jakarta, the plane at its head
     S('C06', (u, lf, t) => { const k = E.io(u); return { set: 'globe', arc: clamp((t - 6.15) / 1.15), spin: 0, mb: 0, cam: cam(gdir(lerp(38, 12, k), lerp(25, 95, k), 21), [0, 0, 0], 40), dof: { cinf: 0 }, logo: true }; }),
     // C07 above the clouds: the airliner cruising past, tracked from the side, a slight bank
-    S('C07', (u, lf, t) => { const k = E.io(u), z = (t - 7.4) * 70; return { set: 'awan', planeZ: z, bank: 0.05 * Math.sin(u * 2), mb: 0.5, cam: cam([70, 10, z - 30 + 22 * k], [0, 0, z + 5], 40), dof: { cinf: 0 }, shadow: { ext: 40 } }; }),
+    S('C07', (u, lf, t) => { const k = E.io(u), z = (t - 7.4) * 70; return { set: 'awan', planeZ: z, bank: 0.05 * Math.sin(u * 2), cam: cam([42, 9, z + 48 - 14 * k], [0, 1, z + 2], 40), mb: 0, dof: { cinf: 0 }, shadow: { ext: 40 } }; }),
   ];
 }
