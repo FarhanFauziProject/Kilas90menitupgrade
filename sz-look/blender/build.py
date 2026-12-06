@@ -505,7 +505,7 @@ for d in FR:
 for k, vals in MOV.items():
     ob = bpy.data.objects.get(k)
     if ob is None: log('mover tidak ada di GLB:', k); continue
-    if len({tuple(round(x, 4) for x in v['pos']) + (round(v['ry'], 4),) for v in vals.values()}) < 2: continue   # never moves in this render
+    if len({tuple(round(x, 4) for x in v['pos']) + (round(v.get('ry', 0), 4),) + tuple(round(x, 4) for x in (v.get('quat') or ())) for v in vals.values()}) < 2: continue   # never moves in this render
     mw = ob.matrix_world.copy(); ob.parent = None; ob.matrix_world = mw; ob.rotation_mode = 'QUATERNION'
     Ci = C.inverted()
     Lc = {f: P(v['pos']) for f, v in vals.items()}
