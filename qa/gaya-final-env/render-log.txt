@@ -1,11 +1,17 @@
 GPU: ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028A1) Direct3D11 vs_5_0 ps_5_0, D3D11)
-env-S03-r8b t=3.50 S03 6.37s
-env-S09-r8b t=16.00 S09 3.71s
-env-S13-r8b t=24.40 S13 1.08s
-env-S17-r8b t=30.00 S17 1.69s
-env-S22-r8b t=40.00 S22 0.30s
-warm env-S03-r8b 0.58s
-warm env-S09-r8b 0.94s
-warm env-S13-r8b 0.54s
-warm env-S17-r8b 0.35s
-warm env-S22-r8b 0.27s
+env-S03-r9b t=3.50 S03 6.51s
+env-S09-r9b t=16.00 S09 2.24s
+env-S13-r9b t=24.40 S13 0.55s
+env-S17-r9b t=30.00 S17 1.79s
+env-S22-r9b t=40.00 S22 0.23s
+gm-A-r9b t=0.00 S01 0.60s
+gm-B-r9b t=27.75 S15 0.36s
+gm-C-r9b t=28.60 S16 0.19s
+warm env-S03-r9b 0.18s
+warm env-S09-r9b 0.17s
+warm env-S13-r9b 0.21s
+warm env-S17-r9b 0.21s
+warm env-S22-r9b 0.19s
+warm gm-A-r9b 0.16s
+warm gm-B-r9b 0.18s
+warm gm-C-r9b 0.17s

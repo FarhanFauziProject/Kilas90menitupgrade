@@ -1,0 +1,111 @@
+{
+ "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "range_s": [
+  6.1,
+  8.9
+ ],
+ "frames": 60,
+ "ss": 2,
+ "shotfile": "lab9",
+ "ms_renderAt_wall_mean": 95.97264130910239,
+ "ms_renderAt_wall_p95": 101.51433944702148,
+ "ms_grab_full_mean (renderAt + JPEG encode + transfer)": 169.398562113444,
+ "fps_grab": 5.903237828726746,
+ "ms_pose_cpu": 0.14499999930461246,
+ "ms_canvas": 0.7300000004470348,
+ "ms_gpu_scene_passes": 83.2249999995033,
+ "ms_gpu_post": 19.789999999850988,
+ "draw_calls_last_frame": 601,
+ "triangles_last_frame": 18879692,
+ "textures": 73,
+ "geometries": 283,
+ "programs": 41,
+ "js_heap_mb": 233.24434566497803,
+ "canvas_px_per_frame": 3328000,
+ "ms_gpu_card_upload": 41.924999998261534,
+ "ms_gpu_color_incl_shadow": 25.05000000099341,
+ "ms_gpu_nd": 4.2849999989072485,
+ "msaa": 4,
+ "rt_px": 8294400,
+ "top_meshes_by_triangles": {
+  "total_visible_tris": 59217092,
+  "meshes": 1951,
+  "top": [
+   [
+    51132640,
+    "queue<toll<bengkel",
+    "shadow"
+   ],
+   [
+    5899920,
+    "yard<bengkel",
+    "shadow"
+   ],
+   [
+    106900,
+    "potted_plant_01_leaves<Scene<bengkel",
+    "shadow"
+   ],
+   [
+    78786,
+    "compressor_low002<old_military_compressor<Scene",
+    "shadow"
+   ],
+   [
+    56878,
+    "potted_plant_01_pebbles<Scene<bengkel",
+    "shadow"
+   ],
+   [
+    53930,
+    "potted_plant_02_dirt<Scene<bengkel",
+    "shadow"
+   ],
+   [
+    30050,
+    "street_lamp_01_post_mesh<street_lamp_01<Scene",
+    "shadow"
+   ],
+   [
+    29394,
+    "tool_cart<Scene<bengkel",
+    "shadow"
+   ],
+   [
+    20928,
+    "Mesh<Group<bengkel",
+    "shadow"
+   ],
+   [
+    20928,
+    "Mesh<Group<bengkel",
+    "shadow"
+   ],
+   [
+    20928,
+    "Mesh<hero<bengkel",
+    "shadow"
+   ],
+   [
+    20928,
+    "Mesh<hero<bengkel",
+    "shadow"
+   ],
+   [
+    20928,
+    "Mesh<Group<bengkel",
+    "shadow"
+   ],
+   [
+    20928,
+    "Mesh<Group<bengkel",
+    "shadow"
+   ],
+   [
+    20022,
+    "metal_jerrycan<Scene<bengkel",
+    "shadow"
+   ]
+  ]
+ }
+}

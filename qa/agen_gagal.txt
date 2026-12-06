@@ -1,0 +1,3 @@
+bench R9b-lab9-RC gaya-final-perf exit=1
+bench R9b-lab9-RB gaya-final-perf exit=1
+bench R9b-episode gaya-final-perf exit=1
