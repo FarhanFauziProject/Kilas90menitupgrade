@@ -162,7 +162,7 @@ export function buildShots() {
     // C11 the dream table: Man United first by a mile; a push-in on the board
     S('C11', (u, lf, t) => { const k = E.io(u); return { set: 'fantasi', trophy: { p: [0, 2.22, 0.05] }, confetti: 1, mb: 0, cam: cam(lerp([1.0, 2.4, 2.6], [1.9, 2.4, 0.9], k), [3.6, 2.6, -2.5], 40), dof: { cinf: 0 } }; }),
     // C12 the tactics board: DATANG -> MENANG -> JUARA, the coach taps it, proud; dramatic push-in
-    S('C12', (u, lf, t) => { const k = E.io(u); return { set: 'taktik', wb: 'DATANG\n↓\nMENANG\n↓\nJUARA', mb: 0, cam: cam(lerp([-0.5, 1.45, 2.7], [-0.3, 1.6, 1.4], k), [-0.15, 1.6, -3.3], 40), dof: { cinf: 2 }, shadow: { ext: 5 } }; }),
+    S('C12', (u, lf, t) => { const k = E.io(u); return { set: 'taktik', sub: { y: 1560 }, wb: 'DATANG\n↓\nMENANG\n↓\nJUARA', mb: 0, cam: cam(lerp([-0.5, 1.45, 2.7], [-0.3, 1.6, 1.4], k), [-0.15, 1.6, -3.3], 40), dof: { cinf: 2 }, shadow: { ext: 5 } }; }),
     // C13 Bandung: a high reveal over the blue stand, the koreo PERSIB, down to the pitch
     S('C13', (u, lf, t) => { const k = E.io(u); return { set: 'bandung', mb: 0.3, cam: cam(lerp([38, 9, -38], [33, 6.5, -24], k), lerp([-46, 9, 2], [-46, 7, 10], k), 44), dof: { cinf: 0 } }; }),
     // C14 the MU players walk out, confident, the blue crowd behind; low and in front
@@ -180,9 +180,9 @@ export function buildShots() {
     // C21 the table: Man United's row slides down into the relegation zone
     S('C21', (u, lf, t) => ({ set: 'tabel', muPos: lerp(3, 8, E.io(clamp((t - 22.6) / 0.8))), mb: 0, cam: cam([0, 2.6, lerp(7.2, 6.7, u)], [0, 2.6, 0], 40), dof: { cinf: 0 }, logo: true })),
     // C22 the board shrinks its ambitions: "YANG PENTING MENANG SEKALI" -> "YANG PENTING CETAK GOL"
-    S('C22', (u, lf, t) => { const k = E.io(u); return { set: 'taktik', wbSub: 'YANG PENTING', wb: t < 24.25 ? 'MENANG\nSEKALI' : 'CETAK\nGOL', mb: 0, cam: cam(lerp([-0.5, 1.5, 2.4], [-0.3, 1.6, 1.4], k), [-0.15, 1.6, -3.3], 40), dof: { cinf: 2 }, shadow: { ext: 5 } }; }),
+    S('C22', (u, lf, t) => { const k = E.io(u); return { set: 'taktik', wbSub: 'YANG PENTING', wb: t < 24.25 ? 'MENANG\nSEKALI' : 'CETAK\nGOL', sub: { y: 1560 }, mb: 0, cam: cam(lerp([-0.5, 1.5, 2.6], [-0.3, 1.6, 2.1], k), [-0.15, 1.6, -3.3], 40), dof: { cinf: 2 }, shadow: { ext: 5 } }; }),
     // C23 the press conference: THE REBUILD on the screen, the manager presenting, the coach confident (tracking)
-    S('C23', (u) => { const k = E.io(u); return { set: 'konpers', slide: 'rebuild', mb: 0.2, cam: cam(lerp([-0.4, 1.55, 2.2], [0.2, 1.6, 1.4], k), lerp([2.1, 1.65, -3.6], [2.5, 1.7, -3.6], k), 42), dof: { cinf: 2 }, shadow: { ext: 7 } }; }),
+    S('C23', (u) => { const k = E.io(u); return { set: 'konpers', slide: 'rebuild', mb: 0.2, cam: cam(lerp([0.6, 1.55, 1.6], [0.9, 1.6, 1.1], k), lerp([2.3, 1.65, -3.6], [2.6, 1.7, -3.6], k), 42), dof: { cinf: 2 }, shadow: { ext: 7 } }; }),
     // C24 one more slide: COMPETITION DIFFICULTY: EASY (punch-in)
     S('C24', (u) => { const k = E.snap(clamp(u * 3)); return { set: 'konpers', slide: 'easy', mb: 0, cam: cam([3.2, 1.9, lerp(1.6, 1.2, k)], [3.2, 1.9, -3.7], 40), dof: { cinf: 0 } }; }),
     // C25 the players smile again: thumbs up (reaction close-up, from the screen side)
