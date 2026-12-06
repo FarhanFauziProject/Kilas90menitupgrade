@@ -1,5 +1,123 @@
 {
-  "id": "sz-look-h4-warm",
-  "job": "blcek",
-  "proyek": "sz-look"
+  "id": "gf-r11-b",
+  "job": "batch",
+  "proyek": "gaya-final",
+  "jobs": [
+    {
+      "job": "gm",
+      "dir": "gaya-final-lab11",
+      "shotfile": "lab11",
+      "stills": [
+        "i7b-I7S-0-r0.3=0.30",
+        "i7b-I7S-1-r0.95=0.95",
+        "i7b-I7S-2-r1.3=1.30",
+        "i7b-I7S-3-r1.75=1.75",
+        "i7b-I7S-4-r2.1=2.10",
+        "i7b-I7S-5-r2.6=2.60",
+        "i7b-I7S-6-r3.0=3.00",
+        "i7b-I7S-7-r4.4=4.40",
+        "i7b-I7R-0-r0.3=6.30",
+        "i7b-I7R-1-r0.95=6.95",
+        "i7b-I7R-2-r1.3=7.30",
+        "i7b-I7R-3-r1.75=7.75",
+        "i7b-I7R-4-r2.1=8.10",
+        "i7b-I7R-5-r2.6=8.60",
+        "i7b-I7R-6-r3.0=9.00",
+        "i7b-I7R-7-r4.4=10.40",
+        "i7b-I7F-0-r0.3=12.30",
+        "i7b-I7F-1-r0.95=12.95",
+        "i7b-I7F-2-r1.3=13.30",
+        "i7b-I7F-3-r1.75=13.75",
+        "i7b-I7F-4-r2.1=14.10",
+        "i7b-I7F-5-r2.6=14.60",
+        "i7b-I7F-6-r3.0=15.00",
+        "i7b-I7F-7-r4.4=16.40",
+        "perf-P1-0=26.90",
+        "perf-P1-1=27.40",
+        "perf-P1-2=27.80",
+        "perf-P1-3=28.10",
+        "perf-P1-4=29.20",
+        "perf-P1-5=30.20",
+        "ws-0=30.55",
+        "ws-1=30.85",
+        "ws-2=31.20",
+        "ws-3=31.70"
+      ]
+    },
+    {
+      "job": "gm",
+      "dir": "gaya-final-r11",
+      "stills": [
+        "epb-S15=27.75",
+        "epb-S16=28.6",
+        "epb-S20b=35.8",
+        "epb-S21a=36.3",
+        "epb-S21b=37.2",
+        "epb-S21c=38.9",
+        "epb-S22a=39.5",
+        "epb-S22b=40.7",
+        "gm-A-r11=0",
+        "gm-B-r11=27.75",
+        "gm-C-r11=28.6"
+      ]
+    },
+    {
+      "job": "seq",
+      "dir": "gaya-final-r11",
+      "nama": "cinematic-S13-S22-r11",
+      "t0": 24.4,
+      "t1": 41.0
+    },
+    {
+      "job": "seq",
+      "dir": "gaya-final-r11",
+      "nama": "lab11-native",
+      "shotfile": "lab11",
+      "noaudio": "1",
+      "t0": 0,
+      "t1": 39.0
+    },
+    {
+      "job": "gmclip",
+      "dir": "gaya-final-r11",
+      "shotfile": "lab11",
+      "only": "I7S",
+      "slow": "4",
+      "nama": "I7S-slow4"
+    },
+    {
+      "job": "gmclip",
+      "dir": "gaya-final-r11",
+      "shotfile": "lab11",
+      "only": "I7F",
+      "slow": "4",
+      "nama": "I7F-slow4"
+    },
+    {
+      "job": "bench",
+      "dir": "gaya-final-perf",
+      "nama": "R11b-episode",
+      "t0": 0,
+      "t1": 58,
+      "n": 60
+    },
+    {
+      "job": "bench",
+      "dir": "gaya-final-perf",
+      "nama": "R10ref-episode-b",
+      "t0": 0,
+      "t1": 58,
+      "n": 60,
+      "ref": "checkpoint/gaya-final-r10"
+    },
+    {
+      "job": "bench",
+      "dir": "gaya-final-perf",
+      "nama": "R11b-episode-notrees",
+      "t0": 0,
+      "t1": 58,
+      "n": 60,
+      "xq": "notrees=1"
+    }
+  ]
 }
