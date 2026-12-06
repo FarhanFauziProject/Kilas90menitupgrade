@@ -331,6 +331,9 @@ function paintOverlay(st, t, forBl) {
   if (LAYER !== 'full') { g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, 0, 360, 70); g.fillStyle = '#ffd84a'; g.font = '700 40px Manrope'; g.textBaseline = 'alphabetic'; g.fillText('LAYER: ' + LAYER.toUpperCase(), 18, 50); }
   else { if (forBl && st.flash) { g.fillStyle = `rgba(255,255,255,${Math.min(1, st.flash)})`; g.fillRect(0, 0, W, H); }   // impact flash (the web render flashes in the ink pass; Blender gets it from the overlay)
     if (!(st.ov || {}).noSub) subtitle(t, st.subY, st.sub); if ((st.ov || {}).end !== undefined) endCard(st.ov.end);
+    // ep-mu: a small standing label (e.g. "SIMULASI FIKTIF / SATIR"), top right inside the safe zone, from frame 0
+    if (SHOTMOD.LABEL && st.label !== false) { g.save(); g.font = '800 34px Manrope'; g.textAlign = 'right'; g.textBaseline = 'middle'; const tw = g.measureText(SHOTMOD.LABEL).width;
+      g.fillStyle = 'rgba(12,10,12,.62)'; g.beginPath(); g.roundRect(1040 - tw - 36, 268, tw + 36, 56, 12); g.fill(); g.fillStyle = '#ffffff'; g.fillText(SHOTMOD.LABEL, 1040 - 18, 297); g.restore(); }
     if (LOGO && st.logo !== false) { g.save(); g.globalAlpha = 0.9; const s = 128; g.drawImage(LOGO, 40, 240, s, s * LOGO.height / LOGO.width); g.restore(); } }
 }
 
@@ -349,8 +352,10 @@ window.renderAt = (t) => { const sh = shotAt(t), st = stAt(sh, t); if (CAMO) { s
 
 async function boot() {
   await fonts(); LOGO = await img('assets/logo_kilas.png'); LOG('fonts, logo');
-  await preloadTex(); LOG('textures'); LOG('models ' + await loadModels()); const t0 = performance.now(); SETS = { bengkel: bengkel() };
-  const HP = heldProps(); SETS.bengkel.userData.props = HP; for (const k in HP) SETS.bengkel.add(HP[k]); LOG('set built in ' + ((performance.now() - t0) / 1000).toFixed(1) + 's');
+  await preloadTex(); LOG('textures'); LOG('models ' + await loadModels()); const t0 = performance.now();
+  // ep-mu: an episode's shot module may bring its own worlds (export async buildSets() -> { name: THREE.Group }); default = the Ujang world
+  SETS = SHOTMOD.buildSets ? await SHOTMOD.buildSets() : { bengkel: bengkel() };
+  if (SETS.bengkel) { const HP = heldProps(); SETS.bengkel.userData.props = HP; for (const k in HP) SETS.bengkel.add(HP[k]); } LOG('set built in ' + ((performance.now() - t0) / 1000).toFixed(1) + 's');
   for (const k in SETS) { SETS[k].visible = false; scene.add(SETS[k]); }
   hemi = new THREE.HemisphereLight('#ffffff', '#444444', 1); scene.add(hemi);
   fillL = new THREE.DirectionalLight('#ffffff', 0); rimL = new THREE.DirectionalLight('#ffffff', 0); for (const L of [fillL, rimL]) { L.castShadow = false; scene.add(L); scene.add(L.target); }
@@ -386,7 +391,7 @@ async function boot() {
       }
       gl_FragColor = vec4(pow(col, vec3(2.2)), 1.); }` }));
   sky.userData.sky = true; sky.renderOrder = -1; scene.add(sky);
-  skyU.sunDir.value.set(...SETS.bengkel.userData.sunHome.pos).normalize();
+  skyU.sunDir.value.set(...(SETS.bengkel || Object.values(SETS)[0]).userData.sunHome.pos).normalize();
   SHOTS = buildShots(); let t = 0; for (const s of SHOTS) { s.t0 = t; t += s.dur; s.t1 = t; } TOTAL = t;
   window.SHOTS_INFO = SHOTS.map((s) => ({ id: s.id, t0: s.t0, t1: s.t1, ...(s.su !== undefined ? { su: s.su } : {}) }));   // su: where in the cut its storyboard still is taken window.TOTAL_SEC = TOTAL;
   LOG('ready ' + TOTAL.toFixed(2) + 's, ' + SHOTS.length + ' shots'); window.ready = true;

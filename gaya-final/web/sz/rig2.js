@@ -17,7 +17,8 @@
 import { tool as drawTool } from './cards.js';
 
 // R7: the ink is a warm very dark brown, not black (outlines read softer next to the lit 3D world)
-const INK = '#2b2125', SKIN = '#fbf7f0', D2R = Math.PI / 180, LW = 0.9;
+const INK = '#2b2125', SKIN0 = '#fbf7f0', D2R = Math.PI / 180, LW = 0.9;
+let SKIN = SKIN0;   // ep-mu: per-character skin (D.skin); Ujang & Bos keep the default
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
 const wrap = (a) => ((((a + 180) % 360) + 360) % 360) - 180;
 function inked(g, fill, lw, path) { path(); if (fill) { g.fillStyle = fill; g.fill(); } g.lineWidth = lw * LW; g.strokeStyle = INK; g.lineJoin = 'round'; g.lineCap = 'round'; g.stroke(); }
@@ -248,6 +249,7 @@ function nose(g, H) { const turn = Math.abs(H.s); if (turn < 0.3) return; const 
 
 // ---------- one pose -> one drawing ----------
 export function drawRig(g, D, s) {
+  SKIN = D.skin || SKIN0;
   const yaw = wrap(s.yaw || 0), V = view(yaw), sq = s.sq ?? 1, lean = (s.lean || 0) + (s.leanF || 0) * V.s, c = s.crouch || 0;
   g.save(); g.translate(300, 975); g.rotate(lean * D2R); g.scale(1 / Math.sqrt(sq), sq); g.translate(-300, -975);
   const fwd = Math.abs(V.s) < 0.35 ? 0 : V.s;   // which way the toes / knees point on screen (0 = toward the camera)
@@ -497,4 +499,73 @@ export function walk3(dist, D, o = {}) {
   const f = ph % 1, run = ph > closeFrom ? 1 - clamp((ph - closeFrom) / 0.5) : 1, cc = Math.cos(2 * Math.PI * (f - 0.14)), arm = -Math.cos(Math.PI * (ph - 0.15)) * run;
   const hands = { L: [-D.handX + 6, D.handY + 14 * Math.abs(arm), 8 + 70 * arm], R: [D.handX - 6, D.handY + 14 * Math.abs(arm), 8 - 70 * arm] };
   return { feet, hands, crouch: 26 * cc * run, sq: 1 - 0.03 * cc * run, torso: 0, head: 3 * Math.sin(2 * Math.PI * (f - 0.3)) * run, capLag: -8 * Math.sin(2 * Math.PI * (f - 0.42)) * run, f, arm };
+}
+
+// ---------- ep-mu: a configurable cast on the same rig C (footballers in any kit, people in suits) ----------
+// skin: any tone (D.skin); hair: 'crop' | 'buzz' | 'curly' | 'side' | 'bald'; kit = { shirt, trim, shorts, socks, boots, num, crest }
+const midP = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+const HAIR = {
+  crop: { line: (az) => { const a = Math.abs(az); return a < 70 ? 30 + 7 * Math.cos(az * D2R * 2) : a < 105 ? 30 - 42 * (a - 70) / 35 : -12 - 26 * clamp((a - 105) / 60); }, dome: { dx: 0, dy: -0.07, rx: 1.05, ry: 1.08 } },
+  buzz: { line: (az) => { const a = Math.abs(az); return a < 70 ? 36 : a < 105 ? 36 - 40 * (a - 70) / 35 : -4 - 26 * clamp((a - 105) / 60); }, dome: { dx: 0, dy: -0.03, rx: 1.02, ry: 1.03 } },
+  curly: { line: (az) => { const a = Math.abs(az); return a < 70 ? 26 + 6 * Math.cos(az * D2R * 3) : a < 105 ? 26 - 40 * (a - 70) / 35 : -14 - 24 * clamp((a - 105) / 60); }, dome: { dx: 0, dy: -0.12, rx: 1.12, ry: 1.15 }, curls: true },
+  side: { line: (az) => { const a = Math.abs(az); if (a < 62) return 30 + 9 * Math.cos(az * D2R * 2.2) * (az > 0 ? 1 : 0.55) - (az < -18 && az > -44 ? 6 : 0); if (a < 100) return 30 - 38 * (a - 62) / 38; return -8 - 30 * clamp((a - 100) / 50); }, dome: { dx: 0, dy: -0.1, rx: 1.06, ry: 1.12 } },
+};
+function hairDraw(g, H, style, col) {
+  const S = HAIR[style]; if (!S) return; const dome = { ...S.dome, dx: (S.dome.dx || 0) + 0.06 * H.c - 0.1 * H.s };
+  aboveLine(g, H, S.line, 1.05, dome); g.fillStyle = col; g.fill(); g.lineWidth = 6.5 * LW; g.strokeStyle = INK; g.lineJoin = 'round'; g.stroke();
+  g.save(); aboveLine(g, H, S.line, 1.05, dome); g.clip();
+  if (S.curls) { g.strokeStyle = 'rgba(255,255,255,.16)'; g.lineWidth = 3; for (let el = 40; el <= 90; el += 12) for (let az = -170; az <= 170; az += 17) { const p = sph(H, az + (el % 24 ? 8 : 0), el, 1.06); if (p[2] < 0.05) continue; g.beginPath(); g.arc(p[0], p[1], 7, 0.2, 2.6); g.stroke(); } }
+  else { g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = 4; for (const [a0, a1, el] of [[-30, 40, 64], [-50, -10, 52]]) { g.beginPath(); let st = false; for (let az = a0; az <= a1; az += 5) { const p = sph(H, az, el, 1.04); if (p[2] < 0.05) continue; st ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); st = true; } g.stroke(); } }
+  g.restore();
+}
+export function pemain(o = {}) {
+  const K = { shirt: '#d61f26', trim: '#ffffff', shorts: '#ffffff', socks: '#1b1b1f', boots: '#141416', num: 7, crest: '#f4c430', sleeve: null, ...o.kit };
+  const front = (g) => {
+    inked(g, K.trim, 5, () => { g.beginPath(); g.moveTo(-46, 350); g.lineTo(0, 408); g.lineTo(46, 350); g.lineTo(30, 344); g.lineTo(0, 382); g.lineTo(-30, 344); g.closePath(); });
+    inked(g, K.crest, 4, () => { g.beginPath(); g.moveTo(30, 418); g.lineTo(64, 418); g.lineTo(64, 444); g.quadraticCurveTo(47, 462, 30, 444); g.closePath(); });
+    if (o.stripes) { g.save(); g.globalAlpha = 0.18; g.fillStyle = K.trim; for (const x of [-70, -30, 10, 50]) g.fillRect(x, 400, 16, 290); g.restore(); }
+    stitch(g, () => { g.beginPath(); g.moveTo(-90, 688); g.lineTo(90, 688); }, 'rgba(0,0,0,.35)');
+  };
+  const back = (g) => {
+    g.save(); g.font = '400 150px Anton'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 10; g.strokeStyle = INK;
+    g.strokeText(String(K.num), 0, 540); g.fillStyle = K.trim; g.fillText(String(K.num), 0, 540); g.restore();
+    inked(g, K.trim, 4, () => { g.beginPath(); g.moveTo(-40, 352); g.quadraticCurveTo(0, 372, 40, 352); g.lineTo(40, 344); g.quadraticCurveTo(0, 362, -40, 344); g.closePath(); });
+  };
+  const side = (g) => stitch(g, () => { g.beginPath(); g.moveTo(0, 380); g.lineTo(0, 690); }, 'rgba(0,0,0,.3)');
+  return {
+    R: 108, headY: 742, hipY: 332, hipX: 36, stance: { L: [-4, 0, 22, 0], R: [4, 0, -18, 0] }, legL: 292, ankleY: 40, shoeDrop: 36, shoeCol: K.boots,
+    shoulderX: 84, shoulderY: 582, armL: 252, handX: 106, handY: 380, handR: 24, nose: true, skin: o.skin || '#f2d5bd', ex: o.ex || 'neutral',
+    face: { ...(o.face || {}) },
+    torso: { W: 188, Dp: 150, y0: 300, y1: 618, col: K.shirt, waist: 10, taper: 6, front, back, side },
+    drawLeg(g, hip, kn, ank) {
+      limbT(g, hip, kn, ank, 42, 30, SKIN, 9);
+      const s0 = midP(kn, ank, 0.16); limbT(g, s0, midP(s0, ank, 0.5), ank, 40, 33, K.socks, 8);
+      const a = midP(hip, kn, -0.06), b = midP(hip, kn, 0.52); limbT(g, a, midP(a, b, 0.5), b, 66, 58, K.shorts, 9);
+    },
+    drawArm(g, sh, el, hd) { limbT(g, sh, el, hd, 30, 22, SKIN, 9); const b = midP(sh, el, 0.62); limbT(g, midP(sh, el, -0.05), midP(sh, b, 0.5), b, 48, 42, K.sleeve || K.shirt, 9); },
+    drawNeck(g, V, c) { inked(g, SKIN, 6, () => { g.beginPath(); g.roundRect(300 - 25, 975 - (650 - c), 50, 46, 10); }); },
+    drawHeadFront(g, H) { hairDraw(g, H, o.hair || 'crop', o.hairCol || '#2a1d18'); },
+  };
+}
+export function jas(o = {}) {   // a person in a suit (manager, board), a coat over a tracksuit (coach), a reporter's shirt
+  const C = { suit: '#232a3a', shirt: '#ffffff', tie: '#b3161c', trousers: null, shoes: '#18151a', ...o };
+  const front = (g) => {
+    inked(g, C.shirt, 5, () => { g.beginPath(); g.moveTo(-38, 356); g.lineTo(0, 470); g.lineTo(38, 356); g.closePath(); });
+    if (C.tie) inked(g, C.tie, 5, () => { g.beginPath(); g.moveTo(-8, 372); g.lineTo(8, 372); g.lineTo(14, 452); g.lineTo(0, 474); g.lineTo(-14, 452); g.closePath(); });
+    if (!C.open) for (const sd of [-1, 1]) inked(g, C.suit, 6, () => { g.beginPath(); g.moveTo(sd * 44, 356); g.lineTo(0, 480); g.lineTo(sd * 30, 520); g.lineTo(sd * 74, 380); g.closePath(); });
+    if (C.badge) inked(g, C.badge, 4, () => { g.beginPath(); g.arc(-52, 430, 13, 0, 7); });
+    stitch(g, () => { g.beginPath(); g.moveTo(-86, 690); g.lineTo(86, 690); }, 'rgba(0,0,0,.35)');
+  };
+  const back = (g) => stitch(g, () => { g.beginPath(); g.moveTo(0, 380); g.lineTo(0, 700); }, 'rgba(0,0,0,.3)');
+  return {
+    R: 110, headY: 736, hipY: 300, hipX: 34, stance: { L: [-6, 0, 22, 0], R: [6, 0, -22, 0] }, legL: 266, ankleY: 38, shoeDrop: 38, shoeCol: C.shoes,
+    shoulderX: 86, shoulderY: 582, armL: 250, handX: 104, handY: 368, handR: 25, nose: true, skin: o.skin || '#f2d5bd', ex: o.ex || 'neutral',
+    face: { ...(o.face || {}) },
+    torso: { W: 198, Dp: 160, y0: 275, y1: 619, col: C.suit, shade: 'rgba(0,0,0,.18)', taper: 14, waist: 18, front, back, side: back },
+    drawLeg(g, hip, kn, ank) { limbT(g, hip, kn, ank, 46, 34, C.trousers || C.suit, 9); },
+    drawArm(g, sh, el, hd) { limbT(g, sh, el, hd, 36, 26, C.suit, 9); },
+    drawWrist(g, A, ang) { g.save(); g.translate(A.hd[0], A.hd[1]); g.rotate(ang); inked(g, C.shirt, 4, () => { g.beginPath(); g.roundRect(-38, -15, 12, 30, 4); }); g.restore(); },
+    drawNeck(g, V, c) { inked(g, SKIN, 6, () => { g.beginPath(); g.roundRect(300 - 26, 975 - (650 - c), 52, 48, 10); }); },
+    drawHeadFront(g, H) { hairDraw(g, H, o.hair || 'side', o.hairCol || '#2a1d18'); if (o.glasses) { for (const sd of [-1, 1]) { const p = sph(H, sd * 20, 0, 1.02); if (p[2] < 0.1) continue; g.lineWidth = 4; g.strokeStyle = INK; g.beginPath(); g.ellipse(p[0], p[1], H.R * 0.17, H.R * 0.13, 0, 0, 7); g.stroke(); } } },
+  };
 }
