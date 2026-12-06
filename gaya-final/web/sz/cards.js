@@ -67,9 +67,12 @@ function litCardMaterial(tex, tx) {
           normal = normalize(normal - (normalize(vTx)*cardG.x + normalize(vTy)*cardG.y)); }`)
       // rim on the silhouette edge facing the rim light; a little self light so the drawing never sinks into mud
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>
-        { vec2 h = vec2(uTx.x*6., 0.), v = vec2(0., uTx.y*6.);   // the rim lives only in a thin band at the silhouette
-          vec2 gR = vec2(textureLod(map, vMapUv+h, 2.).a - textureLod(map, vMapUv-h, 2.).a, textureLod(map, vMapUv+v, 2.).a - textureLod(map, vMapUv-v, 2.).a);
-          vec2 n2 = -gR; float edge = smoothstep(.25, .6, length(gR)); vec3 L = normalize(uRimDir);
+        { vec2 h = vec2(uTx.x*12., 0.), v = vec2(0., uTx.y*12.);   // the rim: a thin band just inside the outline
+          vec2 gR = vec2(textureLod(map, vMapUv+h, 3.).a - textureLod(map, vMapUv-h, 3.).a, textureLod(map, vMapUv+v, 3.).a - textureLod(map, vMapUv-v, 3.).a);
+          // r5 showed the rim landing ON the drawn ink line (a light line between two dark ones = a sticker border):
+          // the rim now only lifts the fill colours, never the ink
+          float fillK = smoothstep(.06, .22, dot(diffuseColor.rgb, vec3(.299, .587, .114)));
+          vec2 n2 = -gR; float edge = smoothstep(.2, .5, length(gR)) * fillK; vec3 L = normalize(uRimDir);
           float face = max(0., dot(normalize(n2 + 1e-5), normalize(L.xy + 1e-5)));
           float back = .35 + .65*smoothstep(-.2, .6, -L.z);
           totalEmissiveRadiance += uRimCol * edge * smoothstep(.15, .7, face) * back * (1. - cardInk);
