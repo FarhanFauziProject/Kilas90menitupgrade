@@ -44,7 +44,7 @@ function L4(t) {   // comic fall: walking, slips on the oil, legs fly up, the st
     fx: land > 0 ? [{ key: 'labdust', kind: 'softdust', p: [X0 + d - 0.75, 0.2, 4.85], size: 1.4, aspect: 0.5, k: clamp(land / 0.55), s: 1 }] : [] });
 }
 function L5(t) {   // a low dolly along the full row (the scale of 120 bikes), slight parallax with the pavement flags
-  const r = t - T0.L5, k = E.io(r / D.L5), x = lerp(8.5, 19.5, k);
+  const r = t - T0.L5, k = E.io(r / D.L5), x = lerp(12.0, 16.0, k);   // r7b strobed: 3.7 m/s past bikes 0.75 m apart = half a bike per frame
   return scene({ light: 'dealer', actors: [], yard: 140, cam: cam([x, 0.72, 4.6], [x - 3.2, 0.55, 1.6], 50), dof: { cinf: 2 }, shadow: { ext: 16, c: [14, 0] }, mb: 0.5 });
 }
 function L6(t) {   // walks two steps to the hero bike, pats the seat twice (the hand lands on it), then leans on it

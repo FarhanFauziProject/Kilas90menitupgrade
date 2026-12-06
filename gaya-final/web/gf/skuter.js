@@ -72,7 +72,7 @@ const sm01 = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))
 // (r7's hard per-vertex switch on coarse rings gave stair-stepped flashes)
 const LIN = Object.fromEntries(Object.entries(PAINT).map(([k, v]) => [k, new THREE.Color(v).toArray()]));
 const cmix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
-const band = (v, lo, hi, e = 0.006) => sm01(lo - e, lo + e, v) * (1 - sm01(hi - e, hi + e, v));
+const band = (v, lo, hi, e = 0.02) => sm01(lo - e, lo + e, v) * (1 - sm01(hi - e, hi + e, v));
 function bodyParts() {
   const P = [];
   // front fairing: tall over the leg shield, a long tapering nose; a blue flash along its flank under the headlight line,
@@ -90,7 +90,7 @@ function bodyParts() {
     P.push([tube([[0.815, 0.762, zs * 0.03], [0.74, 0.805, zs * 0.085], [0.64, 0.86, zs * 0.15], [0.56, 0.9, zs * 0.19]], 0.011, { seg: 24 }), 'lamp']);
     P.push([tube([[0.8, 0.779, zs * 0.03], [0.73, 0.823, zs * 0.088], [0.63, 0.878, zs * 0.153], [0.555, 0.915, zs * 0.19]], 0.008, { seg: 24 }), 'dark']);
     const rec = new THREE.SphereGeometry(0.05, 32, 16); rec.scale(0.45, 0.42, 1.05); rec.translate(0.715, 0.645, zs * 0.07); P.push([rec, 'dark']);
-    const prj = new THREE.SphereGeometry(0.04, 32, 16); prj.scale(0.4, 0.22, 0.95); prj.translate(0.728, 0.648, zs * 0.07); P.push([prj, 'lamp']);
+    const prj = new THREE.SphereGeometry(0.04, 32, 16); prj.scale(0.36, 0.15, 1.1); prj.translate(0.728, 0.648, zs * 0.07); P.push([prj, 'lamp']);
     const ind = new THREE.SphereGeometry(0.022, 16, 12); ind.scale(1.6, 0.6, 0.8); ind.translate(0.6, 0.58, zs * 0.175); P.push([ind, 'amber']); }
   // windscreen: a short smoked visor over the dash; handlebar cover with the dash in it
   P.push([loft([{ x: 0.33, yb: 1.0, yt: 1.03, w: 0.14, n: 4 }, { x: 0.4, yb: 1.02, yt: 1.13, w: 0.13, n: 4, top: 0.2 }, { x: 0.45, yb: 1.0, yt: 1.18, w: 0.1, n: 4, top: 0.3 }, { x: 0.48, yb: 1.0, yt: 1.02, w: 0.05, n: 4 }], { seg: 32, steps: 6 }), 'smoke']);
