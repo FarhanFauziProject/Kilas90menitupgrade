@@ -95,7 +95,7 @@ function cast(t) {
   // the tactics room: the coach, proud, taps the board
   else if (t >= SH.C12 && t < SH.C13) {
     const tap = Math.exp(-Math.pow((t - 14.35) / 0.07, 2)) + Math.exp(-Math.pow((t - 14.75) / 0.07, 2));
-    A.push({ id: 'pelatih', rig: 'C', x: -2.0, z: -2.2, face: 40, cheat: 0.6, ex: 'smug', handsW: { R: [-1.0 + 0.04 * tap, 1.75, -3.3] }, handsAbsW: { R: sm(13.8, 14.1, t) }, hand: { L: 'mitten', R: 'point' }, hands: { L: [-104, 380, 8], R: [112, 560, 60] }, sq: idle(t, 0.7, 0.6).sq });
+    A.push({ id: 'pelatih', rig: 'C', x: -1.45, z: -2.5, face: 40, cheat: 0.6, ex: 'smug', handsW: { R: [-0.75 + 0.04 * tap, 1.75, -3.3] }, handsAbsW: { R: sm(13.8, 14.1, t) }, hand: { L: 'mitten', R: 'point' }, hands: { L: [-104, 380, 8], R: [112, 560, 60] }, sq: idle(t, 0.7, 0.6).sq });
   }
   // Bandung: the MU XI walks out (confident); the goal: Persib's No.9 shoots, the MU keeper dives too late
   else if (t >= SH.C14 && t < SH.C16) {
@@ -109,7 +109,7 @@ function cast(t) {
   // after the 3-0: the No.10 lifts the medal off, slowly, eyes down
   else if (t >= SH.C17) {
     const off = sm(18.9, 19.7, t);
-    A.push({ id: 'muA', rig: 'C', x: 0, z: 20, face: 10, ex: 'sad', medal: 1 - off, hands: { L: lerp([-50, 470, 150], [-60, 930, 90], off), R: lerp([50, 470, 150], [60, 930, 90], off) }, hand: { L: 'grip', R: 'grip' }, headNod: 16 - 10 * off, sq: idle(t, 0.9, 0.5).sq });
+    A.push({ id: 'muA', rig: 'C', x: 0, z: 20, face: 10, ex: 'sad', medal: 1, hands: { L: lerp([-50, 470, 150], [-45, 700, 170], off), R: lerp([50, 470, 150], [45, 700, 170], off) }, hand: { L: 'grip', R: 'grip' }, headNod: 16 - 10 * off, sq: idle(t, 0.9, 0.5).sq });
     A.push({ id: 'muB', rig: 'C', x: -1.6, z: 18.2, face: 20, ex: 'sad', headNod: 22, crouch: 30, hands: { L: [-90, 420, 60], R: [90, 420, 60] }, hand: { L: 'mitten', R: 'mitten' } });
   }
   return A;
@@ -141,23 +141,23 @@ export function buildShots() {
     S('C08', (u, lf, t) => { const k = E.io(u); return { set: 'bandara', bags: [[-1.75, -3.0 + (t - 8.6) * 0.55, 0.2], [1.7, -2.9 + (t - 8.6) * 0.55, -0.2]], mb: 0, cam: cam(lerp([0.35, 0.42, 1.2], [0.25, 0.45, 0.8], k), [0, 1.45, -2.6], 46), dof: { cinf: 2 }, shadow: { ext: 8 } }; }),
     // C09 the gag: close on the medal already round the No.10's neck, then a rack to No.18 hugging the empty trophy
     S('C09', (u, lf, t) => { const k = sm(10.55, 10.85, t), d = (t - 8.6) * 0.55; return { set: 'bandara', bags: [[-1.75, -3.0 + d, 0.2], [1.7, -2.9 + d, -0.2]], trophy: { p: [1.15, 0.95, -3.2 + d + 0.32] }, mb: 0.2,
-      cam: cam(lerp([-0.05, 1.2, -2.6 + d + 1.0], [0.75, 1.15, -3.2 + d + 1.25], k), lerp([-0.1, 1.08, -2.6 + d], [1.12, 1.05, -3.2 + d], k), 34), dof: { cinf: 6, focus: 0.95 }, shadow: { ext: 4 } }; }),
+      cam: cam(lerp([-0.05, 1.2, -2.6 + d + 1.0], [0.6, 1.25, -3.2 + d + 2.0], k), lerp([-0.1, 1.08, -2.6 + d], [1.12, 1.15, -3.2 + d], k), 36), dof: { cinf: 6, focus: 0.95 }, shadow: { ext: 4 } }; }),
     // C10 the dream: on a golden podium, the trophy goes up, confetti; a heroic orbit from below
     S('C10', (u, lf, t) => { const k = E.io(u), up = sm(11.25, 11.6, t); return { set: 'fantasi', trophy: { p: [0, 0.4 + lerp(1.05, 1.82, up), 0.05] }, confetti: clamp((t - 11.3) / 1.2), table: false, mb: 0.2,
       cam: cam([3.2 * Math.sin(lerp(-0.5, 0.25, k)), lerp(0.8, 1.0, k), 3.2 * Math.cos(lerp(-0.5, 0.25, k))], [0, 1.7, 0], 44), dof: { cinf: 2 }, shadow: { ext: 6 } }; }),
     // C11 the dream table: Man United first by a mile; a push-in on the board
-    S('C11', (u, lf, t) => { const k = E.io(u); return { set: 'fantasi', trophy: { p: [0, 2.22, 0.05] }, confetti: 1, mb: 0, cam: cam(lerp([1.0, 2.4, 2.6], [1.9, 2.4, 0.9], k), [3.6, 2.4, -2.5], 40), dof: { cinf: 0 } }; }),
+    S('C11', (u, lf, t) => { const k = E.io(u); return { set: 'fantasi', trophy: { p: [0, 2.22, 0.05] }, confetti: 1, mb: 0, cam: cam(lerp([1.0, 2.4, 2.6], [1.9, 2.4, 0.9], k), [3.6, 2.6, -2.5], 40), dof: { cinf: 0 } }; }),
     // C12 the tactics board: DATANG -> MENANG -> JUARA, the coach taps it, proud; dramatic push-in
-    S('C12', (u, lf, t) => { const k = E.io(u); return { set: 'taktik', wb: 'DATANG → MENANG → JUARA', mb: 0, cam: cam(lerp([-0.4, 1.5, 3.2], [-0.2, 1.62, 2.0], k), [-0.4, 1.55, -3.3], 40), dof: { cinf: 2 }, shadow: { ext: 5 } }; }),
+    S('C12', (u, lf, t) => { const k = E.io(u); return { set: 'taktik', wb: 'DATANG\n↓\nMENANG\n↓\nJUARA', mb: 0, cam: cam(lerp([-0.9, 1.45, 2.6], [-0.6, 1.6, 1.2], k), [-0.5, 1.6, -3.3], 40), dof: { cinf: 2 }, shadow: { ext: 5 } }; }),
     // C13 Bandung: a high reveal over the blue stand, the koreo PERSIB, down to the pitch
-    S('C13', (u, lf, t) => { const k = E.io(u); return { set: 'bandung', mb: 0.3, cam: cam(lerp([30, 42, -78], [22, 22, -48], k), lerp([-10, 4, 0], [-6, 2, 10], k), 46), dof: { cinf: 0 } }; }),
+    S('C13', (u, lf, t) => { const k = E.io(u); return { set: 'bandung', mb: 0.3, cam: cam(lerp([34, 18, -46], [28, 9, -30], k), lerp([-40, 8, 6], [-38, 6, 12], k), 46), dof: { cinf: 0 } }; }),
     // C14 the MU players walk out, confident, the blue crowd behind; low and in front
     S('C14', (u, lf, t) => { const k = E.io(u), d = (t - SH.C14) * 1.1; return { set: 'bandung', mb: 0.2, cam: cam([0.5, 0.45, 15.8 + d], [0, 1.6, 11 + d], 44), dof: { cinf: 2 }, shadow: { ext: 8, c: [0, 13] } }; }),
     // C15 Persib's No.9 strikes, the ball flies past the diving keeper into the net (fast, tracking the ball)
     S('C15', (u, lf, t) => { const k = clamp((t - 17.4) / 0.32), b = k <= 0 ? [5.3, 0.11, 38.9] : lerp([5.3, 0.11, 38.9], [2.6, 1.7, 52.6], E.out(k)); b[1] += 0.9 * Math.sin(Math.PI * k);
       return { set: 'bandung', ball: b, netBulge: 0.5 * clamp((t - 17.72) / 0.08), mb: 0.5, cam: cam(lerp([8.5, 1.5, 33.5], [6.5, 1.5, 38.5], E.io(u)), lerp([3, 1.1, 46], [2, 1.2, 52], E.io(u)), 34), dof: { cinf: 1 }, shadow: { ext: 12, c: [3, 46] } }; }),
     // C16 "Kalah." — a hard cut to the board, PERSIB 3–0 MAN UNITED, silence
-    S('C16', (u) => ({ set: 'skor', skor: { home: 'PERSIB', away: 'MAN UNITED', hs: 3, as: 0, hl: 'persib', al: 'mu' }, mb: 0, cam: cam([0, 2.6, lerp(7.4, 7.0, u)], [0, 2.6, 0], 40), dof: { cinf: 0 }, logo: true })),
+    S('C16', (u) => ({ set: 'skor', ov: { noSub: true }, skor: { home: 'PERSIB', away: 'MAN UNITED', hs: 3, as: 0, hl: 'persib', al: 'mu' }, mb: 0, cam: cam([0, 2.6, lerp(7.4, 7.0, u)], [0, 2.6, 0], 40), dof: { cinf: 0 }, logo: true })),
     // C17 on the pitch after: the No.10 lifts the medal off his neck, slowly; close
     S('C17', (u, lf, t) => { const k = E.io(u); return { set: 'bandung', mb: 0, cam: cam(lerp([0.2, 1.35, 22.2], [0.1, 1.3, 21.6], k), [0, 1.15, 20], 36), dof: { cinf: 5 }, shadow: { ext: 5, c: [0, 20] } }; }),
   ];

@@ -13,7 +13,7 @@ const img = (src) => new Promise((ok) => { const i = new Image(); i.onload = () 
 export const IMG = {};
 // a gold cup trophy (code): lathe body on a two-step base, two loop handles; height 1 (scaled by the caller)
 export function piala(h = 0.6) {
-  const G = new THREE.Group(), gold = new THREE.MeshStandardMaterial({ color: '#ffcf4a', metalness: 0.95, roughness: 0.22 }), dark = new THREE.MeshStandardMaterial({ color: '#2a2018', roughness: 0.5 });
+  const G = new THREE.Group(), gold = new THREE.MeshStandardMaterial({ color: '#ffcf4a', metalness: 0.55, roughness: 0.3, emissive: '#5a3a00', emissiveIntensity: 0.35 }), dark = new THREE.MeshStandardMaterial({ color: '#2a2018', roughness: 0.5 });
   const P = [[0, 0], [0.3, 0], [0.3, 0.08], [0.22, 0.1], [0.22, 0.16], [0.1, 0.2], [0.06, 0.34], [0.08, 0.42], [0.2, 0.5], [0.3, 0.64], [0.34, 0.8], [0.35, 0.92], [0.33, 0.93], [0.3, 0.8], [0.0, 0.62]].map(([x, y]) => new THREE.Vector2(x, y));
   const body = new THREE.Mesh(new THREE.LatheGeometry(P, 48), gold); body.castShadow = true; G.add(body);
   const base = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.36, 0.12, 40), dark); base.position.y = -0.06; G.add(base);
@@ -188,8 +188,8 @@ export function bandara() {
   S.add(box(60, 6, 0.4, glass, 0, 3, -14)); S.add(box(60, 0.5, 0.6, col, 0, 6.2, -14));
   for (let x = -27; x <= 27; x += 6) S.add(box(0.6, 7.5, 0.6, col, x, 3.75, -10));
   const r1 = box(64, 0.5, 12, roofM, 0, 7.8, -12); r1.rotation.x = -0.12; S.add(r1); const r2 = box(40, 0.5, 8, roofM, 0, 10.2, -14); r2.rotation.x = -0.18; S.add(r2);
-  const sign = textPlane(14, 1.6, (g, w, h) => { g.fillStyle = '#1f3a5a'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.font = `800 ${h * 0.5}px Manrope`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('KEDATANGAN INTERNASIONAL', w / 2, h * 0.52); }, { pw: 2048 });
-  sign.position.set(0, 7.2, -9.65); S.add(sign);
+  const sign = textPlane(5.2, 1.1, (g, w, h) => { g.fillStyle = '#1f3a5a'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.font = `800 ${h * 0.5}px Manrope`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('KEDATANGAN', w / 2, h * 0.52); }, { pw: 1024 });
+  sign.position.set(0, 5.4, -9.65); S.add(sign);
   for (let x = -30; x <= 30; x += 1.2) S.add(box(1.2, 0.18, 0.4, mat(Math.round(x / 1.2) % 2 ? '#d61f26' : '#f4f4f4'), x, 0.09, -6));
   // palms and banana trees along the kerb, flags of Indonesia
   for (const [x, z, h] of [[-14, -7.5, 7], [14, -7.5, 7.5], [-22, -6.5, 6], [22, -7, 6.5], [-8, 6, 5], [9, 7, 5.5]]) S.add(fit('pohon_pisang', h, 'y', { x, z, ry: x }));
@@ -234,18 +234,18 @@ export function fantasi() {
 export function drawStrategi(g, w, h, txt, sub) {
   g.fillStyle = '#f7f7f2'; g.fillRect(0, 0, w, h); g.strokeStyle = '#9aa0a8'; g.lineWidth = 22; g.strokeRect(0, 0, w, h);
   g.fillStyle = '#1b3e9c'; g.font = `400 ${h * 0.09}px "Permanent Marker"`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(sub || 'STRATEGI', w / 2, h * 0.16);
-  const lines = String(txt).split('\n'), fs = Math.min(h * 0.2, w * 1.5 / Math.max(...lines.map((l) => l.length)));
-  g.fillStyle = '#c4161c'; g.font = `400 ${fs}px "Permanent Marker"`; lines.forEach((l, i) => g.fillText(l, w / 2, h * (0.52 + (i - (lines.length - 1) / 2) * 0.24)));
+  const lines = String(txt).split('\n'), fs = Math.min(h * 0.75 / lines.length, w * 1.5 / Math.max(...lines.map((l) => l.length)));
+  g.fillStyle = '#c4161c'; g.font = `400 ${fs}px "Permanent Marker"`; lines.forEach((l, i) => g.fillText(l, w / 2, h * (0.57 + (i - (lines.length - 1) / 2) * (0.78 / lines.length))));
 }
 export function taktik() {
   const S = new THREE.Group(); S.name = 'taktik';
   S.add(box(10, 0.1, 8, mat('#3a3d44'), 0, -0.05, 0)); S.add(box(10, 3.6, 0.2, mat('#d9d2c4'), 0, 1.8, -3.5)); S.add(box(0.2, 3.6, 8, mat('#cfc7b8'), -5, 1.8, 0)); S.add(box(10, 1.0, 0.22, mat('#8f1d23'), 0, 0.5, -3.42));
-  const wb = textPlane(3.4, 1.9, (g, w, h) => drawStrategi(g, w, h, 'DATANG → MENANG → JUARA'), { pw: 1600 }); wb.position.set(0, 1.75, -3.35); S.add(wb);
-  S.add(box(0.06, 0.06, 3.3, mat('#9aa0a8'), 0, 0.78, -3.3)); const crest = textPlane(0.5, 0.5, (g, w, h) => { if (IMG.mu) g.drawImage(IMG.mu, 0, 0, w, h); }, { pw: 512 }); crest.position.set(2.4, 2.75, -3.38); S.add(crest);
+  const wb = textPlane(1.9, 2.5, (g, w, h) => drawStrategi(g, w, h, 'DATANG\n↓\nMENANG\n↓\nJUARA'), { pw: 1024 }); wb.position.set(0, 1.75, -3.35); S.add(wb);
+  S.add(box(1.9, 0.06, 0.12, mat('#9aa0a8'), 0, 0.48, -3.3)); const crest = textPlane(0.5, 0.5, (g, w, h) => { if (IMG.mu) g.drawImage(IMG.mu, 0, 0, w, h); }, { pw: 512 }); crest.position.set(2.4, 2.75, -3.38); S.add(crest);
   const lamp = new THREE.PointLight('#fff0dc', 6, 9, 1.5); lamp.position.set(0, 3.2, -1); S.add(lamp);
   sun(S, [12, 20, 15], 8, { color: '#fff0dc', i: 1.8, map: 2048 });
   S.userData.look = { ...WARM, warm: 0.5, sat: 1.0, sky: false, env: true, envCols: [[0.75, 0.72, 0.68], [0.35, 0.33, 0.32]], fog: ['#4a4442', 30, 100] };
-  let key = ''; S.userData.update = (st) => { const k = JSON.stringify([st.wb, st.wbSub]); if (k !== key) { key = k; redraw(wb, (g, w, h) => drawStrategi(g, w, h, st.wb || 'DATANG → MENANG → JUARA', st.wbSub)); } };
+  let key = ''; S.userData.update = (st) => { const k = JSON.stringify([st.wb, st.wbSub]); if (k !== key) { key = k; redraw(wb, (g, w, h) => drawStrategi(g, w, h, st.wb || 'DATANG\n↓\nMENANG\n↓\nJUARA', st.wbSub)); } };
   return S;
 }
 // ---------- a stadium bowl: pitch, goals, tiered stands with a sprite crowd in the home colours, banners, floodlights ----------
