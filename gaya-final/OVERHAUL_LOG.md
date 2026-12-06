@@ -200,3 +200,15 @@ Kesimpulan yang bisa dipertanggungjawabkan dari angka ini:
 
 ### Lab R9 (`SHOTFILE=lab9`)
 RA/RB/RC (perbandingan rig, kamera/cahaya/animasi identik), WS/WF/W3 (jalan, kamera tetap samping/depan/3q), WC/WK (jalan percaya diri/komedi), F5 (jatuh 10 tahap, dibangun ulang, juga dirender slow-motion ×4 lewat `SLOW=4`), I6 (interaksi motor: terlihat sejak frame 0, tangan terkunci di jok dunia, suspensi = pegas teredam yang digerakkan dorongan, rebound mendorong balik badan, reaksi kaget lalu tertawa).
+
+### Iterasi R9 (semua dirender di laptop, dicek frame per frame)
+| iterasi | temuan dari render | perbaikan |
+|---|---|---|
+| r9a | rig C: torso menggembung seperti karung (sudut pelvis dari angkat pinggul terlalu besar + lengkung 34 unit); pop di RA/RB/RC r=0,47 dan 1,83 (bagian baru langsung lompat ke target 0,25 s lebih awal; `handDir` memutar 224° lewat jalur panjang); F5: kamera tidak mengikuti, setelah jatuh tokoh terpotong; tangan kincir loncat 340 unit/frame; I6: frame 0 tokoh belum terlihat, transisi jalan→akting patah (wajah −90→−25 dalam 1 frame); WF: kamera di dalam tiang; jalan keluar frame di akhir (frame beku 554–557, 646–653) | r9b: redam pelvis/lengkung; `perform()` — bagian baru masuk dari netral, arah tangan lewat jalur terpendek (berlaku juga untuk episode); F5 kamera mengikuti dan berhenti di titik jatuh; kincir dibaurkan; I6 baur 0,35 s + kamera mengikuti dari frame 0; kamera jalan dibetulkan |
+| r9b | rig C masih menggembung di keliman (rotasi tiap titik di satu poros = geser miring, bukan lengkung) | r9c/d: torso di-*skin* sepanjang kurva tulang belakang (lebar tetap, bagian dada = frame kaku yang sama dengan lengan/kepala) |
+| r9c | bench A/B (sesi sama, frame sama, dua kali base identik ±0,1 ms): flip kanvas tidak berpengaruh; MSAA 0 hemat 6 ms tapi tepi berubah (maks beda 83) → tetap MSAA 4; LOD jarak-terdekat tidak pernah aktif (selalu ada motor < 16 m) | LOD per motor (dekat penuh, jauh 20k segitiga) |
+| r9d | LOD: segitiga episode 145,9 jt → 49,6 jt, pass warna −15 ms, S17 PSNR 36 (dicek visual: setara); resolusi kanvas adaptif NAIK di close-up → upload 2× (biaya upload ≈ 14 ms per megapiksel) | r9e: resolusi kanvas dibatasi 1,6 (turun hanya saat tokoh kecil), radius LOD 10 m; B4 Bos kaget di rig C |
+
+**Pilihan rig (bukti):** B (berlapis) +100 ms/frame (upload 3 kanvas) tanpa kelebihan visual di stills RB vs RA; C sama biaya dengan A (+1–2 ms) dan satu-satunya yang membengkokkan badan (pelvis/perut/dada), menempatkan kaki di depan badan dan mengunci tangan di titik dunia → **C dipilih**; A tetap tersedia (tanpa `rig:'C'`), B tetap untuk A/B.
+
+**Catatan jujur kinerja:** angka R8 pertama (2,47 fps episode) diukur di kondisi laptop yang berbeda; dalam sesi yang sama jalur R8 (`cardtex=fixed&nolod=1`) memberi ~4,1 fps. Karena itu perbandingan hanya diambil dari run di batch yang sama (lihat `07_performance`).
