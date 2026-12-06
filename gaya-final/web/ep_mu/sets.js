@@ -91,7 +91,7 @@ export function drawSearch(g, w, h, k = 1, res = 0) {
   g.fillStyle = '#f6f7f9'; g.fillRect(0, 0, w, h); g.fillStyle = '#e3e6ea'; g.fillRect(0, 0, w, h * 0.09);
   g.fillStyle = '#ffffff'; g.strokeStyle = '#b9bec7'; g.lineWidth = 4; g.beginPath(); g.roundRect(w * 0.06, h * 0.16, w * 0.88, h * 0.14, h * 0.07); g.fill(); g.stroke();
   const q = 'liga paling mudah di dunia', n = Math.round(q.length * Math.max(0, Math.min(1, k)));
-  g.fillStyle = '#202124'; g.font = `800 ${h * 0.085}px Manrope`; g.textBaseline = 'middle'; g.fillText(q.slice(0, n) + (k < 1 ? '|' : ''), w * 0.1, h * 0.23);
+  g.fillStyle = '#202124'; g.font = `800 ${h * 0.068}px Manrope`; g.textBaseline = 'middle'; g.fillText(q.slice(0, n) + (k < 1 ? '|' : ''), w * 0.1, h * 0.23);
   if (res > 0) { g.globalAlpha = Math.min(1, res); const rows = [['Liga Indonesia', '"kompetisi paling mudah dimenangkan"?', true], ['Liga Inggris', 'terlalu sulit', false], ['Liga Spanyol', 'terlalu sulit', false]];
     rows.forEach(([a, b, hi], i) => { const y = h * (0.42 + i * 0.18); if (hi) { g.fillStyle = '#fff3b0'; g.fillRect(w * 0.05, y - h * 0.07, w * 0.9, h * 0.16); }
       g.fillStyle = '#1a47b8'; g.font = `800 ${h * 0.07}px Manrope`; g.fillText(a, w * 0.08, y - h * 0.015); g.fillStyle = '#4d5156'; g.font = `700 ${h * 0.045}px Manrope`; g.fillText(b, w * 0.08, y + h * 0.05); });

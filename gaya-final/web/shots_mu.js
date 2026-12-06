@@ -227,7 +227,7 @@ export function buildShots() {
     S('C10', (u, lf, t) => { const k = E.io(u), up = sm(11.25, 11.6, t); return { set: 'fantasi', trophy: { p: [0, 0.4 + lerp(1.05, 1.82, up), 0.05] }, confetti: clamp((t - 11.3) / 1.2), table: false, mb: 0.2,
       cam: cam([3.2 * Math.sin(lerp(-0.5, 0.25, k)), lerp(0.8, 1.0, k), 3.2 * Math.cos(lerp(-0.5, 0.25, k))], [0, 1.7, 0], 44), dof: { cinf: 2 }, shadow: { ext: 6 } }; }),
     // C11 the dream table: Man United first by a mile; a push-in on the board
-    S('C11', (u, lf, t) => { const k = E.io(u); return { set: 'fantasi', trophy: { p: [0, 2.22, 0.05] }, confetti: 1, mb: 0, cam: cam(lerp([0.8, 2.4, 3.0], [1.5, 2.4, 1.7], k), [3.4, 2.6, -2.5], 40), dof: { cinf: 0 } }; }),
+    S('C11', (u, lf, t) => { const k = E.io(u); return { set: 'fantasi', trophy: { p: [0, 2.22, 0.05] }, confetti: 1, mb: 0, cam: cam(lerp([0.6, 2.4, 3.2], [1.2, 2.45, 2.0], k), [3.0, 2.7, -2.5], 40), dof: { cinf: 0 } }; }),
     // C12 the tactics board: DATANG -> MENANG -> JUARA, the coach taps it, proud; dramatic push-in
     S('C12', (u, lf, t) => { const k = E.io(u); return { set: 'taktik', sub: { y: 1560 }, wb: 'DATANG\n↓\nMENANG\n↓\nJUARA', mb: 0, cam: cam(lerp([-0.5, 1.45, 2.7], [-0.3, 1.6, 1.4], k), [-0.15, 1.6, -3.3], 40), dof: { cinf: 2 }, shadow: { ext: 5 } }; }),
     // C13 Bandung: a high reveal over the blue stand, the koreo PERSIB, down to the pitch
