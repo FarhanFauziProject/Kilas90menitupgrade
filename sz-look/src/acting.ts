@@ -122,3 +122,46 @@ export const crowdAt = (t: number): CrowdWho[] => {
     out.push({ name: "stepback", outfit: "MONK", x: -1.75, z: -3.1 - back, yaw: 16, front: toFront(idle(p, t, 9)) }); }
   return out;
 };
+
+// ---- Hybrid 4 episode: extra performers ----
+/** any dancer in the crowd: the same two dance poses, own tempo and phase, getting more tired with `tired` (0..1) */
+export const dancerAt = (t: number, k: number, tired = 0): FrontOpts => {
+  const f = 1.2 + 0.37 * ((k * 7) % 5) / 5, ph = 2 * Math.PI * (f * t + k * 0.37), s = 0.5 + 0.5 * Math.sin(ph), s2 = 0.5 + 0.5 * Math.sin(ph - 0.7);
+  const hips = mixPose(POSES.dance, POSES.danceB, s), arms = mixPose(POSES.dance, POSES.danceB, s2);
+  let p = mixPose(POSES.dance, hips, 1); p.act.armL = arms.act.armL; p.act.armR = arms.act.armR;
+  if (k % 3 === 1) { p.act.armL = [24, 0.35 - 0.1 * s, 40, 0.15, 1]; }                       // variety: some keep one arm low
+  if (k % 4 === 2) { p.tilt *= 0.6; p.act.head *= 0.5; }
+  if (tired > 0) p = mixPose(p, mixPose(POSES.exhausted, POSES.dance, 0.25 + 0.2 * s), Math.min(1, tired));
+  p.expr = (["panic", "pained", "strain", "exhausted", "twitch"] as const)[(k + Math.floor(t * 0.7)) % 5];
+  return toFront(p);
+};
+/** the neighbour who joins her (local time t: 0 watching, 0.55 first jerk, 1.0 caught by the dance) */
+export const joinerAt = (t: number): FrontOpts => {
+  const watch = mixPose(POSES.stand, POSES.confused, 0.35); watch.expr = "worried";
+  if (t < 0.55) return toFront(watch);
+  if (t < 1.0) { const p = mixPose(watch, POSES.twitch, Math.min(1, (t - 0.55) / 0.15)); p.expr = "shock"; return toFront(p); }
+  return dancerAt(t, 3, 0);
+};
+/** stage building: carrying a plank (k 0), hammering (k 1), directing (k 2) */
+export const workerAt = (t: number, k: number): FrontOpts => {
+  if (k === 0) return toFront(P("strain", 4, { drop: 0.04, armL: [18, 0.05, 30, -0.35, 0], armR: [18, 0.05, 30, -0.35, 0], footL: [2, 0.05 * Math.max(0, Math.sin(6 * t)), 2], footR: [2, 0.05 * Math.max(0, -Math.sin(6 * t)), 2] }));
+  if (k === 1) { const h = Math.max(0, Math.sin(2 * Math.PI * 1.8 * t)); return toFront(P("stern", 8, { drop: 0.1, head: 10, armR: [22, 0.05 - 0.25 * h, 26, -0.2 - 0.5 * h, 0], armL: [16, 0.42, 30, 0.75, 0], footL: [8, 0, 6], footR: [8, 0, 6] })); }
+  return toFront(P("stern", -3, { head: -6, armL: [28, -0.05, 60, -0.1, 0] }, -1));
+};
+/** musicians: k 0 drummer, k 1 piper (props are drawn by toon.ts from `hold`) */
+export const musicianAt = (t: number, k: number): FrontOpts => {
+  const b = Math.max(0, Math.sin(2 * Math.PI * 2.2 * t)), b2 = Math.max(0, Math.sin(2 * Math.PI * 2.2 * t + Math.PI));
+  const o = k === 0
+    ? toFront(P("grin", 2 * Math.sin(2 * Math.PI * 1.1 * t), { armL: [20, 0.3 - 0.12 * b, 14, 0.5 - 0.22 * b, 0], armR: [20, 0.3 - 0.12 * b2, 14, 0.5 - 0.22 * b2, 0], head: 4 * Math.sin(2 * Math.PI * 1.1 * t) }))
+    : toFront(P("whistle", 3, { head: -8 + 3 * Math.sin(2 * Math.PI * 0.8 * t), armL: [16, 0.3, -2, -0.08, 0], armR: [14, 0.4, -6, 0.12, 0] }));
+  return { ...o, act: { ...o.act!, hold: k === 0 ? "drum" : "pipe" } as any };
+};
+/** a councillor: k 0 announces with a raised hand, k 1 nods, k 2 arms folded */
+export const councilAt = (t: number, k: number): FrontOpts => {
+  if (k === 0) { const r = Math.min(1, t / 0.4); return toFront(mixPose(P("stern", 0, {}), P("smile", -4, { head: -4, armR: [22, -0.05, 26, -0.5, 0] }), r)); }
+  if (k === 1) return toFront(P("neutral", 2, { head: 6 * Math.max(0, Math.sin(2 * Math.PI * 1.3 * t)) }, -1));
+  return toFront(P("stern", 0, { armL: [14, 0.42, -16, 0.5, 0], armR: [14, 0.42, -16, 0.56, 0] }, 1));
+};
+/** carried / seated / slumped figures for the wagons and the night */
+export const seatedAt = (t: number, k: number): FrontOpts => ({ mode: "sit", expr: k % 2 ? "exhausted" : "faint", headTilt: 14 + 3 * Math.sin(t * 1.3 + k), tilt: 4 });
+export const helperAt = (t: number, side: number): FrontOpts => toFront(P("strain", side * 6, { head: side * 6, armL: side < 0 ? [10, 0.48, 12, 0.93, 0] : [26, 0.2, 40, 0.3, 0], armR: side > 0 ? [10, 0.48, 12, 0.93, 0] : [26, 0.2, 40, 0.3, 0] }));

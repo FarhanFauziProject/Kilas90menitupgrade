@@ -28455,6 +28455,29 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
         p.dot(hx, hy, 5.5 * u);
       }
     }
+    if (hasAct && ac.hold === "drum") {
+      const dy = chin + 0.72 * HH, rx = 0.36 * W3, ry = 0.12 * HH;
+      p.poly([[300 - rx, dy], [300 + rx, dy], [300 + rx, dy + 0.42 * HH], [300 - rx, dy + 0.42 * HH]], "#b0503a", 1.8 * u);
+      p.ell(300, dy + 0.42 * HH, rx, ry, "#b0503a", 1.8 * u);
+      p.ell(300, dy, rx, ry, "#efe2c4", 1.8 * u);
+      for (let i = 0; i < 5; i++) {
+        const x = 300 - rx + (i + 0.5) * (2 * rx / 5);
+        p.stroke([[x, dy + 0.04 * HH], [x + rx / 5, dy + 0.38 * HH]], 1.2 * u, "#e8d6a8");
+      }
+      for (const a of arms) {
+        const [hx, hy] = a.pts[2];
+        p.band([[hx, hy], [hx + (hx < 300 ? 14 : -14) * u, hy + 10 * u]], "#6b4a2e", 2.6 * u, 1 * u, "round");
+      }
+    }
+    if (hasAct && ac.hold === "pipe") {
+      const [hx, hy] = arms[0].pts[2], mx = 300 + (ac.headX ?? 0) * u, my = hc + 0.32 * HH, ex = hx - 6 * u, ey = hy + 22 * u;
+      p.band([[mx, my], [ex, ey]], "#6b4a2e", 5 * u, 1.2 * u, "round");
+      p.ell(ex, ey, 6 * u, 4 * u, "#6b4a2e", 1.2 * u);
+      for (const a of arms) {
+        const [x, y] = a.pts[2];
+        hand(p, [x, y], a.pts[1], u, skin);
+      }
+    }
     if (prop === "shako") {
       const [hx, hy] = arms[0].pts[2];
       p.poly([[hx - 14 * u, hy + 3 * u], [hx + 14 * u, hy + 3 * u], [hx + 16 * u, hy + 30 * u], [hx - 16 * u, hy + 30 * u]], "#3a3d47", 2.2 * u);
@@ -28482,6 +28505,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
     hatOn(p, o, hp, H2, 300, hc, light, seed, facing, false);
     const brim = !!o.hat && o.hat !== "hair" && o.hat !== "bonnet" && o.hat !== "cap";
     faceFront(p, 300, hc, W3, expr, facing, look, lid, brim, skin, o.moustache, o.build === "stout");
+    if (hasAct && ac.hold === "pipe") p.band([[300, hc + 0.3 * HH], [300 - 3 * u, hc + 0.62 * HH]], "#6b4a2e", 5 * u, 1.2 * u, "round");
     if (frz || (ac.sweat ?? 0) > 0.5) for (const [dx, dy, r] of [[-0.62, -0.5, 1], [0.66, -0.2, 0.8], [-0.7, 0.05, 0.7]]) {
       const x = 300 + dx * W3, y = hc + dy * HH, k = 3.4 * u * r;
       p.poly([[x, y - 2.4 * k], [x + k, y], [x + 0.7 * k, y + 0.9 * k], [x, y + 1.2 * k], [x - 0.7 * k, y + 0.9 * k], [x - k, y]], "#dff1fb", 1.1 * u);
@@ -29996,6 +30020,57 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
     }
     return out;
   };
+  var dancerAt = (t, k, tired = 0) => {
+    const f = 1.2 + 0.37 * (k * 7 % 5) / 5, ph = 2 * Math.PI * (f * t + k * 0.37), s = 0.5 + 0.5 * Math.sin(ph), s2 = 0.5 + 0.5 * Math.sin(ph - 0.7);
+    const hips = mixPose(POSES.dance, POSES.danceB, s), arms = mixPose(POSES.dance, POSES.danceB, s2);
+    let p = mixPose(POSES.dance, hips, 1);
+    p.act.armL = arms.act.armL;
+    p.act.armR = arms.act.armR;
+    if (k % 3 === 1) {
+      p.act.armL = [24, 0.35 - 0.1 * s, 40, 0.15, 1];
+    }
+    if (k % 4 === 2) {
+      p.tilt *= 0.6;
+      p.act.head *= 0.5;
+    }
+    if (tired > 0) p = mixPose(p, mixPose(POSES.exhausted, POSES.dance, 0.25 + 0.2 * s), Math.min(1, tired));
+    p.expr = ["panic", "pained", "strain", "exhausted", "twitch"][(k + Math.floor(t * 0.7)) % 5];
+    return toFront(p);
+  };
+  var joinerAt = (t) => {
+    const watch = mixPose(POSES.stand, POSES.confused, 0.35);
+    watch.expr = "worried";
+    if (t < 0.55) return toFront(watch);
+    if (t < 1) {
+      const p = mixPose(watch, POSES.twitch, Math.min(1, (t - 0.55) / 0.15));
+      p.expr = "shock";
+      return toFront(p);
+    }
+    return dancerAt(t, 3, 0);
+  };
+  var workerAt = (t, k) => {
+    if (k === 0) return toFront(P2("strain", 4, { drop: 0.04, armL: [18, 0.05, 30, -0.35, 0], armR: [18, 0.05, 30, -0.35, 0], footL: [2, 0.05 * Math.max(0, Math.sin(6 * t)), 2], footR: [2, 0.05 * Math.max(0, -Math.sin(6 * t)), 2] }));
+    if (k === 1) {
+      const h = Math.max(0, Math.sin(2 * Math.PI * 1.8 * t));
+      return toFront(P2("stern", 8, { drop: 0.1, head: 10, armR: [22, 0.05 - 0.25 * h, 26, -0.2 - 0.5 * h, 0], armL: [16, 0.42, 30, 0.75, 0], footL: [8, 0, 6], footR: [8, 0, 6] }));
+    }
+    return toFront(P2("stern", -3, { head: -6, armL: [28, -0.05, 60, -0.1, 0] }, -1));
+  };
+  var musicianAt = (t, k) => {
+    const b = Math.max(0, Math.sin(2 * Math.PI * 2.2 * t)), b2 = Math.max(0, Math.sin(2 * Math.PI * 2.2 * t + Math.PI));
+    const o = k === 0 ? toFront(P2("grin", 2 * Math.sin(2 * Math.PI * 1.1 * t), { armL: [20, 0.3 - 0.12 * b, 14, 0.5 - 0.22 * b, 0], armR: [20, 0.3 - 0.12 * b2, 14, 0.5 - 0.22 * b2, 0], head: 4 * Math.sin(2 * Math.PI * 1.1 * t) })) : toFront(P2("whistle", 3, { head: -8 + 3 * Math.sin(2 * Math.PI * 0.8 * t), armL: [16, 0.3, -2, -0.08, 0], armR: [14, 0.4, -6, 0.12, 0] }));
+    return { ...o, act: { ...o.act, hold: k === 0 ? "drum" : "pipe" } };
+  };
+  var councilAt = (t, k) => {
+    if (k === 0) {
+      const r = Math.min(1, t / 0.4);
+      return toFront(mixPose(P2("stern", 0, {}), P2("smile", -4, { head: -4, armR: [22, -0.05, 26, -0.5, 0] }), r));
+    }
+    if (k === 1) return toFront(P2("neutral", 2, { head: 6 * Math.max(0, Math.sin(2 * Math.PI * 1.3 * t)) }, -1));
+    return toFront(P2("stern", 0, { armL: [14, 0.42, -16, 0.5, 0], armR: [14, 0.42, -16, 0.56, 0] }, 1));
+  };
+  var seatedAt = (t, k) => ({ mode: "sit", expr: k % 2 ? "exhausted" : "faint", headTilt: 14 + 3 * Math.sin(t * 1.3 + k), tilt: 4 });
+  var helperAt = (t, side) => toFront(P2("strain", side * 6, { head: side * 6, armL: side < 0 ? [10, 0.48, 12, 0.93, 0] : [26, 0.2, 40, 0.3, 0], armR: side > 0 ? [10, 0.48, 12, 0.93, 0] : [26, 0.2, 40, 0.3, 0] }));
 
   // src/stras.ts
   var rng2 = (seed) => () => {
@@ -30310,6 +30385,39 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
     ...crowdAt(tau).filter((c) => !keep || keep.includes(c.name)).map((c) => ({ o: OUTFITS[c.outfit], x: c.x + dx, z: c.z + dz, yaw: c.yaw, mirror: c.mirror, front: c.front })),
     ...BG.slice(3).map((w2) => ({ ...w2, x: w2.x + dx, z: w2.z + dz - 4 }))
   ];
+  var CROWD_O = [
+    WOMAN2,
+    WOMAN3,
+    WOMAN4,
+    PEASANT,
+    PEASANT2,
+    MERCHANT,
+    MONK,
+    { ...WOMAN3, dress: "#6e4a7a", jacket: "#6e4a7a" },
+    { ...WOMAN4, dress: "#8a3a3a", jacket: "#8a3a3a", skin: "#ecd0b6" },
+    { ...PEASANT, jacket: "#4f6a4a", pants: "#6b5138" },
+    { ...WOMAN2, dress: "#a07a3a", jacket: "#a07a3a", skin: "#c99067" },
+    { ...PEASANT2, jacket: "#7a4a3a", skin: "#f5c9a0" },
+    { ...WOMAN3, dress: "#3f5a6e", jacket: "#3f5a6e", cap: "#e9e2d2" }
+  ];
+  var rnd2 = (k) => {
+    const x = Math.sin(k * 127.1 + 11.7) * 43758.5453;
+    return x - Math.floor(x);
+  };
+  var mass = (t, n, x0, x1, z0, z1, tired = 0, seed = 0) => Array.from({ length: n }, (_, k) => {
+    const c = Math.ceil(Math.sqrt(n * (x1 - x0) / (z1 - z0))), r = Math.ceil(n / c), i = k % c, j = Math.floor(k / c);
+    return {
+      o: CROWD_O[(k + seed) % CROWD_O.length],
+      x: x0 + (i + 0.2 + 0.6 * rnd2(k + seed)) * (x1 - x0) / c,
+      z: z0 + (j + 0.2 + 0.6 * rnd2(k * 3 + seed)) * (z1 - z0) / r,
+      mirror: rnd2(k * 7 + seed) > 0.5,
+      front: dancerAt(t, k + seed, tired)
+    };
+  });
+  var cartOffset = (t) => {
+    const d = Math.max(0, t) * 1.1;
+    return [Math.sin(0.5) * d, Math.cos(0.5) * d];
+  };
   var lerp3 = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
   var easeIO = (k) => {
     k = Math.max(0, Math.min(1, k));
@@ -30526,7 +30634,153 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       }
     },
     { name: "cathedral spire close-up", pos: [-2.5, 38, -66], look: [-7.6, 56, -108], fov: 38, cInf: 0, az: 150, el: 50, cast: [] },
-    { name: "cathedral portal close-up", pos: [1.5, 2.4, -92], look: [0, 6.5, -104], fov: 44, cInf: 0, az: 150, el: 50, cast: [] }
+    { name: "cathedral portal close-up", pos: [1.5, 2.4, -92], look: [0, 6.5, -104], fov: 44, cInf: 0, az: 150, el: 50, cast: [] },
+    // ---- episode shots (Dancing Plague, VO approved 7 Dec 2026) ----
+    { name: "W whisper CU", pos: [-1, 1.5, -3], look: [-2.45, 1.45, -6.7], fov: 30, cInf: 8, az: 150, el: 56, focus: [-2.45, 1.45, -6.7], cast: [], tau: 4.6, act: (t) => street(t) },
+    { name: "P pointer CU", pos: [-0.2, 1.55, -3], look: [0.85, 1.45, -6.4], fov: 30, cInf: 8, az: 150, el: 56, focus: [0.85, 1.4, -6.4], cast: [], tau: 4.8, act: (t) => street(t) },
+    {
+      name: "J joins her",
+      pos: [0.7, 1.35, 6.2],
+      look: [-0.25, 1.15, 0.2],
+      fov: 36,
+      cInf: 4,
+      az: 150,
+      el: 56,
+      focus: [-0.3, 1.3, 0.8],
+      cast: [],
+      tau: 1.2,
+      act: (t) => [{ o: TROFFEA, x: -0.9, z: 1.2, front: troffeaAt(4.3 + t) }, { o: WOMAN2, x: 0.45, z: 0.4, yaw: -10, front: joinerAt(t) }, ...crowdAt(5).filter((c) => ["curious", "stepback", "pointer", "whisper_a", "whisper_b"].includes(c.name)).map((c) => ({ o: OUTFITS[c.outfit], x: c.x, z: c.z, yaw: c.yaw, front: c.front }))]
+    },
+    { name: "MASS square high", pos: [3.2, 7.2, -15.5], look: [-2.5, 0.6, -33], fov: 50, cInf: 0, az: 150, el: 56, cast: [], tau: 1, act: (t) => [{ o: TROFFEA, x: -1.5, z: -31, front: troffeaAt(4.4 + t) }, ...mass(t, 40, -10, 5, -40, -25)] },
+    { name: "MASS street", pos: [0.6, 1.45, 9.5], look: [-0.4, 1.7, -14], fov: 46, cInf: 2, az: 150, el: 56, focus: [0, 1.3, 2], cast: [], tau: 1, act: (t) => [{ o: TROFFEA, x: -0.9, z: 1.2, front: troffeaAt(4.4 + t) }, ...mass(t, 24, -4, 4, -18, 4.5, 0, 5)] },
+    { name: "MASS low cathedral", pos: [2.2, 0.35, -23.5], look: [-1.5, 10, -70], fov: 50, cInf: 3, az: 160, el: 58, focus: [1, 1.2, -29], cast: [], tau: 1, act: (t) => mass(t, 28, -6, 6, -42, -27, 0, 11) },
+    {
+      name: "COUNCIL group",
+      pos: [-2.9, 1.6, -17.6],
+      look: [-5.3, 1.45, -22.1],
+      fov: 40,
+      cInf: 9,
+      az: 80,
+      el: 45,
+      focus: [-5.2, 1.5, -21.6],
+      cast: [],
+      tau: 0,
+      act: (t) => [{ o: COUNCIL, x: -5.2, z: -21.6, front: councilAt(t, 0) }, { o: { ...COUNCIL, jacket: "#3a3a4a", dress: "#3a3a4a", moustache: void 0, cap: "#7a2f2a" }, x: -6.35, z: -22.3, yaw: 14, front: councilAt(t, 1) }, { o: { ...MERCHANT, jacket: "#2e3e4e" }, x: -4.15, z: -22.5, yaw: -14, front: councilAt(t, 2) }]
+    },
+    {
+      name: "STAGE build",
+      pos: [-6.2, 1.7, -19.6],
+      look: [-11.5, 1.35, -27],
+      fov: 42,
+      cInf: 3,
+      az: 110,
+      el: 52,
+      focus: [-11, 1.3, -26],
+      cast: [],
+      tau: 0,
+      act: (t) => [{ o: PEASANT, x: -9, z: -25.2, front: workerAt(t, 0) }, { o: PEASANT2, x: -12.4, z: -27.4, front: workerAt(t, 1) }, { o: MERCHANT, x: -7.8, z: -23.6, front: workerAt(t, 2) }, { o: BOY, x: -10.2, z: -24.3, front: workerAt(t + 0.4, 0) }]
+    },
+    {
+      name: "STAGE musicians",
+      pos: [-7.4, 3.3, -20.8],
+      look: [-11.5, 1.7, -27.4],
+      fov: 40,
+      cInf: 3,
+      az: 110,
+      el: 52,
+      focus: [-11.5, 1.8, -27.5],
+      cast: [],
+      tau: 0,
+      act: (t) => [
+        { o: { ...PEASANT, jacket: "#7a2f2a", cap: "#c9a55a" }, x: -12.6, z: -28, front: musicianAt(t, 0) },
+        { o: { ...PEASANT2, jacket: "#2f5f6a" }, x: -10.6, z: -28.1, front: musicianAt(t, 1) },
+        { o: WOMAN4, x: -13.4, z: -26.6, front: dancerAt(t, 4) },
+        { o: WOMAN3, x: -9.6, z: -26.5, front: dancerAt(t, 6) },
+        ...mass(t, 8, -15, -8.5, -25, -23.2, 0, 20)
+      ]
+    },
+    {
+      name: "EXHAUSTED dancers",
+      pos: [1.2, 1.3, -27.2],
+      look: [-1.4, 1.1, -34.5],
+      fov: 36,
+      cInf: 4,
+      az: 150,
+      el: 56,
+      focus: [-1, 1.2, -32],
+      cast: [],
+      tau: 0,
+      act: (t) => [...mass(t, 6, -3, 1.5, -33.5, -30.5, 0.85, 30), ...mass(t, 14, -6, 4, -42, -35, 0.3, 40)]
+    },
+    {
+      name: "COLLAPSE dancer",
+      pos: [0.9, 0.95, -29.2],
+      look: [-0.6, 0.85, -33.4],
+      fov: 34,
+      cInf: 6,
+      az: 150,
+      el: 56,
+      focus: [-0.6, 0.9, -33.2],
+      cast: [],
+      tau: 8.3,
+      act: (t) => [{ o: WOMAN3, x: -0.6, z: -33.2, front: troffeaAt(t) }, ...mass(t, 8, -4, 3, -41, -36, 0.5, 50)]
+    },
+    {
+      name: "STAGE empty dusk",
+      pos: [-6, 1.6, -19],
+      look: [-11.5, 1.3, -27],
+      fov: 40,
+      cInf: 3,
+      az: 110,
+      el: 52,
+      cast: [],
+      tau: 0,
+      act: (t) => [{ o: WOMAN4, x: -10.2, z: -25.4, front: seatedAt(t, 1) }]
+    },
+    {
+      name: "CART loading",
+      pos: [4.3, 1.7, -2.6],
+      look: [2.8, 1.15, -9.4],
+      fov: 40,
+      cInf: 4,
+      az: 150,
+      el: 56,
+      focus: [2.6, 1.3, -9.5],
+      cast: [],
+      tau: 0,
+      act: (t) => [
+        { o: WOMAN3, x: 2.3, z: -9.8, hop: 0.75, scale: 0.92, front: seatedAt(t, 0) },
+        { o: PEASANT2, x: 2.95, z: -9.3, hop: 0.75, scale: 0.92, front: seatedAt(t, 1) },
+        { o: TROFFEA, x: 3.85, z: -8.4, front: troffeaAt(7.9 + 0 * t) },
+        { o: PEASANT, x: 3.3, z: -8.55, front: helperAt(t, -1) },
+        { o: MONK, x: 4.4, z: -8.25, front: helperAt(t, 1) }
+      ]
+    },
+    {
+      name: "WAGON leaves",
+      pos: [0.4, 1.25, -17.5],
+      look: [3.4, 1.1, -6.5],
+      fov: 40,
+      cInf: 3,
+      az: 150,
+      el: 56,
+      focus: [3.2, 1.2, -7.5],
+      cast: [],
+      tau: 0,
+      cart: (t) => cartOffset(t),
+      act: (t) => {
+        const [dx, dz] = cartOffset(t), ph = t * 1.4 % 1;
+        return [
+          { o: WOMAN3, x: 2.3 + dx, z: -9.8 + dz, hop: 0.75, scale: 0.92, front: seatedAt(t, 0) },
+          { o: TROFFEA, x: 2.9 + dx, z: -9.3 + dz, hop: 0.75, scale: 0.92, front: seatedAt(t, 1) },
+          { o: PEASANT, x: 2.6 + 0.48 * 2.9 - 0.4 + dx, z: -9.5 + 0.88 * 2.9 + dz, front: { mode: "march", phase: ph, expr: "strain" } },
+          { o: PEASANT2, x: 2.6 + 0.48 * 2.9 + 0.45 + dx, z: -9.5 + 0.88 * 2.9 - 0.2 + dz, front: { mode: "march", phase: ph + 0.5, expr: "strain" } }
+        ];
+      }
+    },
+    { name: "FAMINE empty stall", pos: [-12.6, 1.35, -29.2], look: [-17.2, 0.95, -29.5], fov: 40, cInf: 4, az: 120, el: 52, cast: [], tau: 0, act: () => [{ o: { ...PEASANT, jacket: "#5a4f44" }, x: -15.95, z: -29.1, front: seatedAt(0, 1) }] },
+    { name: "NIGHT empty street", pos: [0.6, 1.5, 12], look: [0, 4, -30], fov: 46, cInf: 0, az: 155, el: 58, cast: [], tau: 0, act: () => [{ o: WOMAN4, x: -3.9, z: -2, front: seatedAt(0, 0) }] },
+    { name: "EST street calm", pos: [0.8, 1.5, 15], look: [0, 10, -30], fov: 52, cInf: 0, az: 155, el: 58, cast: [], tau: 0.3, act: (t) => street(t) }
   ];
   var Stras = class {
     constructor() {
@@ -30550,6 +30804,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       // Hybrid 4: market awnings sway a little (secondary motion); exported to Blender as "movers"
       __publicField(this, "awnings", []);
       __publicField(this, "tau", 0);
+      __publicField(this, "cart", null);
       __publicField(this, "cloudMaps");
       const R2 = this.root;
       this.skyMat = new ShaderMaterial({
@@ -30758,8 +31013,10 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       }
       R2.add(stage);
       const cart = new Group();
+      cart.name = "cart_main";
       cart.position.set(2.6, 0, -9.5);
       cart.rotation.y = 0.5;
+      this.cart = cart;
       const bed = new Mesh(new BoxGeometry(1.3, 0.5, 2.2), plankM);
       bed.position.y = 0.95;
       cart.add(bed);
@@ -31099,6 +31356,10 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
         a.pv.matrixWorld.decompose(p, q, sc);
         out[a.pv.name] = { pos: p.toArray(), quat: q.toArray() };
       }
+      if (this.cart) {
+        this.cart.matrixWorld.decompose(p, q, sc);
+        out[this.cart.name] = { pos: p.toArray(), quat: q.toArray() };
+      }
       return out;
     }
     /** objects that must not go into the exported world (cards, blobs) */
@@ -31119,6 +31380,11 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       const CAST = F.act ? F.act(T3) : F.cast, L2 = LIGHTS[light], K = LOOK[light], k = 1 - 0.06 * push;
       this.tau = T3;
       this.swayAwnings(T3);
+      if (this.cart) {
+        const [dx, dz] = F0.cart ? F0.cart(T3) : [0, 0];
+        this.cart.position.set(2.6 + dx, 0, -9.5 + dz);
+        this.cart.updateMatrixWorld(true);
+      }
       cam.position.set(F.look[0] + (F.pos[0] - F.look[0]) * k, F.look[1] + (F.pos[1] - F.look[1]) * k, F.look[2] + (F.pos[2] - F.look[2]) * k);
       cam.up.set(0, 1, 0);
       cam.lookAt(...F.look);
@@ -31224,6 +31490,50 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       this.lastCards = used.map((a, j) => ({ id: `a${j}`, mesh: a.mesh, canvas: a.r.tex.image }));
       return { focus, cInf: F.cInf };
     }
+  };
+
+  // src/episode.ts
+  var EP_DUR = 51.6;
+  var CUTS = [
+    { t0: 0, t1: 2.3, f: "C1 cathedral establishing", light: "day", a: 0.2, b: 0.6, push: true, vo: "July 1518." },
+    { t0: 2.3, t1: 3.5, f: "EST street calm", light: "day", a: 0.3, b: 0.6, vo: "Strasbourg." },
+    { t0: 3.5, t1: 5.6, f: "ACT acting test", light: "day", a: 0, b: 1.1, vo: "A woman steps into the street..." },
+    { t0: 5.6, t1: 7.15, f: "E1 feet low angle", light: "day", a: 3.3, b: 4.85, vo: "and starts to dance." },
+    { t0: 7.15, t1: 8.4, f: "A1 emotional close-up", light: "day", a: 4.2, b: 5.45, push: true, vo: "No music." },
+    { t0: 8.4, t1: 9.45, f: "D1 crowd reaction", light: "day", a: 3, b: 4.05, vo: "No festival." },
+    { t0: 9.45, t1: 11.45, f: "ACT acting test", light: "day", a: 4.5, b: 6.5, vo: "Frau Troffea can't stop." },
+    { t0: 11.45, t1: 13.4, f: "A1 emotional close-up", light: "day", a: 6.3, b: 8.25, push: true, vo: "Her body won't listen to her." },
+    { t0: 13.4, t1: 15.1, f: "B1 street storytelling", light: "day", a: 3.7, b: 5.4, push: true, vo: "She dances for hours." },
+    { t0: 15.1, t1: 16.15, f: "B1 street storytelling", light: "night", a: 4, b: 5.05, vo: "Then days." },
+    { t0: 16.15, t1: 17.5, f: "D1 crowd reaction", light: "day", a: 4, b: 5.35, vo: "Her neighbours watch." },
+    { t0: 17.5, t1: 18.55, f: "W whisper CU", light: "day", a: 4.3, b: 5.35, vo: "Some whisper." },
+    { t0: 18.55, t1: 19.8, f: "P pointer CU", light: "day", a: 4.35, b: 5.6, vo: "Some point." },
+    { t0: 19.8, t1: 21.95, f: "J joins her", light: "day", a: -0.4, b: 1.75, push: true, vo: "Then... one of them joins her." },
+    { t0: 21.95, t1: 23.95, f: "MASS street", light: "day", a: 0, b: 2, push: true, vo: "Within weeks, by some counts," },
+    { t0: 23.95, t1: 25.7, f: "MASS square high", light: "day", a: 2, b: 3.75, push: true, vo: "up to four hundred people" },
+    { t0: 25.7, t1: 27.25, f: "MASS low cathedral", light: "day", a: 0, b: 1.55, vo: "are dancing in the streets." },
+    { t0: 27.25, t1: 28.4, f: "COUNCIL group", light: "day", a: -0.2, b: 0.95, vo: "The city council" },
+    { t0: 28.4, t1: 29.25, f: "councillor CU", light: "day", a: 0, b: 0, push: true, vo: "has a cure:" },
+    { t0: 29.25, t1: 30.2, f: "MASS street", light: "day", a: 3, b: 3.95, vo: "more dancing." },
+    { t0: 30.2, t1: 31.4, f: "STAGE build", light: "day", a: 0, b: 1.2, vo: "They build a stage." },
+    { t0: 31.4, t1: 32.85, f: "STAGE musicians", light: "day", a: 0, b: 1.45, push: true, vo: "They hire musicians." },
+    { t0: 32.85, t1: 34.35, f: "MASS square high", light: "day", a: 5, b: 6.5, push: true, vo: "It only spreads." },
+    { t0: 34.35, t1: 35.75, f: "EXHAUSTED dancers", light: "day", a: 0, b: 1.4, vo: "Some accounts say dancers" },
+    { t0: 35.75, t1: 37.3, f: "COLLAPSE dancer", light: "day", a: 8.3, b: 9.85, vo: "dropped from exhaustion." },
+    { t0: 37.3, t1: 38.25, f: "STAGE empty dusk", light: "golden", a: 0, b: 0.95, vo: "In the end," },
+    { t0: 38.25, t1: 40.1, f: "CART loading", light: "golden", a: 0, b: 1.85, vo: "the dancers are loaded onto wagons" },
+    { t0: 40.1, t1: 42.35, f: "WAGON leaves", light: "golden", a: 0, b: 2.25, vo: "and taken to the shrine of Saint Vitus." },
+    { t0: 42.35, t1: 43.15, f: "FAMINE empty stall", light: "golden", a: 0, b: 0, push: true, vo: "Famine." },
+    { t0: 43.15, t1: 44.05, f: "NIGHT empty street", light: "night", a: 0, b: 0, push: true, vo: "Disease." },
+    { t0: 44.05, t1: 45.7, f: "cathedral portal close-up", light: "golden", a: 0, b: 0, push: true, vo: "Fear of a saint's curse." },
+    { t0: 45.7, t1: 47.75, f: "cathedral spire close-up", light: "golden", a: 0, b: 0, push: true, vo: "Historians still argue why." },
+    { t0: 47.75, t1: 49.95, f: "A1 emotional close-up", light: "day", a: 0, b: 1.1, push: true, vo: "But it all started with one woman..." },
+    { t0: 49.95, t1: 51.6, f: "E1 feet low angle", light: "day", a: 3.3, b: 4.95, vo: "who couldn't stop dancing." }
+  ];
+  var cutAt = (t) => {
+    const c = CUTS.find((c2) => t >= c2.t0 && t < c2.t1) ?? CUTS[CUTS.length - 1];
+    const k = Math.max(0, Math.min(1, (t - c.t0) / (c.t1 - c.t0)));
+    return { c, k, tau: c.a + (c.b - c.a) * k, push: c.push ? k : 0 };
   };
 
   // ../../szlook/node_modules/three/examples/jsm/exporters/GLTFExporter.js
@@ -33159,11 +33469,30 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
     composer.addPass(new EffectPass(cam, lens.main));
     composer.addPass(new EffectPass(cam, bloom, tone, grade));
     composer.setSize(W2, H, false);
-    const qp = new URLSearchParams(location.search), MO = qp.get("mo") !== null ? Number(qp.get("mo")) : -1, MDUR = Number(qp.get("dur") ?? 10), MT0 = Number(qp.get("t0") ?? 0);
-    w.SHOTS_INFO = MO >= 0 ? [{ id: 1, t0: 0, t1: MDUR, name: FRAMINGS[MO].name }] : FRAMINGS.map((f, i) => ({ id: i + 1, t0: i, t1: i + 1, name: f.name }));
-    w.TOTAL_SEC = MO >= 0 ? MDUR : FRAMINGS.length;
+    const qp = new URLSearchParams(location.search), MO = qp.get("mo") !== null ? Number(qp.get("mo")) : -1, MDUR = Number(qp.get("dur") ?? 10), MT0 = Number(qp.get("t0") ?? 0), EP = qp.get("ep") === "1";
+    const FIDX = (n) => {
+      const i = FRAMINGS.findIndex((f) => f.name === n);
+      if (i < 0) throw new Error("framing tidak ada: " + n);
+      return i;
+    };
+    const epAt = (t) => {
+      const r = cutAt(t);
+      return { i: FIDX(r.c.f), light: r.c.light, tau: r.tau, push: r.push };
+    };
+    w.SHOTS_INFO = EP ? CUTS.map((c, k) => ({ id: k + 1, t0: c.t0, t1: c.t1, name: c.f + " | " + c.vo })) : MO >= 0 ? [{ id: 1, t0: 0, t1: MDUR, name: FRAMINGS[MO].name }] : FRAMINGS.map((f, i) => ({ id: i + 1, t0: i, t1: i + 1, name: f.name }));
+    w.TOTAL_SEC = EP ? EP_DUR : MO >= 0 ? MDUR : FRAMINGS.length;
     const fwd = new Vector3();
     w.renderAt = (t) => {
+      if (EP) {
+        const e = epAt(t), r2 = world.update(e.i, e.light, e.push, cam, scene, e.tau);
+        noInkFallback(world.root);
+        cam.getWorldDirection(fwd);
+        lens.focus = Math.max(0.3, r2.focus.clone().sub(cam.position).dot(fwd));
+        lens.cInf = r2.cInf;
+        gradeFor(grade, e.light);
+        composer.render();
+        return CUTS.indexOf(cutAt(t).c) + 1;
+      }
       const i = MO >= 0 ? MO : Math.min(FRAMINGS.length - 1, Math.max(0, Math.floor(t))), u = MO >= 0 ? 0.15 : Math.min(0.999, Math.max(0, t - i));
       const light = ["day", "golden", "night"][Math.floor(u * 3)];
       const r = world.update(i, light, MO >= 0 ? 0 : u, cam, scene, MO >= 0 ? MT0 + t : void 0);
@@ -33179,7 +33508,10 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       const i = Math.min(FRAMINGS.length - 1, Math.max(0, Math.floor(t))), u = Math.min(0.999, Math.max(0, t - i));
       return { i, u, light: ["day", "golden", "night"][Math.floor(u * 3)] };
     };
-    const lightAt = (t) => MO >= 0 ? { i: MO, u: 0.15, light: "day", tau: MT0 + t } : { ...lightAt0(t), tau: void 0 };
+    const lightAt = (t) => EP ? (() => {
+      const e = epAt(t);
+      return { i: e.i, u: e.push, light: e.light, tau: e.tau };
+    })() : MO >= 0 ? { i: MO, u: 0.15, light: "day", tau: MT0 + t } : { ...lightAt0(t), tau: void 0 };
     const b64 = (buf) => {
       let s = "";
       const u8 = new Uint8Array(buf);
@@ -33208,7 +33540,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       const sun = world.lastSun.clone().multiplyScalar(100).toArray();
       return {
         t,
-        shot: MO >= 0 ? 1 : i + 1,
+        shot: EP ? CUTS.indexOf(cutAt(t).c) + 1 : MO >= 0 ? 1 : i + 1,
         hide: [],
         watch: null,
         movers: world.movers(),

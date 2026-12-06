@@ -484,7 +484,7 @@ export type Arm4 = [number, number, number, number, number?];
 /** foot: out (u, away from the centre), lift (HH), knee out (u) */
 export type Foot3 = [number, number, number?];
 export type Act = { drop?: number; hip?: number; head?: number; headX?: number; armL?: Arm4; armR?: Arm4; footL?: Foot3; footR?: Foot3;
-  hem?: number; scarf?: number; sweat?: number; kneel?: number };
+  hem?: number; scarf?: number; sweat?: number; kneel?: number; hold?: "drum" | "pipe" };
 let SCARF_SWING = 0;
 
 /** Hybrid 3: a shaped shoe (round heel, pointed toe) instead of a stroke */
@@ -668,6 +668,18 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       p.dot(hx, hy, 5.5 * u);
     }
   }
+  if (hasAct && ac.hold === "drum") {   // Hybrid 4: tabor drum on the belly, sticks in both hands
+    const dy = chin + 0.72 * HH, rx = 0.36 * W, ry = 0.12 * HH;
+    p.poly([[300 - rx, dy], [300 + rx, dy], [300 + rx, dy + 0.42 * HH], [300 - rx, dy + 0.42 * HH]], "#b0503a", 1.8 * u);
+    p.ell(300, dy + 0.42 * HH, rx, ry, "#b0503a", 1.8 * u); p.ell(300, dy, rx, ry, "#efe2c4", 1.8 * u);
+    for (let i = 0; i < 5; i++) { const x = 300 - rx + (i + 0.5) * (2 * rx / 5); p.stroke([[x, dy + 0.04 * HH], [x + rx / 5, dy + 0.38 * HH]], 1.2 * u, "#e8d6a8"); }
+    for (const a of arms) { const [hx, hy] = a.pts[2]; p.band([[hx, hy], [hx + (hx < 300 ? 14 : -14) * u, hy + 10 * u]], "#6b4a2e", 2.6 * u, 1 * u, "round"); }
+  }
+  if (hasAct && ac.hold === "pipe") {   // shawm / pipe from the lips down to the hands
+    const [hx, hy] = arms[0].pts[2], mx = 300 + (ac.headX ?? 0) * u, my = hc + 0.32 * HH, ex = hx - 6 * u, ey = hy + 22 * u;
+    p.band([[mx, my], [ex, ey]], "#6b4a2e", 5 * u, 1.2 * u, "round"); p.ell(ex, ey, 6 * u, 4 * u, "#6b4a2e", 1.2 * u);
+    for (const a of arms) { const [x, y] = a.pts[2]; hand(p, [x, y], a.pts[1], u, skin); }
+  }
   if (prop === "shako") { // carried by the left hand
     const [hx, hy] = arms[0].pts[2];
     p.poly([[hx - 14 * u, hy + 3 * u], [hx + 14 * u, hy + 3 * u], [hx + 16 * u, hy + 30 * u], [hx - 16 * u, hy + 30 * u]], "#3a3d47", 2.2 * u);
@@ -691,6 +703,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   hatOn(p, o, hp, H, 300, hc, light, seed, facing, false);
   const brim = !!o.hat && o.hat !== "hair" && o.hat !== "bonnet" && o.hat !== "cap";
   faceFront(p, 300, hc, W, expr, facing, look, lid, brim, skin, o.moustache, o.build === "stout");
+  if (hasAct && ac.hold === "pipe") p.band([[300, hc + 0.3 * HH], [300 - 3 * u, hc + 0.62 * HH]], "#6b4a2e", 5 * u, 1.2 * u, "round");   // the pipe at her lips
   if (frz || (ac.sweat ?? 0) > 0.5) for (const [dx, dy, r] of [[-0.62, -0.5, 1], [0.66, -0.2, 0.8], [-0.7, 0.05, 0.7]]) { const x = 300 + dx * W, y = hc + dy * HH, k = 3.4 * u * r;   // sweat flying off
     p.poly([[x, y - 2.4 * k], [x + k, y], [x + 0.7 * k, y + 0.9 * k], [x, y + 1.2 * k], [x - 0.7 * k, y + 0.9 * k], [x - k, y]], "#dff1fb", 1.1 * u); }
   p.rot = null;

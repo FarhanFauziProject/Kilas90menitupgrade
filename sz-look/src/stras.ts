@@ -11,7 +11,7 @@ import { Actor, Fx, Pool } from "./bridge/cast";
 import { bodyFront, bodySide, fxContact, Outfit, FrontOpts, SideOpts, Expr } from "./bridge/toon";
 import { cloudHD, roofHD } from "./bridge/paint";
 import { buildCathedral } from "./cathedral";
-import { troffeaAt, crowdAt, poseOpts, POSE_ORDER } from "./acting";
+import { troffeaAt, crowdAt, poseOpts, POSE_ORDER, dancerAt, joinerAt, workerAt, musicianAt, councilAt, seatedAt, helperAt } from "./acting";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
 export type LightName = "day" | "golden" | "night";
@@ -176,7 +176,7 @@ const towerTex = () => tex(320, 768, (g) => { const r = rng(4); g.fillStyle = "#
 export type Who = { o: Outfit; x: number; z: number; yaw?: number; side?: boolean; mirror?: boolean; scale?: number; front?: FrontOpts; sd?: SideOpts; roll?: number; hop?: number };
 export type Framing = { name: string; pos: V3; look: V3; fov: number; roll?: number; cInf: number; az?: number; el?: number; gaz?: number; focus?: V3; cast: Who[];
   /** Hybrid 4: a living cast and a moving camera, both driven by the acting clock tau (seconds) */
-  act?: (tau: number) => Who[]; tau?: number; camAt?: (tau: number) => { pos: V3; look: V3; focus?: V3 } };
+  act?: (tau: number) => Who[]; tau?: number; camAt?: (tau: number) => { pos: V3; look: V3; focus?: V3 }; cart?: (tau: number) => [number, number] };
 const TROFFEA: Outfit = { jacket: "#9c3d3a", dress: "#9c3d3a", pants: "#6b3a2a", boots: "#5a3b2a", hat: "bonnet", cap: "#f1ece0", skin: "#ffe2c2" };
 const WOMAN2: Outfit = { jacket: "#56703e", dress: "#56703e", pants: "#5a3b2a", boots: "#5a3b2a", hat: "bonnet", cap: "#e9e2d2", skin: "#f5c9a0" };
 const PEASANT: Outfit = { jacket: "#6e5a44", pants: "#8a4a36", boots: "#5a3b2a", hat: "cap", cap: "#6b5138", skin: "#ecd0b6", belt: "#3d2a1e" };
@@ -199,6 +199,17 @@ const street = (tau: number, dx = 0, dz = 0, keep?: string[]): Who[] => [
   { o: TROFFEA, x: -0.9 + dx, z: 1.2 + dz, front: troffeaAt(tau) },
   ...crowdAt(tau).filter((c) => !keep || keep.includes(c.name)).map((c) => ({ o: OUTFITS[c.outfit], x: c.x + dx, z: c.z + dz, yaw: c.yaw, mirror: c.mirror, front: c.front })),
   ...BG.slice(3).map((w) => ({ ...w, x: w.x + dx, z: w.z + dz - 4 })) ];
+// crowd of dancers: many outfit variations from the base cast, placed with a fixed jitter
+const CROWD_O: Outfit[] = [WOMAN2, WOMAN3, WOMAN4, PEASANT, PEASANT2, MERCHANT, MONK,
+  { ...WOMAN3, dress: "#6e4a7a", jacket: "#6e4a7a" }, { ...WOMAN4, dress: "#8a3a3a", jacket: "#8a3a3a", skin: "#ecd0b6" }, { ...PEASANT, jacket: "#4f6a4a", pants: "#6b5138" },
+  { ...WOMAN2, dress: "#a07a3a", jacket: "#a07a3a", skin: "#c99067" }, { ...PEASANT2, jacket: "#7a4a3a", skin: "#f5c9a0" }, { ...WOMAN3, dress: "#3f5a6e", jacket: "#3f5a6e", cap: "#e9e2d2" }];
+const rnd = (k: number) => { const x = Math.sin(k * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
+const mass = (t: number, n: number, x0: number, x1: number, z0: number, z1: number, tired = 0, seed = 0): Who[] => Array.from({ length: n }, (_, k) => {
+  const c = Math.ceil(Math.sqrt(n * (x1 - x0) / (z1 - z0))), r = Math.ceil(n / c), i = k % c, j = Math.floor(k / c);
+  return { o: CROWD_O[(k + seed) % CROWD_O.length], x: x0 + (i + 0.2 + 0.6 * rnd(k + seed)) * (x1 - x0) / c, z: z0 + (j + 0.2 + 0.6 * rnd(k * 3 + seed)) * (z1 - z0) / r,
+    mirror: rnd(k * 7 + seed) > 0.5, front: dancerAt(t, k + seed, tired) }; });
+/** the wagon: where it is at tau t in the leaving shot (metres from its parking place, along its shafts) */
+export const cartOffset = (t: number) => { const d = Math.max(0, t) * 1.1; return [Math.sin(0.5) * d, Math.cos(0.5) * d] as [number, number]; };
 const lerp3 = (a: V3, b: V3, k: number): V3 => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
 const easeIO = (k: number) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
 export const FRAMINGS: Framing[] = [
@@ -246,6 +257,36 @@ export const FRAMINGS: Framing[] = [
     camAt: (t) => { const k = easeIO(t / 10); return { pos: lerp3([-0.3, 1.3, 6.4], [-0.45, 1.27, 5.3], k), look: lerp3([-0.6, 1.1, -4], [-0.7, 1.05, -3.6], k) }; } },
   { name: "cathedral spire close-up", pos: [-2.5, 38, -66], look: [-7.6, 56, -108], fov: 38, cInf: 0, az: 150, el: 50, cast: [] },
   { name: "cathedral portal close-up", pos: [1.5, 2.4, -92], look: [0, 6.5, -104], fov: 44, cInf: 0, az: 150, el: 50, cast: [] },
+  // ---- episode shots (Dancing Plague, VO approved 7 Dec 2026) ----
+  { name: "W whisper CU", pos: [-1.0, 1.5, -3.0], look: [-2.45, 1.45, -6.7], fov: 30, cInf: 8, az: 150, el: 56, focus: [-2.45, 1.45, -6.7], cast: [], tau: 4.6, act: (t) => street(t) },
+  { name: "P pointer CU", pos: [-0.2, 1.55, -3.0], look: [0.85, 1.45, -6.4], fov: 30, cInf: 8, az: 150, el: 56, focus: [0.85, 1.4, -6.4], cast: [], tau: 4.8, act: (t) => street(t) },
+  { name: "J joins her", pos: [0.7, 1.35, 6.2], look: [-0.25, 1.15, 0.2], fov: 36, cInf: 4, az: 150, el: 56, focus: [-0.3, 1.3, 0.8], cast: [], tau: 1.2,
+    act: (t) => [{ o: TROFFEA, x: -0.9, z: 1.2, front: troffeaAt(4.3 + t) }, { o: WOMAN2, x: 0.45, z: 0.4, yaw: -10, front: joinerAt(t) }, ...crowdAt(5).filter((c) => ["curious", "stepback", "pointer", "whisper_a", "whisper_b"].includes(c.name)).map((c) => ({ o: OUTFITS[c.outfit], x: c.x, z: c.z, yaw: c.yaw, front: c.front }))] },
+  { name: "MASS square high", pos: [3.2, 7.2, -15.5], look: [-2.5, 0.6, -33], fov: 50, cInf: 0, az: 150, el: 56, cast: [], tau: 1, act: (t) => [{ o: TROFFEA, x: -1.5, z: -31, front: troffeaAt(4.4 + t) }, ...mass(t, 40, -10, 5, -40, -25)] },
+  { name: "MASS street", pos: [0.6, 1.45, 9.5], look: [-0.4, 1.7, -14], fov: 46, cInf: 2, az: 150, el: 56, focus: [0, 1.3, 2], cast: [], tau: 1, act: (t) => [{ o: TROFFEA, x: -0.9, z: 1.2, front: troffeaAt(4.4 + t) }, ...mass(t, 24, -4, 4, -18, 4.5, 0, 5)] },
+  { name: "MASS low cathedral", pos: [2.2, 0.35, -23.5], look: [-1.5, 10, -70], fov: 50, cInf: 3, az: 160, el: 58, focus: [1, 1.2, -29], cast: [], tau: 1, act: (t) => mass(t, 28, -6, 6, -42, -27, 0, 11) },
+  { name: "COUNCIL group", pos: [-2.9, 1.6, -17.6], look: [-5.3, 1.45, -22.1], fov: 40, cInf: 9, az: 80, el: 45, focus: [-5.2, 1.5, -21.6], cast: [], tau: 0,
+    act: (t) => [{ o: COUNCIL, x: -5.2, z: -21.6, front: councilAt(t, 0) }, { o: { ...COUNCIL, jacket: "#3a3a4a", dress: "#3a3a4a", moustache: undefined, cap: "#7a2f2a" }, x: -6.35, z: -22.3, yaw: 14, front: councilAt(t, 1) }, { o: { ...MERCHANT, jacket: "#2e3e4e" }, x: -4.15, z: -22.5, yaw: -14, front: councilAt(t, 2) }] },
+  { name: "STAGE build", pos: [-6.2, 1.7, -19.6], look: [-11.5, 1.35, -27], fov: 42, cInf: 3, az: 110, el: 52, focus: [-11, 1.3, -26], cast: [], tau: 0,
+    act: (t) => [{ o: PEASANT, x: -9.0, z: -25.2, front: workerAt(t, 0) }, { o: PEASANT2, x: -12.4, z: -27.4, front: workerAt(t, 1) }, { o: MERCHANT, x: -7.8, z: -23.6, front: workerAt(t, 2) }, { o: BOY, x: -10.2, z: -24.3, front: workerAt(t + 0.4, 0) }] },
+  { name: "STAGE musicians", pos: [-7.4, 3.3, -20.8], look: [-11.5, 1.7, -27.4], fov: 40, cInf: 3, az: 110, el: 52, focus: [-11.5, 1.8, -27.5], cast: [], tau: 0,
+    act: (t) => [{ o: { ...PEASANT, jacket: "#7a2f2a", cap: "#c9a55a" }, x: -12.6, z: -28.0, front: musicianAt(t, 0) }, { o: { ...PEASANT2, jacket: "#2f5f6a" }, x: -10.6, z: -28.1, front: musicianAt(t, 1) },
+      { o: WOMAN4, x: -13.4, z: -26.6, front: dancerAt(t, 4) }, { o: WOMAN3, x: -9.6, z: -26.5, front: dancerAt(t, 6) }, ...mass(t, 8, -15, -8.5, -25.0, -23.2, 0, 20)] },
+  { name: "EXHAUSTED dancers", pos: [1.2, 1.3, -27.2], look: [-1.4, 1.1, -34.5], fov: 36, cInf: 4, az: 150, el: 56, focus: [-1, 1.2, -32], cast: [], tau: 0,
+    act: (t) => [...mass(t, 6, -3, 1.5, -33.5, -30.5, 0.85, 30), ...mass(t, 14, -6, 4, -42, -35, 0.3, 40)] },
+  { name: "COLLAPSE dancer", pos: [0.9, 0.95, -29.2], look: [-0.6, 0.85, -33.4], fov: 34, cInf: 6, az: 150, el: 56, focus: [-0.6, 0.9, -33.2], cast: [], tau: 8.3,
+    act: (t) => [{ o: WOMAN3, x: -0.6, z: -33.2, front: troffeaAt(t) }, ...mass(t, 8, -4, 3, -41, -36, 0.5, 50)] },
+  { name: "STAGE empty dusk", pos: [-6.0, 1.6, -19.0], look: [-11.5, 1.3, -27], fov: 40, cInf: 3, az: 110, el: 52, cast: [], tau: 0,
+    act: (t) => [{ o: WOMAN4, x: -10.2, z: -25.4, front: seatedAt(t, 1) }] },
+  { name: "CART loading", pos: [4.3, 1.7, -2.6], look: [2.8, 1.15, -9.4], fov: 40, cInf: 4, az: 150, el: 56, focus: [2.6, 1.3, -9.5], cast: [], tau: 0,
+    act: (t) => [{ o: WOMAN3, x: 2.3, z: -9.8, hop: 0.75, scale: 0.92, front: seatedAt(t, 0) }, { o: PEASANT2, x: 2.95, z: -9.3, hop: 0.75, scale: 0.92, front: seatedAt(t, 1) },
+      { o: TROFFEA, x: 3.85, z: -8.4, front: troffeaAt(7.9 + 0 * t) }, { o: PEASANT, x: 3.3, z: -8.55, front: helperAt(t, -1) }, { o: MONK, x: 4.4, z: -8.25, front: helperAt(t, 1) }] },
+  { name: "WAGON leaves", pos: [0.4, 1.25, -17.5], look: [3.4, 1.1, -6.5], fov: 40, cInf: 3, az: 150, el: 56, focus: [3.2, 1.2, -7.5], cast: [], tau: 0, cart: (t) => cartOffset(t),
+    act: (t) => { const [dx, dz] = cartOffset(t), ph = (t * 1.4) % 1; return [{ o: WOMAN3, x: 2.3 + dx, z: -9.8 + dz, hop: 0.75, scale: 0.92, front: seatedAt(t, 0) }, { o: TROFFEA, x: 2.9 + dx, z: -9.3 + dz, hop: 0.75, scale: 0.92, front: seatedAt(t, 1) },
+      { o: PEASANT, x: 2.6 + 0.48 * 2.9 - 0.4 + dx, z: -9.5 + 0.88 * 2.9 + dz, front: { mode: "march", phase: ph, expr: "strain" } }, { o: PEASANT2, x: 2.6 + 0.48 * 2.9 + 0.45 + dx, z: -9.5 + 0.88 * 2.9 - 0.2 + dz, front: { mode: "march", phase: ph + 0.5, expr: "strain" } }]; } },
+  { name: "FAMINE empty stall", pos: [-12.6, 1.35, -29.2], look: [-17.2, 0.95, -29.5], fov: 40, cInf: 4, az: 120, el: 52, cast: [], tau: 0, act: () => [{ o: { ...PEASANT, jacket: "#5a4f44" }, x: -15.95, z: -29.1, front: seatedAt(0, 1) }] },
+  { name: "NIGHT empty street", pos: [0.6, 1.5, 12], look: [0, 4, -30], fov: 46, cInf: 0, az: 155, el: 58, cast: [], tau: 0, act: () => [{ o: WOMAN4, x: -3.9, z: -2.0, front: seatedAt(0, 0) }] },
+  { name: "EST street calm", pos: [0.8, 1.5, 15], look: [0, 10, -30], fov: 52, cInf: 0, az: 155, el: 58, cast: [], tau: 0.3, act: (t) => street(t) },
 ];
 
 export class Stras {
@@ -261,12 +302,13 @@ export class Stras {
   glowForExport(on: boolean) { for (const m of this.glowMats) m.emissive.setRGB(on ? 0.02 : 0, on ? 0.02 : 0, on ? 0.02 : 0); }
   lastCards: { id: string; mesh: THREE.Mesh; canvas: HTMLCanvasElement }[] = []; lastSun = new THREE.Vector3(0.4, 0.8, 0.3);
   // Hybrid 4: market awnings sway a little (secondary motion); exported to Blender as "movers"
-  awnings: { pv: THREE.Group; q0: THREE.Quaternion; k: number }[] = []; tau = 0;
+  awnings: { pv: THREE.Group; q0: THREE.Quaternion; k: number }[] = []; tau = 0; cart: THREE.Group | null = null;
   swayAwnings(t: number) { const ax = new THREE.Vector3(1, 0, 0);
     for (const a of this.awnings) { const g = 0.035 * Math.sin(2 * Math.PI * (0.55 + 0.11 * a.k) * t + a.k * 1.7) + 0.015 * Math.sin(2 * Math.PI * 1.7 * t + a.k);
       a.pv.quaternion.copy(a.q0).multiply(new THREE.Quaternion().setFromAxisAngle(ax, g)); a.pv.updateMatrixWorld(true); } }
   movers() { const out: Record<string, { pos: number[]; quat: number[] }> = {}, p = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3();
-    for (const a of this.awnings) { a.pv.matrixWorld.decompose(p, q, sc); out[a.pv.name] = { pos: p.toArray(), quat: q.toArray() }; } return out; }
+    for (const a of this.awnings) { a.pv.matrixWorld.decompose(p, q, sc); out[a.pv.name] = { pos: p.toArray(), quat: q.toArray() }; }
+    if (this.cart) { this.cart.matrixWorld.decompose(p, q, sc); out[this.cart.name] = { pos: p.toArray(), quat: q.toArray() }; } return out; }
   /** objects that must not go into the exported world (cards, blobs) */
   cardMeshes() { return [...this.actors.map((a) => a.mesh), ...this.fxs.map((f) => f.mesh)]; } private cloudMaps: Record<LightName, THREE.Texture[]>;
   constructor() {
@@ -354,7 +396,7 @@ export class Stras {
     for (const pz of [-1.8, 1.8]) { const b = new THREE.Mesh(new THREE.BoxGeometry(7, 0.16, 0.16), darkWood); b.position.set(0, 0.55, pz); stage.add(b); }
     for (let i = 0; i < 3; i++) { const st = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.3 * (i + 1), 0.4), plankM); st.position.set(2, 0.15 * (i + 1), 2.2 + (2 - i) * 0.4); stage.add(st); }
     R.add(stage);
-    const cart = new THREE.Group(); cart.position.set(2.6, 0, -9.5); cart.rotation.y = 0.5;
+    const cart = new THREE.Group(); cart.name = "cart_main"; cart.position.set(2.6, 0, -9.5); cart.rotation.y = 0.5; this.cart = cart;
     const bed = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.5, 2.2), plankM); bed.position.y = 0.95; cart.add(bed);
     for (const s of [-1, 1]) { const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.1, 20), darkWood); wh.rotation.z = Math.PI / 2; wh.position.set(s * 0.75, 0.62, 0); cart.add(wh);
       const sf = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 1.9), darkWood); sf.position.set(s * 0.5, 0.75, 1.9); sf.rotation.x = 0.12; cart.add(sf); }
@@ -445,6 +487,7 @@ export class Stras {
     const F0 = FRAMINGS[i], T = tau ?? F0.tau ?? 0, CM = F0.camAt ? F0.camAt(T) : null, F: Framing = CM ? { ...F0, pos: CM.pos, look: CM.look, focus: CM.focus ?? F0.focus } : F0;
     const CAST = F.act ? F.act(T) : F.cast, L = LIGHTS[light], K = LOOK[light], k = 1 - 0.06 * push;
     this.tau = T; this.swayAwnings(T);
+    if (this.cart) { const [dx, dz] = F0.cart ? F0.cart(T) : [0, 0]; this.cart.position.set(2.6 + dx, 0, -9.5 + dz); this.cart.updateMatrixWorld(true); }
     cam.position.set(F.look[0] + (F.pos[0] - F.look[0]) * k, F.look[1] + (F.pos[1] - F.look[1]) * k, F.look[2] + (F.pos[2] - F.look[2]) * k);
     cam.up.set(0, 1, 0); cam.lookAt(...F.look); cam.rotateZ(F.roll ?? 0); cam.fov = F.fov; cam.near = 0.2; cam.far = 1500; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     cam.layers.enable(NOINK);

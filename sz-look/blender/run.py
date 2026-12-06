@@ -70,6 +70,7 @@ def export():
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler); threading.Thread(target=srv.serve_forever, daemon=True).start()
     url = f'http://127.0.0.1:{srv.server_address[1]}/index.html?fps={FPS}' + (f"&shots={JOB['shots']}" if JOB.get('shots') else '')
     if JOB.get('motion'): M = JOB['motion']; url += f"&mo={M['framing']}&dur={M.get('dur', 10)}&t0={M.get('t0', 0)}"
+    if JOB.get('episode'): url += '&ep=1'
     for d in ('cards', 'watch', 'ov', 'frames'):
         shutil.rmtree(os.path.join(OUT, d), ignore_errors=True); os.makedirs(os.path.join(OUT, d))
     with sync_playwright() as p:

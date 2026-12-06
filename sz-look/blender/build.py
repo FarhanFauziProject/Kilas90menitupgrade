@@ -566,6 +566,7 @@ for aid in anim['actors']:
     co_ = bpy.data.objects.new('contact_' + aid, me_); sc.collection.objects.link(co_); co_.visible_shadow = False
     for d in FR:
         a = next((x for x in d['actors'] if x['id'] == aid), None); f = d['f']; key(co_, 'hide_render', f, a is None)
+        if a and P(a['pos']).z > 0.2 and abs(P(a['pos']).z - 1.04) > 0.12: key(co_, 'hide_render', f, True); a = None   # seated on the wagon: no ground shadow
         if a:
             pp = P(a['pos']); s_ = abs(a['scale'][1]) * a['h'] * 0.19; key(co_, 'location', f, Vector((pp.x, pp.y, pp.z + 0.012))); key(co_, 'scale', f, Vector((s_ * 1.25, s_ * 0.85, 1)))
 # ---------------- stopwatch: real chrome, face as an image sequence, hand turned per frame ----------------
