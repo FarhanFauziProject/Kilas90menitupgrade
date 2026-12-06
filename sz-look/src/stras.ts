@@ -19,7 +19,8 @@ const tex = (w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) 
   const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d")!);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 };
-const lam = (o: THREE.MeshLambertMaterialParameters) => twoTone(new THREE.MeshLambertMaterial(o));
+/** role = material role read by the Blender finalisation (R_ground, R_facade, R_plaster, R_timber, R_roof, R_stone, R_plank, R_plinth, R_shutter) */
+const lam = (o: THREE.MeshLambertMaterialParameters, role = "") => { const m = twoTone(new THREE.MeshLambertMaterial(o)); if (role) m.name = role; return m; };
 const blotches = (g: CanvasRenderingContext2D, r: () => number, W: number, H: number, n: number, rgb: string, a = 0.06) => {
   for (let i = 0; i < n; i++) {
     const x = r() * W, y = r() * H, R = (0.04 + r() * 0.1) * Math.max(W, H), gr = g.createRadialGradient(x, y, 0, x, y, R);
@@ -181,16 +182,16 @@ const dance = (ph: number, ex: Expr = "dazed"): FrontOpts => ({ mode: "march", p
 const stand = (ex: Expr, look = 0): FrontOpts => ({ mode: "stand", expr: ex, look });
 export const FRAMINGS: Framing[] = [
   { name: "street wide", pos: [0.8, 1.5, 15], look: [0, 10, -30], fov: 52, cInf: 0, az: 155, el: 58,
-    cast: [{ o: TROFFEA, x: -0.3, z: 6.5, front: dance(0.1), roll: 0.16, hop: 0.14 }, { o: PEASANT, x: 2.5, z: 9.6, front: stand("shock", -1) }, { o: WOMAN2, x: -2.9, z: 3.5, front: stand("nervous", 1) }, { o: PEASANT2, x: 1.8, z: -4, front: stand("nervous", -1) }] },
+    cast: [{ o: TROFFEA, x: -0.3, z: 6.5, front: dance(0.1), roll: 0.16 }, { o: PEASANT, x: 2.5, z: 9.6, front: stand("shock", -1) }, { o: WOMAN2, x: -2.9, z: 3.5, front: stand("nervous", 1) }, { o: PEASANT2, x: 1.8, z: -4, front: stand("nervous", -1) }] },
   { name: "Troffea MS", pos: [1.1, 1.3, 4.6], look: [-0.3, 1.3, -1], fov: 38, cInf: 13, az: 150, el: 56, focus: [-0.4, 1.5, -1],
-    cast: [{ o: TROFFEA, x: -0.4, z: -1, front: dance(0.35, "pained"), roll: -0.17, hop: 0.16 }, { o: PEASANT2, x: 3.0, z: -8, front: stand("nervous", -1) }] },
+    cast: [{ o: TROFFEA, x: -0.4, z: -1, front: dance(0.35, "pained"), roll: -0.17 }, { o: PEASANT2, x: 3.0, z: -8, front: stand("nervous", -1) }] },
   { name: "onlookers", pos: [-2.4, 1.2, 1.4], look: [1.5, 1.5, -4.2], fov: 38, cInf: 10, az: 150, el: 56, focus: [1.2, 1.5, -2.6],
     cast: [{ o: PEASANT, x: 1.2, z: -2.6, front: stand("shock", -1), roll: -0.07 }, { o: WOMAN2, x: 2.5, z: -4.6, front: stand("nervous", -1), roll: 0.04 }, { o: PEASANT2, x: 0.3, z: -7.0, front: stand("stern", 1), scale: 1.04 }] },
   { name: "stage square", pos: [-1.5, 2.2, -14], look: [-11, 1.9, -27], fov: 46, cInf: 0, az: 110, el: 52, gaz: 60,
-    cast: [{ o: TROFFEA, x: -11.5, z: -27, front: dance(0.6), roll: 0.18, hop: 0.2 }, { o: WOMAN2, x: -9.6, z: -27.6, front: dance(0.2, "pained"), roll: -0.2, hop: 0.05 }, { o: PEASANT2, x: -13.2, z: -27.4, front: dance(0.85), roll: 0.12, hop: 0.3 },
+    cast: [{ o: TROFFEA, x: -11.5, z: -27, front: dance(0.6), roll: 0.18 }, { o: WOMAN2, x: -9.6, z: -27.6, front: dance(0.2, "pained"), roll: -0.2 }, { o: PEASANT2, x: -13.2, z: -27.4, front: dance(0.85), roll: 0.12 },
       { o: COUNCIL, x: -5.2, z: -21.5, front: stand("stern", -1) }, { o: PEASANT, x: -7.6, z: -20.6, front: stand("shock", -1) }] },
   { name: "low angle cathedral", pos: [1.4, 0.4, -29], look: [0, 9.5, -60], fov: 46, roll: 0.07, cInf: 7, az: 160, el: 58, focus: [1.75, 1.4, -35.5],
-    cast: [{ o: TROFFEA, x: 1.75, z: -35.5, front: dance(0.8, "pained"), roll: -0.12, hop: 0.15 }, { o: COUNCIL, x: -1.9, z: -39, front: stand("stern", 1) }] },
+    cast: [{ o: TROFFEA, x: 1.75, z: -35.5, front: dance(0.8, "pained"), roll: -0.12 }, { o: COUNCIL, x: -1.9, z: -39, front: stand("stern", 1) }] },
   { name: "councillor CU", pos: [-3.1, 1.62, -19.4], look: [-5.2, 1.62, -21.5], fov: 30, cInf: 15, az: 80, el: 45, gaz: 70,
     cast: [{ o: COUNCIL, x: -5.2, z: -21.5, front: stand("stern", 0) }] },
   { name: "market corner", pos: [-6.6, 1.55, -23.6], look: [-16.4, 2.0, -19.4], fov: 46, cInf: 0, az: 120, el: 52, gaz: 50,
@@ -228,22 +229,22 @@ export class Stras {
     this.sun.castShadow = true; this.sun.shadow.mapSize.set(4096, 4096);
     R.add(this.hemi, this.sun, this.sun.target, this.lanterns);
     // ---- ground ----
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(320, 320), lam({ map: cobbles() })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; R.add(ground);
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(320, 320), lam({ map: cobbles() }, "R_ground")); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; R.add(ground);
     // ---- houses ----
     const PLASTER = ["#efe6d2", "#e3c57e", "#f3ecdd", "#dcb98a", "#e9dcc0", "#d9a76c", "#ece2cc"];
-    const roofM = [lam({ map: roofHD("#a4553a") }), lam({ map: roofHD("#8f4a36") }), lam({ map: roofHD("#b0623f") })];
-    const woodM = lam({ color: TIMBER });
-    const timberM = lam({ map: planks("#553a28") }), plinthM = lam({ color: "#a98474" });
-    const shutterM = [lam({ color: "#7a3b2c" }), lam({ color: "#5d6b4a" }), lam({ color: "#6b4a36" }), lam({ color: "#3f5a6b" })];
+    const roofM = [lam({ map: roofHD("#a4553a") }, "R_roof"), lam({ map: roofHD("#8f4a36") }, "R_roof"), lam({ map: roofHD("#b0623f") }, "R_roof")];
+    const woodM = lam({ color: TIMBER }, "R_timber");
+    const timberM = lam({ map: planks("#553a28") }, "R_timber"), plinthM = lam({ color: "#a98474" }, "R_plinth");
+    const shutterM = [lam({ color: "#7a3b2c" }, "R_shutter"), lam({ color: "#5d6b4a" }, "R_shutter"), lam({ color: "#6b4a36" }, "R_shutter"), lam({ color: "#3f5a6b" }, "R_shutter")];
     let hs = 1;
     /** a house whose street front faces +x (left row) or -x (right row); (x, z) = centre of the front at ground level */
     const house = (x: number, z: number, w: number, floors: number, face: 1 | -1, gableFront: boolean) => {
       const r = rng(hs * 97 + 5), d = 9, col = PLASTER[hs % PLASTER.length], gable = gableFront ? w * 0.62 : 0, upH = floors * 2.7, jet = 0.35; hs++;
       const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = face === 1 ? Math.PI / 2 : -Math.PI / 2; g.rotation.y += (r() - 0.5) * 0.05; // local +z = toward the street
-      const sideM = lam({ map: sideWall(col) }), gfM = lam({ color: col });
-      const gf = new THREE.Mesh(new THREE.BoxGeometry(w, 3, d), [gfM, gfM, gfM, gfM, lam({ map: groundFloor(hs * 13, w, col) }), gfM]); gf.position.set(0, 1.5, -d / 2); g.add(gf);
+      const sideM = lam({ map: sideWall(col) }, "R_facade"), gfM = lam({ color: col }, "R_plaster");
+      const gf = new THREE.Mesh(new THREE.BoxGeometry(w, 3, d), [gfM, gfM, gfM, gfM, lam({ map: groundFloor(hs * 13, w, col) }, "R_facade"), gfM]); gf.position.set(0, 1.5, -d / 2); g.add(gf);
       const F = facade(hs * 31, w, floors, gable, col);
-      const fm = lam({ map: F.map, emissiveMap: F.glow, emissive: 0x000000 }); this.glowMats.push(fm);
+      const fm = lam({ map: F.map, emissiveMap: F.glow, emissive: 0x000000 }, "R_facade"); this.glowMats.push(fm);
       F.map.repeat.set(1 / w, 1 / (upH + gable)); F.glow.repeat.copy(F.map.repeat);
       const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(w, 0); sh.lineTo(w, upH); if (gableFront) sh.lineTo(w / 2, upH + gable); sh.lineTo(0, upH); sh.closePath();
       const up = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: d + jet, bevelEnabled: false }), [fm, sideM]); up.position.set(-w / 2, 3, -d); g.add(up);
@@ -289,7 +290,7 @@ export class Stras {
     // cathedral close: houses left and right of the west front
     row(1, -46, -90, -15, 71); row(-1, -46, -90, 15, 83);
     // ---- wooden stage on the square, cart, barrels ----
-    const plankM = lam({ map: planks("#a87a4c") }), darkWood = lam({ color: "#6b4a30" });
+    const plankM = lam({ map: planks("#a87a4c") }, "R_plank"), darkWood = lam({ color: "#6b4a30" }, "R_timber");
     const stage = new THREE.Group(); stage.position.set(-11.5, 0, -27);
     const deck = new THREE.Mesh(new THREE.BoxGeometry(7, 0.18, 4), plankM); deck.position.y = 0.95; stage.add(deck);
     for (const [px, pz] of [[-3.3, -1.8], [3.3, -1.8], [-3.3, 1.8], [3.3, 1.8], [0, -1.8], [0, 1.8]]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.9, 0.22), darkWood); p.position.set(px, 0.45, pz); stage.add(p); }
@@ -301,7 +302,7 @@ export class Stras {
     for (const s of [-1, 1]) { const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.1, 20), darkWood); wh.rotation.z = Math.PI / 2; wh.position.set(s * 0.75, 0.62, 0); cart.add(wh);
       const sf = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 1.9), darkWood); sf.position.set(s * 0.5, 0.75, 1.9); sf.rotation.x = 0.12; cart.add(sf); }
     R.add(cart);
-    for (const [bx, bz, bs] of [[-3.4, 3.2, 1], [-3.0, 2.4, 0.85], [3.5, -15, 1], [-6.2, -15.5, 0.9], [-17.5, -20, 1]]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.34 * bs, 0.3 * bs, 0.9 * bs, 14), plankM); b.position.set(bx, 0.45 * bs, bz); R.add(b); }
+    for (const [bx, bz, bs] of [[-3.4, 3.2, 1], [-3.0, 2.4, 0.85], [3.5, -15, 1], [-6.2, -15.5, 0.9], [-17.5, -20, 1]]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.34 * bs, 0.3 * bs, 0.9 * bs, 14), plankM); b.name = "prop_barrel"; b.position.set(bx, 0.45 * bs, bz); R.add(b); }
     // ---- R11 set dressing: shop signs, market stalls, a well, crates and sacks, a washing line ----
     const PR = new THREE.Group(); R.add(PR);
     const ironM = lam({ color: "#2b2a30" });
@@ -337,7 +338,7 @@ export class Stras {
       for (const s of [-1, 1]) { const rf = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.07, 0.95), roofM[0]); rf.position.set(0, 2.62, s * 0.36); rf.rotation.x = s * 0.6; wl.add(rf); }
       const bk = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.16, 0.34, 10), plankM); bk.position.set(0.5, 1.08, 0.7); wl.add(bk); PR.add(wl); }
     for (const [cx, cz, cs, cy] of [[-3.9, 9.5, 0.7, 0], [-3.5, 8.7, 0.55, 0], [-3.8, 9.3, 0.5, 0.7], [3.9, -3.5, 0.7, 0], [-6.4, -13.6, 0.6, 0], [-12, -31.5, 0.7, 0], [-11.3, -31.2, 0.5, 0], [3.9, -27, 0.65, 0]]) {
-      const c = new THREE.Mesh(new THREE.BoxGeometry(cs, cs, cs), plankM); c.position.set(cx, cs / 2 + cy, cz); c.rotation.y = cx * 1.7; PR.add(c); }
+      const c = new THREE.Mesh(new THREE.BoxGeometry(cs, cs, cs), plankM); c.name = "prop_crate"; c.position.set(cx, cs / 2 + cy, cz); c.rotation.y = cx * 1.7; PR.add(c); }
     for (const [sx, sz] of [[3.6, 5.2], [3.9, 4.6], [-9.6, -14.9], [2.9, -18.2], [-16.4, -28.2]]) { const sk = new THREE.Mesh(new THREE.SphereGeometry(0.38, 12, 10), lam({ color: "#c9b48a" })); sk.scale.set(1, 0.72, 0.8); sk.position.set(sx, 0.26, sz); PR.add(sk); }
     { // washing line on the square, between two poles (R12: off the cathedral axis, garments shaped as shirts and shifts)
       const x0 = -19.4, x1 = -13.6, z = -17.2, y = 2.5;
@@ -350,10 +351,10 @@ export class Stras {
         const m = new THREE.Mesh(shirt(w as number, h as number, sl as number), lam({ color: col as string })); m.position.set(x0 + 0.75 + k * 1.1, y - 0.02, z); m.rotation.z = (k % 2 ? 1 : -1) * 0.05; PR.add(m); }); }
     PR.traverse((m) => { if (m instanceof THREE.Mesh) { m.castShadow = true; m.receiveShadow = true; } });
     // ---- cathedral ----
-    const stoneM = lam({ color: "#b96f55" });
+    const stoneM = lam({ color: "#b96f55" }, "R_stone");
     const CG = new THREE.Group(); CG.position.set(0, 0, -108); CG.scale.setScalar(0.72); R.add(CG);
-    const cz = 0, front = new THREE.Mesh(new THREE.BoxGeometry(30, 42, 12), [stoneM, stoneM, stoneM, stoneM, lam({ map: westFront() }), stoneM]); front.position.set(0, 21, cz); CG.add(front);
-    const tw = new THREE.Mesh(new THREE.BoxGeometry(10, 24, 10), lam({ map: towerTex() })); tw.position.set(-10, 54, cz + 1); CG.add(tw);
+    const cz = 0, front = new THREE.Mesh(new THREE.BoxGeometry(30, 42, 12), [stoneM, stoneM, stoneM, stoneM, lam({ map: westFront() }, "R_stone"), stoneM]); front.position.set(0, 21, cz); CG.add(front);
+    const tw = new THREE.Mesh(new THREE.BoxGeometry(10, 24, 10), lam({ map: towerTex() }, "R_stone")); tw.position.set(-10, 54, cz + 1); CG.add(tw);
     const spire = new THREE.Mesh(new THREE.ConeGeometry(5.2, 44, 8), stoneM); spire.position.set(-10, 94, cz + 1); spire.rotation.y = Math.PI / 8; CG.add(spire);
     for (let i = 0; i < 4; i++) { const p = new THREE.Mesh(new THREE.ConeGeometry(0.9, 9, 6), stoneM); p.position.set(-10 + (i & 1 ? 4.4 : -4.4), 70.5, cz + 1 + (i & 2 ? 4.4 : -4.4)); CG.add(p); }
     const oct = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 5, 9, 8), stoneM); oct.position.set(-10, 68, cz + 1); oct.rotation.y = Math.PI / 8; CG.add(oct);

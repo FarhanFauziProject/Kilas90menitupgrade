@@ -29190,7 +29190,11 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
     t.anisotropy = 8;
     return t;
   };
-  var lam = (o) => twoTone(new MeshLambertMaterial(o));
+  var lam = (o, role = "") => {
+    const m = twoTone(new MeshLambertMaterial(o));
+    if (role) m.name = role;
+    return m;
+  };
   var blotches = (g, r, W2, H2, n, rgb, a = 0.06) => {
     for (let i = 0; i < n; i++) {
       const x = r() * W2, y = r() * H2, R = (0.04 + r() * 0.1) * Math.max(W2, H2), gr = g.createRadialGradient(x, y, 0, x, y, R);
@@ -29602,7 +29606,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       cInf: 0,
       az: 155,
       el: 58,
-      cast: [{ o: TROFFEA, x: -0.3, z: 6.5, front: dance(0.1), roll: 0.16, hop: 0.14 }, { o: PEASANT, x: 2.5, z: 9.6, front: stand("shock", -1) }, { o: WOMAN2, x: -2.9, z: 3.5, front: stand("nervous", 1) }, { o: PEASANT2, x: 1.8, z: -4, front: stand("nervous", -1) }]
+      cast: [{ o: TROFFEA, x: -0.3, z: 6.5, front: dance(0.1), roll: 0.16 }, { o: PEASANT, x: 2.5, z: 9.6, front: stand("shock", -1) }, { o: WOMAN2, x: -2.9, z: 3.5, front: stand("nervous", 1) }, { o: PEASANT2, x: 1.8, z: -4, front: stand("nervous", -1) }]
     },
     {
       name: "Troffea MS",
@@ -29613,7 +29617,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       az: 150,
       el: 56,
       focus: [-0.4, 1.5, -1],
-      cast: [{ o: TROFFEA, x: -0.4, z: -1, front: dance(0.35, "pained"), roll: -0.17, hop: 0.16 }, { o: PEASANT2, x: 3, z: -8, front: stand("nervous", -1) }]
+      cast: [{ o: TROFFEA, x: -0.4, z: -1, front: dance(0.35, "pained"), roll: -0.17 }, { o: PEASANT2, x: 3, z: -8, front: stand("nervous", -1) }]
     },
     {
       name: "onlookers",
@@ -29636,9 +29640,9 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       el: 52,
       gaz: 60,
       cast: [
-        { o: TROFFEA, x: -11.5, z: -27, front: dance(0.6), roll: 0.18, hop: 0.2 },
-        { o: WOMAN2, x: -9.6, z: -27.6, front: dance(0.2, "pained"), roll: -0.2, hop: 0.05 },
-        { o: PEASANT2, x: -13.2, z: -27.4, front: dance(0.85), roll: 0.12, hop: 0.3 },
+        { o: TROFFEA, x: -11.5, z: -27, front: dance(0.6), roll: 0.18 },
+        { o: WOMAN2, x: -9.6, z: -27.6, front: dance(0.2, "pained"), roll: -0.2 },
+        { o: PEASANT2, x: -13.2, z: -27.4, front: dance(0.85), roll: 0.12 },
         { o: COUNCIL, x: -5.2, z: -21.5, front: stand("stern", -1) },
         { o: PEASANT, x: -7.6, z: -20.6, front: stand("shock", -1) }
       ]
@@ -29653,7 +29657,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       az: 160,
       el: 58,
       focus: [1.75, 1.4, -35.5],
-      cast: [{ o: TROFFEA, x: 1.75, z: -35.5, front: dance(0.8, "pained"), roll: -0.12, hop: 0.15 }, { o: COUNCIL, x: -1.9, z: -39, front: stand("stern", 1) }]
+      cast: [{ o: TROFFEA, x: 1.75, z: -35.5, front: dance(0.8, "pained"), roll: -0.12 }, { o: COUNCIL, x: -1.9, z: -39, front: stand("stern", 1) }]
     },
     {
       name: "councillor CU",
@@ -29728,15 +29732,15 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       this.sun.castShadow = true;
       this.sun.shadow.mapSize.set(4096, 4096);
       R.add(this.hemi, this.sun, this.sun.target, this.lanterns);
-      const ground = new Mesh(new PlaneGeometry(320, 320), lam({ map: cobbles() }));
+      const ground = new Mesh(new PlaneGeometry(320, 320), lam({ map: cobbles() }, "R_ground"));
       ground.rotation.x = -Math.PI / 2;
       ground.receiveShadow = true;
       R.add(ground);
       const PLASTER = ["#efe6d2", "#e3c57e", "#f3ecdd", "#dcb98a", "#e9dcc0", "#d9a76c", "#ece2cc"];
-      const roofM = [lam({ map: roofHD("#a4553a") }), lam({ map: roofHD("#8f4a36") }), lam({ map: roofHD("#b0623f") })];
-      const woodM = lam({ color: TIMBER });
-      const timberM = lam({ map: planks("#553a28") }), plinthM = lam({ color: "#a98474" });
-      const shutterM = [lam({ color: "#7a3b2c" }), lam({ color: "#5d6b4a" }), lam({ color: "#6b4a36" }), lam({ color: "#3f5a6b" })];
+      const roofM = [lam({ map: roofHD("#a4553a") }, "R_roof"), lam({ map: roofHD("#8f4a36") }, "R_roof"), lam({ map: roofHD("#b0623f") }, "R_roof")];
+      const woodM = lam({ color: TIMBER }, "R_timber");
+      const timberM = lam({ map: planks("#553a28") }, "R_timber"), plinthM = lam({ color: "#a98474" }, "R_plinth");
+      const shutterM = [lam({ color: "#7a3b2c" }, "R_shutter"), lam({ color: "#5d6b4a" }, "R_shutter"), lam({ color: "#6b4a36" }, "R_shutter"), lam({ color: "#3f5a6b" }, "R_shutter")];
       let hs = 1;
       const house = (x, z, w2, floors, face, gableFront) => {
         const r = rng2(hs * 97 + 5), d = 9, col = PLASTER[hs % PLASTER.length], gable = gableFront ? w2 * 0.62 : 0, upH = floors * 2.7, jet = 0.35;
@@ -29745,12 +29749,12 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
         g.position.set(x, 0, z);
         g.rotation.y = face === 1 ? Math.PI / 2 : -Math.PI / 2;
         g.rotation.y += (r() - 0.5) * 0.05;
-        const sideM = lam({ map: sideWall(col) }), gfM = lam({ color: col });
-        const gf = new Mesh(new BoxGeometry(w2, 3, d), [gfM, gfM, gfM, gfM, lam({ map: groundFloor(hs * 13, w2, col) }), gfM]);
+        const sideM = lam({ map: sideWall(col) }, "R_facade"), gfM = lam({ color: col }, "R_plaster");
+        const gf = new Mesh(new BoxGeometry(w2, 3, d), [gfM, gfM, gfM, gfM, lam({ map: groundFloor(hs * 13, w2, col) }, "R_facade"), gfM]);
         gf.position.set(0, 1.5, -d / 2);
         g.add(gf);
         const F = facade(hs * 31, w2, floors, gable, col);
-        const fm = lam({ map: F.map, emissiveMap: F.glow, emissive: 0 });
+        const fm = lam({ map: F.map, emissiveMap: F.glow, emissive: 0 }, "R_facade");
         this.glowMats.push(fm);
         F.map.repeat.set(1 / w2, 1 / (upH + gable));
         F.glow.repeat.copy(F.map.repeat);
@@ -29881,7 +29885,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       }
       row(1, -46, -90, -15, 71);
       row(-1, -46, -90, 15, 83);
-      const plankM = lam({ map: planks("#a87a4c") }), darkWood = lam({ color: "#6b4a30" });
+      const plankM = lam({ map: planks("#a87a4c") }, "R_plank"), darkWood = lam({ color: "#6b4a30" }, "R_timber");
       const stage = new Group();
       stage.position.set(-11.5, 0, -27);
       const deck = new Mesh(new BoxGeometry(7, 0.18, 4), plankM);
@@ -29922,6 +29926,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       R.add(cart);
       for (const [bx, bz, bs] of [[-3.4, 3.2, 1], [-3, 2.4, 0.85], [3.5, -15, 1], [-6.2, -15.5, 0.9], [-17.5, -20, 1]]) {
         const b = new Mesh(new CylinderGeometry(0.34 * bs, 0.3 * bs, 0.9 * bs, 14), plankM);
+        b.name = "prop_barrel";
         b.position.set(bx, 0.45 * bs, bz);
         R.add(b);
       }
@@ -30077,6 +30082,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       }
       for (const [cx, cz2, cs, cy] of [[-3.9, 9.5, 0.7, 0], [-3.5, 8.7, 0.55, 0], [-3.8, 9.3, 0.5, 0.7], [3.9, -3.5, 0.7, 0], [-6.4, -13.6, 0.6, 0], [-12, -31.5, 0.7, 0], [-11.3, -31.2, 0.5, 0], [3.9, -27, 0.65, 0]]) {
         const c = new Mesh(new BoxGeometry(cs, cs, cs), plankM);
+        c.name = "prop_crate";
         c.position.set(cx, cs / 2 + cy, cz2);
         c.rotation.y = cx * 1.7;
         PR.add(c);
@@ -30129,15 +30135,15 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
           m.receiveShadow = true;
         }
       });
-      const stoneM = lam({ color: "#b96f55" });
+      const stoneM = lam({ color: "#b96f55" }, "R_stone");
       const CG = new Group();
       CG.position.set(0, 0, -108);
       CG.scale.setScalar(0.72);
       R.add(CG);
-      const cz = 0, front2 = new Mesh(new BoxGeometry(30, 42, 12), [stoneM, stoneM, stoneM, stoneM, lam({ map: westFront() }), stoneM]);
+      const cz = 0, front2 = new Mesh(new BoxGeometry(30, 42, 12), [stoneM, stoneM, stoneM, stoneM, lam({ map: westFront() }, "R_stone"), stoneM]);
       front2.position.set(0, 21, cz);
       CG.add(front2);
-      const tw = new Mesh(new BoxGeometry(10, 24, 10), lam({ map: towerTex() }));
+      const tw = new Mesh(new BoxGeometry(10, 24, 10), lam({ map: towerTex() }, "R_stone"));
       tw.position.set(-10, 54, cz + 1);
       CG.add(tw);
       const spire = new Mesh(new ConeGeometry(5.2, 44, 8), stoneM);

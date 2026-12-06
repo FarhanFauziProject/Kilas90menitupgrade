@@ -48,6 +48,51 @@ for o in list(bpy.data.objects):
             nb += 1
     except Exception as e: log('bevel', o.name, repr(e))
 log('bevelled meshes', nb)
+PHT = os.path.join(os.path.expanduser('~'), 'Documents', 'PolyHaven', 'tekstur'); PHM = os.path.join(os.path.expanduser('~'), 'Documents', 'PolyHaven', 'model')
+USED = set()
+def ph_img(name, kind, colour=False):
+    import glob
+    fs = sorted(glob.glob(os.path.join(PHT, name, f'{name}_{kind}_*.*')))
+    if not fs: return None
+    im = bpy.data.images.load(fs[0], check_existing=True)
+    if not colour: im.colorspace_settings.name = 'Non-Color'
+    USED.add('tekstur:' + name); return im
+# role -> (Poly Haven set, metres per tile, how the art-direction colour is kept)
+#   'mul'  = our painted/flat colour x texture detail (keeps painted windows and the palette)   'tex' = texture colour, tinted
+ROLES = {'R_ground': ('cobblestone_floor_04', 3.2, 'tex'), 'R_facade': ('white_plaster_rough_01', 2.4, 'mul'), 'R_plaster': ('white_plaster_rough_01', 2.4, 'mul'),
+         'R_timber': ('medieval_wood', 1.6, 'mul'), 'R_plank': ('weathered_planks', 1.8, 'mul'), 'R_shutter': ('wood_shutter', 1.2, 'mul'),
+         'R_roof': ('clay_roof_tiles_02', 2.2, 'tex'), 'R_stone': ('red_sandstone_wall', 3.0, 'mul'), 'R_plinth': ('medieval_blocks_05', 1.8, 'tex')}
+def pbr(m):
+    role = next((r for r in ROLES if m.name.startswith(r)), None)
+    if role is None: return False
+    name, size, mode = ROLES[role]; diff = ph_img(name, 'diff', True); nor = ph_img(name, 'nor_gl'); rough = ph_img(name, 'rough')
+    if diff is None: log('tekstur tidak ada', name); return False
+    nt = m.node_tree; N = nt.nodes; LK = nt.links; b = next((n for n in N if n.type == 'BSDF_PRINCIPLED'), None)
+    if b is None: return False
+    base = b.inputs['Base Color']; src = base.links[0].from_socket if base.is_linked else None; col0 = tuple(base.default_value)
+    tc = N.new('ShaderNodeTexCoord'); mp = N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (1 / size,) * 3; LK.new(tc.outputs['Object'], mp.inputs['Vector'])
+    def tex(im):
+        t = N.new('ShaderNodeTexImage'); t.image = im; t.projection = 'BOX'; t.projection_blend = 0.25; LK.new(mp.outputs['Vector'], t.inputs['Vector']); return t
+    td = tex(diff)
+    if role == 'R_ground':   # break the tiling: a second cobble set + damp/dirty patches driven by large noise
+        d2 = ph_img('cobblestone_05', 'diff', True) or diff; mp2 = N.new('ShaderNodeMapping'); mp2.inputs['Scale'].default_value = (1 / 4.1,) * 3; mp2.inputs['Rotation'].default_value[2] = 0.6; LK.new(tc.outputs['Object'], mp2.inputs['Vector'])
+        t2 = N.new('ShaderNodeTexImage'); t2.image = d2; t2.projection = 'BOX'; t2.projection_blend = 0.25; LK.new(mp2.outputs['Vector'], t2.inputs['Vector'])
+        nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 0.16; nz.inputs['Detail'].default_value = 5; LK.new(tc.outputs['Object'], nz.inputs['Vector'])
+        rmp = N.new('ShaderNodeMapRange'); rmp.inputs[1].default_value = 0.42; rmp.inputs[2].default_value = 0.6; LK.new(nz.outputs['Fac'], rmp.inputs[0])
+        mxg = N.new('ShaderNodeMix'); mxg.data_type = 'RGBA'; LK.new(rmp.outputs[0], mxg.inputs[0]); LK.new(td.outputs['Color'], mxg.inputs[6]); LK.new(t2.outputs['Color'], mxg.inputs[7]); colsock = mxg.outputs[2]
+    else: colsock = td.outputs['Color']
+    if mode == 'mul':        # painted/flat colour x normalised texture detail
+        hv = N.new('ShaderNodeHueSaturation'); hv.inputs['Saturation'].default_value = 0.35; hv.inputs['Value'].default_value = 1.9 if role in ('R_timber', 'R_plank', 'R_shutter', 'R_stone') else 1.25; LK.new(colsock, hv.inputs['Color'])
+        mm = N.new('ShaderNodeMix'); mm.data_type = 'RGBA'; mm.blend_type = 'MULTIPLY'; mm.inputs[0].default_value = 0.85
+        if src: LK.new(src, mm.inputs[6])
+        else: mm.inputs[6].default_value = col0
+        LK.new(hv.outputs['Color'], mm.inputs[7]); LK.new(mm.outputs[2], base)
+    else:
+        hv = N.new('ShaderNodeHueSaturation'); hv.inputs['Saturation'].default_value = 1.15 if role == 'R_roof' else 0.9; hv.inputs['Value'].default_value = 1.15; LK.new(colsock, hv.inputs['Color']); LK.new(hv.outputs['Color'], base)
+    if nor is not None:
+        tn = tex(nor); nm = N.new('ShaderNodeNormalMap'); nm.inputs['Strength'].default_value = 1.2 if role == 'R_ground' else 0.8; LK.new(tn.outputs['Color'], nm.inputs['Color']); LK.new(nm.outputs['Normal'], b.inputs['Normal'])
+    if rough is not None: LK.new(tex(rough).outputs['Color'], b.inputs['Roughness'])
+    m['pbr'] = 1; return True
 def weather(m):
     nt = m.node_tree; N = nt.nodes; LK = nt.links
     b = next((n for n in N if n.type == 'BSDF_PRINCIPLED'), None)
@@ -70,6 +115,7 @@ def weather(m):
     LK.new(var.outputs[0], m1.inputs[7])
     m2 = N.new('ShaderNodeMix'); m2.data_type = 'RGBA'; m2.blend_type = 'MIX'; m2.inputs[6].default_value = (0.34, 0.27, 0.23, 1)
     LK.new(gr.outputs[0], m2.inputs[0]); LK.new(m1.outputs[2], m2.inputs[7]); LK.new(m2.outputs[2], base)
+    if m.get('pbr'): return
     rr = N.new('ShaderNodeMapRange'); rr.inputs[3].default_value = 0.55; rr.inputs[4].default_value = 0.92; LK.new(nz2.outputs['Fac'], rr.inputs[0]); LK.new(rr.outputs[0], b.inputs['Roughness'])
     bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.35 if big else 0.25; bp.inputs['Distance'].default_value = 0.018 if big else 0.008
     if tx is not None:
@@ -89,9 +135,51 @@ def up_tex0(sock, depth=0):
 nw = 0
 for m in list(bpy.data.materials):
     if not m.use_nodes: continue
-    try: weather(m); nw += 1
+    try:
+        if os.environ.get('BL_HYBRID', '1') == '1': pbr(m)
+        weather(m); nw += 1
     except Exception as e: log('weather', m.name, repr(e))
 log('weathered materials', nw)
+# ---------------- hybrid props: Poly Haven models (CC0, local library) replace the proxy barrels/crates and dress the hero area ----------------
+def ph_model(name):
+    import glob
+    fs = glob.glob(os.path.join(PHM, name, '*.gltf'))
+    if not fs: log('model tidak ada', name); return None
+    before = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=fs[0]); new = [o for o in bpy.data.objects if o not in before]
+    root = bpy.data.objects.new('ph_' + name, None); sc.collection.objects.link(root)
+    for o in new:
+        if o.parent is None: o.parent = root
+    USED.add('model:' + name); return root, [o for o in new if o.type == 'MESH']
+def ph_place(name, pos3, rotz=0.0, scale=1.0, tilt=0.0):
+    # instances share mesh data (one copy in VRAM per model)
+    if name not in PHCACHE:
+        r = ph_model(name)
+        if r is None: return
+        PHCACHE[name] = r; root = r[0]
+    else:
+        src_root, meshes = PHCACHE[name]; root = bpy.data.objects.new('ph_' + name, None); sc.collection.objects.link(root)
+        for o in meshes:
+            c = o.copy(); sc.collection.objects.link(c); c.parent = root; c.matrix_parent_inverse = o.matrix_parent_inverse.copy()
+    root.location = P(pos3); root.rotation_euler = (tilt, 0, rotz); root.scale = (scale,) * 3
+PHCACHE = {}
+if os.environ.get('BL_HYBRID', '1') == '1':
+    try:
+        k = 0
+        for o in list(bpy.data.objects):
+            if o.type != 'MESH' or not (o.name.startswith('prop_barrel') or o.name.startswith('prop_crate')): continue
+            bb = [o.matrix_world @ Vector(c) for c in o.bound_box]; cx = sum(v.x for v in bb) / 8; cy = sum(v.y for v in bb) / 8; z0 = min(v.z for v in bb); h = max(v.z for v in bb) - z0
+            if o.name.startswith('prop_barrel'): ph_place('wine_barrel_01', (cx, z0, -cy), rotz=k * 1.3, scale=h / 0.87)
+            else: ph_place('wooden_crate_01' if k % 2 else 'wooden_crate_02', (cx, z0, -cy), rotz=k * 0.9, scale=max(0.9, h / 0.46))
+            bpy.data.objects.remove(o, do_unlink=True); k += 1
+        # dressing around the hero mark (three.js coordinates: x, y up, z)
+        for nm, pos, rz, scl, tl in [('wine_barrel_01', (-4.35, 0, -2.3), 0.4, 1.15, 0), ('wine_barrel_01', (-3.75, 0, -3.1), 2.1, 1.0, 0), ('wooden_crate_02', (-4.3, 0, -0.5), 0.3, 1.0, 0),
+                                     ('wicker_basket_01', (-4.3, 0.47, -0.5), 0.8, 1.5, 0), ('wooden_bucket_01', (-3.3, 0, -1.5), 0, 1.0, 0), ('wooden_ladder', (-4.6, 0, -4.6), 1.57, 1.9, -0.18),
+                                     ('wooden_broom', (-4.72, 0, 0.9), 1.2, 1.0, -0.2), ('wooden_crate_01', (4.2, 0, -5.5), 0.5, 1.2, 0), ('wine_barrel_01', (4.3, 0, -6.6), 1.0, 1.1, 0),
+                                     ('wooden_bucket_01', (-15.2, 0, -20.4), 0.5, 1.0, 0), ('wicker_basket_01', (-8.6, 1.0, -15.5), 0.2, 1.6, 0), ('wooden_table_02', (-6.4, 0, -17.2), 0.3, 1.0, 0), ('jug_01', (-6.4, 0.8, -17.2), 0.6, 1.0, 0)]:
+            ph_place(nm, pos, rz, scl, tl)
+        log('hybrid: aset terpakai', sorted(USED))
+    except Exception as e:
+        import traceback; log('hybrid props gagal:', traceback.format_exc()[-400:])
 # tagged groups from the web set (clothes lines, extra dressing): their meshes get hide_render keys per frame
 TAGMESH = {}
 for tg in info.get('tags', ['clothes']):
@@ -420,6 +508,14 @@ try:
     blur = mth('MULTIPLY', mth('ABSOLUTE', mth('SUBTRACT', invz.outputs[0], kF.outputs[0]).outputs[0]).outputs[0], kK.outputs[0], True)
     sharp = mth('SUBTRACT', 1.0, blur.outputs[0], True)
     eo = mth('MULTIPLY', eo, sharp.outputs[0]).outputs[0]
+    try:   # anti-alias the line mask
+        bl_ = ng.nodes.new('CompositorNodeBlur')
+        try: bl_.inputs['Size'].default_value = (1.2, 1.2)
+        except Exception:
+            try: bl_.size_x = 1; bl_.size_y = 1
+            except Exception: pass
+        L.new(eo, bl_.inputs['Image']); eo = bl_.outputs['Image']; log('ink blur: on')
+    except Exception as e: log('ink blur gagal:', repr(e))
     edge = gain(eo, 3.0 * float(os.environ.get('BL_INK', '0.9')))
     ink = ng.nodes.new('ShaderNodeMix'); ink.data_type = 'RGBA'; ink.blend_type = 'MIX'; ink.inputs[7].default_value = (0.012, 0.01, 0.016, 1)
     L.new(edge, ink.inputs[0]); L.new(rl.outputs['Image'], ink.inputs[6]); L.new(ink.outputs[2], gl.inputs['Image']); log('ink: on')

@@ -50,3 +50,7 @@ Render hanya di laptop: tugas lewat AGEN (`jobs/antrian.json`, proyek `sz-look`,
 - `assets/kandidat.json` = kandidat; `blender/aset.py` (job.json "mode":"aset") mengunduh yang lisensinya boleh komersial
   (token Sketchfab hanya dibaca di laptop, tidak dicetak/di-commit; unduhan di `assets/cache/`, git-ignored) dan merender lembar evaluasi.
 - Pustaka lokal Poly Haven (Documents\PolyHaven, CC0) dipakai langsung dari laptop.
+- Hybrid 1: material PBR Poly Haven per peran (batu jalan 2 set + bercak, plester, kayu, genteng, batu pasir merah), tong/peti/ember/keranjang/
+  tangga/sapu/meja/kendi dari model Poly Haven (instancing), kaki tokoh menapak, langit kurang jenuh, garis 2 px + dihaluskan.
+  Pustaka: assets/library.json. Katedral: tidak ada model Strasbourg utuh yang lisensinya boleh komersial (satu-satunya NC-SA, ditolak);
+  portal asli hasil scan (CC BY, Renaud Toussaint) sudah diunduh, belum dipasang.
