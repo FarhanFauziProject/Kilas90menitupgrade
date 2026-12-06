@@ -1,0 +1,25 @@
+{
+ "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "range_s": [
+  0.0,
+  30.4
+ ],
+ "frames": 240,
+ "ss": "2",
+ "shotfile": "lab8",
+ "ms_renderAt_wall_mean": 344.9387888113657,
+ "ms_renderAt_wall_p95": 830.3842544555664,
+ "ms_grab_full_mean (renderAt + JPEG encode + transfer)": 402.7208824952443,
+ "fps_grab": 2.483109377899739,
+ "ms_pose_cpu": 0.1895833333954215,
+ "ms_canvas": 0.5545833333705862,
+ "ms_gpu_scene_passes": 181.8770833329608,
+ "ms_gpu_post": 157.58833333346993,
+ "draw_calls_last_frame": 538,
+ "triangles_last_frame": 18139538,
+ "textures": 133,
+ "geometries": 465,
+ "programs": 51,
+ "js_heap_mb": 237.94069480895996,
+ "canvas_px_per_frame": 4326400
+}
