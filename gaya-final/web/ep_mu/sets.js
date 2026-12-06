@@ -234,7 +234,7 @@ export function fantasi() {
 export function drawStrategi(g, w, h, txt, sub) {
   g.fillStyle = '#f7f7f2'; g.fillRect(0, 0, w, h); g.strokeStyle = '#9aa0a8'; g.lineWidth = 22; g.strokeRect(0, 0, w, h);
   g.fillStyle = '#1b3e9c'; g.font = `400 ${h * 0.09}px "Permanent Marker"`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(sub || 'STRATEGI', w / 2, h * 0.16);
-  const lines = String(txt).split('\n'), fs = Math.min(h * 0.75 / lines.length, w * 1.5 / Math.max(...lines.map((l) => l.length)));
+  const lines = String(txt).split('\n'), fs = Math.min(h * 0.75 / lines.length, w * 1.25 / Math.max(...lines.map((l) => l.length)));
   g.fillStyle = '#c4161c'; g.font = `400 ${fs}px "Permanent Marker"`; lines.forEach((l, i) => g.fillText(l, w / 2, h * (0.57 + (i - (lines.length - 1) / 2) * (0.78 / lines.length))));
 }
 export function taktik() {

@@ -1,13 +1,12 @@
 {
- "id": "ep-mu-sb14",
+ "id": "ep-mu-sb15",
  "job": "gm",
  "proyek": "gaya-final",
- "dir": "ep-mu-sb14",
+ "dir": "ep-mu-sb15",
  "shotfile": "mu",
  "stills": [
-  "12=14.6",
+  "21=23.4",
   "22a=23.9",
-  "22b=24.6",
   "23a=25.1",
   "23b=26.2"
  ]
