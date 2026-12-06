@@ -113,3 +113,52 @@ Klip lab r7d: 510 frame / 92 dtk di RTX 4050; lompatan hanya di titik cut + bent
 3. Bos: jas panjang masih terbaca sebagai bidang lebar datar di close-up.
 4. Pergantian ekspresi masih instan (belum ada frame transisi wajah).
 5. Kemiripan Segment Zero tidak dapat dinilai tanpa frame acuan.
+
+
+## R8 (brief `R8 — ANIMATION QUALITY AND ART DIRECTION OVERHAUL`; R7d eksternal: visual 7,6, animasi 6,5, walk 6, jatuh 5,5, liveliness 6)
+Checkpoint R7d: branch `checkpoint/gaya-final-r7d`. Ronde R8a → R8c, semua dirender di laptop.
+
+### Audit animasi R7d (penyebab "boneka kertas")
+- Walk (`walk3`): lintasan kaki/lengan dari sinus, tanpa pose kunci, tanpa perpindahan berat (pinggul/bahu diam), kepala ikut memantul penuh.
+- Jatuh: rotasi seluruh kartu 90°.
+- Kaget: ganti preset wajah (string) dalam satu frame.
+- Rig: lutut IK bisa menembus lantai pada pose rendah (kaki hilang, ditemukan di R8a).
+
+### Perubahan R8
+| Area | File | Isi |
+|---|---|---|
+| Walk | `web/sz/walk.js` (baru) | pose kunci per langkah, 3 gaya, foot lock teruji (slip ≤ 1,3 cm sesaat), langkah berhenti |
+| Wajah + bahu | `web/sz/rig2.js` | wajah parametrik `fx`, `shrug`, layer gambar `_layer`, lutut ke atas saat duduk |
+| Timing akting | `web/sz/motion.js` | urutan bagian wajah (mata → alis → mulut), lag bahu, pegas per bagian |
+| Lab | `web/shots_lab8.js` (baru) | M1–M6 + M6B (A/B berlapis) |
+| Kartu berlapis | `web/sz/cards.js`, `web/main.js` | `layers: true`, `syncLayers` |
+| Environment | `web/gf/stylize.js` (baru), `web/sets/bengkel.js`, `web/sets/util.js` | tekstur stylized, pohon, pita cat, papan harga, rak helm, langit hangat, `&nostyle` |
+| Komposisi | `web/shots_ujang.js`, `web/main.js` | subtitle adaptif; B dekat + subtitle di langit; C sudut rendah, ekspresi bertahap, pose asimetris |
+| Motor | `web/gf/skuter.js` | cakram bergelombang + kaliper, tapak ban (bump), ventilasi, fairing lebih tegas, plastik trim |
+| Motor (properti) | `web/sets/bengkel.js` | motor hero bisa turun di per dan bergoyang (`hero.dy`, `hero.roll`) |
+| Render | `render.py`, `tools/agen.ps1` | `SHOTFILE` umum, `NOSTYLE` |
+
+### QA aktual
+- Klip lab8 r8b: 915 frame dalam 389 dtk di RTX 4050 (±2,4 fps; R7 lab 5,5 fps; perlu profiling: kanvas tekstur, pohon, kartu berlapis).
+- Lompatan hanya di titik cut + benturan jatuh (disengaja). Flicker tertinggi = frame benturan M5 (guncangan kamera + debu + squash, disengaja). Frame beku: 48 (r8a) → 26 (r8b; awal M6 sebelum tokoh masuk frame).
+- Foot lock (numerik): slip maksimum 1,2–1,3 cm sesaat di transisi kontak; 0 pada gaya komedi.
+- Area mati sepertiga bawah B naik di metrik (beton stylized rata dihitung "area seragam"); secara visual beton hanya ±20 % tinggi frame. Metrik ini perlu dikalibrasi untuk tekstur stylized.
+
+### Penilaian saya R8 (dari render dan klip; bukan penilaian eksternal; tanpa acuan Segment Zero)
+| Aspek | R7d eksternal | R8 saya |
+|---|---:|---:|
+| Overall visual | 7,6 | 8 |
+| Character animation | 6,5 | 7,5 |
+| Walk cycle | 6 | 7 |
+| Falling | 5,5 | 7 |
+| Liveliness | 6 | 7,5 |
+
+Belum 9 → video penuh tidak dirender.
+
+### Masalah tersisa
+1. Badan tetap satu bidang kaku (tanpa tekukan tulang belakang); walk masih terbaca "kertas" pada tampak samping penuh.
+2. Jatuh memakai `lean` (rotasi sekitar kaki) pada fase melayang: masih rotasi tubuh, meski bukan animasi utama.
+3. Render 2× lebih lambat dari R7 (lihat QA); belum diprofil.
+4. Jalan tol dan aerial belum distylize (aspal, kerumunan).
+5. Bentuk dek dan bodi belakang motor masih menggembung; detail baru (ventilasi, kaliper, tapak) hanya terlihat dari dekat.
+6. Interaksi M6: tangan menempel jok dan motor turun di per, tetapi tangan tidak menekuk mengikuti bentuk jok.
