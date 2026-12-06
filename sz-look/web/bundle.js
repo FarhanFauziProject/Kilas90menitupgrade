@@ -30476,9 +30476,9 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       act: (t) => street(t, 3, -37.4, ["pointer", "stepback", "whisper_a", "whisper_b", "concerned"])
     },
     { name: "B1 street storytelling", pos: [1, 1.25, 8.6], look: [-1.7, 3.3, -13.2], fov: 44, cInf: 2.5, az: 150, el: 56, focus: [-0.9, 1.4, 1.2], cast: [], tau: 5.25, act: (t) => street(t) },
-    { name: "A1 emotional close-up", pos: [0.25, 1.38, 3.55], look: [-0.95, 1.4, 1.2], fov: 30, cInf: 8, az: 150, el: 56, focus: [-0.9, 1.45, 1.2], cast: [], tau: 8.05, act: (t) => street(t) },
-    { name: "D1 crowd reaction", pos: [-1.6, 1.42, 0.6], look: [2.2, 1.35, -4.6], fov: 38, cInf: 7, az: 150, el: 56, focus: [1.5, 1.4, -3.9], cast: [], tau: 5.3, act: (t) => street(t) },
-    { name: "E1 feet low angle", pos: [-0.3, 0.14, 3], look: [-0.95, 0.3, 1.2], fov: 42, cInf: 9, az: 150, el: 56, focus: [-0.9, 0.2, 1.2], cast: [], tau: 4.95, act: (t) => street(t) },
+    { name: "A1 emotional close-up", pos: [0.3, 1.36, 4.4], look: [-1, 1.32, 1.2], fov: 30, cInf: 8, az: 150, el: 56, focus: [-0.9, 1.45, 1.2], cast: [], tau: 8.05, act: (t) => street(t) },
+    { name: "D1 crowd reaction", pos: [-2.1, 1.42, 1.7], look: [1.9, 1.3, -4.9], fov: 44, cInf: 7, az: 150, el: 56, focus: [1.5, 1.4, -3.9], cast: [], tau: 5.3, act: (t) => street(t) },
+    { name: "E1 feet low angle", pos: [-0.25, 0.16, 4.3], look: [-0.9, 0.38, 1.2], fov: 40, cInf: 9, az: 150, el: 56, focus: [-0.9, 0.2, 1.2], cast: [], tau: 4.95, act: (t) => street(t) },
     {
       name: "F1 over the shoulder",
       pos: [1.75, 1.6, 6.6],
@@ -30490,7 +30490,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       focus: [-0.9, 1.4, 1.2],
       cast: [],
       tau: 4.7,
-      act: (t) => [{ o: WOMAN4, x: 1.32, z: 4.95, yaw: 8, front: { mode: "stand", expr: "neutral", back: true, tilt: -2, act: { head: -6, armL: [10, 0.48, 12, 0.93, 0], armR: [16, 0.4, 4, 0.62, 0] } } }, ...street(t)]
+      act: (t) => [{ o: WOMAN4, x: 1.42, z: 5, yaw: 8, front: { mode: "stand", expr: "neutral", back: true, tilt: -2, act: { head: -6, armL: [10, 0.48, 12, 0.93, 0], armR: [16, 0.4, 4, 0.62, 0] } } }, ...street(t)]
     },
     ...POSE_ORDER.map((n, k) => ({
       name: `pose ${k + 1} ${n}`,
