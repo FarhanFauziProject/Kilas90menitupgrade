@@ -181,7 +181,7 @@ function seatW(lx, lz, dy, roll) {
 }
 function I6(t) {
   const r = t - T0.I6, ARR = 1.1;
-  const w = walkR8(0.45 + r * 0.9, UJANG, 'casual', { end: 1.65 }), x = 0.24, zz = 2.3 + (1.47 - w.travel);   // R10: walks in along -z, mid-stride at frame 0
+  const w = walkR8(0.45 + r * 0.9, UJANG, 'casual', { end: 1.65 }), x = 0.14 + (1.47 - w.travel), zz = 2.5;   // R10 r10b: walks in from the right toward the bike, mid-stride at frame 0
   const settled = r > ARR, ease = E.io(clamp((r - ARR + 0.05) / 0.35));
   // the push (N/kg-ish units): a gathering load, a hard press, release; then a small slap with the pat
   const push = (s) => 9.5 * clamp((s - 1.55) / 0.3) * (1 - clamp((s - 2.25) / 0.12)) + 6 * Math.exp(-Math.pow((s - 3.45) / 0.05, 2));
@@ -208,13 +208,13 @@ function I6(t) {
   // down on the seat at 3.45 and leaves for the thumbs up at 3.75
   const reach = E.io(clamp((r - ARR + 0.1) / 0.25)), patUp = r > 3.2 && r < 3.45 ? Math.sin(Math.PI * (r - 3.2) / 0.25) * 0.12 : 0;
   const rOff = 1 - E.io(clamp((r - 3.6) / 0.3));
-  const L = seatW(-0.42, -0.12, dy, roll), Rw = seatW(-0.08, -0.13, dy, roll); Rw[1] += patUp;   // R10: hands 34 cm apart along the seat
-  const a = { id: 'ujangR', rig: 'C', x, z: zz, y: GY, face: 180 + 95 * ease, cheat: 0.5, cheatB: 0.3, ...breath(t, 6), ...pose,
+  const L = seatW(-0.3, -0.13, dy, roll), Rw = seatW(-0.02, -0.14, dy, roll); Rw[1] += patUp;   // R10: hands 28 cm apart along the seat, within reach
+  const a = { id: 'ujangR', rig: 'C', x, z: zz, y: GY, face: -90 + 18 * ease, cheat: 0.55, cheatB: 0.3, ...breath(t, 6), ...pose,
     handsW: reach > 0 ? { L, R: Rw } : undefined, handsAbsW: { L: reach, R: reach * rOff },
     crouch: (pose.crouch || 0) - (settled ? dy * 581 * 0.6 : 0),   // the rebound rides up his arms into his body
     fx: { ...FACE.calm, smile: 0.5, ...(pose.fx || {}) }, look: [-0.4, 0.2] };
   const fk = E.io(clamp(r / 1.5));   // the camera turns with him as he arrives, then holds (motivated, no drift)
-  return scene({ light: 'workshop', actors: [a], hero: { ...HERO, dy, roll }, cam: cam(lerp([2.7, 1.2, 3.35], [2.5, 1.16, 2.95], fk), lerp([0.1, 0.86, 3.05], [-0.12, 0.86, 2.35], fk), 40),
+  return scene({ light: 'workshop', actors: [a], hero: { ...HERO, dy, roll }, cam: cam(lerp([1.25, 1.2, 4.85], [0.95, 1.17, 4.6], fk), lerp([0.75, 0.88, 2.45], [-0.02, 0.86, 2.4], fk), 40),
     dof: { cinf: 2.5 }, shadow: { ext: 5 }, mb: 0.3 });
 }
 

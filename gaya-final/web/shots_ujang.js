@@ -187,8 +187,9 @@ function bos(t) {
       { t: 0.17, pose: { fx: { browRaise: 1.6, browTilt: -0.5, mouthOpen: 0.6 } }, speed: 1.6 },
       { t: 0.24, pose: { hands: { L: [-128, 690, 120], R: [112, 735, 118] }, fx: { mouthOpen: 1.15, mouthWide: 0.55 } }, speed: 1.4 },
     ], {});
-    return { ...base, x: B2.x, z: B2.z, y: PY, face: -20, cheatB: 0.6, cheat: 0.8, ...P, hand: { L: 'open', R: 'open' }, handDir: { L: -64, R: -116 }, sweat: true, sq: id.sq + 0.04 * sm(28.2, 28.35, t),
-      hips: 7, hipShift: 10, head: 9, headNod: -5, lean: -2, torso: -2 };
+    const hit = sm(28.18, 28.32, t);   // R10: the recoil (rig C): spine bows back, pelvis tucks, the right foot steps back
+    return { ...base, rig: 'C', x: B2.x, z: B2.z, y: PY, face: -20, cheatB: 0.6, cheat: 0.8, ...P, hand: { L: 'open', R: 'open' }, handDir: { L: -64, R: -116 }, sweat: true, sq: id.sq + 0.04 * sm(28.2, 28.35, t),
+      hips: 7, hipShift: 10 - 14 * hit, head: 9, headNod: -5 - 6 * hit, lean: -2 - 5 * hit, torso: -2 - 4 * hit, spine: -26 * hit, pelvis: -5 * hit, feet: { L: [-8, 0, 10, 0], R: [22, 18 * hit * (1 - hit), -48 * hit, 0.2 * hit] } };
     }
   // S17-S18 panic: runs on the spot among the bikes, hands on his head, turning left and right: "Parkirnya di mana iniii?!"
   if (t < SH.S19) { const run = walk3((t - 29.0) * 2.2, BOS, { stride: 0.3, lift: 55 }), look = Math.sin(2 * Math.PI * 1.1 * (t - 31.2));
@@ -274,12 +275,15 @@ export function buildShots() {
     // S15 the yard: fifteen bikes appear one by one along the front row while Ujang counts them
     //     overhaul (golden master B): low (0.95 m) and close at a 3/4 down the row, ~37 mm: the row recedes in strong perspective
     //     to the left, Ujang large on the right third with his whole body above the subtitle band, a slow dolly in
-    S('S15', (u, lf, t) => { const k = E.io(u); return { ...scene(t), mb: 0.4, cam: cam(lerp([18.65, 0.86, 6.45], [18.4, 0.87, 6.25], k), [12.62, 0.72, 3.0], 50), dof: { cinf: 3.5 }, shadow: { ext: 14, c: [14, 2] },
+    S('S15', (u, lf, t) => { const k = E.io(u); return { ...scene(t), mb: 0.4, cam: cam(lerp([18.65, 0.86, 6.45], [18.4, 0.87, 6.25], k), [12.62, 0.74, 3.0], 47), dof: { cinf: 3.5 }, shadow: { ext: 14, c: [14, 2] },
       sub: { y: 470, x: 300, k: 0.82 } }; }),   // R8: Ujang near and large on the right, the row runs away on the left; the words sit in the sky (adaptive subtitle)
     // S16 Bos at the gate: "Sehari?!" close
     //     overhaul (golden master C): a longer lens (~78 mm) from further back: flatter, more flattering on the face, the background
     //     compressed behind him; Bos a little right of centre; less blur (the background stays readable)
-    S('S16', (u, lf, t) => { const k = E.io(u); return { ...scene(t), mb: 0.3, cam: cam(lerp([9.22, 1.08, 7.66], [9.18, 1.1, 7.22], k), [8.93, 1.36, 4.7], 26), dof: { cinf: 7, cmax: 34 }, shadow: { ext: 5, c: [9, 4] } }; }),
+    // R10 golden master C: surprise told by the BODY and the frame, not a bigger face: a medium shot from a little below
+    // (he towers in his own shock), the whole recoil reads (spine bowed back, a foot stepping back, hands flying to his
+    // cheeks), the yard of bikes behind him (the cause) stays readable as the second focal point; a slow push-in after the hit
+    S('S16', (u, lf, t) => { const k = E.io(u); return { ...scene(t), mb: 0.3, cam: cam(lerp([9.62, 0.92, 8.15], [9.5, 0.95, 7.6], k), [8.97, 1.22, 4.7], 34), dof: { cinf: 4, cmax: 22 }, shadow: { ext: 5, c: [9, 4] } }; }),
     // S17 the yard fills to 372: a crane up and back over it
     S('S17', (u, lf, t) => { const k = E.io(u); return { ...scene(t), mb: 0.2, cam: cam(lerp([33.5, 9.0, 11.0], [35.0, 16.0, 14.0], k), lerp([16.0, 0.5, -7.0], [15.0, 0.0, -9.0], k), 46), dof: { cinf: 0 }, shadow: { ext: 30, c: [16, -8] } }; }),
     // S18 Bos panics among the bikes on the pavement: handheld

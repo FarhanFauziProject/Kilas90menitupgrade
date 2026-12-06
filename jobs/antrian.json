@@ -1,5 +1,5 @@
 {
-  "id": "gf-r10-a",
+  "id": "gf-r10-b",
   "job": "batch",
   "proyek": "gaya-final",
   "jobs": [
@@ -8,58 +8,33 @@
       "dir": "gaya-final-lab10",
       "shotfile": "lab10",
       "stills": [
-        "face-U-0-neutral=0.80",
-        "face-U-1-suspicious=1.80",
-        "face-U-2-confused=2.80",
-        "face-U-3-excited=3.80",
-        "face-U-4-shocked=4.80",
-        "face-U-5-embarrassed=5.80",
-        "face-U-6-smug=6.80",
-        "face-U-7-frustrated=7.80",
-        "face-U-8-panic=8.80",
-        "face-U-9-laughter=9.80",
-        "face-B-0-neutral=10.80",
-        "face-B-1-suspicious=11.80",
-        "face-B-2-confused=12.80",
-        "face-B-3-excited=13.80",
-        "face-B-4-shocked=14.80",
-        "face-B-5-embarrassed=15.80",
-        "face-B-6-smug=16.80",
-        "face-B-7-frustrated=17.80",
-        "face-B-8-panic=18.80",
-        "face-B-9-laughter=19.80",
-        "perf-P9-0=20.10",
-        "perf-P9-1=20.75",
-        "perf-P9-2=21.20",
-        "perf-P9-3=21.60",
-        "perf-P9-4=22.60",
-        "perf-P9-5=23.40",
-        "perf-P1-0=23.70",
-        "perf-P1-1=24.35",
-        "perf-P1-2=24.80",
-        "perf-P1-3=25.20",
-        "perf-P1-4=26.20",
-        "perf-P1-5=27.00",
-        "inter-I6-0-r0.1=47.30",
-        "inter-I6-1-r0.7=47.90",
-        "inter-I6-2-r1.3=48.50",
-        "inter-I6-3-r1.95=49.15",
-        "inter-I6-4-r2.35=49.55",
-        "inter-I6-5-r3.0=50.20",
-        "inter-I6-6-r4.6=51.80",
-        "fall-F5-0-r1.5=43.10",
-        "fall-F5-1-r2.25=43.85",
-        "fall-F5-2-r2.42=44.02",
-        "fall-F5-3-r2.55=44.15",
-        "fall-F5-4-r3.3=44.90",
-        "walk-WS-0=27.35",
-        "walk-WS-1=27.60",
-        "walk-WS-2=27.90",
-        "walk-WS-3=28.40",
-        "walk-W3-0=33.55",
-        "walk-W3-1=33.80",
-        "walk-W3-2=34.10",
-        "walk-W3-3=34.60"
+        "face-U-b-0-neutral=0.80",
+        "face-U-b-1-suspicious=1.80",
+        "face-U-b-2-confused=2.80",
+        "face-U-b-3-excited=3.80",
+        "face-U-b-4-shocked=4.80",
+        "face-U-b-5-embarrassed=5.80",
+        "face-U-b-6-smug=6.80",
+        "face-U-b-7-frustrated=7.80",
+        "face-U-b-8-panic=8.80",
+        "face-U-b-9-laughter=9.80",
+        "face-B-b-0-neutral=10.80",
+        "face-B-b-1-suspicious=11.80",
+        "face-B-b-2-confused=12.80",
+        "face-B-b-3-excited=13.80",
+        "face-B-b-4-shocked=14.80",
+        "face-B-b-5-embarrassed=15.80",
+        "face-B-b-6-smug=16.80",
+        "face-B-b-7-frustrated=17.80",
+        "face-B-b-8-panic=18.80",
+        "face-B-b-9-laughter=19.80",
+        "inter-I6-b-0-r0.05=47.25",
+        "inter-I6-b-1-r0.7=47.90",
+        "inter-I6-b-2-r1.3=48.50",
+        "inter-I6-b-3-r1.95=49.15",
+        "inter-I6-b-4-r2.35=49.55",
+        "inter-I6-b-5-r3.0=50.20",
+        "inter-I6-b-6-r4.6=51.80"
       ]
     },
     {
@@ -67,10 +42,10 @@
       "dir": "gaya-final-look",
       "look": "A",
       "stills": [
-        "lookA-A=0",
-        "lookA-B=27.75",
-        "lookA-C=28.6",
-        "lookA-S09=16.0"
+        "lookA-b-A=0",
+        "lookA-b-B=27.75",
+        "lookA-b-C=28.6",
+        "lookA-b-S09=16.0"
       ]
     },
     {
@@ -79,8 +54,8 @@
       "look": "A",
       "shotfile": "lab10",
       "stills": [
-        "lookA-P1=25.20",
-        "lookA-I6=49.15"
+        "lookA-b-P1=25.20",
+        "lookA-b-B4=54.20"
       ]
     },
     {
@@ -88,10 +63,10 @@
       "dir": "gaya-final-look",
       "look": "B",
       "stills": [
-        "lookB-A=0",
-        "lookB-B=27.75",
-        "lookB-C=28.6",
-        "lookB-S09=16.0"
+        "lookB-b-A=0",
+        "lookB-b-B=27.75",
+        "lookB-b-C=28.6",
+        "lookB-b-S09=16.0"
       ]
     },
     {
@@ -100,8 +75,8 @@
       "look": "B",
       "shotfile": "lab10",
       "stills": [
-        "lookB-P1=25.20",
-        "lookB-I6=49.15"
+        "lookB-b-P1=25.20",
+        "lookB-b-B4=54.20"
       ]
     },
     {
@@ -109,10 +84,10 @@
       "dir": "gaya-final-look",
       "look": "C",
       "stills": [
-        "lookC-A=0",
-        "lookC-B=27.75",
-        "lookC-C=28.6",
-        "lookC-S09=16.0"
+        "lookC-b-A=0",
+        "lookC-b-B=27.75",
+        "lookC-b-C=28.6",
+        "lookC-b-S09=16.0"
       ]
     },
     {
@@ -121,16 +96,23 @@
       "look": "C",
       "shotfile": "lab10",
       "stills": [
-        "lookC-P1=25.20",
-        "lookC-I6=49.15"
+        "lookC-b-P1=25.20",
+        "lookC-b-B4=54.20"
       ]
     },
     {
-      "job": "gmclip",
-      "dir": "gaya-final-lab10",
-      "shotfile": "lab10",
-      "only": "FU,FB,P9,P1,WS,WF,W3,WC,WK,F5,I6,B4",
-      "nama": "lab10-r10a"
+      "job": "gm",
+      "dir": "gaya-final-env",
+      "stills": [
+        "env-S03-r10b=3.5",
+        "env-S09-r10b=16.0",
+        "env-S13-r10b=24.4",
+        "env-S17-r10b=30.0",
+        "env-S22-r10b=40.0",
+        "gm-A-r10b=0",
+        "gm-B-r10b=27.75",
+        "gm-C-r10b=28.6"
+      ]
     }
   ]
 }

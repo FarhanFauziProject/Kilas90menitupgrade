@@ -24,7 +24,7 @@ export const CARD_U = { uRimDir: { value: new THREE.Vector3(0, 0, -1) }, uRimCol
   uInk: { value: new THREE.Color('#2b2125').convertSRGBToLinear() }, uEmis: { value: 0.12 },
   // R10 integration A/B test (?look=): 0 A = R9 treatment, 1 B = soft directional shading + restrained rim,
   // 2 C = art-directed 2-tone cel, the shadow side tinted by the environment (sky / ambient colour), ground bounce, deeper contact shadow
-  uLook: { value: 0 }, uShadeTint: { value: new THREE.Color(0.55, 0.6, 0.78) }, uBounce: { value: new THREE.Color(0, 0, 0) }, uRimK: { value: 1 }, uContactK: { value: 1 } };
+  uLook: { value: 0 }, uShadeTint: { value: new THREE.Color(0.55, 0.6, 0.78) }, uBounce: { value: new THREE.Color(0, 0, 0) }, uRimK: { value: 1 }, uContactK: { value: 1 }, uKeyDir: { value: new THREE.Vector3(0, 0, 1) } };
 // R7: line weight varies with the light: heavier on the side away from the key / rim light, thinner on the lit side
 const OUTLINE_GLSL = `uniform vec3 uRimDir; float cardDilate(sampler2D m, vec2 uv, vec2 tx, float r){ float a = 0.; vec2 L2 = normalize(uRimDir.xy + 1e-4);
   for (int i = 0; i < 12; i++){ float an = float(i)*.5236; vec2 dir = vec2(cos(an), sin(an)); vec2 o = dir*r*(1. + .45*dot(dir, L2))*tx;
@@ -48,7 +48,7 @@ function litCardMaterial(tex, tx, lodB) {
       .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvTx = normalize(normalMatrix*vec3(1.,0.,0.)); vTy = normalize(normalMatrix*vec3(0.,1.,0.));');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
-        varying vec3 vTx; varying vec3 vTy; uniform vec3 uRimCol, uInk; uniform float uPillow, uOut, uEmis, uLodB, uLook, uRimK; uniform vec3 uShadeTint, uBounce; uniform vec2 uTx; ${OUTLINE_GLSL}`)
+        varying vec3 vTx; varying vec3 vTy; uniform vec3 uRimCol, uInk; uniform float uPillow, uOut, uEmis, uLodB, uLook, uRimK; uniform vec3 uShadeTint, uBounce, uKeyDir; uniform vec2 uTx; ${OUTLINE_GLSL}`)
       // 3-tone cel bands (raw N.L, so the core shadow sits a little past the terminator)
       .replace('#include <lights_lambert_pars_fragment>', `varying vec3 vViewPosition;
         struct LambertMaterial { vec3 diffuseColor; float specularStrength; };
@@ -74,6 +74,12 @@ function litCardMaterial(tex, tx, lodB) {
                 + .7*vec2(textureLod(map, vMapUv+c, 3.5+uLodB).a - textureLod(map, vMapUv-c, 3.5+uLodB).a, textureLod(map, vMapUv+e, 3.5+uLodB).a - textureLod(map, vMapUv-e, 3.5+uLodB).a);
           cardGf = .7*vec2(textureLod(map, vMapUv+c, 3.5+uLodB).a - textureLod(map, vMapUv-c, 3.5+uLodB).a, textureLod(map, vMapUv+e, 3.5+uLodB).a - textureLod(map, vMapUv-e, 3.5+uLodB).a);
           cardG = (cardG - .7*cardGf) * .55 + cardGf;   // r2: body-scale lean kept small, the edge roll carries the shape
+          // R10 B/C: a FORM shadow painted from the silhouette: the side of the body (coarse blur) turned away from the key
+          // light goes into shade, like a drawn cel shadow (B soft and light, C a crisp band tinted by the environment)
+          if (uLook > .5 && cardInk < .5) { vec2 nOut = -cardG; float gl = length(nOut); vec2 kd = normalize(uKeyDir.xy + 1e-4);
+            float away = -dot(nOut / (gl + 1e-4), kd) * smoothstep(.04, .22, gl) * (.55 + .45 * smoothstep(-.3, .5, -uKeyDir.z));
+            if (uLook < 1.5) diffuseColor.rgb *= mix(1., .84, smoothstep(-.1, .55, away));
+            else diffuseColor.rgb *= mix(vec3(1.), uShadeTint * .78, smoothstep(.16, .24, away)); }
           cardG *= uPillow * (1. - cardInk);
           normal = normalize(normal - (normalize(vTx)*cardG.x + normalize(vTy)*cardG.y)); }`)
       // rim on the silhouette edge facing the rim light; a little self light so the drawing never sinks into mud
@@ -92,7 +98,7 @@ function litCardMaterial(tex, tx, lodB) {
       .replace('#include <opaque_fragment>', `#include <opaque_fragment>
         if (cardInk > .5) gl_FragColor = vec4(uInk, 1.);`);
   };
-  m.customProgramCacheKey = () => 'litCard3';
+  m.customProgramCacheKey = () => 'litCard4';
   return m;
 }
 

@@ -252,24 +252,62 @@ const LEAF = {};
 // R8: a stylized tree: a slightly bent trunk and a canopy of clumped, softly lumpy blobs with a painted gradient
 // (dark and cool underneath, warm light green on the crown) instead of photo leaf cards; reads clean at any distance
 const CANOPY = {};
+// R10: trees with structure instead of balloons. Three local species, picked by seed:
+//   ketapang (Terminalia): a straight trunk with horizontal TIERS of branches, flat foliage pads per tier (the classic
+//   street / yard tree in Indonesia); mangga (mango): a short trunk forking into 3-4 curved limbs, dense clumps at the limb
+//   ends with gaps between them; kelapa (coconut palm): a leaning curved trunk, a crown of drooping fronds.
+// Foliage = many small clumps (not 6 big spheres): the silhouette is broken, sky shows through, the inside is darker
+// (vertex AO by distance from the crown centre), the top catches light. All merged per tree (one draw call + trunk).
+const BARK = {}, FOL = {};
+function trunkTube(M, pts, r0, r1, col) { const c = new THREE.CatmullRomCurve3(pts.map((p) => V(...p))), seg = 10, g = new THREE.TubeGeometry(c, seg, 1, 7, false), P = g.attributes.position, tn = [];
+  for (let k = 0; k <= seg; k++) { const u = k / seg, p = c.getPointAt(u); for (let q = 0; q <= 7; q++) tn.push(p); }
+  for (let v = 0; v < P.count; v++) { const u = Math.floor(v / 8) / seg, cc = tn[v], rr0 = r0 + (r1 - r0) * u; P.setXYZ(v, cc.x + (P.getX(v) - cc.x) * rr0, cc.y + (P.getY(v) - cc.y) * rr0, cc.z + (P.getZ(v) - cc.z) * rr0); }
+  g.computeVertexNormals(); M.add(g, new THREE.Matrix4(), col); }
+function clump(M, x, y, z, R, cen, rad, pal, r, flat = 1) {
+  const g = new THREE.SphereGeometry(1, 9, 6), P = g.attributes.position, col = [], C0 = new THREE.Color(pal[0]), C1 = new THREE.Color(pal[1]), C2 = new THREE.Color(pal[2]);
+  for (let k = 0; k < P.count; k++) { const vx = P.getX(k), vy = P.getY(k), vz = P.getZ(k), b = 1 + 0.18 * Math.sin(vx * 4.1 + r * 9) * Math.sin(vz * 3.7 + vy * 2);
+    P.setXYZ(k, vx * b, vy * b * flat, vz * b);
+    const wx = x + vx * R, wy = y + vy * R * flat, wz = z + vz * R, d = Math.hypot(wx - cen[0], (wy - cen[1]) * 1.3, wz - cen[2]) / rad;   // 0 centre .. 1 rim
+    const lit = Math.max(0, vy) * 0.6 + Math.min(1, d) * 0.5, c = lit < 0.5 ? C0.clone().lerp(C1, lit * 2) : C1.clone().lerp(C2, (lit - 0.5) * 2);
+    col.push(c.r, c.g, c.b); }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals();
+  M.add(g, new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, r * 6.28, 0)), V(R, R, R))); }
 function tree(par, x, z, h = 7, s = 2.6, seed = 1) {
-  const G = new THREE.Group(); G.position.set(x, 0, z); par.add(G); const r = rng(seed);
-  const trunk = new THREE.CylinderGeometry(0.13, 0.24, h * 0.62, 10, 6); const tp = trunk.attributes.position;
-  for (let i = 0; i < tp.count; i++) { const yy = tp.getY(i) / (h * 0.62) + 0.5; tp.setX(i, tp.getX(i) + 0.25 * yy * yy); } trunk.computeVertexNormals();
-  const tr = mesh(trunk, mat('#6e5038', { roughness: 0.9 }), 0, h * 0.31, 0); G.add(tr);
-  const pal = [['#2f6b3a', '#5f9e45', '#a7cf6a'], ['#2d6440', '#4f9150', '#93c46c'], ['#3a6e33', '#6aa64a', '#b5d46e']][seed % 3];
-  CANOPY[seed % 3] ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 });
-  const M = new Merger(), C0 = new THREE.Color(pal[0]), C1 = new THREE.Color(pal[1]), C2 = new THREE.Color(pal[2]);
-  const n = 6 + Math.floor(r() * 3), top = h * 0.62 + s * 0.85;
-  for (let i = 0; i < n; i++) { const a = r() * 6.28, rad = s * 0.55 * Math.sqrt(r()), y = h * 0.62 + s * (0.2 + r() * 0.75), R = s * (0.42 + r() * 0.3);
-    const g = new THREE.SphereGeometry(1, 28, 18), P = g.attributes.position, col = [];   // indexed: smooth shading (r8a's icosahedron was faceted)
-    for (let k = 0; k < P.count; k++) { const vx = P.getX(k), vy = P.getY(k), vz = P.getZ(k), bump = 1 + 0.07 * Math.sin(vx * 5 + seed) * Math.sin(vy * 4 + i) * Math.sin(vz * 6);
-      P.setXYZ(k, vx * bump, vy * bump * 0.85, vz * bump);
-      const wy = (y + vy * R * 0.85 - h * 0.55) / (top - h * 0.55 + 0.01), c = wy < 0.5 ? C0.clone().lerp(C1, Math.max(0, wy) * 2) : C1.clone().lerp(C2, Math.min(1, (wy - 0.5) * 2) * (0.6 + 0.4 * Math.max(0, vy)));
-      col.push(c.r, c.g, c.b); }
-    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals();
-    M.add(g, new THREE.Matrix4().compose(V(Math.cos(a) * rad + 0.25, y, Math.sin(a) * rad), new THREE.Quaternion(), V(R, R, R))); }
-  const c = mesh(M.build(), CANOPY[seed % 3]); c.castShadow = true; G.add(c); return G;
+  const G = new THREE.Group(); G.position.set(x, 0, z); par.add(G); const r = rng(seed), kind = ['ketapang', 'mangga', 'kelapa'][seed % 3];
+  BARK.m ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92 }); FOL.m ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, side: THREE.DoubleSide });
+  const B = new Merger(), L = new Merger(), bark = ['#5e4636', '#6b4f3a', '#7a6a58'][seed % 3];
+  const pal = { ketapang: ['#24502c', '#3f7f3a', '#86b85a'], mangga: ['#1f4a2a', '#356f37', '#6fa34c'], kelapa: ['#3a5f2a', '#6c8f3a', '#b3c56a'] }[kind];
+  if (kind === 'ketapang') {   // straight trunk, 3-4 tiers of radiating horizontal branches, flat pads
+    const H = h * 0.95; trunkTube(B, [[0, 0, 0], [0.05, H * 0.5, 0.03], [0, H, 0]], 0.22, 0.07, bark);
+    const tiers = 3 + Math.floor(r() * 2);
+    for (let t = 0; t < tiers; t++) { const y = H * (0.42 + 0.55 * t / tiers), span = s * (1.15 - 0.55 * t / tiers), nb = 4 + Math.floor(r() * 2), a0 = r() * 6.28;
+      for (let b = 0; b < nb; b++) { const a = a0 + b * 6.28 / nb + (r() - 0.5) * 0.5, L1 = span * (0.75 + r() * 0.35), ex = Math.cos(a) * L1, ez = Math.sin(a) * L1;
+        trunkTube(B, [[0, y, 0], [ex * 0.5, y + 0.12, ez * 0.5], [ex, y + 0.28, ez]], 0.06, 0.02, bark);
+        for (let q = 0; q < 3; q++) { const f = 0.55 + q * 0.22; clump(L, ex * f + (r() - 0.5) * 0.3, y + 0.35 + r() * 0.12, ez * f + (r() - 0.5) * 0.3, s * (0.22 + r() * 0.1), [0, y, 0], span, pal, r(), 0.45); } } }
+  } else if (kind === 'mangga') {   // short trunk forking into curved limbs, dense rounded clumps at the ends, gaps between
+    const H = h * 0.42; trunkTube(B, [[0, 0, 0], [0.08, H * 0.6, 0], [0.05, H, 0.04]], 0.26, 0.17, bark);
+    const nl = 3 + Math.floor(r() * 2), cen = [0, H + s * 0.75, 0];
+    for (let b = 0; b < nl; b++) { const a = b * 6.28 / nl + r() * 0.8, L1 = s * (0.7 + r() * 0.3), ex = Math.cos(a) * L1, ez = Math.sin(a) * L1, ey = H + s * (0.6 + r() * 0.5);
+      trunkTube(B, [[0.05, H, 0.04], [ex * 0.35, H + (ey - H) * 0.6, ez * 0.35], [ex, ey, ez]], 0.13, 0.05, bark);
+      const nc = 5 + Math.floor(r() * 3); for (let q = 0; q < nc; q++) { const u = r(), v = r() * 6.28, rr0 = s * 0.42 * Math.sqrt(u);
+        clump(L, ex + Math.cos(v) * rr0, ey + (r() - 0.3) * s * 0.35, ez + Math.sin(v) * rr0, s * (0.24 + r() * 0.14), cen, s * 1.5, pal, r(), 0.8); } }
+    for (let q = 0; q < 4; q++) { const v = r() * 6.28; clump(L, Math.cos(v) * s * 0.3, H + s * (1.1 + r() * 0.3), Math.sin(v) * s * 0.3, s * (0.28 + r() * 0.1), cen, s * 1.5, pal, r(), 0.85); }   // the crown top
+  } else {   // kelapa: a leaning, curving trunk with ring marks, a crown of drooping fronds
+    const H = h * 1.15, lean = (r() - 0.5) * 1.2, la = r() * 6.28, tx = Math.cos(la) * lean, tz = Math.sin(la) * lean, top = [tx, H, tz];
+    trunkTube(B, [[0, 0, 0], [tx * 0.2, H * 0.4, tz * 0.2], [tx * 0.6, H * 0.8, tz * 0.6], top], 0.17, 0.11, '#8a7660');
+    const nf = 11 + Math.floor(r() * 4);
+    for (let f = 0; f < nf; f++) { const a = f * 6.28 / nf + r() * 0.3, Lf = s * (1.0 + r() * 0.35), up = 0.35 + r() * 0.4, seg = 7, pos = [], col = [], idx = [], c1 = new THREE.Color(pal[1]), c2 = new THREE.Color(pal[2]), c0 = new THREE.Color(pal[0]);
+      for (let k = 0; k <= seg; k++) { const u = k / seg, dist = Lf * u, y = up * Lf * u - 1.15 * Lf * u * u, w = 0.42 * Math.sin(Math.PI * Math.min(1, u * 1.15)) * (1 - 0.3 * u);
+        const cx = top[0] + Math.cos(a) * dist, cz = top[2] + Math.sin(a) * dist, nx = -Math.sin(a) * w, nz = Math.cos(a) * w;
+        pos.push(cx - nx, top[1] + y - 0.05 * w, cz - nz, cx, top[1] + y + 0.04, cz, cx + nx, top[1] + y - 0.05 * w, cz + nz);
+        const cc = c0.clone().lerp(u < 0.5 ? c1 : c2, Math.min(1, u * 1.4)); for (let q = 0; q < 3; q++) col.push(cc.r, cc.g, cc.b);
+        if (k < seg) { const b0 = k * 3; idx.push(b0, b0 + 3, b0 + 1, b0 + 1, b0 + 3, b0 + 4, b0 + 1, b0 + 4, b0 + 2, b0 + 2, b0 + 4, b0 + 5); } }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
+      L.add(g, new THREE.Matrix4()); }
+    for (let q = 0; q < 4; q++) clump(L, top[0] + (r() - 0.5) * 0.25, top[1] - 0.15, top[2] + (r() - 0.5) * 0.25, 0.14, top, 1, ['#4b3a1c', '#6a5428', '#8c7238'], r(), 1);   // coconuts
+  }
+  const tm = mesh(B.build(), BARK.m); tm.castShadow = true; G.add(tm);
+  const lm = mesh(L.build(), FOL.m); lm.castShadow = true; G.add(lm); return G;
 }
 // overhaul: a dealer feather flag (umbul-umbul) on the kerb: a pole, a tall cloth curved in the wind, our own words only (no brand)
 const FLAGTX = {};
