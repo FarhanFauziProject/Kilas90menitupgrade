@@ -787,6 +787,7 @@ for idb in (sc, ng):
 os.makedirs(os.path.join(OUT, 'frames'), exist_ok=True)
 t0 = time.time()
 ONLY = [int(x) for x in os.environ.get('BL_ONLY', '').split(',') if x]
+if os.environ.get('BL_DRY'): log('DRY RUN OK: scene built, stopping before render'); LOGF.flush() if 'LOGF' in globals() else None; raise SystemExit(0)
 sc.render.use_persistent_data = len(FR) > 40   # Hybrid 4 motion previews: keep the BVH/textures between frames
 if MODE == 'cek':
     for d in FR:
