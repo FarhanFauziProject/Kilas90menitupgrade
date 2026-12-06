@@ -81,3 +81,35 @@ Preview gerak: `clip-r6.mp4` (S01, S15, S16). Storyboard 31 cut: `qa/gaya-final-
 
 ### File yang diubah
 `web/sz/cards.js`, `web/sz/rig2.js`, `web/gf/skuter.js`, `web/gf/lights.js` (baru), `web/main.js`, `web/shots_ujang.js`, `web/sets/bengkel.js`, `render.py`, `tools/gm_compare.py` (baru), `../tools/agen.ps1`, `OVERHAUL_LOG.md` (baru).
+
+## R7 (brief `ART DIRECTOR REVIEW — R6 → R7`, nilai eksternal R6 = 7,1)
+Checkpoint R6: branch `checkpoint/gaya-final-r6`. Iterasi R7a → R7d, semua dirender di laptop (log GPU di `qa/gaya-final-*/render-log.txt`).
+
+| Ronde | Perubahan | Hasil dari gambar / angka |
+|---|---|---|
+| R7a | remodel motor (loft), rig organik, motion.js + poses.js, lab 6 klip, staging A/B/C | Karakter naik nyata. Motor: dua-tone bergerigi, proyektor seperti mata, L4 jatuh keluar frame, 51 frame beku, L5 judder, A papan menutupi motor |
+| R7b | tepi cat lembut + mesh rapat, proyektor celah, blur memudar, L4/L6 dibingkai ulang + moving hold | Motor terbaca sebagai skuter; frame beku 51 → 4; A teks papan terpotong; B motor depan terlalu gelap |
+| R7c | papan cover digeser, motor depan B digeser + fill, dolly L5 diperlambat | A hierarki jelas (motor utuh, Ujang, papan terbaca) |
+| R7d | lampu berlensa + ring krom, badan jatuh menempel tanah | turntable dan lab lolos cek mata |
+
+Bukti terukur: crease share motor 15,2 % → 1,9 % (`tools/asset_check.mjs`). Area mati sepertiga bawah: A 47,6 → ±22 %, C 30,0 → 20,9 %, **B 47,6 → ±36 % (target ±20 % belum tercapai)**.
+Klip lab r7d: 510 frame / 92 dtk di RTX 4050; lompatan hanya di titik cut + benturan jatuh (disengaja) + ganti ekspresi (pergantian gambar 2D, terlihat sebagai pop kecil).
+
+### Penilaian saya R7d (dari render; BUKAN penilaian eksternal; Segment Zero belum ada acuan)
+| Aspek | R6 eksternal | R7d (saya) | Target |
+|---|---:|---:|---:|
+| Material | – | 7,5 | 9 |
+| Character design | – | 7,5 | 9 |
+| Character animation | – | 7 | 9 |
+| Composition | – | 7,5 (A 8, B 6,5, C 8) | 9 |
+| Cinematic depth | – | 7,5 | 9 |
+| Premium impression | 7,1 (total) | 7,5 | 9 |
+
+**Gate 9/10 belum terpenuhi → video penuh tidak dirender.**
+
+### Penghalang menuju 9 (jujur)
+1. Motor: bentuk sudah halus, tetapi detail tipis (tanpa garis panel, ventilasi, kaliper rem detail, tapak ban); proporsi belum dicocokkan dengan foto samping asli. Perlu foto samping + depan Aerox dari Farhan untuk overlay proporsi, atau aset jadi. Paket styloo $3 belum saya evaluasi (perlu tautan / file untuk cek lisensi, format, geometri).
+2. B: aturan subtitle memaksa sepertiga bawah jadi tanah; motor latar depan baru membantu sebagian.
+3. Bos: jas panjang masih terbaca sebagai bidang lebar datar di close-up.
+4. Pergantian ekspresi masih instan (belum ada frame transisi wajah).
+5. Kemiripan Segment Zero tidak dapat dinilai tanpa frame acuan.
