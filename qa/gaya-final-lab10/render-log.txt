@@ -1,55 +1,141 @@
 GPU: ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028A1) Direct3D11 vs_5_0 ps_5_0, D3D11)
-face-U-b-0-neutral t=0.80 FU 5.34s
-face-U-b-1-suspicious t=1.80 FU 0.17s
-face-U-b-2-confused t=2.80 FU 0.15s
-face-U-b-3-excited t=3.80 FU 0.15s
-face-U-b-4-shocked t=4.80 FU 0.16s
-face-U-b-5-embarrassed t=5.80 FU 0.17s
-face-U-b-6-smug t=6.80 FU 0.15s
-face-U-b-7-frustrated t=7.80 FU 0.14s
-face-U-b-8-panic t=8.80 FU 0.20s
-face-U-b-9-laughter t=9.80 FU 0.15s
-face-B-b-0-neutral t=10.80 FB 0.19s
-face-B-b-1-suspicious t=11.80 FB 0.14s
-face-B-b-2-confused t=12.80 FB 0.15s
-face-B-b-3-excited t=13.80 FB 0.15s
-face-B-b-4-shocked t=14.80 FB 0.14s
-face-B-b-5-embarrassed t=15.80 FB 0.15s
-face-B-b-6-smug t=16.80 FB 0.15s
-face-B-b-7-frustrated t=17.80 FB 0.15s
-face-B-b-8-panic t=18.80 FB 0.15s
-face-B-b-9-laughter t=19.80 FB 0.15s
-inter-I6-b-0-r0.05 t=47.25 I6 0.70s
-inter-I6-b-1-r0.7 t=47.90 I6 0.15s
-inter-I6-b-2-r1.3 t=48.50 I6 0.52s
-inter-I6-b-3-r1.95 t=49.15 I6 0.15s
-inter-I6-b-4-r2.35 t=49.55 I6 0.14s
-inter-I6-b-5-r3.0 t=50.20 I6 0.14s
-inter-I6-b-6-r4.6 t=51.80 I6 0.14s
-warm face-U-b-0-neutral 0.14s
-warm face-U-b-1-suspicious 0.14s
-warm face-U-b-2-confused 0.14s
-warm face-U-b-3-excited 0.14s
-warm face-U-b-4-shocked 0.14s
-warm face-U-b-5-embarrassed 0.14s
-warm face-U-b-6-smug 0.14s
-warm face-U-b-7-frustrated 0.13s
-warm face-U-b-8-panic 0.14s
-warm face-U-b-9-laughter 0.15s
-warm face-B-b-0-neutral 0.15s
-warm face-B-b-1-suspicious 0.14s
-warm face-B-b-2-confused 0.14s
-warm face-B-b-3-excited 0.14s
-warm face-B-b-4-shocked 0.14s
-warm face-B-b-5-embarrassed 0.14s
-warm face-B-b-6-smug 0.14s
-warm face-B-b-7-frustrated 0.14s
-warm face-B-b-8-panic 0.14s
-warm face-B-b-9-laughter 0.14s
-warm inter-I6-b-0-r0.05 0.14s
-warm inter-I6-b-1-r0.7 0.13s
-warm inter-I6-b-2-r1.3 0.14s
-warm inter-I6-b-3-r1.95 0.14s
-warm inter-I6-b-4-r2.35 0.13s
-warm inter-I6-b-5-r3.0 0.14s
-warm inter-I6-b-6-r4.6 0.14s
+face-U-c-0-neutral t=0.80 FU 5.17s
+face-U-c-1-suspicious t=1.80 FU 0.26s
+face-U-c-2-confused t=2.80 FU 0.16s
+face-U-c-3-excited t=3.80 FU 0.14s
+face-U-c-4-shocked t=4.80 FU 0.14s
+face-U-c-5-embarrassed t=5.80 FU 0.14s
+face-U-c-6-smug t=6.80 FU 0.14s
+face-U-c-7-frustrated t=7.80 FU 0.14s
+face-U-c-8-panic t=8.80 FU 0.14s
+face-U-c-9-laughter t=9.80 FU 0.14s
+face-B-c-0-neutral t=10.80 FB 0.16s
+face-B-c-1-suspicious t=11.80 FB 0.14s
+face-B-c-2-confused t=12.80 FB 0.14s
+face-B-c-3-excited t=13.80 FB 0.14s
+face-B-c-4-shocked t=14.80 FB 0.13s
+face-B-c-5-embarrassed t=15.80 FB 0.14s
+face-B-c-6-smug t=16.80 FB 0.14s
+face-B-c-7-frustrated t=17.80 FB 0.14s
+face-B-c-8-panic t=18.80 FB 0.14s
+face-B-c-9-laughter t=19.80 FB 0.14s
+inter-I6-c-0-r0.05 t=47.25 I6 1.01s
+inter-I6-c-1-r0.7 t=47.90 I6 0.16s
+inter-I6-c-2-r1.3 t=48.50 I6 0.13s
+inter-I6-c-3-r1.95 t=49.15 I6 0.12s
+inter-I6-c-4-r2.35 t=49.55 I6 0.12s
+inter-I6-c-5-r3.0 t=50.20 I6 0.12s
+inter-I6-c-6-r4.6 t=51.80 I6 0.12s
+perf-P9-c-0 t=20.10 P9 0.32s
+perf-P9-c-1 t=20.60 P9 0.13s
+perf-P9-c-2 t=21.00 P9 0.14s
+perf-P9-c-3 t=21.30 P9 0.13s
+perf-P9-c-4 t=22.40 P9 0.14s
+perf-P9-c-5 t=23.40 P9 0.14s
+perf-P1-c-0 t=23.70 P1 0.14s
+perf-P1-c-1 t=24.20 P1 0.14s
+perf-P1-c-2 t=24.60 P1 0.14s
+perf-P1-c-3 t=24.90 P1 0.14s
+perf-P1-c-4 t=26.00 P1 0.13s
+perf-P1-c-5 t=27.00 P1 0.14s
+fall-F5-c-00-r0.9 t=42.50 F5 0.15s
+fall-F5-c-01-r1.15 t=42.75 F5 0.14s
+fall-F5-c-02-r1.3 t=42.90 F5 0.14s
+fall-F5-c-03-r1.5 t=43.10 F5 0.15s
+fall-F5-c-04-r1.9 t=43.50 F5 0.14s
+fall-F5-c-05-r2.25 t=43.85 F5 0.14s
+fall-F5-c-06-r2.42 t=44.02 F5 0.13s
+fall-F5-c-07-r2.5 t=44.10 F5 0.14s
+fall-F5-c-08-r2.55 t=44.15 F5 0.15s
+fall-F5-c-09-r2.7 t=44.30 F5 0.14s
+fall-F5-c-10-r3.3 t=44.90 F5 0.14s
+fall-F5-c-11-r4.3 t=45.90 F5 0.14s
+fall-F5-c-12-r5.3 t=46.90 F5 0.14s
+walk-WS-c-0 t=27.35 WS 0.29s
+walk-WS-c-1 t=27.65 WS 0.11s
+walk-WS-c-2 t=28.00 WS 0.11s
+walk-WS-c-3 t=28.50 WS 0.11s
+walk-WF-c-0 t=30.35 WF 0.14s
+walk-WF-c-1 t=30.65 WF 0.11s
+walk-WF-c-2 t=31.00 WF 0.13s
+walk-WF-c-3 t=31.50 WF 0.12s
+walk-W3-c-0 t=33.55 W3 0.11s
+walk-W3-c-1 t=33.85 W3 0.10s
+walk-W3-c-2 t=34.20 W3 0.10s
+walk-W3-c-3 t=34.70 W3 0.10s
+bos-B4-c-0 t=52.90 B4 0.14s
+bos-B4-c-1 t=53.50 B4 0.14s
+bos-B4-c-2 t=53.90 B4 0.14s
+bos-B4-c-3 t=54.60 B4 0.15s
+bos-B4-c-4 t=55.50 B4 0.14s
+bos-B4-c-5 t=56.40 B4 0.14s
+warm face-U-c-0-neutral 0.14s
+warm face-U-c-1-suspicious 0.13s
+warm face-U-c-2-confused 0.13s
+warm face-U-c-3-excited 0.13s
+warm face-U-c-4-shocked 0.13s
+warm face-U-c-5-embarrassed 0.13s
+warm face-U-c-6-smug 0.13s
+warm face-U-c-7-frustrated 0.13s
+warm face-U-c-8-panic 0.13s
+warm face-U-c-9-laughter 0.13s
+warm face-B-c-0-neutral 0.13s
+warm face-B-c-1-suspicious 0.13s
+warm face-B-c-2-confused 0.13s
+warm face-B-c-3-excited 0.13s
+warm face-B-c-4-shocked 0.13s
+warm face-B-c-5-embarrassed 0.14s
+warm face-B-c-6-smug 0.14s
+warm face-B-c-7-frustrated 0.13s
+warm face-B-c-8-panic 0.14s
+warm face-B-c-9-laughter 0.14s
+warm inter-I6-c-0-r0.05 0.12s
+warm inter-I6-c-1-r0.7 0.12s
+warm inter-I6-c-2-r1.3 0.13s
+warm inter-I6-c-3-r1.95 0.13s
+warm inter-I6-c-4-r2.35 0.12s
+warm inter-I6-c-5-r3.0 0.12s
+warm inter-I6-c-6-r4.6 0.12s
+warm perf-P9-c-0 0.14s
+warm perf-P9-c-1 0.13s
+warm perf-P9-c-2 0.13s
+warm perf-P9-c-3 0.13s
+warm perf-P9-c-4 0.14s
+warm perf-P9-c-5 0.14s
+warm perf-P1-c-0 0.15s
+warm perf-P1-c-1 0.13s
+warm perf-P1-c-2 0.13s
+warm perf-P1-c-3 0.13s
+warm perf-P1-c-4 0.13s
+warm perf-P1-c-5 0.13s
+warm fall-F5-c-00-r0.9 0.14s
+warm fall-F5-c-01-r1.15 0.14s
+warm fall-F5-c-02-r1.3 0.14s
+warm fall-F5-c-03-r1.5 0.13s
+warm fall-F5-c-04-r1.9 0.13s
+warm fall-F5-c-05-r2.25 0.13s
+warm fall-F5-c-06-r2.42 0.13s
+warm fall-F5-c-07-r2.5 0.13s
+warm fall-F5-c-08-r2.55 0.14s
+warm fall-F5-c-09-r2.7 0.14s
+warm fall-F5-c-10-r3.3 0.14s
+warm fall-F5-c-11-r4.3 0.14s
+warm fall-F5-c-12-r5.3 0.14s
+warm walk-WS-c-0 0.11s
+warm walk-WS-c-1 0.10s
+warm walk-WS-c-2 0.11s
+warm walk-WS-c-3 0.10s
+warm walk-WF-c-0 0.11s
+warm walk-WF-c-1 0.10s
+warm walk-WF-c-2 0.13s
+warm walk-WF-c-3 0.12s
+warm walk-W3-c-0 0.10s
+warm walk-W3-c-1 0.10s
+warm walk-W3-c-2 0.10s
+warm walk-W3-c-3 0.10s
+warm bos-B4-c-0 0.14s
+warm bos-B4-c-1 0.14s
+warm bos-B4-c-2 0.14s
+warm bos-B4-c-3 0.14s
+warm bos-B4-c-4 0.14s
+warm bos-B4-c-5 0.14s

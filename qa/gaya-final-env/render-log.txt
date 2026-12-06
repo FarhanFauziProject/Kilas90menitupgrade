@@ -1,17 +1,17 @@
 GPU: ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028A1) Direct3D11 vs_5_0 ps_5_0, D3D11)
-env-S03-r10b t=3.50 S03 6.25s
-env-S09-r10b t=16.00 S09 2.24s
-env-S13-r10b t=24.40 S13 0.60s
-env-S17-r10b t=30.00 S17 1.59s
-env-S22-r10b t=40.00 S22 0.30s
-gm-A-r10b t=0.00 S01 0.54s
-gm-B-r10b t=27.75 S15 0.39s
-gm-C-r10b t=28.60 S16 0.20s
-warm env-S03-r10b 0.15s
-warm env-S09-r10b 0.13s
-warm env-S13-r10b 0.20s
-warm env-S17-r10b 0.13s
-warm env-S22-r10b 0.11s
-warm gm-A-r10b 0.15s
-warm gm-B-r10b 0.19s
-warm gm-C-r10b 0.18s
+env-S03-r10c t=3.50 S03 6.46s
+env-S09-r10c t=16.00 S09 2.23s
+env-S13-r10c t=24.40 S13 0.58s
+env-S17-r10c t=30.00 S17 1.63s
+env-S22-r10c t=40.00 S22 0.28s
+gm-A-r10c t=0.00 S01 0.54s
+gm-B-r10c t=27.75 S15 0.40s
+gm-C-r10c t=28.60 S16 0.20s
+warm env-S03-r10c 0.15s
+warm env-S09-r10c 0.13s
+warm env-S13-r10c 0.19s
+warm env-S17-r10c 0.13s
+warm env-S22-r10c 0.11s
+warm gm-A-r10c 0.17s
+warm gm-B-r10c 0.21s
+warm gm-C-r10c 0.20s
