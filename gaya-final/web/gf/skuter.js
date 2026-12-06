@@ -10,18 +10,18 @@ export const SK = { len: 1.98, wid: 0.7, wb: WB, rf: RF, rr: RR, xf: XF, xr: XR 
 // body under clear coat (the sky and the rim light run along its curves), satin black trim plastic, matte textured plastic,
 // grained seat, rubber, brushed alloy, chrome. Values stay dark enough to read as "black Aerox" but never clip to black.
 const C = { blue: '#2463d8', blueD: '#183f95', black: '#30343c', matte: '#2d394f', grey: '#5d626b', alloy: '#a3aab3', chrome: '#d9dde3', rubber: '#1d1d20',
-  seat: '#26252a', tyre: '#232326', trim: '#2a2c31', lens: '#cfe3ff', paint: '#ffffff', dark: '#1d2027', gold: '#c99a2e', red: '#d01f2b', amber: '#f1a531', lamp: '#fffaf0', smoke: '#38404a' };
+  seat: '#26252a', tyre: '#232326', trim: '#31343b', lens: '#cfe3ff', paint: '#ffffff', dark: '#1d2027', gold: '#c99a2e', red: '#d01f2b', amber: '#f1a531', lamp: '#fffaf0', smoke: '#38404a' };
 const MATS = {};
 function M(key) {
   if (MATS[key]) return MATS[key];
-  const o = { blue: { rough: 0.3, metal: 0.25, cc: 1, ccr: 0.08 }, blueD: { rough: 0.4, metal: 0.2, cc: 0.6, ccr: 0.15 }, black: { rough: 0.5, metal: 0.05, cc: 0.35, ccr: 0.3 },
-    matte: { rough: 0.38, metal: 0.18, cc: 1, ccr: 0.1 }, paint: { rough: 0.34, metal: 0.22, cc: 1, ccr: 0.07, vc: true }, dark: { rough: 0.55, metal: 0.05, cc: 0.4, ccr: 0.3 }, grey: { rough: 0.62, metal: 0.15 }, alloy: { rough: 0.32, metal: 0.85 }, chrome: { rough: 0.12, metal: 1 },
-    rubber: { rough: 0.9, metal: 0 }, tyre: { rough: 0.82, metal: 0, tread: true }, trim: { rough: 0.62, metal: 0.05 }, seat: { rough: 0.72, metal: 0, sheen: 0.5 }, gold: { rough: 0.3, metal: 0.85 },
+  const o = { blue: { rough: 0.38, metal: 0.2, cc: 0.65, ccr: 0.16 }, blueD: { rough: 0.4, metal: 0.2, cc: 0.6, ccr: 0.15 }, black: { rough: 0.5, metal: 0.05, cc: 0.35, ccr: 0.3 },
+    matte: { rough: 0.44, metal: 0.15, cc: 0.6, ccr: 0.18 }, paint: { rough: 0.42, metal: 0.18, cc: 0.6, ccr: 0.16, vc: true }, dark: { rough: 0.55, metal: 0.05, cc: 0.4, ccr: 0.3 }, grey: { rough: 0.62, metal: 0.15 }, alloy: { rough: 0.32, metal: 0.85 }, chrome: { rough: 0.12, metal: 1 },
+    rubber: { rough: 0.9, metal: 0 }, tyre: { rough: 0.82, metal: 0, tread: true }, trim: { rough: 0.5, metal: 0.08, cc: 0.25, ccr: 0.35 }, seat: { rough: 0.72, metal: 0, sheen: 0.5 }, gold: { rough: 0.3, metal: 0.85 },
     red: { rough: 0.25, metal: 0, em: 0.55, cc: 1 }, amber: { rough: 0.25, metal: 0, em: 0.35, cc: 1 }, lamp: { rough: 0.15, metal: 0, em: 1.1 }, lens: { rough: 0.05, metal: 0.1, em: 0.45, cc: 1, ccr: 0.02 }, smoke: { rough: 0.06, metal: 0.1, cc: 1, ccr: 0.03 } }[key];
   let bump = null; if (o.tread && typeof document !== 'undefined') { const c = document.createElement('canvas'); c.width = 512; c.height = 64; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 512, 64); g.strokeStyle = '#000'; g.lineWidth = 5;
     for (let x = -32; x < 544; x += 16) { g.beginPath(); g.moveTo(x, 18); g.lineTo(x + 10, 32); g.lineTo(x, 46); g.stroke(); } bump = new THREE.CanvasTexture(c); bump.wrapS = bump.wrapT = THREE.RepeatWrapping; bump.repeat.set(3, 1); }
   return (MATS[key] = new THREE.MeshPhysicalMaterial({ bumpMap: bump, bumpScale: bump ? 2.2 : 1, color: C[key], roughness: o.rough, metalness: o.metal, clearcoat: o.cc || 0, clearcoatRoughness: o.ccr ?? 0.1,
-    sheen: o.sheen || 0, sheenRoughness: 0.6, sheenColor: '#7c7a84', emissive: o.em ? C[key] : '#000000', emissiveIntensity: o.em || 0, envMapIntensity: 1.45, vertexColors: !!o.vc }));
+    sheen: o.sheen || 0, sheenRoughness: 0.6, sheenColor: '#7c7a84', emissive: o.em ? C[key] : '#000000', emissiveIntensity: o.em || 0, envMapIntensity: o.cc ? 1.15 : 1.3, vertexColors: !!o.vc }));
 }
 
 // an extruded side profile [[x, y]...] (x forward, y up), width w centred on z, bevelled; taper(x, y) scales z (narrower nose / tail)
@@ -115,8 +115,9 @@ function bodyParts() {
     let c = cmix(LIN.base, LIN.blue, band(y, c0 - 0.035, c0 + 0.03) * sm01(0.06, 0.1, Math.abs(z)) * sm01(-0.06, -0.1, x) * sm01(-0.84, -0.78, x));
     const lo = 0.5 + 0.3 * sm01(-0.3, -0.9, x); return cmix(c, LIN.dark, 1 - sm01(lo - 0.012, lo + 0.012, y)); };
   P.push([loft([
-    { x: 0.02, yb: 0.36, yt: 0.78, w: 0.17, n: 3, top: 0.3 }, { x: -0.2, yb: 0.4, yt: 0.8, w: 0.2, n: 3, top: 0.3 }, { x: -0.45, yb: 0.48, yt: 0.86, w: 0.19, n: 2.8, top: 0.35 },
-    { x: -0.66, yb: 0.6, yt: 0.92, w: 0.15, n: 2.6, top: 0.4 }, { x: -0.83, yb: 0.75, yt: 0.95, w: 0.085, n: 2.4, top: 0.4 }, { x: -0.93, yb: 0.85, yt: 0.935, w: 0.03, n: 2, top: 0.3 }],
+    { x: 0.02, yb: 0.36, yt: 0.78, w: 0.17, n: 3, top: 0.3 }, { x: -0.2, yb: 0.4, yt: 0.8, w: 0.2, n: 3, top: 0.3 }, { x: -0.45, yb: 0.49, yt: 0.86, w: 0.176, n: 2.8, top: 0.35 },
+    { x: -0.66, yb: 0.64, yt: 0.93, w: 0.13, n: 2.5, top: 0.42 }, { x: -0.83, yb: 0.79, yt: 0.965, w: 0.07, n: 2.2, top: 0.42 }, { x: -0.93, yb: 0.87, yt: 0.955, w: 0.026, n: 1.8, top: 0.3 },
+    { x: -0.975, yb: 0.905, yt: 0.94, w: 0.008, n: 1.6, top: 0.2 }],
     { seg: 96, steps: 18, color: rearCol, capBulge: 0.03 }), 'paint']);
   // the seat: long, rider part low, the passenger part stepped up behind
   P.push([loft([{ x: 0.1, yb: 0.79, yt: 0.83, w: 0.11, n: 4, top: 0.4 }, { x: 0.02, yb: 0.785, yt: 0.87, w: 0.16, n: 4, top: 0.45 }, { x: -0.22, yb: 0.795, yt: 0.875, w: 0.17, n: 4.5, top: 0.45 },

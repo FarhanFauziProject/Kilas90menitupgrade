@@ -28,8 +28,9 @@ const STYLIZE = !new URLSearchParams(location.search).has('nostyle');   // &nost
 function pbr(id, rep = [1, 1], o = {}) {
   const c = (k) => { const t = TEX[id + ':' + k]; if (!t) return null; const n = t.clone(); n.needsUpdate = true; n.repeat.set(...rep); if (o.rot) { n.center.set(0.5, 0.5); n.rotation = o.rot; } return n; };
   const st = STYLIZE && stylTex(id);
-  if (st) { const m = st.clone(); m.needsUpdate = true; m.repeat.set(...rep); if (o.rot) { m.center.set(0.5, 0.5); m.rotation = o.rot; }
-    return new THREE.MeshStandardMaterial({ map: m, normalMap: c('nor'), color: o.styColor || '#ffffff', roughness: STYL_ROUGH[id] ?? 0.9, metalness: o.metal ?? 0,
+  if (st) { const k = st.userData.k || 1, cl = (t) => { const m = t.clone(); m.needsUpdate = true; m.repeat.set(rep[0] * k, rep[1] * k); if (o.rot) { m.center.set(0.5, 0.5); m.rotation = o.rot; } return m; };
+    const m = cl(st), rm = st.userData.rough ? cl(st.userData.rough) : null;   // R9: a painted roughness map (oil stains are smoother)
+    return new THREE.MeshStandardMaterial({ map: m, roughnessMap: rm, normalMap: c('nor'), color: o.styColor || '#ffffff', roughness: rm ? 1 : STYL_ROUGH[id] ?? 0.9, metalness: o.metal ?? 0,
       normalScale: new THREE.Vector2(0.22 * (o.ns ?? 1), 0.22 * (o.ns ?? 1)), side: o.side || THREE.FrontSide }); }
   return new THREE.MeshStandardMaterial({ map: c('diff'), normalMap: c('nor'), roughnessMap: c('rough'), color: o.color || '#ffffff', roughness: o.rough ?? 0.95, metalness: o.metal ?? 0,
     normalScale: new THREE.Vector2(o.ns ?? 1, o.ns ?? 1), side: o.side || THREE.FrontSide });

@@ -274,7 +274,7 @@ export function buildShots() {
     // S15 the yard: fifteen bikes appear one by one along the front row while Ujang counts them
     //     overhaul (golden master B): low (0.95 m) and close at a 3/4 down the row, ~37 mm: the row recedes in strong perspective
     //     to the left, Ujang large on the right third with his whole body above the subtitle band, a slow dolly in
-    S('S15', (u, lf, t) => { const k = E.io(u); return { ...scene(t), mb: 0.4, cam: cam(lerp([17.9, 0.86, 5.88], [17.68, 0.86, 5.7], k), [12.77, 0.8, 2.38], 52), dof: { cinf: 3.5 }, shadow: { ext: 14, c: [14, 2] },
+    S('S15', (u, lf, t) => { const k = E.io(u); return { ...scene(t), mb: 0.4, cam: cam(lerp([18.4, 0.86, 6.22], [18.12, 0.87, 6.02], k), [12.72, 0.7, 2.5], 50), dof: { cinf: 3.5 }, shadow: { ext: 14, c: [14, 2] },
       sub: { y: 470, x: 300, k: 0.82 } }; }),   // R8: Ujang near and large on the right, the row runs away on the left; the words sit in the sky (adaptive subtitle)
     // S16 Bos at the gate: "Sehari?!" close
     //     overhaul (golden master C): a longer lens (~78 mm) from further back: flatter, more flattering on the face, the background
