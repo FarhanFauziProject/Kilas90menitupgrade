@@ -231,12 +231,13 @@ export function buildShots() {
     // C12 the tactics board: DATANG -> MENANG -> JUARA, the coach taps it, proud; dramatic push-in
     S('C12', (u, lf, t) => { const k = E.io(u); return { set: 'taktik', sub: { y: 1560 }, wb: 'DATANG\n↓\nMENANG\n↓\nJUARA', mb: 0, cam: cam(lerp([-0.5, 1.45, 2.7], [-0.3, 1.6, 1.4], k), [-0.15, 1.6, -3.3], 40), dof: { cinf: 2 }, shadow: { ext: 5 } }; }),
     // C13 Bandung: a high reveal over the blue stand, the koreo PERSIB, down to the pitch
-    S('C13', (u, lf, t) => { const k = E.io(u); return { set: 'bandung', mb: 0.3, cam: cam(lerp([38, 9, -38], [33, 6.5, -24], k), lerp([-46, 9, 2], [-46, 7, 10], k), 44), dof: { cinf: 0 } }; }),
+    S('C13', (u, lf, t) => { const k = E.io(u); return { set: 'bandung', mb: 0.3, cam: cam(lerp([49.5, 4.2, -14], [40, 22, -30], k), lerp([30, 3, -12], [-46, 7, 6], E.io(clamp(u * 1.4))), 44), dof: { cinf: 0 } }; }),
     // C14 the MU players walk out, confident, the blue crowd behind; low and in front
     S('C14', (u, lf, t) => { const k = E.io(u), d = (t - SH.C14) * 1.1; return { set: 'bandung', mb: 0.2, cam: cam([0.5, 0.45, 15.8 + d], [0, 1.6, 11 + d], 44), dof: { cinf: 2 }, shadow: { ext: 8, c: [0, 13] } }; }),
     // C15 Persib's No.9 strikes, the ball flies past the diving keeper into the net (fast, tracking the ball)
     S('C15', (u, lf, t) => { const k = clamp((t - 17.4) / 0.32), b = k <= 0 ? [5.3, 0.11, 38.9] : lerp([5.3, 0.11, 38.9], [2.6, 1.7, 52.6], E.out(k)); b[1] += 0.9 * Math.sin(Math.PI * k);
-      return { set: 'bandung', ball: b, netBulge: 0.5 * clamp((t - 17.72) / 0.08), mb: 0.5, cam: cam(lerp([8.5, 1.5, 33.5], [6.5, 1.5, 38.5], E.io(u)), lerp([3, 1.1, 46], [2, 1.2, 52], E.io(u)), 34), dof: { cinf: 1 }, shadow: { ext: 12, c: [3, 46] } }; }),
+      const vel = k > 0 && k < 1 ? [(2.6 - 5.3) / 0.32, 1.6 / 0.32 + 2.8 * Math.cos(Math.PI * k), (52.6 - 38.9) / 0.32] : null;
+      return { set: 'bandung', ball: b, ballVel: vel, netBulge: 0.5 * clamp((t - 17.72) / 0.08), mb: 0.3, cam: cam(lerp([7.2, 1.3, 36.0], [5.2, 1.4, 42.5], E.io(u)), lerp([4.5, 0.6, 40], [2.4, 1.3, 52], E.io(u)), 34), dof: { cinf: 1 }, shadow: { ext: 12, c: [3, 46] } }; }),
     // C16 "Kalah." — a hard cut to the board, PERSIB 3–0 MAN UNITED, silence
     S('C16', (u) => ({ set: 'skor', ov: { noSub: true }, skor: { home: 'PERSIB', away: 'MAN UNITED', hs: 3, as: 0, hl: 'persib', al: 'mu' }, mb: 0, cam: cam([0, 2.6, lerp(7.4, 7.0, u)], [0, 2.6, 0], 40), dof: { cinf: 0 }, logo: true })),
     // C17 on the pitch after: the No.10 lifts the medal off his neck, slowly; close
@@ -257,14 +258,14 @@ export function buildShots() {
     // C26 the fixture list: next opponent hidden, "???" — a slow push-in
     S('C26', (u) => { const k = E.io(u); return { set: 'konpers', slide: 'jadwal', mb: 0, cam: cam([3.2, 1.9, lerp(2.8, 2.2, k)], [3.2, 1.9, -3.7], 40), dof: { cinf: 0 } }; }),
     // C27 the small plane to Papua: the two still relaxed; the camera drifts to the window (white sky)
-    S('C27', (u) => { const k = E.io(u); return { set: 'kabin', mb: 0, cam: cam(lerp([-0.35, 1.18, -1.95], [-0.8, 1.25, -1.62], k), lerp([-0.62, 1.0, -0.8], [-1.25, 1.25, -1.6], k), lerp(46, 40, k)), dof: { cinf: 2 }, shadow: { ext: 4 } }; }),
+    S('C27', (u) => { const k = E.io(clamp((u - 0.5) / 0.5)); return { set: 'kabin', mb: 0, cam: cam(lerp([-0.35, 1.18, -1.95], [-0.8, 1.25, -1.62], k), lerp([-0.62, 1.0, -0.8], [-1.25, 1.25, -1.6], k), lerp(46, 40, k)), dof: { cinf: 2 }, shadow: { ext: 4 } }; }),
     // C28 HERO: out over the Baliem valley (real terrain), the N219 ahead of us, ridges in cloud, the valley opening below
     S('C28', (u, lf, t) => { const k = E.io(u), tt = t - SH.C28, P0 = [-900 + 70 * tt, 0, 5600]; P0[1] = Math.max(heightAt(P0[0], P0[2]) + 260, 620);
       const cp = [P0[0] - lerp(40, 10, k), P0[1] + lerp(-8, 30, k), P0[2] - lerp(70, 260, k)];
       return { set: 'papua', plane: { p: P0, ry: Math.PI / 2, rz: 0.06 }, mb: 0, cam: cam(cp, [P0[0] + lerp(40, 5, k), P0[1] + lerp(4, 40, k), P0[2] + lerp(70, 700, k)], lerp(36, 42, k), { near: 1 }), dof: { cinf: 0 }, shadow: { ext: 3000, c: [P0[0], P0[2] + 1500] } }; }),
     // C29 the valley floor: the team bus on the road among the gardens and the honai, tracked from the air
-    S('C29', (u, lf, t) => { const k = E.io(u), tt = t - SH.C29, bx = -1830 + 14 * tt, bz = 650; const hb = heightAt(bx, bz);
-      return { set: 'papua', bus: [bx, bz, Math.PI / 2], mb: 0, cam: cam([-1960 + 30 * k, hb + lerp(70, 60, k), 470 + 10 * k], [-1700 + 30 * k, hb + 40, 1150], 40, { near: 0.5 }), dof: { cinf: 0 }, shadow: { ext: 600, c: [-1750, 800] } }; }),
+    S('C29', (u, lf, t) => { const k = E.io(u), tt = t - SH.C29, bx = -1840 + 13 * tt, bz = 650; const hb = heightAt(bx, bz);
+      return { set: 'papua', bus: [bx, bz, Math.PI / 2], mb: 0, cam: cam([-1835 + 8 * k, hb + lerp(26, 20, k), 600 + 6 * k], [-1790 + 8 * k, hb + 6, 760], 40, { near: 0.5 }), dof: { cinf: 0 }, shadow: { ext: 120, c: [-1790, 690] } }; }),
     // C30 at the stadium: the bus rolls along the road by the wall, mountains behind (low tracking)
     S('C30', (u, lf, t) => { const tt = t - SH.C30, bz = 110 - 9 * tt; return { set: 'pendidikan', bus: [62, bz, Math.PI], mb: 0.2, cam: cam([52, 1.7, bz - 30], [61, 3.5, bz + 6], 34), dof: { cinf: 0 }, shadow: { ext: 60, c: [60, bz] } }; }),
     // C31 Stadion Pendidikan from above the corner, the green bowl small under the mountains; a slow push-in
