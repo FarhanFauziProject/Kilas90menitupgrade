@@ -113,10 +113,20 @@ def blender():
     cmd = find_blender() + [os.path.join(ROOT, 'blender', 'build.py'), '--', OUT, MODE, 'CPU' if CPU else 'GPU']
     log('blender:', ' '.join(cmd)); t0 = time.time()
     pr = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding='utf-8', errors='replace')
+    VR = {'peak': 0, 'base': None, 'total': 0}
+    def _vram():   # Hybrid 3: sample the GPU memory while Blender renders (nvidia-smi), for the review package
+        while pr.poll() is None:
+            try:
+                u, t = [int(x) for x in subprocess.check_output(['nvidia-smi', '--query-gpu=memory.used,memory.total', '--format=csv,noheader,nounits'], text=True, timeout=5).splitlines()[0].split(',')]
+                VR['base'] = u if VR['base'] is None else VR['base']; VR['peak'] = max(VR['peak'], u); VR['total'] = t
+            except Exception: pass
+            time.sleep(1.5)
+    threading.Thread(target=_vram, daemon=True).start()
     for line in pr.stdout:
         line = line.rstrip()
         if line and not line.startswith('Fra:') or 'Finished' in line: log('  ' + line[:300])
     pr.wait(); log(f'blender selesai ({time.time() - t0:.0f}s), kode {pr.returncode}')
+    log(f"VRAM GPU: puncak {VR['peak']} MiB dari {VR['total']} MiB (sebelum render {VR['base']} MiB)")
     if pr.returncode != 0: raise SystemExit('Blender gagal, lihat run.log')
 
 
