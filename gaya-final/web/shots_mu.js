@@ -257,16 +257,16 @@ export function buildShots() {
     // C26 the fixture list: next opponent hidden, "???" — a slow push-in
     S('C26', (u) => { const k = E.io(u); return { set: 'konpers', slide: 'jadwal', mb: 0, cam: cam([3.2, 1.9, lerp(2.8, 2.2, k)], [3.2, 1.9, -3.7], 40), dof: { cinf: 0 } }; }),
     // C27 the small plane to Papua: the two still relaxed; the camera drifts to the window (white sky)
-    S('C27', (u) => { const k = E.io(u); return { set: 'kabin', mb: 0, cam: cam(lerp([0.1, 1.2, -1.95], [-0.8, 1.25, -1.62], k), lerp([-0.1, 0.95, -0.8], [-1.25, 1.25, -1.6], k), lerp(50, 40, k)), dof: { cinf: 2 }, shadow: { ext: 4 } }; }),
+    S('C27', (u) => { const k = E.io(u); return { set: 'kabin', mb: 0, cam: cam(lerp([-0.35, 1.18, -1.95], [-0.8, 1.25, -1.62], k), lerp([-0.62, 1.0, -0.8], [-1.25, 1.25, -1.6], k), lerp(46, 40, k)), dof: { cinf: 2 }, shadow: { ext: 4 } }; }),
     // C28 HERO: out over the Baliem valley (real terrain), the N219 ahead of us, ridges in cloud, the valley opening below
     S('C28', (u, lf, t) => { const k = E.io(u), tt = t - SH.C28, P0 = [-900 + 70 * tt, 0, 5600]; P0[1] = Math.max(heightAt(P0[0], P0[2]) + 260, 620);
       const cp = [P0[0] - lerp(40, 10, k), P0[1] + lerp(-8, 30, k), P0[2] - lerp(70, 260, k)];
-      return { set: 'papua', plane: { p: P0, ry: Math.PI / 2, rz: 0.06 }, mb: 0.15, cam: cam(cp, [P0[0] + 120, P0[1] + lerp(60, 120, k), P0[2] + 2500], lerp(34, 40, k), { near: 1 }), dof: { cinf: 0 }, shadow: { ext: 3000, c: [P0[0], P0[2] + 1500] } }; }),
+      return { set: 'papua', plane: { p: P0, ry: Math.PI / 2, rz: 0.06 }, mb: 0, cam: cam(cp, [P0[0] + lerp(30, 0, k), P0[1] + lerp(10, 40, k), P0[2] + 700], lerp(36, 42, k), { near: 1 }), dof: { cinf: 0 }, shadow: { ext: 3000, c: [P0[0], P0[2] + 1500] } }; }),
     // C29 the valley floor: the team bus on the road among the gardens and the honai, tracked from the air
     S('C29', (u, lf, t) => { const k = E.io(u), tt = t - SH.C29, bx = -700 + 14 * tt, bz = 1300 - 8 * tt;
-      return { set: 'papua', bus: [bx, bz, Math.atan2(14, -8)], mb: 0.15, cam: cam([bx - 70 + 20 * k, heightAt(bx, bz) + lerp(45, 35, k), bz - 110 + 15 * k], [bx + 30, heightAt(bx, bz) + 40, bz + 400], 36, { near: 0.5 }), dof: { cinf: 0 }, shadow: { ext: 500, c: [bx, bz + 150] } }; }),
+      return { set: 'papua', bus: [bx, bz, Math.atan2(14, -8)], mb: 0, cam: cam([bx - 45 + 15 * k, heightAt(bx, bz) + lerp(30, 24, k), bz - 70 + 10 * k], [bx + 10, heightAt(bx, bz) + 30, bz + 220], 38, { near: 0.5 }), dof: { cinf: 0 }, shadow: { ext: 500, c: [bx, bz + 150] } }; }),
     // C30 at the stadium: the bus rolls along the road by the wall, mountains behind (low tracking)
-    S('C30', (u, lf, t) => { const tt = t - SH.C30, bz = 110 - 9 * tt; return { set: 'pendidikan', bus: [62, bz, Math.PI], mb: 0.2, cam: cam([50, 1.7, bz - 32], [62, 5, bz + 30], 32), dof: { cinf: 0 }, shadow: { ext: 60, c: [60, bz] } }; }),
+    S('C30', (u, lf, t) => { const tt = t - SH.C30, bz = 110 - 9 * tt; return { set: 'pendidikan', bus: [62, bz, Math.PI], mb: 0.2, cam: cam([52, 1.7, bz - 30], [61, 3.5, bz + 6], 34), dof: { cinf: 0 }, shadow: { ext: 60, c: [60, bz] } }; }),
     // C31 Stadion Pendidikan from above the corner, the green bowl small under the mountains; a slow push-in
     S('C31', (u) => { const k = E.io(u); return { set: 'pendidikan', mb: 0.1, cam: cam(lerp([-50, 48, -230], [-40, 40, -190], k), [0, -4, 60], 34, { near: 0.5 }), dof: { cinf: 0 }, shadow: { ext: 200 } }; }),
     // C32 the tunnel: at boot height, three silhouettes walk toward the light; the camera rises

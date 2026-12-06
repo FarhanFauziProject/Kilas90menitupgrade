@@ -399,6 +399,15 @@ function terrainGeo() {
 export function heightAt(x, z) { const n = DEMM.n, size = DEMM.size_m, fi = (x / size + 0.5) * (n - 1), fj = (z / size + 0.5) * (n - 1), i = Math.floor(fi), j = Math.floor(fj), a = fi - i, b = fj - j, H = (ii, jj) => DEM[Math.min(n - 1, Math.max(0, jj)) * n + Math.min(n - 1, Math.max(0, ii))];
   return (H(i, j) * (1 - a) + H(i + 1, j) * a) * (1 - b) + (H(i, j + 1) * (1 - a) + H(i + 1, j + 1) * a) * b - DEMM.stadion_h; }
 function terrain(S) { const m = mesh(terrainGeo(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }), 0, 0, 0); m.receiveShadow = true; m.castShadow = false; S.add(m); return m; }
+// montane forest on the slopes: instanced conifers (cone crown + trunk), jittered on a grid, only where the ground rises off the valley floor
+function hutan(S, x0, x1, z0, z1, step = 34, max = 26000) {
+  const crown = new THREE.ConeGeometry(4.2, 15, 7); crown.translate(0, 11, 0); const trunk = new THREE.CylinderGeometry(0.5, 0.7, 5, 5); trunk.translate(0, 2.5, 0);
+  const Mc = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.9 }), Mt = mat('#4a3626');
+  const pts = []; for (let x = x0; x <= x1; x += step) for (let z = z0; z <= z1; z += step) { const jx = x + (hash(x, z) - 0.5) * step, jz = z + (hash(z, x) - 0.5) * step, h = heightAt(jx, jz);
+    if (h < 55 || hash(jx * 0.1, jz * 0.1) < 0.18) continue; pts.push([jx, h, jz, 0.7 + hash(jz, jx) * 0.8]); if (pts.length >= max) break; }
+  const I = new THREE.InstancedMesh(crown, Mc, pts.length), J = new THREE.InstancedMesh(trunk, Mt, pts.length), m4 = new THREE.Matrix4(), c = new THREE.Color();
+  pts.forEach(([x, y, z, k], i) => { m4.makeScale(k, k * (0.9 + 0.3 * hash(x, y)), k).setPosition(x, y - 0.5, z); I.setMatrixAt(i, m4); J.setMatrixAt(i, m4); I.setColorAt(i, c.set(['#21451f', '#2a5326', '#1b3c1b', '#30592a'][i % 4])); });
+  I.castShadow = J.castShadow = true; S.add(I, J); return pts.length; }
 function cloudBanks(S, n, seed, y0, y1, r0, r1) { const tex = cloudTex(), M = new THREE.SpriteMaterial({ map: tex, depthWrite: false, transparent: true, opacity: 0.85, fog: true });
   let s0 = seed; const r = () => (s0 = (s0 * 16807) % 2147483647) / 2147483647;
   for (let i = 0; i < n; i++) { const a = r() * Math.PI * 2, d = r0 + r() * (r1 - r0), sp = new THREE.Sprite(M), x = Math.cos(a) * d, z = Math.sin(a) * d, s = 500 + r() * 1100;
@@ -421,6 +430,7 @@ export function papua() {
   // the plane and the team bus (moved per shot), clouds on the ridges
   const plane = fit('pesawat_n219', 19, 'x'); S.add(plane); S.userData.plane = plane;
   const bus = fit('bus_coach', 12, 'z', { tint: '#ff4a4a' }); S.add(bus); S.userData.bus = bus;
+  hutan(S, -4000, 3500, 2600, 9500, 30, 30000); hutan(S, -6000, 6000, -9000, -2500, 60, 12000);
   cloudBanks(S, 70, 3, 700, 1500, 3000, 11000);
   sun(S, [-0.3, 0.55, 0.6].map((v) => v * 100), 2500, { color: '#ffe2b4', i: 3.2, map: 4096 });
   S.userData.look = { ...PAPUA_LOOK, sat: 1.05, fog: ['#c9d6dc', 5000, 40000] };
