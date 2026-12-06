@@ -289,7 +289,7 @@ export function buildShots() {
     // S17 the yard fills to 372: a crane up and back over it
     S('S17', (u, lf, t) => { const k = E.io(u); return { ...scene(t), mb: 0.2, cam: cam(lerp([33.5, 9.0, 11.0], [35.0, 16.0, 14.0], k), lerp([16.0, 0.5, -7.0], [15.0, 0.0, -9.0], k), 46), dof: { cinf: 0 }, shadow: { ext: 30, c: [16, -8] } }; }),
     // S18 Bos panics among the bikes on the pavement: handheld
-    S('S18', (u, lf, t) => { const k = E.io(u); return { ...scene(t), mb: 0.4, cam: cam(lerp([10.8, 1.62, 8.4], [10.45, 1.58, 8.2], k), [9.0, 0.82, 4.7], 50),   // R11: no handheld shake: the panic is in his body dof: { cinf: 5 }, shadow: { ext: 9, c: [9, 4] } }; }),
+    S('S18', (u, lf, t) => { const k = E.io(u); return { ...scene(t), mb: 0.4, cam: cam(lerp([10.8, 1.62, 8.4], [10.45, 1.58, 8.2], k), [9.0, 0.82, 4.7], 50), dof: { cinf: 5 }, shadow: { ext: 9, c: [9, 4] } }; }),   // R11: no handheld shake: the panic is in his body
     // S19 "Setahun?": Ujang, smug, a push in
     S('S19', (u, lf, t) => { const k = E.io(u); return { ...scene(t), mb: 0.3, cam: cam(lerp([6.75, 1.2, 7.0], [6.7, 1.22, 6.6], k), [6.2, 1.15, 4.75], 36), dof: { cinf: 8 }, shadow: { ext: 5, c: [6, 4] } }; }),
     // S20 the camera rises straight out of the street, high over the full yard and the town

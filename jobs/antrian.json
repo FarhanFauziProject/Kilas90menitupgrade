@@ -1,5 +1,5 @@
 {
-  "id": "gf-r11-a2",
+  "id": "gf-r11-a3",
   "job": "batch",
   "proyek": "gaya-final",
   "jobs": [
@@ -77,23 +77,6 @@
       "nama": "cinematic-S13-S22-r11a",
       "t0": 24.4,
       "t1": 41.0
-    },
-    {
-      "job": "seq",
-      "dir": "gaya-final-r11",
-      "nama": "lab11-native-a",
-      "shotfile": "lab11",
-      "noaudio": "1",
-      "t0": 0,
-      "t1": 39.0
-    },
-    {
-      "job": "gmclip",
-      "dir": "gaya-final-r11",
-      "shotfile": "lab11",
-      "only": "I7S",
-      "slow": "4",
-      "nama": "I7S-slow4-a"
     },
     {
       "job": "bench",
