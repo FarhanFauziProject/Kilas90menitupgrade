@@ -240,8 +240,8 @@ export function drawStrategi(g, w, h, txt, sub) {
 export function taktik() {
   const S = new THREE.Group(); S.name = 'taktik';
   S.add(box(10, 0.1, 8, mat('#3a3d44'), 0, -0.05, 0)); S.add(box(10, 3.6, 0.2, mat('#d9d2c4'), 0, 1.8, -3.5)); S.add(box(0.2, 3.6, 8, mat('#cfc7b8'), -5, 1.8, 0)); S.add(box(10, 1.0, 0.22, mat('#8f1d23'), 0, 0.5, -3.42));
-  const wb = textPlane(1.9, 2.5, (g, w, h) => drawStrategi(g, w, h, 'DATANG\n↓\nMENANG\n↓\nJUARA'), { pw: 1024 }); wb.position.set(0, 1.75, -3.35); S.add(wb);
-  S.add(box(1.9, 0.06, 0.12, mat('#9aa0a8'), 0, 0.48, -3.3)); const crest = textPlane(0.5, 0.5, (g, w, h) => { if (IMG.mu) g.drawImage(IMG.mu, 0, 0, w, h); }, { pw: 512 }); crest.position.set(2.4, 2.75, -3.38); S.add(crest);
+  const wb = textPlane(1.9, 2.5, (g, w, h) => drawStrategi(g, w, h, 'DATANG\n↓\nMENANG\n↓\nJUARA'), { pw: 1024 }); wb.position.set(0, 1.75, -3.26); S.add(wb);
+  S.add(box(2.0, 2.6, 0.04, mat('#9aa0a8'), 0, 1.75, -3.29)); S.add(box(1.9, 0.06, 0.12, mat('#9aa0a8'), 0, 0.48, -3.2)); const crest = textPlane(0.5, 0.5, (g, w, h) => { if (IMG.mu) g.drawImage(IMG.mu, 0, 0, w, h); }, { pw: 512 }); crest.position.set(2.4, 2.75, -3.38); S.add(crest);
   const lamp = new THREE.PointLight('#fff0dc', 6, 9, 1.5); lamp.position.set(0, 3.2, -1); S.add(lamp);
   sun(S, [12, 20, 15], 8, { color: '#fff0dc', i: 1.8, map: 2048 });
   S.userData.look = { ...WARM, warm: 0.5, sat: 1.0, sky: false, env: true, envCols: [[0.75, 0.72, 0.68], [0.35, 0.33, 0.32]], fog: ['#4a4442', 30, 100] };
@@ -363,8 +363,9 @@ export function konpers() {
   S.add(box(3.4, 0.08, 0.9, mat('#1d1f25'), -2.2, 0.76, -3.0)); S.add(box(3.4, 0.72, 0.06, mat('#b5141b'), -2.2, 0.38, -2.56));
   for (const x of [-3.0, -1.4]) S.add(fit('mikrofon', 0.28, 'y', { x, y: 0.8, z: -2.75, ry: Math.PI }));
   // the projector screen with the slides (right of the backdrop)
-  const scr = fit('projector_screen', 2.6, 'x', { x: 3.2, z: -3.9 }); S.add(scr);
-  const sl = textPlane(2.3, 1.3, (g, w, h) => drawSlide(g, w, h, 'rebuild'), { pw: 1400, emissive: '#ffffff' }); sl.material.emissiveMap = sl.material.map; sl.material.emissiveIntensity = 0.9; sl.position.set(3.2, 1.9, -3.7); S.add(sl);
+  // the screen (code): a dark frame on a stand, the slide inside it
+  S.add(box(2.5, 1.5, 0.08, mat('#1a1c22'), 3.2, 1.9, -3.78)); for (const x of [2.2, 4.2]) S.add(box(0.06, 1.2, 0.06, mat('#8a8f98', { metalness: 0.6 }), x, 0.6, -3.78));
+  const sl = textPlane(2.3, 1.3, (g, w, h) => drawSlide(g, w, h, 'rebuild'), { pw: 1400, emissive: '#ffffff' }); sl.material.emissiveMap = sl.material.map; sl.material.emissiveIntensity = 0.9; sl.position.set(3.2, 1.9, -3.72); S.add(sl);
   // the audience: rows of chairs
   for (let r = 0; r < 3; r++) for (let c = 0; c < 6; c++) S.add(box(0.5, 0.45, 0.5, mat('#3b3f4a'), -3.5 + c * 1.1, 0.22, 0.6 + r * 1.1));
   const lamp = new THREE.PointLight('#fff4e6', 7, 12, 1.5); lamp.position.set(0, 3.6, -1); S.add(lamp);

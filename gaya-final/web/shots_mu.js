@@ -180,9 +180,9 @@ export function buildShots() {
     // C21 the table: Man United's row slides down into the relegation zone
     S('C21', (u, lf, t) => ({ set: 'tabel', muPos: lerp(3, 8, E.io(clamp((t - 22.6) / 0.8))), mb: 0, cam: cam([0, 2.6, lerp(7.2, 6.7, u)], [0, 2.6, 0], 40), dof: { cinf: 0 }, logo: true })),
     // C22 the board shrinks its ambitions: "YANG PENTING MENANG SEKALI" -> "YANG PENTING CETAK GOL"
-    S('C22', (u, lf, t) => { const k = E.io(u); return { set: 'taktik', wb: t < 24.25 ? 'YANG\nPENTING\nMENANG\nSEKALI' : 'YANG\nPENTING\nCETAK\nGOL', mb: 0, cam: cam(lerp([-0.5, 1.5, 2.4], [-0.3, 1.6, 1.4], k), [-0.15, 1.6, -3.3], 40), dof: { cinf: 2 }, shadow: { ext: 5 } }; }),
+    S('C22', (u, lf, t) => { const k = E.io(u); return { set: 'taktik', wbSub: 'YANG PENTING', wb: t < 24.25 ? 'MENANG\nSEKALI' : 'CETAK\nGOL', mb: 0, cam: cam(lerp([-0.5, 1.5, 2.4], [-0.3, 1.6, 1.4], k), [-0.15, 1.6, -3.3], 40), dof: { cinf: 2 }, shadow: { ext: 5 } }; }),
     // C23 the press conference: THE REBUILD on the screen, the manager presenting, the coach confident (tracking)
-    S('C23', (u) => { const k = E.io(u); return { set: 'konpers', slide: 'rebuild', mb: 0.2, cam: cam(lerp([-1.2, 1.55, 3.4], [-0.2, 1.6, 2.9], k), lerp([0.6, 1.6, -3.4], [1.3, 1.65, -3.5], k), 44), dof: { cinf: 2 }, shadow: { ext: 7 } }; }),
+    S('C23', (u) => { const k = E.io(u); return { set: 'konpers', slide: 'rebuild', mb: 0.2, cam: cam(lerp([-0.4, 1.55, 2.2], [0.2, 1.6, 1.4], k), lerp([2.1, 1.65, -3.6], [2.5, 1.7, -3.6], k), 42), dof: { cinf: 2 }, shadow: { ext: 7 } }; }),
     // C24 one more slide: COMPETITION DIFFICULTY: EASY (punch-in)
     S('C24', (u) => { const k = E.snap(clamp(u * 3)); return { set: 'konpers', slide: 'easy', mb: 0, cam: cam([3.2, 1.9, lerp(1.6, 1.2, k)], [3.2, 1.9, -3.7], 40), dof: { cinf: 0 } }; }),
     // C25 the players smile again: thumbs up (reaction close-up, from the screen side)
