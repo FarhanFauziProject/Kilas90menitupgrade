@@ -44,3 +44,13 @@ Mulai dari 3 golden master: **A = cover/frame 0, B = S15, C = S16**. Gambar BEFO
 - Jangan posting tanpa Farhan bilang "posting" untuk video itu. Jangan commit `out/`, `.mcp.json`, `.claude/settings.local.json`.
   Jangan `git reset --hard` (pakai fetch + merge --ff-only). Commit diakhiri baris atribusi seperti commit sebelumnya.
 - Kekurangan kecil yang diketahui: subtitle "TOL CIPALI!" tertahan ±0,25 dtk di awal S24.
+
+## Status per 7 Des 2026 (setelah R11) — baca ini dulu di chat baru
+- Ronde terakhir: R11 selesai sampai paket review `Kilas90Menit_R11_review.zip` (dikirim di chat lama). MENUNGGU review eksternal; episode penuh BELUM dirender.
+- Riwayat & detail tiap ronde: `gaya-final/OVERHAUL_LOG.md` (R1–R11). Checkpoint: `checkpoint/gaya-final-r6/-r7d/-r8/-r9/-r10/-r11`.
+- Lab aktif: `web/shots_lab11.js` (SHOTFILE=lab11: I7 interaksi motor 3 kamera, B5 Bos, P1, WS, F5). Episode: `web/shots_ujang.js`.
+- Sistem penting: rig C (`sz/rig2.js`, torso di-skin sepanjang kurva tulang belakang, `handsW` tangan world-space), wajah `sz/faces.js` (10 ekspresi), look C default (`?look=A|B|C`), LOD kerumunan (`?nolod=1`), `?notrees=1` probe.
+- Render HANYA di laptop lewat agen (`jobs/antrian.json`, status `qa/agen_status.json`). Jenis job: gm, gmclip (slow), seq (native 1080x1920 + audio, `noaudio`), bench (`ref` = bench cabang lain via worktree di sesi yang sama), batch; env opsional look/xq/nolod/cardtex/msaa.
+- Jangan timpa job proyek lain (sz-look) di antrian kalau belum "jalan".
+- Sebelum antre: cek modul `node --input-type=module --check` + bangun set & semua shot di harness node (dua kesalahan R11 lolos dari `node --check` biasa).
+- Cacat terbuka R11: lihat `R11_REVIEW.md` di zip (I7 samping puncak dorongan seperti papan & mepet tepi; grid lapangan dari atas masih seperti tabel; motor terdepan tol terpotong di awal; variasi tebal garis belum ada).
