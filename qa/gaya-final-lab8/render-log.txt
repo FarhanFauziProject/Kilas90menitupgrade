@@ -1,0 +1,19 @@
+GPU: ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028A1) Direct3D11 vs_5_0 ps_5_0, D3D11)
+M1-walk-r8a t=2.00 M1 5.84s
+M2-confident-r8a t=6.00 M2 0.38s
+M3-point-r8a t=8.90 M3 1.47s
+M3-explain-r8a t=11.30 M3 0.30s
+M4-surprise-r8a t=14.00 M4 0.44s
+M5-hang-r8a t=18.30 M5 0.25s
+M5-impact-r8a t=18.67 M5 0.30s
+M6-push-r8a t=23.25 M6 0.42s
+M6B-push-layered-r8a t=27.75 M6B 0.80s
+warm M1-walk-r8a 0.33s
+warm M2-confident-r8a 0.26s
+warm M3-point-r8a 0.27s
+warm M3-explain-r8a 0.42s
+warm M4-surprise-r8a 0.20s
+warm M5-hang-r8a 1.14s
+warm M5-impact-r8a 0.53s
+warm M6-push-r8a 0.24s
+warm M6B-push-layered-r8a 0.36s

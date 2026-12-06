@@ -1,19 +1,9 @@
 GPU: ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028A1) Direct3D11 vs_5_0 ps_5_0, D3D11)
-bike-T1-r7d t=17.25 T1 7.61s
-bike-T2-r7d t=17.75 T2 1.11s
-bike-T3-r7d t=18.25 T3 0.19s
-bike-T4-r7d t=18.75 T4 0.61s
-L1-walk-r7d t=1.50 L1 0.60s
-L2-point-r7d t=4.30 L2 0.61s
-L3-shock-r7d t=7.00 L3 0.50s
-L4-fall-r7d t=9.60 L4 0.18s
-L6-lean-r7d t=16.00 L6 0.15s
-warm bike-T1-r7d 0.09s
-warm bike-T2-r7d 0.08s
-warm bike-T3-r7d 0.09s
-warm bike-T4-r7d 0.10s
-warm L1-walk-r7d 0.15s
-warm L2-point-r7d 0.16s
-warm L3-shock-r7d 0.22s
-warm L4-fall-r7d 0.21s
-warm L6-lean-r7d 0.22s
+bike-T1-r8a t=17.25 T1 6.14s
+bike-T2-r8a t=17.75 T2 1.00s
+bike-T3-r8a t=18.25 T3 0.83s
+bike-T4-r8a t=18.75 T4 0.56s
+warm bike-T1-r8a 0.40s
+warm bike-T2-r8a 0.30s
+warm bike-T3-r8a 0.33s
+warm bike-T4-r8a 0.33s
