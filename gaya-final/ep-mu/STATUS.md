@@ -15,8 +15,8 @@ Cek kode tanpa render (cloud): /tmp boot test = buka index.html?shotfile=mu, ren
 - Aset unduhan dipakai: Objaverse (loker, pesawat B787, N219, bus, pinus, koper, koper uang, pisang, mikrofon, bangku cadangan), Poly Haven (meja, kursi, lampu, tanaman).
   Diganti kode karena rusak: trofi (hitam), konfeti (bola), lampu stadion (lantai 118 m), layar proyektor (menutup slide), globe kantor.
 
-## Catatan untuk ronde berikut
-- C29 lembah: bus & honai terlalu kecil; C30 bus berwarna polos (model sederhana).
-- C36b koper uang tampak seperti laptop tertutup (buka tutupnya / ganti model).
-- C15 bola kecil sekali; C13 reveal stadion masih datar.
+## Diperbaiki (ronde 7 Des 06:55)
+- Bus tim & koper uang terbuka dibuat kode (busTim, koperUang); desa honai + pagar + jalan tanah di lembah (C29);
+  bola 1,6x + jejak putih (C15); crane dari atas kepala penonton (C13); kabin menahan di pemain dulu (C27); judul klasemen & teks pencarian.
+## Berikutnya
 - Audio: SFX (hujan, ketik, pesawat, sorak, peluit, jaring, kilat kamera) + musik berlisensi, hening 0,5–1 dtk sebelum "Lima kosong".
