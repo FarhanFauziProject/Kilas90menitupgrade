@@ -319,7 +319,7 @@ function torsoOutline(D, V, c) {
   return { P, top, bot };
 }
 function drawTorsoC(g, D, V, s, c, px, py, aC) {
-  const aP = -Math.atan2((s.hips || 0) * 1.6, D.hipX) * 0.55 + (s.pelvis || 0) * D2R, bow = s.spine || 0;
+  const aP = Math.max(-0.14, Math.min(0.14, -Math.atan2((s.hips || 0) * 1.6, D.hipX) * 0.3)) + (s.pelvis || 0) * D2R, bow = (s.spine || 0) * 0.6;   // r9b: the hip hike only hints the pelvis tilt (r9a read as a sack)
   const { P, top } = torsoOutline(D, V, c), Ls = Math.max(60, py - top);
   const wt = (y) => { const h = (py - y) / Ls; const k = Math.min(1, Math.max(0, (h + 0.05) / 0.75)); return k * k * (3 - 2 * k); };
   const bowAt = (y) => { const h = Math.min(1, Math.max(0, (py - y) / Ls)); return bow * Math.sin(Math.PI * h); };

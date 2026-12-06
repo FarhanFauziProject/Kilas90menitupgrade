@@ -18,7 +18,7 @@ export const SUBC = [];
 const cam = (pos, look, fov = 40, o = {}) => ({ pos, look, fov, ...o });
 const GY = 0.125, PY = 0.12;
 const HERO = { x: -0.35, z: 2.5, ry: -1.55 };
-const D = { RA: 3.0, RB: 3.0, RC: 3.0, WS: 3.2, WF: 3.2, W3: 3.2, WC: 3.2, WK: 3.2, F5: 5.6, I6: 5.0 };
+const D = { RA: 3.0, RB: 3.0, RC: 3.0, WS: 2.6, WF: 3.2, W3: 2.6, WC: 2.6, WK: 2.6, F5: 5.6, I6: 5.0 };
 const T0 = {}; { let t = 0; for (const k of Object.keys(D)) { T0[k] = t; t += D[k]; } }
 export const TOTAL = Object.values(D).reduce((a, b) => a + b, 0);
 const scene = (o) => ({ set: 'bengkel', sun: [-45, 55, 52], yard: 60, hero: { ...HERO }, board: { page: 'calc', k: 1 }, clock: 16 * 60 + 25, ...o });
@@ -38,7 +38,7 @@ function rigShot(t, id, rig) {
       hands: { L: [-318, 640, 70], R: [124, 440, 0] }, hand: { L: 'point', R: 'fist' }, handDir: { L: 184 }, head: -6, headYaw: -26, look: [-0.8, -0.1],
       fx: { open: 0.7, browRaise: 0.9, mouthOpen: 0.45, smile: 0.7 } }, antic: 0.35 },
     { t: 1.55, pose: { headYaw: 0, look: [0, 0], head: 4, fx: { open: 0.55, browRaise: 0.4, mouthOpen: 0.3, smile: 0.6 } }, overlap: 0.6 },
-    { t: 1.75, pose: { hips: 6, hipShift: 9, lean: 0, torso: 4, pelvis: -4, spine: -16, feet: REST_U.feet, hands: { L: [-150, 520, 120], R: [150, 520, 120] }, hand: { L: 'open', R: 'open' }, handDir: { L: -40, R: -140 } }, overlap: 1.2 },
+    { t: 1.75, pose: { hips: 6, hipShift: 9, lean: 0, torso: 4, pelvis: -4, spine: -16, feet: REST_U.feet, hands: { L: [-150, 520, 120], R: [150, 520, 120] }, hand: { L: 'open', R: 'open' }, handDir: { L: 320, R: 220 } }, overlap: 1.2 },
     { t: 2.2, pose: { crouch: 14, spine: 8, hands: { L: [-180, 460, 140], R: [180, 455, 140] }, fx: { browRaise: 0.9, mouthOpen: 0.6 } }, speed: 1.4 },
     { t: 2.6, pose: { crouch: 0, spine: -6, hips: 5, hipShift: 8, hands: { L: [-120, 420, 20], R: [130, 430, 10] }, hand: { L: 'fist', R: 'fist' }, head: 5, fx: { open: 0.4, mouthOpen: 0, smile: 0.9, browOne: 0.5 } } },
   ], REST_U);
@@ -50,14 +50,14 @@ function rigShot(t, id, rig) {
 // side: walks left to right through a static frame; front: walks toward the lens; 3q: diagonal past a static camera
 function walkFixed(t, id, style, view) {
   const r = t - T0[id], v = style === 'confident' ? 1.15 : style === 'comedic' ? 0.85 : 1.0, d = 0.35 + r * v;   // start mid-stride: no frozen first frame
-  const w = walkR8(d, UJANG, style), X0 = 2.2, Z = 4.75, x = X0 + d;
+  const w = walkR8(d, UJANG, style), X0 = view === 'front' ? 0.2 : 2.2, Z = 4.75, x = X0 + d;
   const a = { id: 'ujangR', rig: 'C', x, z: Z, y: PY, face: 90, cheat: view === 'side' ? 0.25 : 0.35, cheatB: 0, ...breath(t, 1), ...w, hand: { L: 'mitten', R: 'mitten' },
     spine: (w.lean || 0) * 1.5, fx: style === 'confident' ? { ...FACE.calm, open: 0.42, smile: 0.6, browOne: 0.4 } : style === 'comedic' ? { ...FACE.calm, open: 0.7, smile: 0.8, browRaise: 0.5 } : { ...FACE.calm, smile: 0.5 },
     look: [0.4, 0], capLag: w.capLag };
-  const mid = X0 + 0.35 + 1.6 * v;
-  const C = view === 'side' ? cam([mid, 0.95, Z + 7.2], [mid, 0.82, Z], 40)
-    : view === 'front' ? cam([X0 + 6.6, 1.0, Z + 0.55], [X0 + 1.4, 0.8, Z], 36)
-    : cam([mid + 3.4, 1.05, Z + 5.4], [mid - 0.2, 0.8, Z], 40);
+  const mid = X0 + 0.35 + 1.3 * v;
+  const C = view === 'side' ? cam([mid, 0.95, Z + 6.4], [mid, 0.82, Z], 42)
+    : view === 'front' ? cam([X0 + 5.4, 1.0, Z - 0.25], [X0 + 1.5, 0.8, Z], 38)
+    : cam([mid + 3.0, 1.05, Z + 4.7], [mid - 0.15, 0.8, Z], 44);
   return scene({ light: 'dealer', actors: [a], cam: C, dof: { cinf: 6 }, shadow: { ext: 7, c: [mid, Z] }, mb: 0.3 });
 }
 
@@ -103,7 +103,8 @@ function F5(t) {
   ];
   const P = perform(r, beats, base);
   const wm = r > SLIP + 0.05 && r < SLIP + 0.9 ? clamp((r - SLIP - 0.05) / 0.12) * (1 - clamp((r - SLIP - 0.75) / 0.15)) : 0, an = (r - SLIP) * 15;
-  const arms = wm ? { hands: { L: [-150 + 115 * Math.cos(an), 650 + 145 * Math.sin(an), 60], R: [150 + 115 * Math.cos(an + Math.PI), 650 + 145 * Math.sin(an + Math.PI), 60] } } : {};
+  const WL = [-150 + 115 * Math.cos(an), 650 + 145 * Math.sin(an), 60], WR = [150 + 115 * Math.cos(an + Math.PI), 650 + 145 * Math.sin(an + Math.PI), 60];
+  const bl = (p, q) => p.map((v, i) => v + (q[i] - v) * wm), arms = wm && P.hands ? { hands: { L: bl(P.hands.L, WL), R: bl(P.hands.R, WR) } } : {};
   const air = r > SLIP + 0.8 && r < IMP ? Math.sin(Math.PI * (r - SLIP - 0.8) / (IMP - SLIP - 0.8)) * 0.34 : 0;
   const im = r - IMP, hit = im > 0 ? Math.exp(-im * 9) : 0;
   const sec = im > 0 ? { headNod: (P.headNod || 0) + 22 * wobble(r, IMP, 1, 2.6, 4.2), capLag: 40 * wobble(r, IMP + 0.03, 1, 2.2, 3), headY: -18 * wobble(r, IMP, 1, 3, 6),
@@ -113,7 +114,8 @@ function F5(t) {
   const live = r > IMP + 0.9 ? { head: (pose.head || 0) + 4 * Math.sin(r * 2.1), torso: (pose.torso || 0) + 2.5 * Math.sin(r * 1.7 + 1) } : {};
   const a = { id: 'ujangR', rig: 'C', x, z: 4.75, y: PY + air, gy: PY, face: 90, cheat: 0.5, cheatB: 0.12, ...breath(t, 4), ...pose, ...sec, ...live,
     sq: (pose.sq ?? 1) * (1 - 0.2 * hit), sx: 1 + 0.18 * hit, hand: pose.hand || { L: 'open', R: 'open' }, fx: { ...FACE.calm, smile: 0.6, ...(pose.fx || {}) } };
-  return scene({ light: 'comedy', actors: [a], cam: cam([X0 + 1.55, 1.05, 8.4], [X0 + 0.95, 0.55, 4.75], 40), dof: { cinf: 3 }, shadow: { ext: 6, c: [X0 + 1, 4.75] }, mb: 0.35,
+  const fol = X0 + 0.55 + 1.0 * E.io(clamp(r / 2.7));   // the camera pans with him and settles on where he lands
+  return scene({ light: 'comedy', actors: [a], cam: cam([fol + 0.5, 1.0, 8.7], [fol, 0.55, 4.75], 42), dof: { cinf: 3 }, shadow: { ext: 6, c: [X0 + 1, 4.75] }, mb: 0.35,
     kick: { f: Math.round((T0.F5 + IMP) * 30), amp: 0.02 }, fx: im > 0 ? [{ key: 'f5dust', kind: 'softdust', p: [x - 0.1, 0.22, 4.85], size: 1.6, aspect: 0.45, k: clamp(im / 0.7), s: 1 }] : [] });
 }
 
@@ -137,7 +139,7 @@ function seatW(lx, lz, dy, roll) {
 function I6(t) {
   const r = t - T0.I6, ARR = 1.1;
   const w = walkR8(0.45 + r * 0.9, UJANG, 'casual', { end: 1.65 }), x = 0.22 + (1.47 - w.travel);   // mid-stride at frame 0, in frame from the first frame
-  const settled = r > ARR;
+  const settled = r > ARR, ease = E.io(clamp((r - ARR + 0.05) / 0.35));
   // the push (N/kg-ish units): a gathering load, a hard press, release; then a small slap with the pat
   const push = (s) => 9.5 * clamp((s - 1.55) / 0.3) * (1 - clamp((s - 2.25) / 0.12)) + 6 * Math.exp(-Math.pow((s - 3.45) / 0.05, 2));
   const dy = suspension(r, push), roll = dy * 1.1;   // he presses on the near edge: the bike leans toward him as it sinks (near edge down)
@@ -148,24 +150,27 @@ function I6(t) {
     // loads his weight: knees bend, shoulders rise, chest drops over the hands, face strains
     { t: 1.85, pose: { crouch: 46, shrug: 22, torso: -16, lean: -8, spine: 22, pelvis: 4, fx: { open: 0.35, squint: 0.6, mouthOpen: 0, mouthWide: 0.9, smile: -0.2, browTilt: 0.6 } }, antic: 0.25 },
     // the release: the bike springs back up under his hands and pushes him up, a surprised lift
-    { t: 2.3, pose: { crouch: -10, shrug: 4, torso: -2, lean: 2, spine: -14, fx: { open: 0.95, pupil: 0.7, squint: 0, mouthOpen: 0.4, smile: 0.2, browRaise: 1.1, browTilt: 0 } }, speed: 1.8 },
+    { t: 2.3, pose: { crouch: -10, shrug: 4, torso: -2, lean: 2, spine: -14, fx: { open: 0.95, pupil: 0.7, squint: 0, mouthOpen: 0.4, smile: 0.2, browRaise: 1.1, browTilt: 0 } }, speed: 1.5 },
     // he laughs at it
     { t: 2.75, pose: { crouch: 6, spine: 6, torso: -4, head: 6, fx: { open: 0.4, mouthOpen: 0.55, smile: 1, browRaise: 0.4, squint: 0.4 } } },
     // a proud pat with the right hand, then turns to us, thumbs up; the left hand stays on the seat
     { t: 3.3, pose: { headYaw: 8, head: 4, fx: { open: 0.38, mouthOpen: 0.1, smile: 1, browOne: 0.6, browRaise: 0.3, squint: 0 } } },
     { t: 3.9, pose: { hips: 6, hipShift: 8, torso: 0, spine: -6, headYaw: 14, hand: { R: 'thumb' }, handDir: { R: -90 }, hands: { R: [140, 640, 80] } } },
   ], (() => { const W = walkR8(9, UJANG, 'casual', { end: 1.65 }); return { feet: W.feet, crouch: 0, hands: W.hands, spine: 0, pelvis: 0, fx: { ...FACE.calm, smile: 0.5 } }; })());
-  const pose = { ...P, ...(!settled ? { feet: w.feet, crouch: w.crouch, hips: w.hips, hipShift: w.hipShift, shoulders: w.shoulders, headY: w.headY, sq: w.sq, hands: w.hands } : {}) };
+  const WP = { feet: w.feet, crouch: w.crouch, hips: w.hips, hipShift: w.hipShift, shoulders: w.shoulders ?? 0, headY: w.headY ?? 0, sq: w.sq, hands: w.hands };
+  const mixv = (p, q, k) => (Array.isArray(p) ? p.map((v, i) => v + ((q?.[i] ?? v) - v) * k) : typeof p === 'number' ? p + ((q ?? p) - p) * k : k < 0.5 ? p : q);
+  const mixo = (p, q, k) => { const o = { ...q }; for (const kk in p) o[kk] = p[kk] && typeof p[kk] === 'object' && !Array.isArray(p[kk]) ? mixo(p[kk], q[kk] || {}, k) : mixv(p[kk], q[kk], k); return o; };
+  const pose = { ...P, ...mixo(WP, { feet: P.feet, crouch: P.crouch ?? 0, hips: P.hips ?? 0, hipShift: P.hipShift ?? 0, shoulders: 0, headY: 0, sq: P.sq ?? 1, hands: P.hands || w.hands }, ease) };
   // world contact: from the reach (ARR .. 1.15) the hands blend onto the seat; the right hand lifts for the pat at 3.35, comes
   // down on the seat at 3.45 and leaves for the thumbs up at 3.75
   const reach = E.io(clamp((r - ARR + 0.1) / 0.25)), patUp = r > 3.2 && r < 3.45 ? Math.sin(Math.PI * (r - 3.2) / 0.25) * 0.12 : 0;
   const rOff = 1 - E.io(clamp((r - 3.6) / 0.3));
   const L = seatW(-0.46, -0.13, dy, roll), Rw = seatW(-0.16, -0.14, dy, roll); Rw[1] += patUp;
-  const a = { id: 'ujangR', rig: 'C', x, z: 2.2, y: GY, face: settled ? -25 : -90, cheat: 0.55, cheatB: 0.35, ...breath(t, 6), ...pose,
+  const a = { id: 'ujangR', rig: 'C', x, z: 2.2, y: GY, face: -90 + 65 * ease, cheat: 0.55, cheatB: 0.35, ...breath(t, 6), ...pose,
     handsW: reach > 0 ? { L, R: Rw } : undefined, handsAbsW: { L: reach, R: reach * rOff },
     crouch: (pose.crouch || 0) - (settled ? dy * 581 * 0.6 : 0),   // the rebound rides up his arms into his body
     fx: { ...FACE.calm, smile: 0.5, ...(pose.fx || {}) }, look: [-0.4, 0.2] };
-  return scene({ light: 'workshop', actors: [a], hero: { ...HERO, dy, roll }, cam: cam(lerp([2.5, 1.18, 4.55], [2.3, 1.14, 4.25], E.io(r / D.I6)), [0.05, 0.84, 2.3], 40),
+  return scene({ light: 'workshop', actors: [a], hero: { ...HERO, dy, roll }, cam: cam(lerp([2.75, 1.18, 4.6], [2.3, 1.14, 4.25], E.io(clamp(r / 1.6))), lerp([0.85, 0.84, 2.3], [0.05, 0.84, 2.3], E.io(clamp(r / 1.6))), 40),
     dof: { cinf: 2.5 }, shadow: { ext: 5 }, mb: 0.3 });
 }
 

@@ -11,7 +11,7 @@ export const SUBC = [];
 const cam = (pos, look, fov = 40, o = {}) => ({ pos, look, fov, ...o });
 const GY = 0.125, PY = 0.12;
 const HERO = { x: -0.35, z: 2.5, ry: -1.55 };
-const D = { L1: 3.0, L2: 2.6, L3: 2.4, L4: 3.0, L5: 3.0, L6: 3.0, T1: 0.5, T2: 0.5, T3: 0.5, T4: 0.5 };
+const D = { L1: 3.0, L2: 2.6, L3: 2.4, L4: 3.0, L5: 3.0, L6: 3.0, T1: 0.5, T2: 0.5, T3: 0.5, T4: 0.5, T5: 0.5, T6: 0.5 };   // R9: T5 straight rear, T6 straight front
 const T0 = {}; { let t = 0; for (const k of Object.keys(D)) { T0[k] = t; t += D[k]; } }
 export const TOTAL = Object.values(D).reduce((a, b) => a + b, 0);
 const base = (t, seed) => { const id = idle(t, 1.3, 1); return { sq: id.sq, capLag: id.capLag, blink: blinkAt(t, [0.7, 2.9, 5.1, 7.6, 9.8, 12.4, 14.9]), ...alive(t, seed) }; };
@@ -59,7 +59,8 @@ function L6(t) {   // walks two steps to the hero bike, pats the seat twice (the
 }
 // turntable stills of the remodelled bike (hero), no actors, product light
 const HC = [HERO.x, 0.62, HERO.z];
-const TT = { T1: cam([-1.75, 0.95, 4.55], HC, 36), T2: cam([2.55, 0.72, 2.45], HC, 34), T3: cam([-1.75, 1.05, 0.55], HC, 36), T4: cam([0.05, 0.86, 3.75], [-0.35, 0.68, 3.2], 30) };
+const TT = { T1: cam([-1.75, 0.95, 4.55], HC, 36), T2: cam([2.55, 0.72, 2.45], HC, 34), T3: cam([-1.75, 1.05, 0.55], HC, 36), T4: cam([0.05, 0.86, 3.75], [-0.35, 0.68, 3.2], 30),
+  T5: cam([-0.33, 1.0, -0.8], HC, 32), T6: cam([-0.37, 0.95, 5.85], HC, 32) };
 
 export function buildShots() {
   const F = { L1, L2, L3, L4, L5, L6 };

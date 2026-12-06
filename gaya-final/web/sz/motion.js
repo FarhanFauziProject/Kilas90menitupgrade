@@ -29,9 +29,13 @@ export function perform(t, beats, base = {}) {
     const bt = beats[i]; if (t < bt.t - 0.25) break;
     const target = { ...cur, ...flat(bt.pose) }, prev = cur, next = {};
     for (const key of new Set([...Object.keys(prev), ...Object.keys(target)])) {
-      const a = prev[key], b = target[key];
+      let a = prev[key], b = target[key];
       if (b === undefined) { next[key] = a; continue; }
-      if (!(isNum(b) || isArr(b)) || a === undefined || !(isNum(a) || isArr(a))) { next[key] = t >= bt.t + (bt.contact ?? 0.06) ? b : (a ?? b); continue; }
+      // R9: a part that had no value yet springs in from neutral (0, sq 1) instead of snapping on 0.25 s early (lab9 pops);
+      // a hand direction has no neutral (the rig aims it), so it switches exactly at the beat's contact, never before
+      if (a === undefined && !key.startsWith('handDir') && (isNum(b) || isArr(b))) a = isArr(b) ? b.map(() => 0) : key === 'sq' ? 1 : 0;
+      if (!(isNum(b) || isArr(b)) || a === undefined || !(isNum(a) || isArr(a))) { const on = t >= bt.t + (bt.contact ?? 0.06); next[key] = on ? b : a; if (!on && a === undefined) delete next[key]; continue; }
+      if (key.startsWith('handDir') && isNum(a)) b = a + ((((b - a) % 360) + 540) % 360 - 180);   // turn the short way round
       const root = key.split('.').slice(0, 2).join('.'), lag = LAG[root] ?? LAG[key.split('.')[0]] ?? 0.04, [f, z] = SPR[root] ?? SPR[key.split('.')[0]] ?? SPR.default;
       const t0 = bt.t + lag * (bt.overlap ?? 1);
       // anticipation: a short counter-move (opposite to the coming change) in the ~0.16 s before the part sets off
