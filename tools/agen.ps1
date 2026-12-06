@@ -53,7 +53,7 @@ while ($true) {
       $p = if ($j.proyek) { $j.proyek } else { '.' }; $tag = if ($p -eq '.') { 'rekor' } else { $p }
       $ok = $false; $files = @()
       Push-Location $p
-      $list = if ($j.job -eq 'batch') { @($j.jobs) } else { @($j) }; $allOk = $true; $allFiles = @()
+      $list = if ($j.job -eq 'batch') { @($j.jobs) } else { @($j) }; $allOk = $true; $allFiles = @(); $failList = @()
       foreach ($jj in $list) { $j0 = $j; $j = $jj; if (-not $j.job) { continue }
       switch ($j.job) {
         'cek'   { python render.py sheet --gpu; $ok = $?; if ($ok) { Copy-Item out\storyboard.jpg "$ROOT\qa\$tag-storyboard.jpg" -Force; $files = @("qa/$tag-storyboard.jpg") } }
@@ -79,8 +79,10 @@ while ($true) {
                     $ok = ($LASTEXITCODE -eq 0); Copy-Item out\posting.log "$ROOT\qa\posting.txt" -Force -ErrorAction SilentlyContinue; $files = @("qa/posting.txt") }
         default { Log "Tugas tidak dikenal, dilewati: $($j.job)" }
       }
+      if (-not $ok) { $failList += "$($j.job) $($j.nama) $($j.dir) exit=$LASTEXITCODE" }
       $allOk = $allOk -and $ok; $allFiles += $files; $ok = $false; $files = @(); $j = $j0 }
       $ok = $allOk; $files = $allFiles
+      if ($failList.Count) { $failList | Set-Content "$ROOT\qa\agen_gagal.txt"; $files += 'qa/agen_gagal.txt' }   # R9: which subjob failed
       Pop-Location
       $state = if ($ok) { 'selesai' } else { 'gagal' }
       Status $j.id $j.job $state
