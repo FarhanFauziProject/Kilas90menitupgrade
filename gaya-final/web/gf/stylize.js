@@ -14,7 +14,7 @@ function specks(g, W, H, n, col, seed, s0 = 1, s1 = 2.5) { const r = rng(seed); 
 // R9: hand-painted brush texture (short, low-contrast strokes in a few directions) so a flat colour reads as painted, not plastic
 function strokes(g, W, H, n, cols, seed, len = 26, lw = 7) { const r = rng(seed); g.lineCap = 'round';
   for (let i = 0; i < n; i++) { const x = r() * W, y = r() * H, a = (r() < 0.5 ? 0.15 : -0.35) + (r() - 0.5) * 0.5, L = len * (0.6 + r() * 0.8);
-    g.strokeStyle = cols[i % cols.length]; g.globalAlpha = 0.05 + r() * 0.07; g.lineWidth = lw * (0.6 + r() * 0.8);
+    g.strokeStyle = cols[i % cols.length]; g.globalAlpha = 0.07 + r() * 0.09; g.lineWidth = lw * (0.6 + r() * 0.8);
     for (const dx of [-W, 0, W]) for (const dy of [-H, 0, H]) { g.beginPath(); g.moveTo(x + dx, y + dy); g.lineTo(x + dx + Math.cos(a) * L, y + dy + Math.sin(a) * L); g.stroke(); } }
   g.globalAlpha = 1; }
 const GEN = {
@@ -22,7 +22,7 @@ const GEN = {
   // traffic lane and tyre arcs, oil stains (also smoother in the roughness map), a dark saw-cut with a light lip
   slabs: (g, W, H, o, rough) => { const r = rng(61), n = 2, S = W / n;
     for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { g.fillStyle = hex(o.base, (r() - 0.5) * 0.07); g.fillRect(i * S, j * S, S, S); }
-    blotches(g, W, H, 26, 'rgba(255,250,240,A)', 0.04, 0.1, 80, 240, 5); blotches(g, W, H, 22, 'rgba(55,52,58,A)', 0.04, 0.1, 70, 220, 9);
+    blotches(g, W, H, 26, 'rgba(255,250,240,A)', 0.06, 0.14, 80, 240, 5); blotches(g, W, H, 24, 'rgba(55,52,58,A)', 0.06, 0.15, 70, 220, 9);
     strokes(g, W, H, 900, ['#ffffff', '#5b5750', '#8f8a80'], 71);
     specks(g, W, H, 520, 'rgba(58,56,60,1)', 13, 1, 3);
     const oil = rng(23), stains = []; for (let i = 0; i < 7; i++) stains.push([oil() * W, oil() * H, 30 + oil() * 70]);

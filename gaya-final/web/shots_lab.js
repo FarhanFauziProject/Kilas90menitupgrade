@@ -59,8 +59,9 @@ function L6(t) {   // walks two steps to the hero bike, pats the seat twice (the
 }
 // turntable stills of the remodelled bike (hero), no actors, product light
 const HC = [HERO.x, 0.62, HERO.z];
-const TT = { T1: cam([-1.75, 0.95, 4.55], HC, 36), T2: cam([2.55, 0.72, 2.45], HC, 34), T3: cam([-1.75, 1.05, 0.55], HC, 36), T4: cam([0.05, 0.86, 3.75], [-0.35, 0.68, 3.2], 30),
-  T5: cam([-0.33, 1.0, -0.8], HC, 32), T6: cam([-0.37, 0.95, 5.85], HC, 32) };
+// R9: the four review views show the WHOLE bike (front 3/4, side, rear 3/4 from ~5-6 m on a long lens); T4 stays the headlight detail
+const TT = { T1: cam([-3.4, 1.15, 6.4], HC, 30), T2: cam([6.0, 0.8, 2.45], HC, 32), T3: cam([-3.3, 1.25, -1.5], HC, 30), T4: cam([0.05, 0.86, 3.75], [-0.35, 0.68, 3.2], 30),
+  T5: cam([-0.33, 1.05, -2.3], HC, 30), T6: cam([-0.37, 1.0, 7.1], HC, 30) };
 
 export function buildShots() {
   const F = { L1, L2, L3, L4, L5, L6 };
