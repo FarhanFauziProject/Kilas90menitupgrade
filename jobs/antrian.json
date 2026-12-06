@@ -1,5 +1,45 @@
 {
-  "id": "sz-look-hy2",
-  "job": "blcek",
-  "proyek": "sz-look"
+  "id": "gf-r7d",
+  "job": "batch",
+  "proyek": "gaya-final",
+  "jobs": [
+    {
+      "job": "gm",
+      "dir": "gaya-final-gm",
+      "stills": [
+        "after-A-r7d=0",
+        "after-B-r7d=27.75",
+        "after-C-r7d=28.6"
+      ]
+    },
+    {
+      "job": "gm",
+      "dir": "gaya-final-lab",
+      "shotfile": "lab",
+      "stills": [
+        "bike-T1-r7d=17.25",
+        "bike-T2-r7d=17.75",
+        "bike-T3-r7d=18.25",
+        "bike-T4-r7d=18.75",
+        "L1-walk-r7d=1.5",
+        "L2-point-r7d=4.3",
+        "L3-shock-r7d=7.0",
+        "L4-fall-r7d=9.6",
+        "L6-lean-r7d=16.0"
+      ]
+    },
+    {
+      "job": "gmclip",
+      "dir": "gaya-final-lab",
+      "shotfile": "lab",
+      "only": "L1,L2,L3,L4,L5,L6",
+      "nama": "lab-r7d"
+    },
+    {
+      "job": "gmclip",
+      "dir": "gaya-final-gm",
+      "only": "S01,S15,S16",
+      "nama": "clip-r7d"
+    }
+  ]
 }

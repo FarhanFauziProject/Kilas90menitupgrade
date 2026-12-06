@@ -39,7 +39,7 @@ function L4(t) {   // comic fall: walking, slips on the oil, legs fly up, the st
   const P = perform(r, [{ t: 0, pose: { ex: 'happy' } }, { t: slip, pose: { ...POSES.fall, ex: 'scared' }, antic: 0, speed: 1.4 }, { t: slip + 0.45, pose: { ex: 'dumbfounded', hands: { L: [-160, 420, 30], R: [170, 400, 30] }, feet: { L: [-20, 0, 0, 0], R: [20, 0, 0, 0] } } }], {});
   const daze = land > 0.3 ? { head: 7 * Math.sin((land - 0.3) * 7), headY: -3 * Math.abs(Math.sin((land - 0.3) * 3.5)), feet: { L: [-20, 0, 0, 0], R: [20, 34 * Math.max(0, Math.sin((land - 0.6) * 9)) * Math.exp(-Math.max(0, land - 0.6) * 2), 0, 0] } } : {};   // a moving hold: the dazed head lolls, a foot twitches
   const a = { id: 'ujangR', x: X0 + d, z: 4.75, y: PY, gy: PY, face: 90, cheatB: lerp(0.15, 1, clamp((r - slip) / 0.2)), cheat: lerp(0.45, 1, clamp((r - slip) / 0.2)), ...base(t, 4),
-    ...(r < slip ? { feet: w.feet, crouch: w.crouch, hands: w.hands } : {}), ...P, ...daze, roll: -(90 * fall - bounce), sq: land > 0 ? 1 - 0.12 * Math.exp(-land * 10) : 1, hand: { L: 'open', R: 'open' } };
+    ...(r < slip ? { feet: w.feet, crouch: w.crouch, hands: w.hands } : {}), ...P, ...daze, rollW: 0.16, roll: -(90 * fall - bounce), sq: land > 0 ? 1 - 0.12 * Math.exp(-land * 10) : 1, hand: { L: 'open', R: 'open' } };
   return scene({ light: 'comedy', actors: [a], cam: cam([X0 - 0.15, 0.85, 8.4], [X0 - 0.2, 0.5, 4.75], 42), dof: { cinf: 3 }, shadow: { ext: 6, c: [X0, 4.75] }, mb: 0.3, kick: { f: Math.round((T0.L4 + slip + 0.42) * 30), amp: 0.02 },
     fx: land > 0 ? [{ key: 'labdust', kind: 'softdust', p: [X0 + d - 0.75, 0.2, 4.85], size: 1.4, aspect: 0.5, k: clamp(land / 0.55), s: 1 }] : [] });
 }

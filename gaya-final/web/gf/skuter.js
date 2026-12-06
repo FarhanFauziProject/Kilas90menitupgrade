@@ -10,14 +10,14 @@ export const SK = { len: 1.98, wid: 0.7, wb: WB, rf: RF, rr: RR, xf: XF, xr: XR 
 // body under clear coat (the sky and the rim light run along its curves), satin black trim plastic, matte textured plastic,
 // grained seat, rubber, brushed alloy, chrome. Values stay dark enough to read as "black Aerox" but never clip to black.
 const C = { blue: '#2463d8', blueD: '#183f95', black: '#30343c', matte: '#2d394f', grey: '#5d626b', alloy: '#a3aab3', chrome: '#d9dde3', rubber: '#1d1d20',
-  seat: '#26252a', paint: '#ffffff', dark: '#1d2027', gold: '#c99a2e', red: '#d01f2b', amber: '#f1a531', lamp: '#fffaf0', smoke: '#38404a' };
+  seat: '#26252a', lens: '#cfe3ff', paint: '#ffffff', dark: '#1d2027', gold: '#c99a2e', red: '#d01f2b', amber: '#f1a531', lamp: '#fffaf0', smoke: '#38404a' };
 const MATS = {};
 function M(key) {
   if (MATS[key]) return MATS[key];
   const o = { blue: { rough: 0.3, metal: 0.25, cc: 1, ccr: 0.08 }, blueD: { rough: 0.4, metal: 0.2, cc: 0.6, ccr: 0.15 }, black: { rough: 0.5, metal: 0.05, cc: 0.35, ccr: 0.3 },
     matte: { rough: 0.38, metal: 0.18, cc: 1, ccr: 0.1 }, paint: { rough: 0.34, metal: 0.22, cc: 1, ccr: 0.07, vc: true }, dark: { rough: 0.55, metal: 0.05, cc: 0.4, ccr: 0.3 }, grey: { rough: 0.62, metal: 0.15 }, alloy: { rough: 0.32, metal: 0.85 }, chrome: { rough: 0.12, metal: 1 },
     rubber: { rough: 0.9, metal: 0 }, seat: { rough: 0.72, metal: 0, sheen: 0.5 }, gold: { rough: 0.3, metal: 0.85 },
-    red: { rough: 0.25, metal: 0, em: 0.55, cc: 1 }, amber: { rough: 0.25, metal: 0, em: 0.35, cc: 1 }, lamp: { rough: 0.15, metal: 0, em: 1.1 }, smoke: { rough: 0.06, metal: 0.1, cc: 1, ccr: 0.03 } }[key];
+    red: { rough: 0.25, metal: 0, em: 0.55, cc: 1 }, amber: { rough: 0.25, metal: 0, em: 0.35, cc: 1 }, lamp: { rough: 0.15, metal: 0, em: 1.1 }, lens: { rough: 0.05, metal: 0.1, em: 0.45, cc: 1, ccr: 0.02 }, smoke: { rough: 0.06, metal: 0.1, cc: 1, ccr: 0.03 } }[key];
   return (MATS[key] = new THREE.MeshPhysicalMaterial({ color: C[key], roughness: o.rough, metalness: o.metal, clearcoat: o.cc || 0, clearcoatRoughness: o.ccr ?? 0.1,
     sheen: o.sheen || 0, sheenRoughness: 0.6, sheenColor: '#7c7a84', emissive: o.em ? C[key] : '#000000', emissiveIntensity: o.em || 0, envMapIntensity: 1.45, vertexColors: !!o.vc }));
 }
@@ -90,7 +90,8 @@ function bodyParts() {
     P.push([tube([[0.815, 0.762, zs * 0.03], [0.74, 0.805, zs * 0.085], [0.64, 0.86, zs * 0.15], [0.56, 0.9, zs * 0.19]], 0.011, { seg: 24 }), 'lamp']);
     P.push([tube([[0.8, 0.779, zs * 0.03], [0.73, 0.823, zs * 0.088], [0.63, 0.878, zs * 0.153], [0.555, 0.915, zs * 0.19]], 0.008, { seg: 24 }), 'dark']);
     const rec = new THREE.SphereGeometry(0.05, 32, 16); rec.scale(0.45, 0.42, 1.05); rec.translate(0.715, 0.645, zs * 0.07); P.push([rec, 'dark']);
-    const prj = new THREE.SphereGeometry(0.04, 32, 16); prj.scale(0.36, 0.15, 1.1); prj.translate(0.728, 0.648, zs * 0.07); P.push([prj, 'lamp']);
+    const ring = new THREE.TorusGeometry(0.03, 0.006, 10, 32); ring.scale(1, 0.5, 1.35); ring.rotateY(Math.PI / 2); ring.translate(0.73, 0.648, zs * 0.07); P.push([ring, 'chrome']);
+    const prj = new THREE.SphereGeometry(0.03, 32, 16); prj.scale(0.3, 0.42, 1.2); prj.translate(0.728, 0.648, zs * 0.07); P.push([prj, 'lens']);
     const ind = new THREE.SphereGeometry(0.022, 16, 12); ind.scale(1.6, 0.6, 0.8); ind.translate(0.6, 0.58, zs * 0.175); P.push([ind, 'amber']); }
   // windscreen: a short smoked visor over the dash; handlebar cover with the dash in it
   P.push([loft([{ x: 0.33, yb: 1.0, yt: 1.03, w: 0.14, n: 4 }, { x: 0.4, yb: 1.02, yt: 1.13, w: 0.13, n: 4, top: 0.2 }, { x: 0.45, yb: 1.0, yt: 1.18, w: 0.1, n: 4, top: 0.3 }, { x: 0.48, yb: 1.0, yt: 1.02, w: 0.05, n: 4 }], { seg: 32, steps: 6 }), 'smoke']);
