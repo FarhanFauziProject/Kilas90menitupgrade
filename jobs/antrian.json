@@ -1,35 +1,5 @@
 {
-  "id": "gf-r7c",
-  "job": "batch",
-  "proyek": "gaya-final",
-  "jobs": [
-    {
-      "job": "gm",
-      "dir": "gaya-final-gm",
-      "stills": [
-        "after-A-r7c=0",
-        "after-B-r7c=27.75",
-        "after-C-r7c=28.6"
-      ]
-    },
-    {
-      "job": "gm",
-      "dir": "gaya-final-lab",
-      "shotfile": "lab",
-      "stills": [
-        "bike-T1-r7c=17.25",
-        "bike-T4-r7c=18.75",
-        "L1-walk-r7c=1.5",
-        "L4-fall-r7c=9.6",
-        "L6-lean-r7c=16.0"
-      ]
-    },
-    {
-      "job": "gmclip",
-      "dir": "gaya-final-lab",
-      "shotfile": "lab",
-      "only": "L1,L2,L3,L4,L5,L6",
-      "nama": "lab-r7c"
-    }
-  ]
+  "id": "sz-look-hy2",
+  "job": "blcek",
+  "proyek": "sz-look"
 }
