@@ -1,26 +1,27 @@
-sketchfab token: ada
-GAGAL 9facb742 gagal: HTTPError HTTP Error 401: Unauthorized
-GAGAL 5ccd4be8 gagal: HTTPError HTTP Error 401: Unauthorized
-GAGAL 9192b34b gagal: HTTPError HTTP Error 401: Unauthorized
-GAGAL bfac5685 gagal: HTTPError HTTP Error 401: Unauthorized
+sketchfab login ok, skema Token | panjang token 32
+sketchfab token: valid
+unduh Porte de la Cathédrale de Strasbourg 13 MB (58s)
+unduh Cathedral 43 MB (136s)
+unduh Cathedral (low poly) 2 MB (8s)
+unduh Cathedral With Both Interior and Exterior 36 MB (47s)
 LEWATI (lisensi): Cathédrale Notre-Dame de Strasbourg | CC Attribution-NonCommercial-ShareAlike
-GAGAL 58120307 gagal: HTTPError HTTP Error 401: Unauthorized
+unduh Low-poly Stylized Medieval Houses 2 MB (2s)
 GAGAL 38443304 gagal: HTTPError HTTP Error 404: Not Found
-GAGAL 55df0214 gagal: HTTPError HTTP Error 401: Unauthorized
-GAGAL 5fe4f1fd gagal: HTTPError HTTP Error 401: Unauthorized
-GAGAL cc68d8a9 gagal: HTTPError HTTP Error 401: Unauthorized
-GAGAL 06b9953a gagal: HTTPError HTTP Error 401: Unauthorized
-PUSTAKA {"id": "sf_9facb742", "uid": "9facb742b3b04ce2a766f56dc72f65ce", "role": "katedral: portal asli Strasbourg (scan)", "status": "gagal: HTTPError HTTP Error 401: Unauthorized"}
-PUSTAKA {"id": "sf_5ccd4be8", "uid": "5ccd4be87d27425181bfd0d6fe84e0af", "role": "katedral gotik umum", "status": "gagal: HTTPError HTTP Error 401: Unauthorized"}
-PUSTAKA {"id": "sf_9192b34b", "uid": "9192b34b2136494aaf519b032a6ad1da", "role": "katedral gotik low-poly", "status": "gagal: HTTPError HTTP Error 401: Unauthorized"}
-PUSTAKA {"id": "sf_bfac5685", "uid": "bfac56858a5048eb82f9917816d8de68", "role": "katedral sederhana", "status": "gagal: HTTPError HTTP Error 401: Unauthorized"}
+unduh Medieval Half Timbered House 6 MB (3s)
+unduh Half-timbered House 14 MB (4s)
+unduh Fantasy Houses Medieval Style (5 Pack) 4 MB (3s)
+unduh Stylized medieval house 6 MB (3s)
+PUSTAKA {"id": "sf_9facb742", "uid": "9facb742b3b04ce2a766f56dc72f65ce", "name": "Porte de la Cathédrale de Strasbourg", "author": "Renaud Toussaint", "source": "https://sketchfab.com/3d-models/porte-de-la-cathedrale-de-strasbourg-9facb742b3b04ce2a766f56dc72f65ce", "license": "CC Attribution", "faces": 299999, "role": "katedral: portal asli Strasbourg (scan)", "downloadable": true, "status": "ok", "tris": 299998, "dims": [9.38, 9.1, 9.18], "tex": 1024, "mats": 2}
+PUSTAKA {"id": "sf_5ccd4be8", "uid": "5ccd4be87d27425181bfd0d6fe84e0af", "name": "Cathedral", "author": "3d.xyz", "source": "https://sketchfab.com/3d-models/cathedral-5ccd4be87d27425181bfd0d6fe84e0af", "license": "CC Attribution", "faces": 620302, "role": "katedral gotik umum", "downloadable": true, "status": "ok", "tris": 620302, "dims": [271.0, 340.0, 197.0], "tex": 0, "mats": 15}
+PUSTAKA {"id": "sf_9192b34b", "uid": "9192b34b2136494aaf519b032a6ad1da", "name": "Cathedral (low poly)", "author": "SenyorEtziba", "source": "https://sketchfab.com/3d-models/cathedral-low-poly-9192b34b2136494aaf519b032a6ad1da", "license": "CC Attribution", "faces": 36255, "role": "katedral gotik low-poly", "downloadable": true, "status": "ok", "tris": 34904, "dims": [348.84, 417.09, 284.93], "tex": 0, "mats": 1}
+PUSTAKA {"id": "sf_bfac5685", "uid": "bfac56858a5048eb82f9917816d8de68", "name": "Cathedral With Both Interior and Exterior", "author": "JoshGarber", "source": "https://sketchfab.com/3d-models/cathedral-with-both-interior-and-exterior-bfac56858a5048eb82f9917816d8de68", "license": "CC Attribution", "faces": 39011, "role": "katedral sederhana", "downloadable": true, "status": "ok", "tris": 39011, "dims": [85.12, 48.64, 60.32], "tex": 1024, "mats": 39}
 PUSTAKA {"id": "sf_4ba8c3cd", "uid": "4ba8c3cd025446dabe628fdef3c08525", "name": "Cathédrale Notre-Dame de Strasbourg", "author": "Yated", "source": "https://sketchfab.com/3d-models/cathedrale-notre-dame-de-strasbourg-4ba8c3cd025446dabe628fdef3c08525", "license": "CC Attribution-NonCommercial-ShareAlike", "faces": 79651, "role": "katedral Strasbourg penuh (cek lisensi)", "downloadable": true, "status": "ditolak: lisensi"}
-PUSTAKA {"id": "sf_58120307", "uid": "58120307edaa412893ccf8c4b05ec618", "role": "rumah medieval modular bergaya", "status": "gagal: HTTPError HTTP Error 401: Unauthorized"}
+PUSTAKA {"id": "sf_58120307", "uid": "58120307edaa412893ccf8c4b05ec618", "name": "Low-poly Stylized Medieval Houses", "author": "HeavyTextures || Filip", "source": "https://sketchfab.com/3d-models/low-poly-stylized-medieval-houses-58120307edaa412893ccf8c4b05ec618", "license": "CC Attribution", "faces": 5726, "role": "rumah medieval modular bergaya", "downloadable": true, "status": "ok", "tris": 5720, "dims": [0.22, 0.22, 0.08], "tex": 1024, "mats": 2}
 PUSTAKA {"id": "sf_38443304", "uid": "38443304774c481e9498b3e810389e91", "role": "rumah medieval 3 pack", "status": "gagal: HTTPError HTTP Error 404: Not Found"}
-PUSTAKA {"id": "sf_55df0214", "uid": "55df021409ac4fd28e908932e7574624", "role": "rumah rangka kayu", "status": "gagal: HTTPError HTTP Error 401: Unauthorized"}
-PUSTAKA {"id": "sf_5fe4f1fd", "uid": "5fe4f1fd877f4ebd884c1c0248b28e20", "role": "rumah rangka kayu low-poly", "status": "gagal: HTTPError HTTP Error 401: Unauthorized"}
-PUSTAKA {"id": "sf_cc68d8a9", "uid": "cc68d8a98dc54b80ac5a0cc3d12fc606", "role": "rumah fantasi 5 pack", "status": "gagal: HTTPError HTTP Error 401: Unauthorized"}
-PUSTAKA {"id": "sf_06b9953a", "uid": "06b9953a953c427986217bc738d69bfd", "role": "rumah medieval bergaya", "status": "gagal: HTTPError HTTP Error 401: Unauthorized"}
+PUSTAKA {"id": "sf_55df0214", "uid": "55df021409ac4fd28e908932e7574624", "name": "Medieval Half Timbered House", "author": "digital_lance", "source": "https://sketchfab.com/3d-models/medieval-half-timbered-house-55df021409ac4fd28e908932e7574624", "license": "CC Attribution", "faces": 31684, "role": "rumah rangka kayu", "downloadable": true, "status": "ok", "tris": 31463, "dims": [9.75, 8.04, 10.35], "tex": 1024, "mats": 11}
+PUSTAKA {"id": "sf_5fe4f1fd", "uid": "5fe4f1fd877f4ebd884c1c0248b28e20", "name": "Half-timbered House", "author": "Kovonic", "source": "https://sketchfab.com/3d-models/half-timbered-house-5fe4f1fd877f4ebd884c1c0248b28e20", "license": "CC Attribution", "faces": 2154, "role": "rumah rangka kayu low-poly", "downloadable": true, "status": "ok", "tris": 2154, "dims": [20.48, 20.48, 13.2], "tex": 1024, "mats": 5}
+PUSTAKA {"id": "sf_cc68d8a9", "uid": "cc68d8a98dc54b80ac5a0cc3d12fc606", "name": "Fantasy Houses Medieval Style (5 Pack)", "author": "Ludus Machina Studios", "source": "https://sketchfab.com/3d-models/fantasy-houses-medieval-style-5-pack-cc68d8a98dc54b80ac5a0cc3d12fc606", "license": "CC Attribution", "faces": 73679, "role": "rumah fantasi 5 pack", "downloadable": true, "status": "ok", "tris": 57855, "dims": [237.41, 71.3, 65.88], "tex": 0, "mats": 29}
+PUSTAKA {"id": "sf_06b9953a", "uid": "06b9953a953c427986217bc738d69bfd", "name": "Stylized medieval house", "author": "sysoev.a", "source": "https://sketchfab.com/3d-models/stylized-medieval-house-06b9953a953c427986217bc738d69bfd", "license": "CC Attribution", "faces": 3212, "role": "rumah medieval bergaya", "downloadable": true, "status": "ok", "tris": 3208, "dims": [20.19, 19.67, 20.22], "tex": 1024, "mats": 4}
 PUSTAKA {"id": "ph_wine_barrel_01", "name": "wine_barrel_01", "author": "Poly Haven", "source": "https://polyhaven.com/a/wine_barrel_01", "license": "CC0", "role": "tong", "status": "ok", "tris": 10820, "dims": [0.74, 0.76, 0.87], "tex": 1024, "mats": 1}
 PUSTAKA {"id": "ph_wooden_barrels_01", "name": "wooden_barrels_01", "author": "Poly Haven", "source": "https://polyhaven.com/a/wooden_barrels_01", "license": "CC0", "role": "tong", "status": "ok", "tris": 33142, "dims": [4.44, 3.34, 0.96], "tex": 1024, "mats": 3}
 PUSTAKA {"id": "ph_wooden_crate_01", "name": "wooden_crate_01", "author": "Poly Haven", "source": "https://polyhaven.com/a/wooden_crate_01", "license": "CC0", "role": "peti", "status": "ok", "tris": 6576, "dims": [0.83, 0.41, 0.35], "tex": 1024, "mats": 1}
@@ -37,4 +38,4 @@ PUSTAKA {"id": "ph_gothic_statue", "name": "gothic_statue", "author": "Poly Have
 PUSTAKA {"id": "ph_street_rat", "name": "street_rat", "author": "Poly Haven", "source": "https://polyhaven.com/a/street_rat", "license": "CC0", "role": "tikus", "status": "ok", "tris": 57216, "dims": [0.03, 0.15, 0.03], "tex": 1024, "mats": 1}
 PUSTAKA {"id": "ph_wooden_broom", "name": "wooden_broom", "author": "Poly Haven", "source": "https://polyhaven.com/a/wooden_broom", "license": "CC0", "role": "sapu", "status": "ok", "tris": 14258, "dims": [0.49, 0.11, 1.45], "tex": 1024, "mats": 2}
 PUSTAKA {"id": "ph_treasure_chest", "name": "treasure_chest", "author": "Poly Haven", "source": "https://polyhaven.com/a/treasure_chest", "license": "CC0", "role": "peti", "status": "ok", "tris": 103330, "dims": [0.96, 0.52, 0.62], "tex": 1024, "mats": 1}
-selesai lembar aset 27 kandidat, 16 dirender
+selesai lembar aset 27 kandidat, 25 dirender
