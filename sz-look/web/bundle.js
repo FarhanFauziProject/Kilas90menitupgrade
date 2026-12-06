@@ -30241,7 +30241,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
           sp.translate(0, 23.75, cz + 6.12);
           cg.push(sp);
         }
-        for (const [px2, pw, ph] of [[-9.7, 6.4, 9.1], [0, 8.2, 10.2], [9.7, 6.4, 9.1]]) {
+        for (const [px2, pw, ph] of [[-9.7, 6.4, 9.1], [9.7, 6.4, 9.1]]) {
           const sh = new Shape();
           sh.moveTo(-pw * 0.62, ph * 0.98);
           sh.lineTo(0, ph * 1.62);

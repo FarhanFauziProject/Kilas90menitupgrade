@@ -378,7 +378,7 @@ export class Stras {
       const ring = new THREE.TorusGeometry(5.25, 0.42, 8, 36); ring.translate(0, 23.75, cz + 6.25); cg.push(ring.toNonIndexed());
       const ring2 = new THREE.TorusGeometry(1.2, 0.2, 6, 20); ring2.translate(0, 23.75, cz + 6.2); cg.push(ring2.toNonIndexed());
       for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2, sp = new THREE.BoxGeometry(3.7, 0.16, 0.22); sp.translate(3.1, 0, 0); sp.rotateZ(a); sp.translate(0, 23.75, cz + 6.12); cg.push(sp); }
-      for (const [px, pw, ph] of [[-9.7, 6.4, 9.1], [0, 8.2, 10.2], [9.7, 6.4, 9.1]]) { const sh = new THREE.Shape(); sh.moveTo(-pw * 0.62, ph * 0.98); sh.lineTo(0, ph * 1.62); sh.lineTo(pw * 0.62, ph * 0.98); sh.lineTo(pw * 0.5, ph * 0.98); sh.lineTo(0, ph * 1.48); sh.lineTo(-pw * 0.5, ph * 0.98); sh.closePath();
+      for (const [px, pw, ph] of [[-9.7, 6.4, 9.1], [9.7, 6.4, 9.1]]) { const sh = new THREE.Shape(); sh.moveTo(-pw * 0.62, ph * 0.98); sh.lineTo(0, ph * 1.62); sh.lineTo(pw * 0.62, ph * 0.98); sh.lineTo(pw * 0.5, ph * 0.98); sh.lineTo(0, ph * 1.48); sh.lineTo(-pw * 0.5, ph * 0.98); sh.closePath();
         const e = new THREE.ExtrudeGeometry(sh, { depth: 0.7, bevelEnabled: false }); e.translate(px, 0, cz + 6); cg.push(e.toNonIndexed()); }
       for (const [tx, tzz] of [[-15, 6], [-5, 6], [-15, -4], [-5, -4]]) bx(tx, 54, cz + 1 + tzz - 1, 1.3, 24, 1.3);
       const keep = cg.map((q) => { const o = q.index ? q.toNonIndexed() : q; for (const k of Object.keys(o.attributes)) if (k !== "position" && k !== "normal" && k !== "uv") o.deleteAttribute(k); return o; });
