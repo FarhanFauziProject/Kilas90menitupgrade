@@ -240,20 +240,29 @@ function poseState(st, f) {
 }
 // R9 profiling (?bench=1): CPU pose prep, character canvas redraw + upload, GPU time of the scene passes and of the post
 // passes (each forced to finish with a 1-pixel readback, so the numbers are real GPU time, not just command submission)
-const BENCH = new URLSearchParams(location.search).has('bench'), PERF = { n: 0, pose: 0, canvas: 0, scene: 0, post: 0 }; window.__PERF = PERF;
+const BENCH = new URLSearchParams(location.search).has('bench'), PERF = { n: 0, pose: 0, canvas: 0, scene: 0, post: 0, upload: 0, color: 0, nd: 0 }; window.__PERF = PERF;
 const _px = new Uint8Array(4); const gpuSync = () => { if (BENCH) renderer.getContext().readPixels(0, 0, 1, 1, renderer.getContext().RGBA, renderer.getContext().UNSIGNED_BYTE, _px); };
 window.perfReport = () => { const n = Math.max(1, PERF.n), i = renderer.info; return { frames: PERF.n, ms_pose_cpu: PERF.pose / n, ms_canvas: PERF.canvas / n, ms_gpu_scene_passes: PERF.scene / n, ms_gpu_post: PERF.post / n,
   draw_calls_last_frame: i.render.calls, triangles_last_frame: i.render.triangles, textures: i.memory.textures, geometries: i.memory.geometries, programs: (i.programs || []).length,
-  js_heap_mb: performance.memory ? performance.memory.usedJSHeapSize / 1048576 : null, canvas_px_per_frame: (window.__CANVAS_PX || 0) / n }; };
+  js_heap_mb: performance.memory ? performance.memory.usedJSHeapSize / 1048576 : null, canvas_px_per_frame: (window.__CANVAS_PX || 0) / n,
+  // R9 split of the scene time: card texture upload (+ mips), colour pass (incl. shadow map), normal/depth pass
+  ms_gpu_card_upload: PERF.upload / n, ms_gpu_color_incl_shadow: PERF.color / n, ms_gpu_nd: PERF.nd / n, ss: SS, rt_px: rtColor.width * rtColor.height,
+  top_meshes_by_triangles: (() => { const L = []; scene.traverseVisible((o) => { if (!o.isMesh || !o.geometry) return; const g = o.geometry, tri = (g.index ? g.index.count : (g.attributes.position?.count || 0)) / 3 * (o.isInstancedMesh ? o.count : 1);
+    let p = o, path = []; while (p && p !== scene && path.length < 3) { path.push(p.name || p.type); p = p.parent; } L.push([Math.round(tri), path.join('<'), o.castShadow ? 'shadow' : '']); });
+    L.sort((a, b) => b[0] - a[0]); return { total_visible_tris: L.reduce((a, b) => a + b[0], 0), meshes: L.length, top: L.slice(0, 15) }; })() }; };
 function renderState(st, f, mbv) {
   const tA = performance.now(); window.__CANVAS_MS = window.__CANVAS_MS || 0; const c0 = window.__CANVAS_MS;
   const { L, acts, focus } = poseState(st, f);
   const tB = performance.now(); renderer.info.autoReset = false; renderer.info.reset();
+  if (BENCH) { gpuSync(); const u0 = performance.now(); for (const k in TOONS) { const T = TOONS[k]; for (const tx of [T.tex, T.lay?.back?.tex, T.lay?.front?.tex]) if (tx && T.me.visible) renderer.initTexture(tx); }
+    gpuSync(); PERF.upload += performance.now() - u0; }
+  const tU = performance.now();
   renderer.setRenderTarget(rtColor); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(scene, camera);
+  let tCol = 0; if (BENCH) { gpuSync(); tCol = performance.now(); }
   const fog = scene.fog; scene.fog = null; renderer.shadowMap.autoUpdate = false;
   swapForNd(true); renderer.setRenderTarget(rtNd); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, camera); swapForNd(false);
   scene.fog = fog; renderer.shadowMap.autoUpdate = true;
-  gpuSync(); const tC = performance.now();
+  gpuSync(); const tC = performance.now(); if (BENCH) { PERF.nd += tC - tCol; }
   inkU.sat.value = st.sat ?? L.sat; inkU.gain.value.set(st.gain || L.gain || '#ffffff'); inkU.fade.value = st.fade || 0; inkU.flash.value = 0; dsU.flash.value = st.flash || 0; inkU.px.value = (st.ink ?? L.ink ?? 2.4) * SS; inkU.inkFar.value = L.inkFar || 1e9; inkU.aoK.value = st.ao ?? L.ao ?? 0.42; inkU.tone.value = L.tone ?? 1; inkU.vig.value = st.vig ?? L.vig ?? 0.16; inkU.warm.value = L.warm ?? 1; inkU.inkMix.value = L.inkMix ?? 0.85; inkU.curve.value = L.curve ?? 0.18;
   renderer.setRenderTarget(rtInk); renderer.render(inkScene, fsCam);
   dofU.focus.value = focus; dofU.cinf.value = (LAYER === 'full' ? (st.dof?.cinf ?? 0) : 0) * SS; dofU.cmax.value = (st.dof?.cmax ?? 40) * SS;
@@ -269,7 +278,7 @@ function renderState(st, f, mbv) {
   dsU.bk.value = L.bloom ?? 0.3; dsU.expo.value = L.expo ?? 1.0; dsU.tm.value = L.tm ?? 1.0; dsU.mbv.value.set(mbv ? mbv[0] : 0, mbv ? mbv[1] : 0);
   dsU.gk.value = gk; dsU.lift.value = LAYER === 'full' ? (L.lift ?? 0) : 0; dsU.liftCol.value.set(L.liftCol || '#5a4a44');
   renderer.setRenderTarget(null); renderer.render(dsScene, fsCam);
-  if (BENCH) { gpuSync(); const tD = performance.now(), cm = window.__CANVAS_MS - c0; PERF.n++; PERF.canvas += cm; PERF.pose += tB - tA - cm; PERF.scene += tC - tB; PERF.post += tD - tC; }
+  if (BENCH) { gpuSync(); const tD = performance.now(), cm = window.__CANVAS_MS - c0; PERF.n++; PERF.canvas += cm; PERF.pose += tB - tA - cm; PERF.scene += tC - tB; PERF.color += tCol - tU; PERF.post += tD - tC; }
 }
 
 // ---------- 2D overlay: subtitles (white, lower case), end card, small logo ----------

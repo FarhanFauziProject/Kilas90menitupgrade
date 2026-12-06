@@ -162,3 +162,41 @@ Belum 9 → video penuh tidak dirender.
 4. Jalan tol dan aerial belum distylize (aspal, kerumunan).
 5. Bentuk dek dan bodi belakang motor masih menggembung; detail baru (ventilasi, kaliper, tapak) hanya terlihat dari dekat.
 6. Interaksi M6: tangan menempel jok dan motor turun di per, tetapi tangan tidak menekuk mengikuti bentuk jok.
+
+## R9 (brief `R9 — PROFESSIONAL CHARACTER PERFORMANCE & CINEMATIC COHESION`; R8 eksternal: total 7,9, animasi tokoh 7,2, jalan 7,0, jatuh 6,8, hidup 7,1, environment 7,8, motor 8,3, premium 7,6)
+Checkpoint sebelum R9: cabang `checkpoint/gaya-final-r8`.
+
+### Fase 0 — audit (sebelum mengubah apa pun)
+**Kenapa tokoh terasa seperti stiker (dari kode `sz/rig2.js` R8):**
+1. Torso kaku: seluruh badan atas diputar sebagai satu blok di sekitar pinggul (`rotate(torso − shoulders)`), `drawTorso` satu bentuk "kacang". Pinggul dan dada tidak bisa berlawanan arah, tidak ada lengkung tulang belakang → garis aksi selalu lurus.
+2. Siluet kertas: semua lapisan satu kanvas, tidak ada kompresi sendi (perut tidak memendek waktu membungkuk), bahu dan pinggul tidak lepas satu sama lain.
+3. Oklusi salah: kaki **selalu** digambar di belakang badan. Waktu duduk menghadap kamera (M5) kaki yang menjulur ke kamera tertutup badan → siluet duduk tidak terbaca (penyebab utama nilai jatuh 6,8).
+4. Kontak lemah: tangan di M6 adalah koordinat kanvas yang dikira-kira, bukan titik dunia; jok turun, tangan dikoreksi manual → bisa melayang/menembus.
+5. Frame beku: awal M6 (frame global 646–656) Ujang belum bergerak masuk; hold M5 lama (sudah diberi live hold di R8b).
+6. Frame 556–562 (benturan M5): kick kamera + debu + squash — disengaja, tetapi akan dicek ulang per frame di F5 R9.
+
+**Profil render (diukur di laptop, RTX 4050, SS=2, `render.py bench`, angka per frame, rata-rata):**
+| uji | fps grab | CPU pose | kanvas tokoh | GPU scene (shadow+warna+nd+upload) | GPU post | draw call | segitiga/frame | piksel kanvas |
+|---|---|---|---|---|---|---|---|---|
+| episode (240 fr) | 2,47 | 0,35 ms | 0,75 ms | 218 ms | 180 ms | 522 | 140,8 jt | 5,5 jt |
+| lab8 semua | 2,48 | 0,19 ms | 0,55 ms | 182 ms | 158 ms | 538 | 18,1 jt | 4,3 jt |
+| lab8 M6 (1 kartu) | 3,06 | 0,17 ms | 0,57 ms | 120 ms | 152 ms | 532 | 18,1 jt | 3,3 jt |
+| lab8 M6B (berlapis) | 1,33 | 0,18 ms | 0,61 ms | 330 ms | 229 ms | 538 | 18,1 jt | 10,0 jt |
+
+Kesimpulan yang bisa dipertanggungjawabkan dari angka ini:
+- CPU (pose + menggambar kanvas) < 1 ms: **bukan** penyebab. Dugaan R8 bahwa redraw kanvas yang mahal itu salah untuk bagian menggambarnya.
+- Semua waktu ada di GPU: scene 120–220 ms + post 150–180 ms. Post 2160×3840 (SS=2) dengan ink/AO, DOF, bloom, glow, tone map ≈ 40 % waktu.
+- Kartu berlapis (B) menambah ~210 ms scene + ~75 ms post dengan 3× piksel kanvas: biaya upload tekstur + mipmap kanvas 2080×1600 (tidak ikut terukur di "kanvas" karena terjadi di dalam render). Ini dicek di bench berikutnya (`ms_gpu_card_upload` terpisah).
+- Episode 140 jt segitiga per frame (semua pass dihitung) vs lab 18 jt: ada geometri sangat berat di set lain (bench berikutnya melaporkan 15 mesh tersegitiga terbanyak, `top_meshes_by_triangles`).
+- Batch bench berstatus "gagal" walau keempat JSON tertulis; dicek di log berikut.
+
+### Fase 1 — rig C (iterasi a)
+`s.rig = 'C'` (rig A = R8 apa adanya, B = `layers: true`):
+- Torso = poligon siluet yang dideformasi tulang belakang: bagian bawah ikut sudut pelvis (dari angkatan pinggul + `s.pelvis`), bagian atas ikut sudut dada (frame yang sama dengan lengan dan kepala), di antaranya sudut berbaur halus (smoothstep) + lengkung samping `s.spine` (C-curve/S-line untuk garis aksi). Perut otomatis memendek di sisi dalam lengkung (kompresi).
+- Detail jaket digambar per pita (pelvis / perut / dada), masing-masing di frame segmennya, di-clip ke siluet yang sudah dibengkokkan; kerah ikut dada.
+- Oklusi: kaki yang kakinya menjulur ke kamera (> 60 unit ke depan dari pinggul) digambar **di depan** badan.
+- Tangan world-space: `a.handsW = {L:[x,y,z], R:[x,y,z]}` di shot → `main.js` menempatkan kartu dulu, lalu `worldToLocal` → unit desain → rig membalik transform kanvas (lean, squash, dada) sehingga tangan jatuh tepat di titik dunia; lengan tidak bisa memanjang (dibatasi panjang lengan); `handsAbsW` untuk berbaur masuk/keluar kontak.
+- Bukan rotasi kartu: kartu tetap billboard; semua deformasi di gambar.
+
+### Lab R9 (`SHOTFILE=lab9`)
+RA/RB/RC (perbandingan rig, kamera/cahaya/animasi identik), WS/WF/W3 (jalan, kamera tetap samping/depan/3q), WC/WK (jalan percaya diri/komedi), F5 (jatuh 10 tahap, dibangun ulang, juga dirender slow-motion ×4 lewat `SLOW=4`), I6 (interaksi motor: terlihat sejak frame 0, tangan terkunci di jok dunia, suspensi = pegas teredam yang digerakkan dorongan, rebound mendorong balik badan, reaksi kaget lalu tertawa).
