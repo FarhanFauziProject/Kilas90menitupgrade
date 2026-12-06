@@ -298,12 +298,13 @@ export function buildShots() {
     S('S21', (u, lf, t) => { const G = WK.G, r = t - 36.05, f = clamp((r - 0.55) / 2.4), k = E.io(clamp((r - 0.35) / 2.6)), P1 = [G[0] - 160, 0, G[2] - 292.5];
       // R11: progressive scale: ONE recognisable pitch first (low and oblique: lines, goals, the carpet of bikes rolling in), then the
       // camera cranes up and back while the rest fill in order, so the count builds instead of a spreadsheet appearing at once
-      return { ...scene(t), mb: 0, grid: r < 0.55 ? clamp(r / 0.55) * 0.999 : 1 + f * 27.5, cam: cam(lerp([P1[0] + 70, 58, P1[2] + 120], [G[0] + 30, 820, G[2] + 640], k), lerp([P1[0], 0, P1[2] - 8], [G[0], 0, G[2] + 120], k), lerp(50, 60, k)), dof: { cinf: 0 }, shadow: { ext: 500, c: [G[0], G[2]] }, look: { fog: ['#e9e4dc', 900, 4200] } }; }),
+      return { ...scene(t), mb: 0, grid: r < 0.55 ? clamp(r / 0.55) * 0.999 : 1 + f * 27.5, cam: cam(lerp([P1[0] - 125, 60, P1[2] + 30], [G[0] + 30, 820, G[2] + 640], k), lerp([P1[0] + 4, 0, P1[2]], [G[0], 0, G[2] + 120], k), lerp(50, 60, k)), dof: { cinf: 0 }, shadow: { ext: 500, c: [G[0], G[2]] }, look: { fog: ['#e9e4dc', 900, 4200] } }; }),
     // S22 the toll road, low beside the head of the queue: a dolly along the bikes, headlights to the horizon
     S('S22', (u, lf, t) => { const k = E.io(u), R0 = WK.RD, fk = E.io(clamp((t - 39.6) / 1.1));
       // R11: low (knee height) on the shoulder line, the road's vanishing point in the upper third; the nearest bike sharp first,
       // then the focus racks down the queue toward the haze: one bike -> the endless total. A slow creep, no dolly sweep, little blur
-      return { ...scene(t), mb: 0.15, cam: cam(lerp([R0[0] - 41.5, 0.48, R0[2] + 4.2], [R0[0] - 40.0, 0.5, R0[2] + 4.25], k), [R0[0] + 40, 1.35, R0[2] + 6.6], 40), dof: { cinf: 3, focus: lerp(3.2, 60, fk) }, shadow: { ext: 30, c: [R0[0], R0[2] + 6] }, look: { fog: ['#eed8c0', 140, 2100] } }; }),
+      // (r11b: the head of the queue, x -40, sits big at the right edge)
+      return { ...scene(t), mb: 0.15, cam: cam(lerp([R0[0] - 47.5, 0.5, R0[2] + 5.4], [R0[0] - 46.6, 0.52, R0[2] + 5.42], k), [R0[0] + 80, 1.3, R0[2] + 7.6], 44), dof: { cinf: 3, focus: lerp(7.2, 70, fk) }, shadow: { ext: 30, c: [R0[0], R0[2] + 6] }, look: { fog: ['#eed8c0', 140, 2100] } }; }),
     // S23 the gantry over the queue: "TOL CIPALI 116,75 km / ANTREAN AEROX 269 km"
     S('S23', (u, lf, t) => { const k = E.io(u), R0 = WK.RD; return { ...scene(t), mb: 0.3, cam: cam(lerp([R0[0] - 22, 2.2, R0[2] + 7.5], [R0[0] - 26, 2.6, R0[2] + 7.8], k), [R0[0] - 60, 8.6, R0[2] + 8.6], 44), dof: { cinf: 0 }, shadow: { ext: 40, c: [R0[0] - 40, R0[2] + 6] }, look: { fog: ['#f0dcc6', 300, 3000] } }; }),
     // S24 back at the yard: Bos faints, stiff as a plank

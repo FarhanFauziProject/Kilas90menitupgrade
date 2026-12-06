@@ -250,7 +250,7 @@ function bikeToWorld(lx, ly, lz, dy, roll, pitch) {   // bike-local point -> wor
   const cx = Math.cos(roll), sx = Math.sin(roll), y2 = y1 * cx - z1 * sx, z2 = y1 * sx + z1 * cx, ry = HERO.ry;
   return [HERO.x + x1 * Math.cos(ry) + z2 * Math.sin(ry), GY + dy + y2, HERO.z - x1 * Math.sin(ry) + z2 * Math.cos(ry)];
 }
-const I7CAM = { I7S: [[2.75, 1.02, 1.85], [-0.35, 0.86, 1.85], 40], I7R: [[1.85, 1.3, -0.75], [-0.3, 0.86, 1.75], 40], I7F: [[2.35, 1.25, 4.3], [-0.3, 0.9, 1.75], 38] };
+const I7CAM = { I7S: [[3.45, 1.02, 1.6], [-0.35, 0.88, 1.6], 42], I7R: [[1.85, 1.3, -0.75], [-0.3, 0.86, 1.75], 40], I7F: [[2.35, 1.25, 4.3], [-0.3, 0.9, 1.75], 38] };
 function I7(t, id) {
   const r = t - T0[id];
   const F = (s) => 11 * clamp((s - 1.5) / 0.15) * (1 - clamp((s - 1.95) / 0.1)) + 5 * Math.exp(-Math.pow((s - 2.62) / 0.07, 2)) + 5 * Math.exp(-Math.pow((s - 3.0) / 0.07, 2)) + 3 * Math.exp(-Math.pow((s - 3.55) / 0.05, 2));

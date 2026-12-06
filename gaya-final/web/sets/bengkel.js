@@ -35,6 +35,11 @@ function pbr(id, rep = [1, 1], o = {}) {
   return new THREE.MeshStandardMaterial({ map: c('diff'), normalMap: c('nor'), roughnessMap: c('rough'), color: o.color || '#ffffff', roughness: o.rough ?? 0.95, metalness: o.metal ?? 0,
     normalScale: new THREE.Vector2(o.ns ?? 1, o.ns ?? 1), side: o.side || THREE.FrontSide });
 }
+// R11 perf: static props built into a temp group are merged into one mesh per material (the kampung went from ~330 draw
+// calls to a handful); shadows and materials stay exactly as built
+function mergeStatic(G, par) { G.updateMatrixWorld(true); const by = new Map();
+  G.traverse((o) => { if (!o.isMesh) return; if (!by.has(o.material)) by.set(o.material, { M: new Merger(), cast: false }); const e = by.get(o.material); e.M.add(o.geometry, o.matrixWorld); e.cast ||= o.castShadow; });
+  for (const [m, e] of by) { const me = new THREE.Mesh(e.M.build(), m); me.castShadow = e.cast; me.receiveShadow = true; par.add(me); } }
 const box = (par, w, h, d, m, x, y, z, ry = 0) => { const b = mesh(new THREE.BoxGeometry(w, h, d), m, x, y, z); b.rotation.y = ry; par.add(b); return b; };
 const cyl = (par, r0, r1, h, m, x, y, z, seg = 12) => { const c = mesh(new THREE.CylinderGeometry(r0, r1, h, seg), m, x, y, z); par.add(c); return c; };
 function flat(par, w, d, m, x, z, y = 0, ry = 0) { const p = mesh(new THREE.PlaneGeometry(w, d), m, x, y, z, { cast: false }); p.rotation.set(-Math.PI / 2, 0, ry); par.add(p); return p; }
@@ -442,8 +447,10 @@ export function bengkel() {
   const RM = (c) => (roofMs[c] ??= pbr(c === '#b9bec4' || c === '#9aa3ab' ? 'grey_roof_01' : 'clay_roof_tiles', [3, 2], { color: c }));
   const WM = (c) => (kWallM[c] ??= pbr('white_plaster_02', [3, 2], { color: c }));
   const tankM = [mat('#f08a24', { roughness: 0.5 }), mat('#2f6fb3', { roughness: 0.5 }), mat('#e9e6df', { roughness: 0.5 })], legM = mat('#5d6268', { roughness: 0.7 });
-  const banana = (par, x, z, sc) => { const G = new THREE.Group(); G.position.set(x, 0, z); G.scale.setScalar(sc); par.add(G); cyl(G, 0.09, 0.13, 1.7, mat('#8a9a52'), 0, 0.85, 0, 8);
-    for (let k = 0; k < 6; k++) { const a = k * 1.05 + R(), lf = mesh(new THREE.PlaneGeometry(0.42, 1.5), mat('#5f9a3a', { roughness: 0.8, side: THREE.DoubleSide }), Math.cos(a) * 0.45, 1.85, Math.sin(a) * 0.45); lf.rotation.set(0.9, -a + Math.PI / 2, 0); G.add(lf); } };
+  const doorM = mat('#6b4a32'), winM = mat('#2c3a46', { roughness: 0.2 }), trunkBM = mat('#8a9a52'), leafBM = mat('#5f9a3a', { roughness: 0.8, side: THREE.DoubleSide });
+  const banana = (par, x, z, sc) => { const G = new THREE.Group(); G.position.set(x, 0, z); G.scale.setScalar(sc); par.add(G); cyl(G, 0.09, 0.13, 1.7, trunkBM, 0, 0.85, 0, 8);
+    for (let k = 0; k < 6; k++) { const a = k * 1.05 + R(), lf = mesh(new THREE.PlaneGeometry(0.42, 1.5), leafBM, Math.cos(a) * 0.45, 1.85, Math.sin(a) * 0.45); lf.rotation.set(0.9, -a + Math.PI / 2, 0); G.add(lf); } };
+  const S0 = S, KG = new THREE.Group(); { const S = KG;   // built into a temp group, merged below
   for (let row = 0; row < 6; row++) { const z0 = -38 - row * 11.5, face = row % 2 ? Math.PI : 0;   // pairs of rows face each other across a gang
     for (let x = -62; x < 84; ) { const w = rr(6, 9), d = rr(7, 9), two = R() < 0.22, h = two ? rr(5.8, 6.6) : rr(3.2, 4.0);
       if (R() < 0.12) { banana(S, x + w / 2, z0 + rr(-2, 2), rr(0.9, 1.3)); x += w * 0.6; continue; }   // a gap with plants
@@ -454,14 +461,15 @@ export function bengkel() {
       if (hip) { const rf = mesh(new THREE.ConeGeometry(Math.hypot(w, d) * 0.56, rr(1.6, 2.4), 4), RM(rc), 0, h + 0.95, 0); rf.rotation.y = Math.PI / 4; rf.scale.set(w / Math.hypot(w, d) * 1.42, 1, d / Math.hypot(w, d) * 1.42); H.add(rf); }
       else { const rh = rr(1.6, 2.2), sh = new THREE.Shape(); sh.moveTo(-d / 2 - 0.5, 0); sh.lineTo(0, rh); sh.lineTo(d / 2 + 0.5, 0); sh.lineTo(-d / 2 - 0.5, 0);   // a gable, ridge along x
         const gg = new THREE.ExtrudeGeometry(sh, { depth: w + 0.6, bevelEnabled: false }); gg.translate(0, 0, -(w + 0.6) / 2); const rf = mesh(gg, RM(rc), 0, h, 0); rf.rotation.y = Math.PI / 2; H.add(rf); }
-      box(H, 0.9, 2.0, 0.08, mat('#6b4a32'), rr(-w / 4, w / 4), 1.0, d / 2 + 0.02); box(H, 1.1, 0.9, 0.08, mat('#2c3a46', { roughness: 0.2 }), rr(-w / 3, w / 3), 2.0, d / 2 + 0.02);
-      if (two) box(H, 1.1, 0.9, 0.08, mat('#2c3a46', { roughness: 0.2 }), rr(-w / 3, w / 3), h - 1.4, d / 2 + 0.02);
+      box(H, 0.9, 2.0, 0.08, doorM, rr(-w / 4, w / 4), 1.0, d / 2 + 0.02); box(H, 1.1, 0.9, 0.08, winM, rr(-w / 3, w / 3), 2.0, d / 2 + 0.02);
+      if (two) box(H, 1.1, 0.9, 0.08, winM, rr(-w / 3, w / 3), h - 1.4, d / 2 + 0.02);
       box(H, w, 0.9, 0.18, WM('#e7e1d4'), 0, 0.45, d / 2 + 1.6);   // low front wall
       if (R() < 0.38) { const tx = rr(-w / 3, w / 3), tz = rr(-d / 4, d / 4), ty = h + (hip ? 0.4 : 0.2);   // toren on a steel stand
         for (const [lx, lz] of [[-0.45, -0.45], [0.45, -0.45], [-0.45, 0.45], [0.45, 0.45]]) box(H, 0.07, 1.2, 0.07, legM, tx + lx, ty + 0.6, tz + lz);
         cyl(H, 0.55, 0.55, 1.1, tankM[Math.floor(R() * 3)], tx, ty + 1.75, tz, 14); }
       x += w + rr(0.8, 2.2); } }
   for (let i = 0; i < 18; i++) banana(S, rr(-60, 80), -42 - Math.floor(rr(0, 6)) * 11.5 + 5.6, rr(0.9, 1.4));   // plants along the gangs
+  } mergeStatic(KG, S0);
   { const MQ = new THREE.Group(); MQ.position.set(46, 0, -120); S.add(MQ); const wm = pbr('white_plaster_02', [4, 2], { color: '#f4f1e8' });
     box(MQ, 18, 7, 18, wm, 0, 3.5, 0); const dome = mesh(new THREE.SphereGeometry(6.5, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), mat('#3f8f6a', { roughness: 0.35, metalness: 0.3 }), 0, 7, 0); MQ.add(dome);
     cyl(MQ, 0.9, 1.1, 26, wm, 11, 13, 6, 16); cyl(MQ, 1.4, 1.4, 1.2, mat('#3f8f6a'), 11, 22, 6, 16); const tip = mesh(new THREE.ConeGeometry(1.2, 3.2, 16), mat('#3f8f6a', { metalness: 0.3, roughness: 0.4 }), 11, 27.6, 6); MQ.add(tip); }
@@ -477,16 +485,17 @@ export function bengkel() {
   flat(GR, 3400, 3400, mat('#a9a57a', { roughness: 1 }), 0, 0, -0.04);   // big enough that the high crane never sees its edge
   const carpet = new THREE.MeshStandardMaterial({ map: carpetTex(), roughness: 0.85 }); carpet.map.wrapS = carpet.map.wrapT = THREE.RepeatWrapping;
   const grass = new THREE.MeshStandardMaterial({ map: grassStripes(), roughness: 1 });
-  S.userData.grid = [];
+  S.userData.grid = []; const GG = new THREE.Group(), GOALM = { post: mat('#f6f6f2', { roughness: 0.5 }), net: new THREE.MeshStandardMaterial({ color: '#ffffff', transparent: true, opacity: 0.35, roughness: 1, side: THREE.DoubleSide }) };
   for (let k = 0; k < 30; k++) { const i = k % 5, j = Math.floor(k / 5), x = -5 * 80 / 2 + 80 * (i + 0.5), z = -6 * 117 / 2 + 117 * (j + 0.5);
     { const gm = grass.clone(); gm.color = new THREE.Color().setHSL(0.27 + (rr(0, 1) - 0.5) * 0.025, 0.25 + rr(0, 0.12), 0.88 + rr(0, 0.12)); flat(GR, 68 + 8, 105 + 8, gm, x, z, 0.02); }
-    for (const s2 of [-1, 1]) { const gz = z + s2 * 52.5, post = mat('#f6f6f2', { roughness: 0.5 }), net = new THREE.MeshStandardMaterial({ color: '#ffffff', transparent: true, opacity: 0.35, roughness: 1, side: THREE.DoubleSide });   // R11: goals
-      for (const px of [-3.66, 3.66]) box(GR, 0.14, 2.44, 0.14, post, x + px, 1.22, gz); box(GR, 7.46, 0.14, 0.14, post, x, 2.44, gz);
-      const nb = box(GR, 7.32, 2.3, 1.8, net, x, 1.15, gz + s2 * 0.95); nb.castShadow = false; }
+    for (const s2 of [-1, 1]) { const gz = z + s2 * 52.5, post = GOALM.post, net = GOALM.net;   // R11: goals
+      for (const px of [-3.66, 3.66]) box(GG, 0.14, 2.44, 0.14, post, x + px, 1.22, gz); box(GG, 7.46, 0.14, 0.14, post, x, 2.44, gz);
+      const nb = box(GG, 7.32, 2.3, 1.8, net, x, 1.15, gz + s2 * 0.95); nb.castShadow = false; }
     const cm = carpet.clone(); cm.map = carpet.map.clone(); cm.map.needsUpdate = true; cm.map.repeat.set(68 / 15, 105 / 16);
     const c = flat(GR, 68, 105, cm, x, z, 0.04); c.visible = false;
     const nl = flat(GR, 80, 117, new THREE.MeshStandardMaterial({ map: pitchLines(105, 68, 6, k < 29 ? k + 1 : null), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), x, z, 0.06); nl.userData.ndSkip = true;
     S.userData.grid.push({ carpet: c, x, z }); }
+  mergeStatic(GG, GR);
   const paint = flat(GR, 470, 74, new THREE.MeshStandardMaterial({ map: canvasTex(2048, 314, (g, w, h) => { g.clearRect(0, 0, w, h); g.textAlign = 'center'; g.textBaseline = 'middle';
     g.font = '400 200px Anton'; g.lineWidth = 16; g.strokeStyle = 'rgba(20,20,20,.6)'; g.strokeText('1 LAPANGAN = 4.760 MOTOR', w / 2, h / 2); g.fillStyle = 'rgba(255,216,74,.97)'; g.fillText('1 LAPANGAN = 4.760 MOTOR', w / 2, h / 2); }),
     transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), 0, -6 * 117 / 2 - 50, 0.07); paint.userData.ndSkip = true;
