@@ -6,6 +6,9 @@ import { drawRig, UJANG, BOS } from './rig2.js';
 
 export const DW = 1300, DH = 1000, OFF = 350;  // design units (character drawn centred at x = 300 + OFF; wide so big swings and flails never clip); soles at y = 975
 const RES = 1.6;                              // canvas px per design unit
+// R9 perf A/B (?cardtex=flip): the canvas is drawn upside down and uploaded with flipY off, so the browser can copy the
+// canvas straight to the texture instead of flipping it on the way (the texture ends up identical)
+const CARD_NOFLIP = typeof location !== 'undefined' && new URLSearchParams(location.search).get('cardtex') === 'flip';
 const INK = '#2b2125', SKIN = '#fbf7f0', SKIN2 = '#e6ded3';
 
 // ---------- the lit character card (overhaul P0: a drawn character that lives in the 3D light) ----------
@@ -88,7 +91,7 @@ function litCardMaterial(tex, tx) {
 
 function makeCard(wDesign, hDesign, heightM, lit) {
   const c = document.createElement('canvas'); c.width = Math.round(wDesign * RES); c.height = Math.round(hDesign * RES);
-  const g = c.getContext('2d'); const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const g = c.getContext('2d'); const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; if (CARD_NOFLIP) tex.flipY = false;
   const tx = new THREE.Vector2(1 / c.width, 1 / c.height);
   const wM = heightM * wDesign / hDesign;
   const geo = new THREE.PlaneGeometry(wM, heightM); geo.translate(0, heightM / 2, 0);
@@ -314,7 +317,7 @@ export class Toon {
     this.cs.visible = true; this.cs.position.set(a.x + Math.cos(ry) * sd, gy + 0.006, a.z - Math.sin(ry) * sd); this.cs.rotation.set(0, ry, 0);
     this.cs.scale.set(k * (0.78 + 1.0 * lie) * (0.7 + 0.3 * f), 1, k * (0.42 + 0.12 * lie) * (0.7 + 0.3 * f)); this.cs.material.opacity = 0.35 + 0.65 * f; }
   draw(s) { const _t0 = performance.now(); this.layered = !!s.layers;
-    const paint = (C, layer) => { const g = C.g; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, C.c.width, C.c.height); g.setTransform(RES, 0, 0, RES, OFF * RES, 0); CHARS[this.kind](g, layer ? { ...s, _layer: layer } : s); C.tex.needsUpdate = true; };
+    const paint = (C, layer) => { const g = C.g; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, C.c.width, C.c.height); if (CARD_NOFLIP) g.setTransform(RES, 0, 0, -RES, OFF * RES, C.c.height); else g.setTransform(RES, 0, 0, RES, OFF * RES, 0); g.__base = g.getTransform(); CHARS[this.kind](g, layer ? { ...s, _layer: layer } : s); C.tex.needsUpdate = true; };
     paint(this, this.layered ? 'mid' : null); if (this.layered) { paint(this.lay.back, 'back'); paint(this.lay.front, 'front'); }
     if (typeof window !== 'undefined') { window.__CANVAS_MS = (window.__CANVAS_MS || 0) + performance.now() - _t0; window.__CANVAS_PX = (window.__CANVAS_PX || 0) + this.c.width * this.c.height * (this.layered ? 3 : 1); } }
   // world point of a spot on the drawing (design units), a little in front of the card

@@ -256,11 +256,12 @@ export function drawRig(g, D, s) {
   // ----- upper body: tilts about the hips, sinks with the crouch -----
   // R7: the upper body turns about the hips by torso + the counter-tilt of the shoulders against the hips (weight shift)
   const px = 300 + (s.hipShift || 0), py = 975 - (D.hipY - c), aC = ((s.torso || 0) - (s.shoulders ?? -(s.hips || 0) * 0.6)) * D2R;
-  const chestFrame = () => { g.translate(px, py); g.rotate(aC); g.translate(-px, -py); };
+  const SP = RC ? spineC(D, s, c, px, py, aC) : null;   // rig C: the chest rides the end of a bending spine
+  const chestFrame = SP ? () => { g.translate(SP.chest[0], SP.chest[1]); g.rotate(aC); g.translate(-px, -(py - SP.dA)); } : () => { g.translate(px, py); g.rotate(aC); g.translate(-px, -py); };
   g.save(); chestFrame();
   // world-space hand targets (R9): s.handsAbs[k] = [x, y, depth] in card design units, already solved from a world point by
   // main.js; here it is brought into the current (lean, squash, chest) frame, so the hand lands exactly on the object
-  const absToLocal = (p) => { const m = g.getTransform().inverse(), q = m.transformPoint(new DOMPoint((p[0] + 350) * 1.6, p[1] * 1.6)); return [q.x, q.y]; };
+  const absToLocal = (p) => { const m = g.getTransform().inverse(), d = g.__base ? g.__base.transformPoint(new DOMPoint(p[0], p[1])) : new DOMPoint((p[0] + 350) * 1.6, p[1] * 1.6), q = m.transformPoint(d); return [q.x, q.y]; };
   const arms = ['L', 'R'].map((k) => { const sd = k === 'L' ? -1 : 1, t = (s.hands && s.hands[k]) || [sd * D.handX, D.handY, 8];
     const sh = pj(V, [sd * D.shoulderX, D.shoulderY - c + (s.shrug || 0) * (1 + sd * (s.shrugTilt || 0)), -6]);
     let hd = pj(V, [t[0], t[1] - c, t[2]]); const ab = s.handsAbs && s.handsAbs[k];
@@ -281,7 +282,7 @@ export function drawRig(g, D, s) {
   if (LY('back')) for (const A of back) { drawArm(A); if (A.hd[2] < -10) drawHand(A); }
   if (LY('mid')) { if (D.drawNeck) D.drawNeck(g, V, c);
     if (!RC) drawTorso(g, D, V, s, c);
-    else { g.restore(); drawTorsoC(g, D, V, s, c, px, py, aC); g.save(); chestFrame(); } }
+    else { g.restore(); drawTorsoC(g, D, V, s, c, SP); g.save(); chestFrame(); } }
   if (RC && LY('back')) { g.restore(); for (const L of legs) if (legFront(L)) drawLegL(L); g.save(); chestFrame(); }
   // ----- head: tilts about the neck; turns by yaw + headYaw -----
   const hy = wrap(yaw + (s.headYaw || 0)), HV = view(hy), hx = 300 + (s.headX || 0), hyy = 975 - (D.headY - c) + (s.headY || 0) + (s.shrug || 0) * 0.35;
@@ -318,22 +319,34 @@ function torsoOutline(D, V, c) {
   q([300 - w - 3, top + rS], [300 - w - 2, top + 2], p0, 6);
   return { P, top, bot };
 }
-function drawTorsoC(g, D, V, s, c, px, py, aC) {
-  const aP = Math.max(-0.14, Math.min(0.14, -Math.atan2((s.hips || 0) * 1.6, D.hipX) * 0.3)) + (s.pelvis || 0) * D2R, bow = (s.spine || 0) * 0.6;   // r9b: the hip hike only hints the pelvis tilt (r9a read as a sack)
-  const { P, top } = torsoOutline(D, V, c), Ls = Math.max(60, py - top);
-  const wt = (y) => { const h = (py - y) / Ls; const k = Math.min(1, Math.max(0, (h + 0.05) / 0.75)); return k * k * (3 - 2 * k); };
-  const bowAt = (y) => { const h = Math.min(1, Math.max(0, (py - y) / Ls)); return bow * Math.sin(Math.PI * h); };
-  const M = (x, y) => { const a = aP + (aC - aP) * wt(y), dx = x - px, dy = y - py, cs = Math.cos(a), sn = Math.sin(a); return [px + dx * cs - dy * sn + bowAt(y), py + dx * sn + dy * cs]; };
-  const poly = P.map(([x, y]) => M(x, y)), path = () => { g.beginPath(); poly.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); };
-  inked(g, D.torso.col, 8, path);
-  // bands in standing coordinates: [y from, y to, segment angle, bow at the band centre]
-  const yP = py - Ls * 0.18, yA = py - Ls * 0.62, bands = [[yP, 2000, aP, 0], [yA, yP, (aP + aC) / 2, bowAt((yA + yP) / 2)], [-2000, yA, aC, 0]];
-  for (const [y0, y1, a, bx] of bands) { g.save(); path(); g.clip(); g.translate(px + bx, py); g.rotate(a); g.translate(-px, -py);
-    g.beginPath(); g.rect(-500, y0 - 3, 1600, y1 - y0 + 6); g.clip(); drawTorso(g, D, V, s, c, true); g.restore(); }
-  // the outline once more on top (the band seams sit under it)
-  g.save(); g.lineWidth = 8 * 0.9; g.strokeStyle = INK; g.lineJoin = 'round'; path(); g.stroke(); g.restore();
-  // the collar rides the chest
-  if (D.torso.over) { g.save(); g.translate(px, py); g.rotate(aC); g.translate(-px, -py); g.translate(300 + (D.torso.Dp / 2) * V.s, c); g.scale(Math.max(0.01, V.c), 1); if (V.c > 0.06) D.torso.over(g, s); g.restore(); }
+// r9c: the torso is skinned along a spine CURVE, not rotated about one pivot: the centre line leaves the hips at the pelvis
+// angle, turns smoothly through the abdomen to the chest angle (optionally bowed sideways, s.spine) and every outline point
+// keeps its distance from that line (the width never swells, r9b read as a sack). Above the abdomen the mapping is exactly
+// the rigid chest transform the arms, neck and head use, so nothing detaches.
+function spineC(D, s, c, px, py, aC) {
+  const T = D.torso, top = 975 - (T.y1 - c), Ls = Math.max(60, py - top), dP = Ls * 0.18, dA = Ls * 0.62;
+  const aP = Math.max(-0.14, Math.min(0.14, -Math.atan2((s.hips || 0) * 1.6, D.hipX) * 0.3)) + (s.pelvis || 0) * D2R, bow = (s.spine || 0) * 0.6;
+  const th = (d) => { if (d <= dP) return aP; if (d >= dA) return aC; const k = (d - dP) / (dA - dP); return aP + (aC - aP) * k * k * (3 - 2 * k); };
+  const bw = (d) => (d <= dP || d >= dA ? 0 : bow * Math.sin(Math.PI * (d - dP) / (dA - dP)));
+  // integrate the centre line upward from the hips in 2-unit steps
+  const st = 2, C = [[px, py]]; for (let d = 0; d < dA; d += st) { const a = th(d + st / 2), q = C[C.length - 1]; C.push([q[0] + Math.sin(a) * st, q[1] - Math.cos(a) * st]); }
+  const at = (d) => { if (d <= 0) return [px + Math.sin(aP) * d, py - Math.cos(aP) * d]; if (d >= dA) { const e = C[C.length - 1], k = d - (C.length - 1) * st; return [e[0] + Math.sin(aC) * k, e[1] - Math.cos(aC) * k]; }
+    const i = Math.floor(d / st), f = d / st - i, a0 = C[i], a1 = C[Math.min(C.length - 1, i + 1)]; return [a0[0] + (a1[0] - a0[0]) * f, a0[1] + (a1[1] - a0[1]) * f]; };
+  const chest = at(dA);
+  const map = (x, y) => { const d = py - y, a = th(d), q = at(d), u = x - px + bw(d); return [q[0] + Math.cos(a) * u, q[1] + Math.sin(a) * u]; };
+  // a rigid frame for a band centred at distance d (decals ride their own segment)
+  const frame = (g, d) => { const q = at(d), a = th(d), b = bw(d); g.translate(q[0] + Math.cos(a) * b, q[1] + Math.sin(a) * b); g.rotate(a); g.translate(-px, -(py - d)); };
+  return { map, frame, chest, dP, dA, Ls, aP, px, py };
+}
+function drawTorsoC(g, D, V, s, c, SP) {
+  const { P } = torsoOutline(D, V, c), poly = P.map(([x, y]) => SP.map(x, y));
+  const path = () => { g.beginPath(); poly.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); };
+  g.fillStyle = D.torso.col; path(); g.fill();
+  // bands in standing coordinates, each drawn in its own segment frame and clipped to the bent outline
+  const { py, dP, dA } = SP, bands = [[py - dP * 0.5, py - dP, 2000, dP * 0.5], [py - (dP + dA) / 2, py - dA, py - dP, (dP + dA) / 2], [py - dA, -2000, py - dA, dA]];
+  for (const [, y0, y1, d] of bands) { g.save(); path(); g.clip(); SP.frame(g, d); g.beginPath(); g.rect(-500, y0 - 4, 1600, y1 - y0 + 8); g.clip(); drawTorso(g, D, V, s, c, true); g.restore(); }
+  g.save(); g.lineWidth = 8 * LW; g.strokeStyle = INK; g.lineJoin = 'round'; g.lineCap = 'round'; path(); g.stroke(); g.restore();
+  if (D.torso.over) { g.save(); SP.frame(g, SP.dA); g.translate(300 + (D.torso.Dp / 2) * V.s, c); g.scale(Math.max(0.01, V.c), 1); if (V.c > 0.06) D.torso.over(g, s); g.restore(); }
 }
 function drawTorso(g, D, V, s, c, innerOnly = false) {
   const T = D.torso, Wp = T.W * Math.abs(V.c) + T.Dp * Math.abs(V.s), top = 975 - (T.y1 - c), bot = 975 - (T.y0 - c), tw = T.taper || 6;

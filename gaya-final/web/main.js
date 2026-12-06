@@ -258,6 +258,7 @@ function renderState(st, f, mbv) {
   if (BENCH) { gpuSync(); const u0 = performance.now(); for (const k in TOONS) { const T = TOONS[k]; for (const tx of [T.tex, T.lay?.back?.tex, T.lay?.front?.tex]) if (tx && T.me.visible) renderer.initTexture(tx); }
     gpuSync(); PERF.upload += performance.now() - u0; }
   const tU = performance.now();
+  if (window.__crowdLod) window.__crowdLod(camera);   // R9: far crowds use the light bike
   renderer.setRenderTarget(rtColor); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(scene, camera);
   let tCol = 0; if (BENCH) { gpuSync(); tCol = performance.now(); }
   const fog = scene.fog; scene.fog = null; renderer.shadowMap.autoUpdate = false;

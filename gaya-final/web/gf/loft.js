@@ -15,8 +15,11 @@ function sample(S, steps) {
   }
   out.push({ ...full[full.length - 1] }); return out;
 }
+// R9 perf: a global detail scale for far LODs (crowds of hundreds of bikes): fewer ring segments and rows, same shape
+export const DETAIL = { k: 1 };
+const dk = (n, min) => Math.max(min, Math.round(n * DETAIL.k));
 export function loft(S, o = {}) {
-  const seg = o.seg ?? 40, rows = sample(S, o.steps ?? 8), pos = [], col = [], idx = [];
+  const seg = dk(o.seg ?? 40, 10), rows = sample(S, dk(o.steps ?? 8, 2)), pos = [], col = [], idx = [];
   const C = new THREE.Color();
   const ring = (r) => { const pts = [], h = (r.yt - r.yb) / 2, yc = (r.yb + r.yt) / 2;
     for (let j = 0; j < seg; j++) { const a = (j / seg) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), e = 2 / r.n;
@@ -34,4 +37,4 @@ export function loft(S, o = {}) {
   g.setIndex(idx); g.computeVertexNormals(); return g;
 }
 // a smooth tube through points (headlight blades, grab rail, exhaust pipe): radius r, optional flat ends
-export function tube(pts, r, o = {}) { const c = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)), false, 'centripetal'); return new THREE.TubeGeometry(c, o.seg ?? 32, r, o.rad ?? 12, false); }
+export function tube(pts, r, o = {}) { const c = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)), false, 'centripetal'); return new THREE.TubeGeometry(c, dk(o.seg ?? 32, 4), r, dk(o.rad ?? 12, 4), false); }

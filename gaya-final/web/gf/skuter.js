@@ -43,15 +43,15 @@ function rod(a, b, r, seg = 10, r1) { const A = new THREE.Vector3(...a), B = new
 // ---------- wheel: tyre (lathe of a rounded section), 5 split spokes in blue, hub, brake disc ----------
 function wheel(R, w, front) {
   const parts = [];
-  const sec = []; for (let i = 0; i <= 16; i++) { const a = -Math.PI / 2 + Math.PI * i / 16; sec.push(new THREE.Vector2(R - w * 0.5 + w * 0.5 * Math.cos(a) * 0.9 + 0.0, w * 0.5 * Math.sin(a))); }
-  const tyre = new THREE.LatheGeometry([new THREE.Vector2(R - w * 0.62, -w * 0.42), ...sec.map((v) => new THREE.Vector2(v.x + 0.0, v.y)), new THREE.Vector2(R - w * 0.62, w * 0.42)], 64);
+  const NS = dk(16, 6), sec = []; for (let i = 0; i <= NS; i++) { const a = -Math.PI / 2 + Math.PI * i / NS; sec.push(new THREE.Vector2(R - w * 0.5 + w * 0.5 * Math.cos(a) * 0.9 + 0.0, w * 0.5 * Math.sin(a))); }
+  const tyre = new THREE.LatheGeometry([new THREE.Vector2(R - w * 0.62, -w * 0.42), ...sec.map((v) => new THREE.Vector2(v.x + 0.0, v.y)), new THREE.Vector2(R - w * 0.62, w * 0.42)], dk(64, 16));
   tyre.rotateX(Math.PI / 2); parts.push([tyre, 'tyre']);   // R8: own material with a tread pattern
   const rimR = R - w * 0.62;   // rim lip + spokes as one extruded star
   const s = new THREE.Shape(); s.absarc(0, 0, rimR, 0, Math.PI * 2, false);
   const hole = (a0, a1, r0, r1) => { const h = new THREE.Path(); h.absarc(0, 0, r1, a0, a1, false); h.absarc(0, 0, r0, a1, a0, true); h.closePath(); return h; };
   const N = 5, sp = 0.16;   // five Y-spokes: openings between them
   for (let k = 0; k < N; k++) { const a = k * 2 * Math.PI / N; s.holes.push(hole(a + sp, a + 2 * Math.PI / N - sp, 0.075, rimR - 0.022)); }
-  const rim = new THREE.ExtrudeGeometry(s, { depth: 0.05, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.006, bevelSegments: 3, curveSegments: 32 }); rim.translate(0, 0, -0.025);
+  const rim = new THREE.ExtrudeGeometry(s, { depth: 0.05, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.006, bevelSegments: dk(3, 1), curveSegments: dk(32, 8) }); rim.translate(0, 0, -0.025);
   parts.push([rim, 'blue']);
   const hub = cyl(0.05, 0.05, w * 0.9, 24); hub.rotateX(Math.PI / 2); parts.push([hub, 'alloy']);
   if (front) {   // R8: a wave-cut disc on its carrier and a two-piston caliper hugging it
@@ -71,7 +71,8 @@ function wheel(R, w, front) {
 // flat footboards, a long rear body that sweeps up into a sharp tail, a stepped seat; the paint is two-tone (graphite body,
 // blue flashes) as vertex colour under one clear coat. Mechanical parts (wheels, fork, shocks, CVT case, exhaust) stay
 // separate meshes with their own materials.
-import { loft, tube } from './loft.js';
+import { loft, tube, DETAIL } from './loft.js';
+const dk = (n, min) => Math.max(min, Math.round(n * DETAIL.k));   // R9 LOD
 const PAINT = { base: '#2b3446', blue: '#1f5fe0', dark: '#1b1e25', grey: '#4b5059' };
 const sm01 = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 // R7b: paint colours as linear RGB and a soft mix, so a colour boundary is a clean anti-aliased edge on a dense mesh
@@ -156,13 +157,13 @@ function bodyParts() {
   return P;
 }
 
-let PARTS = null;
+let PARTS = {};
 function parts() {
-  if (PARTS) return PARTS;
+  const key = DETAIL.k; if (PARTS[key]) return PARTS[key];
   const B = bodyParts(), W = [];
   for (const [g, m] of wheel(RF, 0.115, true)) { g.translate(XF, RF, 0); W.push([g, m, 'wF']); }
   for (const [g, m] of wheel(RR, 0.14, false)) { g.translate(XR, RR, 0); W.push([g, m, 'wR']); }
-  PARTS = { body: B, wheels: W }; return PARTS;
+  PARTS[key] = { body: B, wheels: W }; return PARTS[key];
 }
 
 // the hero bike: o.roll (m rolled) turns the wheels; returns a Group with .userData.roll(m)
@@ -184,7 +185,8 @@ export function skuter(o = {}) {
 let MERGED = {};
 export function skuterGeo(lod = 0) {
   if (MERGED[lod]) return MERGED[lod];
-  const P = parts(), pos = [], nor = [], col = [];
+  const k0 = DETAIL.k; if (lod >= 2) DETAIL.k = 0.35; const P = parts(); DETAIL.k = k0;
+  const _ = 0, pos = [], nor = [], col = [];
   // R7: keep the smooth normals the part already has (re-computing them after toNonIndexed() made every crowd bike faceted)
   const add = (g, m) => { if (!g.attributes.normal) g.computeVertexNormals(); const n = (g.index ? g.toNonIndexed() : g.clone()); const c = new THREE.Color(C[m]); if (m === 'lamp' || m === 'red' || m === 'amber') c.multiplyScalar(1.4);
     const p = n.attributes.position.array, q = n.attributes.normal.array, vc = n.attributes.color ? n.attributes.color.array : null; for (let i = 0; i < p.length; i++) { pos.push(p[i]); nor.push(q[i]); }
@@ -204,8 +206,18 @@ export function crowd(list, o = {}) {
     const h = Math.sin(i * 12.9898 + x * 78.233 + z * 3.7) * 43758.5453, r = h - Math.floor(h), r2 = (h * 7.13) % 1;
     im.setColorAt(i, new THREE.Color().setRGB(0.9 + 0.16 * r, 0.9 + 0.14 * r + 0.03 * r2, 0.92 + 0.12 * r + 0.06 * r2)); });
   if (im.instanceColor) im.instanceColor.needsUpdate = true;
-  im.castShadow = o.cast ?? true; im.receiveShadow = true; im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); return im;
+  im.castShadow = o.cast ?? true; im.receiveShadow = true; im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere();
+  // R9 perf: a far LOD (lod 2, ~20k instead of ~98k triangles a bike) swapped in when the nearest shown bike is far away
+  if (o.far !== false && typeof window !== 'undefined' && !new URLSearchParams(location.search).has('nolod')) { im.userData.lod = [im.geometry, skuterGeo(2)]; im.userData.xz = list.map(([x, z, , y = 0]) => [x, y, z]); CROWDS.push(im); }
+  return im;
 }
+const CROWDS = [], _v = new THREE.Vector3();
+export function updateCrowds(cam, near = 16) {
+  for (const im of CROWDS) { if (!im.visible) continue; im.updateMatrixWorld(); let d2 = Infinity; const n = Math.min(im.count, im.userData.xz.length);
+    for (let i = 0; i < n; i++) { const p = im.userData.xz[i]; _v.set(p[0], p[1], p[2]).applyMatrix4(im.matrixWorld); d2 = Math.min(d2, _v.distanceToSquared(cam.position)); if (d2 < near * near) break; }
+    im.geometry = d2 < near * near ? im.userData.lod[0] : im.userData.lod[1]; }
+}
+if (typeof window !== 'undefined') window.__crowdLod = updateCrowds;
 // a top view of the bike for the far carpets (canvas, px per metre): used as a repeating tile
 export function drawTop(g, cx, cy, ppm, yaw = 0) {
   g.save(); g.translate(cx, cy); g.rotate(yaw); const s = ppm;

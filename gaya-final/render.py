@@ -28,7 +28,7 @@ handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=ROOT
 handler.log_message = lambda *a: None
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler)
 threading.Thread(target=srv.serve_forever, daemon=True).start()
-URL = f'http://127.0.0.1:{srv.server_address[1]}/web/index.html?fps={FPS}' + (f"&msaa={os.environ['MSAA']}" if os.environ.get('MSAA') else '') + (f"&layer={os.environ['LAYER']}" if os.environ.get('LAYER') else '') + (f"&ss={os.environ['SS']}" if os.environ.get('SS') else '') + (f"&cam={os.environ['CAM']}" if os.environ.get('CAM') else '') + ('&model=1' if os.environ.get('MODEL') else '') + ('&sprites=1' if os.environ.get('SPRITES') else '') + (f"&boneka={os.environ['BONEKA']}" if os.environ.get('BONEKA') else '') + (f"&shots={os.environ['SHOTS']}" if os.environ.get('SHOTS') else '') + (f"&shotfile={os.environ['SHOTFILE']}" if os.environ.get('SHOTFILE') else '') + ('&bench=1' if os.environ.get('BENCH') else '') + ('&nostyle=1' if os.environ.get('NOSTYLE') else '')
+URL = f'http://127.0.0.1:{srv.server_address[1]}/web/index.html?fps={FPS}' + (f"&msaa={os.environ['MSAA']}" if os.environ.get('MSAA') else '') + ('&nolod=1' if os.environ.get('NOLOD') else '') + (f"&cardtex={os.environ['CARDTEX']}" if os.environ.get('CARDTEX') else '') + (f"&layer={os.environ['LAYER']}" if os.environ.get('LAYER') else '') + (f"&ss={os.environ['SS']}" if os.environ.get('SS') else '') + (f"&cam={os.environ['CAM']}" if os.environ.get('CAM') else '') + ('&model=1' if os.environ.get('MODEL') else '') + ('&sprites=1' if os.environ.get('SPRITES') else '') + (f"&boneka={os.environ['BONEKA']}" if os.environ.get('BONEKA') else '') + (f"&shots={os.environ['SHOTS']}" if os.environ.get('SHOTS') else '') + (f"&shotfile={os.environ['SHOTFILE']}" if os.environ.get('SHOTFILE') else '') + ('&bench=1' if os.environ.get('BENCH') else '') + ('&nostyle=1' if os.environ.get('NOSTYLE') else '')
 GRAB = "(t)=>{const id=window.renderAt(t);return [id, document.getElementById('c').toDataURL('image/jpeg',0.93)]}"
 
 
@@ -95,7 +95,7 @@ def main():
             res = {'gpu': info, 'range_s': [t0, t1], 'frames': n, 'ss': os.environ.get('SS', '2'), 'shotfile': os.environ.get('SHOTFILE', 'ujang'),
                    'ms_renderAt_wall_mean': 1000 * stt.mean(wall_render), 'ms_renderAt_wall_p95': 1000 * sorted(wall_render)[int(0.95 * n) - 1],
                    'ms_grab_full_mean (renderAt + JPEG encode + transfer)': 1000 * stt.mean(wall_grab), 'fps_grab': 1 / stt.mean(wall_grab), **rep}
-            os.makedirs(os.path.dirname(out) or '.', exist_ok=True); json.dump(res, open(out, 'w'), indent=1); print(json.dumps(res, indent=1), flush=True)
+            os.makedirs(os.path.dirname(out) or '.', exist_ok=True); json.dump(res, open(out, 'w'), indent=1); print('bench', out, 'fps_grab', round(res['fps_grab'], 2), flush=True)
         elif MODE == 'clip':   # a preview of a few cuts only: python render.py clip --only S01,S15,S16 -> out/clip.mp4 (silent)
             ff = subprocess.Popen([ffmpeg(), '-v', 'error', '-y', '-f', 'image2pipe', '-framerate', str(FPS), '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-crf', '18', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', os.path.join(OUT, 'clip.mp4')], stdin=subprocess.PIPE)
             t0 = time.time(); n = 0
@@ -158,4 +158,11 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    try:
+        main()
+    except BaseException as e:   # R9: keep the reason when a job fails (bench exited 1 after writing its JSON)
+        import traceback; tb = traceback.format_exc()
+        if MODE == 'bench' and len(ARGS) > 1:
+            try: open(ARGS[1] + '.err.txt', 'w', encoding='utf-8').write(tb)
+            except Exception: pass
+        print(tb, flush=True); raise
