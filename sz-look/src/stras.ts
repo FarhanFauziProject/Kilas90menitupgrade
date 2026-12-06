@@ -10,6 +10,7 @@ import { CARD_K } from "./bridge/cardshade";
 import { Actor, Fx, Pool } from "./bridge/cast";
 import { bodyFront, bodySide, fxContact, Outfit, FrontOpts, SideOpts, Expr } from "./bridge/toon";
 import { cloudHD, roofHD } from "./bridge/paint";
+import { buildCathedral } from "./cathedral";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
 export type LightName = "day" | "golden" | "night";
@@ -178,24 +179,47 @@ const WOMAN2: Outfit = { jacket: "#56703e", dress: "#56703e", pants: "#5a3b2a", 
 const PEASANT: Outfit = { jacket: "#6e5a44", pants: "#8a4a36", boots: "#5a3b2a", hat: "cap", cap: "#6b5138", skin: "#ecd0b6", belt: "#3d2a1e" };
 const PEASANT2: Outfit = { jacket: "#7d7f86", pants: "#5b4a3a", boots: "#4a3426", hat: "hair", hair: "#3a2a20", skin: "#c99067", belt: "#3d2a1e" };
 const COUNCIL: Outfit = { jacket: "#4a4458", dress: "#4a4458", pants: "#2a2630", boots: "#1f1a1a", hat: "beret", cap: "#1f1c24", skin: "#f5c9a0", moustache: "#6a5a4a", build: "stout" };
-const dance = (ph: number, ex: Expr = "dazed"): FrontOpts => ({ mode: "march", phase: ph, expr: ex, wave: 1, tilt: 0.2 * Math.sin(ph * 6.283), headTilt: -0.22 * Math.sin(ph * 6.283), lift: 1 });
 const stand = (ex: Expr, look = 0): FrontOpts => ({ mode: "stand", expr: ex, look });
+const frenzy = (ph: number, ex: Expr = "pained"): FrontOpts => ({ mode: "march", phase: ph, expr: ex, pose: "frenzy", tilt: -11 + 5 * Math.sin(ph * 6.283), headTilt: 21 - 6 * Math.sin(ph * 6.283), lift: 1 });
+const MERCHANT: Outfit = { jacket: "#3f5a6e", pants: "#4a3a2e", boots: "#3a2a20", hat: "beret", cap: "#7a2f2a", skin: "#ecd0b6", belt: "#3d2a1e", build: "stout" };
+const WOMAN3: Outfit = { jacket: "#c9a55a", dress: "#8a6a3a", pants: "#5a3b2a", boots: "#5a3b2a", hat: "bonnet", cap: "#efe7d6", skin: "#ffe2c2" };
+const WOMAN4: Outfit = { jacket: "#5e6f8c", dress: "#5e6f8c", pants: "#5a3b2a", boots: "#4a3426", hat: "bonnet", cap: "#e4dccb", skin: "#c99067" };
+const BOY: Outfit = { jacket: "#8c7a4e", pants: "#5b4a3a", boots: "#4a3426", hat: "hair", hair: "#6a4a2a", skin: "#f5c9a0", build: "kid" };
+const MONK: Outfit = { jacket: "#5a4636", dress: "#5a4636", pants: "#3a2a20", boots: "#3a2a20", hat: "hair", hair: "#4a3a30", skin: "#ecd0b6", build: "stout" };
+/** townspeople further down the street: the place is lived in, and they have noticed her */
+const BG: Who[] = [{ o: MERCHANT, x: 3.6, z: -11.5, front: stand("stern", -1) }, { o: WOMAN3, x: 2.7, z: -12.4, front: stand("nervous", -1) }, { o: BOY, x: -3.3, z: -9.2, front: stand("shock", 1) },
+  { o: WOMAN4, x: -2.4, z: -17.5, front: stand("nervous", 1) }, { o: MONK, x: 1.0, z: -22, front: stand("stern", 0) }, { o: PEASANT, x: -1.6, z: -30, front: stand("neutral", 1) }, { o: WOMAN3, x: 2.2, z: -36, front: stand("neutral", -1) }];
+const dance = (ph: number, ex: Expr = "dazed"): FrontOpts => ({ mode: "march", phase: ph, expr: ex, wave: 1, tilt: 0.2 * Math.sin(ph * 6.283), headTilt: -0.22 * Math.sin(ph * 6.283), lift: 1 });
 export const FRAMINGS: Framing[] = [
   { name: "street wide", pos: [0.8, 1.5, 15], look: [0, 10, -30], fov: 52, cInf: 0, az: 155, el: 58,
-    cast: [{ o: TROFFEA, x: -0.3, z: 6.5, front: dance(0.1), roll: 0.16 }, { o: PEASANT, x: 2.5, z: 9.6, front: stand("shock", -1) }, { o: WOMAN2, x: -2.9, z: 3.5, front: stand("nervous", 1) }, { o: PEASANT2, x: 1.8, z: -4, front: stand("nervous", -1) }] },
+    cast: [{ o: TROFFEA, x: -0.3, z: 6.5, front: frenzy(0.1) }, { o: PEASANT, x: 2.5, z: 9.6, front: stand("shock", -1) }, { o: WOMAN2, x: -2.9, z: 3.5, front: stand("nervous", 1) }, { o: PEASANT2, x: 1.8, z: -4, front: stand("nervous", -1) }, ...BG] },
   { name: "Troffea MS", pos: [1.1, 1.3, 4.6], look: [-0.3, 1.3, -1], fov: 38, cInf: 13, az: 150, el: 56, focus: [-0.4, 1.5, -1],
-    cast: [{ o: TROFFEA, x: -0.4, z: -1, front: dance(0.35, "pained"), roll: -0.17 }, { o: PEASANT2, x: 3.0, z: -8, front: stand("nervous", -1) }] },
+    cast: [{ o: TROFFEA, x: -0.4, z: -1, front: frenzy(0.35) }, { o: PEASANT2, x: 3.0, z: -8, front: stand("nervous", -1) }, ...BG.slice(3)] },
   { name: "onlookers", pos: [-2.4, 1.2, 1.4], look: [1.5, 1.5, -4.2], fov: 38, cInf: 10, az: 150, el: 56, focus: [1.2, 1.5, -2.6],
     cast: [{ o: PEASANT, x: 1.2, z: -2.6, front: stand("shock", -1), roll: -0.07 }, { o: WOMAN2, x: 2.5, z: -4.6, front: stand("nervous", -1), roll: 0.04 }, { o: PEASANT2, x: 0.3, z: -7.0, front: stand("stern", 1), scale: 1.04 }] },
   { name: "stage square", pos: [-1.5, 2.2, -14], look: [-11, 1.9, -27], fov: 46, cInf: 0, az: 110, el: 52, gaz: 60,
-    cast: [{ o: TROFFEA, x: -11.5, z: -27, front: dance(0.6), roll: 0.18 }, { o: WOMAN2, x: -9.6, z: -27.6, front: dance(0.2, "pained"), roll: -0.2 }, { o: PEASANT2, x: -13.2, z: -27.4, front: dance(0.85), roll: 0.12 },
+    cast: [{ o: TROFFEA, x: -11.5, z: -27, front: frenzy(0.6) }, { o: WOMAN2, x: -9.6, z: -27.6, front: dance(0.2, "pained"), roll: -0.2 }, { o: PEASANT2, x: -13.2, z: -27.4, front: dance(0.85), roll: 0.12 },
       { o: COUNCIL, x: -5.2, z: -21.5, front: stand("stern", -1) }, { o: PEASANT, x: -7.6, z: -20.6, front: stand("shock", -1) }] },
   { name: "low angle cathedral", pos: [1.4, 0.4, -29], look: [0, 9.5, -60], fov: 46, roll: 0.07, cInf: 7, az: 160, el: 58, focus: [1.75, 1.4, -35.5],
-    cast: [{ o: TROFFEA, x: 1.75, z: -35.5, front: dance(0.8, "pained"), roll: -0.12 }, { o: COUNCIL, x: -1.9, z: -39, front: stand("stern", 1) }] },
+    cast: [{ o: TROFFEA, x: 1.75, z: -35.5, front: frenzy(0.8) }, { o: COUNCIL, x: -1.9, z: -39, front: stand("stern", 1) }] },
   { name: "councillor CU", pos: [-3.1, 1.62, -19.4], look: [-5.2, 1.62, -21.5], fov: 30, cInf: 15, az: 80, el: 45, gaz: 70,
     cast: [{ o: COUNCIL, x: -5.2, z: -21.5, front: stand("stern", 0) }] },
   { name: "market corner", pos: [-6.6, 1.55, -23.6], look: [-16.4, 2.0, -19.4], fov: 46, cInf: 0, az: 120, el: 52, gaz: 50,
     cast: [{ o: WOMAN2, x: -12.96, z: -20.22, front: stand("smile", 1) }, { o: PEASANT, x: -11.16, z: -20.52, front: stand("shock", 1) }, { o: PEASANT2, x: -13.99, z: -20.54, front: stand("nervous", -1) }] },
+  { name: "cathedral validation", pos: [0, 16, -40], look: [-1.5, 27, -104], fov: 50, cInf: 0, az: 150, el: 50, cast: [] },
+  { name: "cathedral detail", pos: [3.5, 3, -84], look: [-2, 12, -104], fov: 50, cInf: 0, az: 150, el: 50, cast: [] },
+  { name: "HERO A intimate", pos: [1.2, 1.42, 3.3], look: [-0.45, 1.3, -1], fov: 31, cInf: 6, az: 150, el: 56, focus: [-0.4, 1.5, -1],
+    cast: [{ o: TROFFEA, x: -0.4, z: -1, front: frenzy(0.35) }, { o: WOMAN2, x: 1.5, z: -4.6, front: stand("shock", -1) }, { o: BOY, x: -2.5, z: -5.4, front: stand("shock", 1) }, { o: PEASANT2, x: 2.9, z: -8, front: stand("nervous", -1) }, ...BG.slice(3)] },
+  { name: "HERO B street", pos: [1.0, 1.25, 8.6], look: [-1.7, 3.3, -13.2], fov: 44, cInf: 2.5, az: 150, el: 56, focus: [-0.9, 1.4, 1.2],
+    cast: [{ o: TROFFEA, x: -0.9, z: 1.2, front: frenzy(0.6) }, { o: PEASANT, x: 1.4, z: -2.2, front: stand("shock", -1) }, { o: WOMAN2, x: 2.1, z: -3.6, front: stand("nervous", -1) }, { o: BOY, x: -2.6, z: -3.5, front: stand("shock", 1) },
+      { o: COUNCIL, x: 1.0, z: -6.5, front: stand("stern", -1) }, ...BG.slice(0, 5)] },
+  { name: "HERO C cathedral", pos: [2.7, 0.42, -31], look: [-3.4, 14.5, -78], fov: 43, roll: 0.05, cInf: 3, az: 160, el: 58, focus: [2.3, 1.4, -36.5],
+    cast: [{ o: TROFFEA, x: 2.3, z: -36.5, front: frenzy(0.8) }, { o: COUNCIL, x: -2.4, z: -41, front: stand("stern", 1) }, { o: WOMAN4, x: -4.4, z: -47, front: stand("nervous", 1) }, { o: MONK, x: -1.2, z: -52, front: stand("stern", 1) }, { o: PEASANT2, x: 3.4, z: -55, front: stand("nervous", -1) }] },
+  { name: "character validation", pos: [0, 1.25, -44.5], look: [0, 1.1, -60], fov: 30, cInf: 9, az: 150, el: 50, focus: [0, 1.3, -60],
+    cast: [{ o: TROFFEA, x: -1.75, z: -60, front: frenzy(0.35) }, { o: TROFFEA, x: -0.6, z: -60, front: stand("nervous", 0) }, { o: PEASANT, x: 0.55, z: -60, front: stand("shock", 0) }, { o: COUNCIL, x: 1.7, z: -60, front: stand("stern", 0) }] },
+  { name: "character close-up", pos: [0.55, 1.5, 1.05], look: [-0.36, 1.5, -1], fov: 26, cInf: 8, az: 150, el: 56, focus: [-0.4, 1.5, -1],
+    cast: [{ o: TROFFEA, x: -0.4, z: -1, front: frenzy(0.35) }, { o: PEASANT2, x: 2.9, z: -8, front: stand("nervous", -1) }] },
+  { name: "material close-up", pos: [-1.9, 1.05, -0.2], look: [-4.7, 1.0, -2.6], fov: 42, cInf: 0, az: 150, el: 56, cast: [] },
 ];
 
 export class Stras {
@@ -349,41 +373,23 @@ export class Stras {
         return new THREE.ExtrudeGeometry(sh, { depth: 0.03, bevelEnabled: false }); };
       [["#efe9da", 0.62, 0.95, 0.42], ["#9c3d3a", 0.6, 1.35, 0.3], ["#efe9da", 0.66, 1.0, 0.44], ["#5a7fa8", 0.58, 0.9, 0.4], ["#d9c08a", 0.62, 1.3, 0.28]].forEach(([col, w, h, sl], k) => {
         const m = new THREE.Mesh(shirt(w as number, h as number, sl as number), lam({ color: col as string })); m.position.set(x0 + 0.75 + k * 1.1, y - 0.02, z); m.rotation.z = (k % 2 ? 1 : -1) * 0.05; PR.add(m); }); }
+    for (const [ax, az2, aw, c1, c2] of [[5.2, -3.2, 3.4, "#b9483f", "#efe6d2"], [-5.2, -12.5, 3.0, "#3f6a8a", "#efe6d2"], [5.2, 5.0, 3.0, "#c79a3c", "#efe6d2"], [-5.2, -24, 3.2, "#b9483f", "#efe6d2"]] as [number, number, number, string, string][]) {
+      const sd = ax > 0 ? -1 : 1, t = tex(64, 64, (g) => { for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? c1 : c2; g.fillRect(i * 8, 0, 8, 64); } });
+      const geo = new THREE.PlaneGeometry(aw, 1.75, 8, 3); const pa = geo.attributes.position; for (let i = 0; i < pa.count; i++) pa.setZ(i, -0.07 * Math.sin((pa.getX(i) / aw + 0.5) * Math.PI) * (0.5 - pa.getY(i) / 1.75)); geo.computeVertexNormals();
+      const cloth = new THREE.Mesh(geo, lam({ map: t, side: THREE.DoubleSide })); const pv = new THREE.Group(); pv.position.set(ax + sd * 0.82, 2.62, az2); pv.rotation.y = sd * Math.PI / 2; cloth.rotation.x = -1.2; pv.add(cloth); PR.add(pv);
+      for (const dz of [-aw / 2 + 0.08, aw / 2 - 0.08]) { const po = new THREE.Mesh(new THREE.BoxGeometry(0.07, 2.35, 0.07), darkWood); po.position.set(ax + sd * 1.6, 1.17, az2 + dz); PR.add(po); }
+      const tb = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.06, aw - 0.5), plankM); tb.position.set(ax + sd * 0.85, 0.82, az2); PR.add(tb);
+      for (const dz of [-aw / 2 + 0.4, aw / 2 - 0.4]) { const lg = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.8, 0.07), darkWood); lg.position.set(ax + sd * 0.85, 0.4, az2 + dz); PR.add(lg); }
+      [["#c9b27a", 0.24], ["#a8552f", 0.2], ["#d8d2c0", 0.22], ["#7a8a3e", 0.2]].forEach(([c, r], k) => { const lo = new THREE.Mesh(new THREE.SphereGeometry(r as number, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), lam({ color: c as string })); lo.position.set(ax + sd * 0.85, 0.85, az2 - aw / 2 + 0.55 + k * ((aw - 1.1) / 3)); lo.scale.y = 0.75; PR.add(lo); });   // heaps of grain, pots, cloth, greens
+    }
     PR.traverse((m) => { if (m instanceof THREE.Mesh) { m.castShadow = true; m.receiveShadow = true; } });
     // ---- cathedral ----
-    const stoneM = lam({ color: "#b96f55" }, "R_stone");
+    const stoneM = lam({ color: "#b0705a" }, "R_stone");
     const CG = new THREE.Group(); CG.position.set(0, 0, -108); CG.scale.setScalar(0.72); R.add(CG);
-    const cz = 0, front = new THREE.Mesh(new THREE.BoxGeometry(30, 42, 12), [stoneM, stoneM, stoneM, stoneM, lam({ map: westFront() }, "R_stone"), stoneM]); front.position.set(0, 21, cz); CG.add(front);
-    const tw = new THREE.Mesh(new THREE.BoxGeometry(10, 24, 10), lam({ map: towerTex() }, "R_stone")); tw.position.set(-10, 54, cz + 1); CG.add(tw);
-    { let y = 72.5; const tiers: [number, number, number][] = [[4.4, 3.5, 9], [3.5, 2.6, 9], [2.6, 1.7, 9], [1.7, 0.9, 8], [0.9, 0.12, 12]];
-      for (const [r0, r1, h] of tiers) { const t = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, h, 8), stoneM); t.position.set(-10, y + h / 2, cz + 1); t.rotation.y = Math.PI / 8; CG.add(t);
-        const lg = new THREE.Mesh(new THREE.CylinderGeometry(r0 + 0.45, r0 + 0.45, 0.55, 8), stoneM); lg.position.set(-10, y, cz + 1); lg.rotation.y = Math.PI / 8; CG.add(lg);
-        if (r0 > 1.5) for (let k = 0; k < 4; k++) { const a = (k / 4) * Math.PI * 2 + Math.PI / 4, pn = new THREE.Mesh(new THREE.ConeGeometry(0.42, 4.2, 6), stoneM); pn.position.set(-10 + Math.cos(a) * (r0 + 0.2), y + 2.4, cz + 1 + Math.sin(a) * (r0 + 0.2)); CG.add(pn); }
-        y += h; }
-      for (const px of [-9.7, 9.7]) { for (const sx of [-1, 1]) { const jb = new THREE.Mesh(new THREE.BoxGeometry(1.3, 9.2, 2.0), stoneM); jb.position.set(px + sx * 3.9, 4.6, cz + 7); CG.add(jb); }
-        const lt = new THREE.Mesh(new THREE.BoxGeometry(9.2, 1.1, 2.2), stoneM); lt.position.set(px, 9.6, cz + 7.1); CG.add(lt); }
-      const bal = new THREE.Mesh(new THREE.BoxGeometry(31.4, 0.9, 1.9), stoneM); bal.position.set(0, 19.2, cz + 6.9); CG.add(bal);
-      for (let x = -15; x <= 15.01; x += 1.5) { const ba = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.5, 0.28), stoneM); ba.position.set(x, 20.3, cz + 7.6); CG.add(ba); }
-      const rail = new THREE.Mesh(new THREE.BoxGeometry(31.4, 0.3, 0.4), stoneM); rail.position.set(0, 21.1, cz + 7.6); CG.add(rail); }
-    for (let i = 0; i < 4; i++) { const p = new THREE.Mesh(new THREE.ConeGeometry(0.9, 9, 6), stoneM); p.position.set(-10 + (i & 1 ? 4.4 : -4.4), 70.5, cz + 1 + (i & 2 ? 4.4 : -4.4)); CG.add(p); }
-    const oct = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 5, 9, 8), stoneM); oct.position.set(-10, 68, cz + 1); oct.rotation.y = Math.PI / 8; CG.add(oct);
-    for (let i = 0; i < 4; i++) { const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 22, 8), stoneM); tr.position.set(-10 + (i & 1 ? 4.6 : -4.6), 62, cz + 1 + (i & 2 ? 4.6 : -4.6)); CG.add(tr); }
-    for (let i = 0; i < 7; i++) { const pn = new THREE.Mesh(new THREE.ConeGeometry(0.7, 6, 6), stoneM); pn.position.set(-13.5 + i * 4.6, 45, cz + 5.6); CG.add(pn); }
-    { // PASS 1: Gothic relief on the west front (buttresses, cornices, rose ring, gallery colonnade, mullions)
-      const cg: THREE.BufferGeometry[] = [], bx = (x: number, y: number, z: number, a: number, b: number, c: number) => { const q = new THREE.BoxGeometry(a, b, c); q.translate(x, y, z); cg.push(q); };
-      for (const x of [-15, -5, 5, 15]) { bx(x, 8, cz + 7.3, 2.3, 16, 2.6); bx(x, 23, cz + 6.95, 1.9, 14, 1.9); bx(x, 36, cz + 6.65, 1.5, 12, 1.3);
-        const pn = new THREE.ConeGeometry(0.95, 6, 6); pn.translate(x, 45, cz + 6.6); cg.push(pn.toNonIndexed()); }
-      for (const y of [10.3, 19.4, 28.1, 37.4, 41.8]) bx(0, y, cz + 6.35, 30.8, 0.55, 0.9);
-      for (let x = -13.75; x < 14; x += 1.25) if (Math.abs(Math.abs(x) - 5) > 1.3) { bx(x, 33, cz + 6.15, 0.16, 9, 0.3); const c = new THREE.CylinderGeometry(0.13, 0.13, 5.2, 6); c.translate(x + 0.62, 31.7, cz + 6.5); cg.push(c.toNonIndexed()); }
-      const ring = new THREE.TorusGeometry(5.25, 0.42, 8, 36); ring.translate(0, 23.75, cz + 6.25); cg.push(ring.toNonIndexed());
-      const ring2 = new THREE.TorusGeometry(1.2, 0.2, 6, 20); ring2.translate(0, 23.75, cz + 6.2); cg.push(ring2.toNonIndexed());
-      for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2, sp = new THREE.BoxGeometry(3.7, 0.16, 0.22); sp.translate(3.1, 0, 0); sp.rotateZ(a); sp.translate(0, 23.75, cz + 6.12); cg.push(sp); }
-      for (const [px, pw, ph] of [[-9.7, 6.4, 9.1], [9.7, 6.4, 9.1]]) { const sh = new THREE.Shape(); sh.moveTo(-pw * 0.62, ph * 0.98); sh.lineTo(0, ph * 1.62); sh.lineTo(pw * 0.62, ph * 0.98); sh.lineTo(pw * 0.5, ph * 0.98); sh.lineTo(0, ph * 1.48); sh.lineTo(-pw * 0.5, ph * 0.98); sh.closePath();
-        const e = new THREE.ExtrudeGeometry(sh, { depth: 0.7, bevelEnabled: false }); e.translate(px, 0, cz + 6); cg.push(e.toNonIndexed()); }
-      for (const [tx, tzz] of [[-15, 6], [-5, 6], [-15, -4], [-5, -4]]) bx(tx, 54, cz + 1 + tzz - 1, 1.3, 24, 1.3);
-      const keep = cg.map((q) => { const o = q.index ? q.toNonIndexed() : q; for (const k of Object.keys(o.attributes)) if (k !== "position" && k !== "normal" && k !== "uv") o.deleteAttribute(k); return o; });
-      CG.add(new THREE.Mesh(mergeGeometries(keep)!, stoneM)); }
-    const nave = new THREE.Mesh(new THREE.BoxGeometry(22, 30, 60), stoneM); nave.position.set(0, 15, cz - 36); CG.add(nave);
+    { const glassT = tex(256, 256, (g) => { const r = rng(77); g.fillStyle = "#1c2440"; g.fillRect(0, 0, 256, 256);
+        for (let i = 0; i < 900; i++) { g.fillStyle = ["#2b3f7a", "#243263", "#6a2530", "#7a5a22", "#1f4a52", "#31508f"][Math.floor(r() * 6)]; g.fillRect(Math.floor(r() * 32) * 8, Math.floor(r() * 32) * 8, 7, 7); } });
+      glassT.wrapS = glassT.wrapT = THREE.RepeatWrapping;
+      CG.add(buildCathedral(stoneM, lam({ map: glassT }, "R_glass"), lam({ color: "#3b2a20" }, "R_door"), lam({ color: "#6e7b80" }, "R_lead"))); }
     for (const o of [CG, stage, cart]) o.traverse((m) => { if (m instanceof THREE.Mesh) { m.castShadow = true; m.receiveShadow = true; } });
     // ---- hanging lanterns (night): glow + warm pool + short-range light ----
     const poolT = tex(256, 256, (g) => { const r = g.createRadialGradient(128, 128, 0, 128, 128, 128); r.addColorStop(0, "rgba(255,185,105,0.9)"); r.addColorStop(0.4, "rgba(255,155,75,0.42)"); r.addColorStop(1, "rgba(255,140,60,0)"); g.fillStyle = r; g.fillRect(0, 0, 256, 256); });

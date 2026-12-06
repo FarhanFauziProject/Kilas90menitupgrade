@@ -13508,11 +13508,11 @@
       return {
         setReversed: function(value) {
           if (reversed !== value) {
-            const ext = extensions.get("EXT_clip_control");
+            const ext2 = extensions.get("EXT_clip_control");
             if (reversed) {
-              ext.clipControlEXT(ext.LOWER_LEFT_EXT, ext.ZERO_TO_ONE_EXT);
+              ext2.clipControlEXT(ext2.LOWER_LEFT_EXT, ext2.ZERO_TO_ONE_EXT);
             } else {
-              ext.clipControlEXT(ext.LOWER_LEFT_EXT, ext.NEGATIVE_ONE_TO_ONE_EXT);
+              ext2.clipControlEXT(ext2.LOWER_LEFT_EXT, ext2.NEGATIVE_ONE_TO_ONE_EXT);
             }
             const oldDepth = currentDepthClear;
             currentDepthClear = null;
@@ -15648,10 +15648,10 @@
     }
     connect(inputSource) {
       if (inputSource && inputSource.hand) {
-        const hand = this._hand;
-        if (hand) {
+        const hand2 = this._hand;
+        if (hand2) {
           for (const inputjoint of inputSource.hand.values()) {
-            this._getHandJoint(hand, inputjoint);
+            this._getHandJoint(hand2, inputjoint);
           }
         }
       }
@@ -15677,13 +15677,13 @@
       let handPose = null;
       const targetRay = this._targetRay;
       const grip = this._grip;
-      const hand = this._hand;
+      const hand2 = this._hand;
       if (inputSource && frame.session.visibilityState !== "visible-blurred") {
-        if (hand && inputSource.hand) {
+        if (hand2 && inputSource.hand) {
           handPose = true;
           for (const inputjoint of inputSource.hand.values()) {
             const jointPose = frame.getJointPose(inputjoint, referenceSpace);
-            const joint = this._getHandJoint(hand, inputjoint);
+            const joint = this._getHandJoint(hand2, inputjoint);
             if (jointPose !== null) {
               joint.matrix.fromArray(jointPose.transform.matrix);
               joint.matrix.decompose(joint.position, joint.rotation, joint.scale);
@@ -15692,20 +15692,20 @@
             }
             joint.visible = jointPose !== null;
           }
-          const indexTip = hand.joints["index-finger-tip"];
-          const thumbTip = hand.joints["thumb-tip"];
+          const indexTip = hand2.joints["index-finger-tip"];
+          const thumbTip = hand2.joints["thumb-tip"];
           const distance = indexTip.position.distanceTo(thumbTip.position);
           const distanceToPinch = 0.02;
           const threshold = 5e-3;
-          if (hand.inputState.pinching && distance > distanceToPinch + threshold) {
-            hand.inputState.pinching = false;
+          if (hand2.inputState.pinching && distance > distanceToPinch + threshold) {
+            hand2.inputState.pinching = false;
             this.dispatchEvent({
               type: "pinchend",
               handedness: inputSource.handedness,
               target: this
             });
-          } else if (!hand.inputState.pinching && distance <= distanceToPinch - threshold) {
-            hand.inputState.pinching = true;
+          } else if (!hand2.inputState.pinching && distance <= distanceToPinch - threshold) {
+            hand2.inputState.pinching = true;
             this.dispatchEvent({
               type: "pinchstart",
               handedness: inputSource.handedness,
@@ -15765,21 +15765,21 @@
       if (grip !== null) {
         grip.visible = gripPose !== null;
       }
-      if (hand !== null) {
-        hand.visible = handPose !== null;
+      if (hand2 !== null) {
+        hand2.visible = handPose !== null;
       }
       return this;
     }
     // private method
-    _getHandJoint(hand, inputjoint) {
-      if (hand.joints[inputjoint.jointName] === void 0) {
+    _getHandJoint(hand2, inputjoint) {
+      if (hand2.joints[inputjoint.jointName] === void 0) {
         const joint = new Group();
         joint.matrixAutoUpdate = false;
         joint.visible = false;
-        hand.joints[inputjoint.jointName] = joint;
-        hand.add(joint);
+        hand2.joints[inputjoint.jointName] = joint;
+        hand2.add(joint);
       }
-      return hand.joints[inputjoint.jointName];
+      return hand2.joints[inputjoint.jointName];
     }
   };
   var _occlusion_vertex = `
@@ -19398,6 +19398,53 @@ void main() {
       super.fromJSON(json);
       this.currentPoint.fromArray(json.currentPoint);
       return this;
+    }
+  };
+  var CircleGeometry = class _CircleGeometry extends BufferGeometry {
+    constructor(radius = 1, segments = 32, thetaStart = 0, thetaLength = Math.PI * 2) {
+      super();
+      this.type = "CircleGeometry";
+      this.parameters = {
+        radius,
+        segments,
+        thetaStart,
+        thetaLength
+      };
+      segments = Math.max(3, segments);
+      const indices = [];
+      const vertices = [];
+      const normals = [];
+      const uvs = [];
+      const vertex2 = new Vector3();
+      const uv = new Vector2();
+      vertices.push(0, 0, 0);
+      normals.push(0, 0, 1);
+      uvs.push(0.5, 0.5);
+      for (let s = 0, i = 3; s <= segments; s++, i += 3) {
+        const segment = thetaStart + s / segments * thetaLength;
+        vertex2.x = radius * Math.cos(segment);
+        vertex2.y = radius * Math.sin(segment);
+        vertices.push(vertex2.x, vertex2.y, vertex2.z);
+        normals.push(0, 0, 1);
+        uv.x = (vertices[i] / radius + 1) / 2;
+        uv.y = (vertices[i + 1] / radius + 1) / 2;
+        uvs.push(uv.x, uv.y);
+      }
+      for (let i = 1; i <= segments; i++) {
+        indices.push(i, i + 1, 0);
+      }
+      this.setIndex(indices);
+      this.setAttribute("position", new Float32BufferAttribute(vertices, 3));
+      this.setAttribute("normal", new Float32BufferAttribute(normals, 3));
+      this.setAttribute("uv", new Float32BufferAttribute(uvs, 2));
+    }
+    copy(source) {
+      super.copy(source);
+      this.parameters = Object.assign({}, source.parameters);
+      return this;
+    }
+    static fromJSON(data) {
+      return new _CircleGeometry(data.radius, data.segments, data.thetaStart, data.thetaLength);
     }
   };
   var CylinderGeometry = class _CylinderGeometry extends BufferGeometry {
@@ -27641,7 +27688,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
   });
 
   // src/bridge/toon.ts
-  var INK = "#241726";
+  var INK = "#3b2519";
   var SKIN = "#ffe2c2";
   var WHITE = "#ffffff";
   var MOUTH = "#5a1e28";
@@ -27818,7 +27865,36 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       g.fill();
     }
     /** thick-thin ink ring: w(θ) = w0 (1 + k cos(θ − thick)), θ from the contour centroid (canvas angles) */
-    inkRing(pts, w0, thick, k = 0.45, col = INK) {
+    /** cel shading: flat base with one hard-edged shadow crescent on the side away from the light */
+    celFill(pts, base, shadow, light, R, cut = 0.2) {
+      const g = this.g, dx = Math.cos(light) * cut * R, dy = Math.sin(light) * cut * R;
+      this.path(pts, true);
+      g.fillStyle = shadow;
+      g.fill();
+      g.save();
+      this.path(pts, true);
+      g.clip();
+      this.path(pts.map(([x, y]) => [x + dx, y + dy]), true);
+      g.fillStyle = base;
+      g.fill();
+      g.restore();
+    }
+    /** tapered limb (sleeve, leg): filled shape w0 -> w1 wide along a curve, thin ink rim */
+    limb(pts, w0, w1, fill, rim) {
+      const n = pts.length, A = [], B = [];
+      pts.forEach((q, i) => {
+        const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)];
+        let nx = b[1] - a[1], ny = a[0] - b[0];
+        const l = Math.hypot(nx, ny) || 1;
+        nx /= l;
+        ny /= l;
+        const t = i / (n - 1), h = 0.5 * (w0 + (w1 - w0) * t) * (1 + 0.12 * Math.sin(Math.PI * t));
+        A.push([q[0] + nx * h, q[1] + ny * h]);
+        B.push([q[0] - nx * h, q[1] - ny * h]);
+      });
+      this.poly(A.concat(B.reverse()), fill, rim);
+    }
+    inkRing(pts, w0, thick, k = 0.62, col = INK) {
       const n = pts.length;
       let cx = 0, cy = 0;
       for (const [x, y] of pts) {
@@ -28060,7 +28136,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
   var hatBehind = (p, o, H2, cx, hc, light, thick, ow, side) => {
     if (o.hat !== "bonnet") return;
     const bb = blobPts(cx - (side ? 12 : 0) * (H2.a / 50), hc - 0.07 * 2 * H2.b, { ...H2, a: H2.a * 1.17, b: H2.b * 1.13, asym: 0, egg: 0.04, seed: H2.seed + 3 });
-    p.shadedFill(bb, o.cap ?? BONNET, mul(o.cap ?? BONNET, SH_CLOTH), light, H2.a * 1.17);
+    p.celFill(bb, o.cap ?? BONNET, mul(o.cap ?? BONNET, [0.8, 0.8, 0.86]), light, H2.a * 1.17, 0.16);
     p.inkRing(bb, ow * 0.85, thick);
   };
   var hatOn = (p, o, hp, H2, cx, hc, light, seed, facing, side) => {
@@ -28143,6 +28219,13 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
         p.arc(cx, hc, H2.a * 1 + 5 * u, H2.b * 1 + 5 * u, 18, 162, 1.4 * u);
       }
       p.stroke([[cx - 14 * u, cy - 4 * u], [cx, cy + 2 * u], [cx + 14 * u, cy - 4 * u]], 2 * u, o.cap ? shade(o.cap, 0.86) : BONNET_BRIM);
+      if (o.cap && !side) {
+        const fc = mul(o.cap, [0.78, 0.78, 0.84]);
+        p.limb(curve([cx + 0.47 * W2, hc + 0.18 * HH], [cx + 0.62 * W2, hc + 0.42 * HH], [cx + 0.5 * W2, hc + 0.74 * HH]), 13 * u, 5 * u, o.cap, 1.4 * u);
+        p.ell(cx + 0.47 * W2, hc + 0.2 * HH, 5.5 * u, 6.5 * u, o.cap, 1.4 * u);
+        for (const [k, w2] of [[0.3, 2.2], [0.44, 1.8]]) p.arc(bx, by + k * 0.2 * HH, 0.4 * W2, 0.16 * HH, 215, 325, w2 * u, fc);
+        taper(p, [cx + 0.5 * W2, hc + 0.3 * HH], [cx + 0.55 * W2, hc + 0.6 * HH], 2 * u, 0.5 * u, fc);
+      }
     }
   };
   var BUILD = {
@@ -28151,8 +28234,18 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
     kid: { a: 112, torso: 0.85, legs: 1, tw: 0.72 }
   };
   var footStroke = (p, a, b, w2, col) => {
-    if (col !== INK) p.stroke([a, b], w2 + 3, INK);
-    p.stroke([a, b], w2, col);
+    const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l, nx = -uy, ny = ux, h = w2 * 0.62, Q = (t, k) => [a[0] + ux * t + nx * k, a[1] + uy * t + ny * k];
+    const up = ny > 0 ? -1 : 1;
+    p.poly([Q(-0.25 * l, up * h), Q(0.35 * l, up * h * 1.05), Q(0.95 * l, up * h * 0.45), Q(1.28 * l, -up * h * 0.25), Q(1.2 * l, -up * h * 0.55), Q(-0.3 * l, -up * h * 0.55), Q(-0.42 * l, up * h * 0.2)], col === INK ? "#4a3222" : col, w2 * 0.24);
+  };
+  var hand = (p, at, from, u, skin) => {
+    const dx = at[0] - from[0], dy = at[1] - from[1], l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l, c = [at[0] + ux * 3.2 * u, at[1] + uy * 3.2 * u], pts = [];
+    for (let i = 0; i < 20; i++) {
+      const t = i / 20 * Math.PI * 2, ex = Math.cos(t) * 5.6 * u, ey = Math.sin(t) * 4.3 * u;
+      pts.push([c[0] + ux * ex - uy * ey, c[1] + uy * ex + ux * ey]);
+    }
+    p.poly(pts, skin, 1.5 * u);
+    p.ell(c[0] - uy * 4.2 * u - ux * 1.5 * u, c[1] + ux * 4.2 * u - uy * 1.5 * u, 2.3 * u, 2.3 * u, skin, 1.3 * u);
   };
   var bodyFront = (p, o, opts) => {
     const {
@@ -28168,22 +28261,23 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       wave,
       light = DEF_LIGHT,
       facing = 0,
-      seed = 1
+      seed = 1,
+      pose
     } = opts;
-    const Bd = BUILD[o.build ?? "adult"], skin = o.skin ?? SKIN, two = Math.PI * 2, lid = lidOf(blink);
+    const frz = pose === "frenzy", Bd = BUILD[o.build ?? "adult"], skin = o.skin ?? SKIN, two = Math.PI * 2, lid = lidOf(blink);
     const H2 = headBlob(seed, Bd.a, facing), W2 = 2 * H2.a, HH = 2 * H2.b, u = W2 / 100;
     const tall = (1 + Bd.torso + Bd.legs) * HH, sole = 975;
     const bob = mode === "march" ? 0.025 * tall * Math.cos(2 * two * phase) : mode === "stroll" ? 0.015 * tall * Math.cos(2 * two * phase) : 0;
-    const torsoBot = mode === "sit" ? sole - 0.2 * HH : sole - Bd.legs * HH + bob;
+    const torsoBot = mode === "sit" ? sole - 0.2 * HH : sole - Bd.legs * HH + bob + (frz ? 0.05 * HH : 0);
     const chin = torsoBot - Bd.torso * HH, hc = chin - H2.b, crown = hc - H2.b, hipY = torsoBot - 0.12 * HH;
-    const thick = thickAngle(light), ow = 5 * u;
-    const legCol = mix(o.pants, INK, 0.55), armCol = mix(o.jacket, INK, 0.5), footCol = o.boots;
-    const legW = 5.8 * u, footW = 7.5 * u;
+    const thick = thickAngle(light), ow = 3.5 * u;
+    const legCol = mix(o.pants, INK, 0.12), armCol = mix(o.jacket, INK, 0.16), footCol = o.boots;
+    const legW = 5.8 * u, footW = 7.5 * u, LR = 1.5 * u;
     p.rot = null;
     if (mode === "sit") {
       for (const side of [-1, 1]) {
         const h = [300 + side * 15 * u, hipY], k = [300 + side * 36 * u, hipY + 0.2 * HH], f = [300 + side * 44 * u, sole - 8 * u];
-        p.stroke(curve(h, k, f), legW, legCol);
+        p.limb(curve(h, k, f), legW * 1.7, legW * 1.05, legCol, LR);
         footStroke(p, [f[0] - side * 2 * u, f[1]], [f[0] + side * 12 * u, f[1] - 5 * u], footW, footCol);
       }
     } else if (mode === "fall") {
@@ -28192,14 +28286,14 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
         [[300 + 15 * u, hipY], [300 + 50 * u, hipY + 0.45 * HH], [300 + 76 * u, hipY + 0.22 * HH]]
       ];
       legs.forEach(([h, k, f], i) => {
-        p.stroke(curve(h, k, f), legW, legCol);
+        p.limb(curve(h, k, f), legW * 1.7, legW * 1.05, legCol, LR);
         footStroke(p, f, [f[0] + (i ? 14 : -14) * u, f[1] + (i ? -6 : 4) * u], footW, footCol);
       });
     } else if (o.dress) {
       for (const side of [-1, 1]) {
-        const fx = 300 + side * 12 * u, fy = sole - 4 * u;
-        p.stroke([[fx, sole - 0.4 * HH], [fx + side * u, fy]], legW, legCol);
-        footStroke(p, [fx - side * 3 * u, fy], [fx + side * 12 * u, fy + u], footW, footCol);
+        const kick = frz && side === 1, fx = 300 + side * (kick ? 30 : 12) * u, fy = sole - 4 * u - (kick ? 0.13 * HH : 0);
+        p.limb(curve([300 + side * 12 * u, sole - 0.46 * HH], [300 + side * (kick ? 26 : 12) * u, sole - 0.3 * HH], [fx + side * u, fy]), legW * 1.55, legW * 1.1, mix(skin, o.dress, 0.25), LR);
+        footStroke(p, [fx - side * 3 * u, fy], [fx + side * 12 * u, fy + (kick ? -4 : 1) * u], footW, footCol);
       }
     } else {
       const L = mode === "march" ? lift * 1.25 : mode === "stroll" ? lift * 0.55 : 0;
@@ -28207,7 +28301,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
         const up = Math.max(0, Math.sin(two * (phase + ph))) * L;
         const hx = 300 + side * 15 * u, fx = 300 + side * 22 * u, fy = sole - 4 * u - up;
         const k = [(hx + fx) / 2 + side * (1.5 * u + up * 0.16), (hipY + fy) / 2 - up * 0.08];
-        p.stroke(curve([hx, hipY], k, [fx, fy]), legW, legCol);
+        p.limb(curve([hx, hipY], k, [fx, fy]), legW * 1.8, legW * 1.1, legCol, LR);
         footStroke(p, [fx - side * 3 * u, fy], [fx + side * 13 * u, fy + 0.5 * u], footW, footCol);
       }
     }
@@ -28240,8 +28334,13 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
     if (mode === "sit") for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.1 * T3.a + 6 * u), sh(side)[1] + 0.4 * HH], [tcx + side * (1.2 * T3.a + 10 * u), torsoBot + 0.04 * HH]], front: false });
     else if (mode === "fall") for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.15 * T3.a + 12 * u), sh(side)[1] - 0.25 * HH], [tcx + side * (1.3 * T3.a + 24 * u), sh(side)[1] - 0.68 * HH]], front: false });
     else {
-      arms.push({ pts: prop === "shako" ? hang(-1, 0) : hang(-1, -sw), front: false });
-      if (rifle) {
+      if (frz) {
+        const S0 = sh(-1), S1 = sh(1), w2 = Math.sin(two * phase);
+        arms.push({ pts: [S0, [tcx - 1.55 * T3.a - 24 * u, S0[1] - (0.08 + 0.05 * w2) * HH], [tcx - 1.75 * T3.a - (30 + 5 * w2) * u, S0[1] - 0.72 * HH]], front: false, limp: true });
+        arms.push({ pts: [S1, [tcx + 1.4 * T3.a + 18 * u, S1[1] + 0.3 * HH], [tcx + 1.85 * T3.a + (36 + 4 * w2) * u, S1[1] + (0.14 - 0.05 * w2) * HH]], front: false, limp: true });
+      } else arms.push({ pts: prop === "shako" ? hang(-1, 0) : hang(-1, -sw), front: false });
+      if (frz) {
+      } else if (rifle) {
         const G = lerp22(R0, R1, 0.1);
         arms.push({ pts: [sh(1), [tcx + 1.12 * T3.a + 5 * u, sh(1)[1] + 0.45 * HH], G], front: false });
       } else if (wave !== void 0) {
@@ -28258,8 +28357,8 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       } else arms.push({ pts: hang(1, sw), front: false });
     }
     const drawArm = (a) => {
-      p.stroke(curve(a.pts[0], a.pts[1], a.pts[2]), 5.2 * u, armCol);
-      p.dot(a.pts[2][0], a.pts[2][1], 5.5 * u);
+      p.limb(curve(a.pts[0], a.pts[1], a.pts[2]), 8.2 * u, 5.4 * u, armCol, LR);
+      hand(p, a.pts[2], a.limp ? [a.pts[2][0] + (a.pts[2][0] < 300 ? 5 : -3) * u, a.pts[2][1] - 10 * u] : a.pts[1], u, skin);
     };
     if (rifle) {
       p.band([R0, R1], "#7a4b2a", 5 * u, 1.5 * u, "round");
@@ -28273,14 +28372,20 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
     if (dress) {
       const D = { a: 0.5 * W2 * 0.98, b: 0.5 * (sole - 0.35 * HH - (chin - 0.2 * HH)), nTop: 2, nBot: 3, egg: 0.35, asym: 0.03 * facing, rot: 0, noise: 6e-3, seed: seed + 9 };
       const dp = blobPts(300, sole - 0.35 * HH - D.b, D);
-      p.gradFill(dp, o.dress, mul(o.dress, SH_CLOTH), light);
+      p.celFill(dp, o.dress, mul(o.dress, SH_CLOTH), light, D.a, 0.26);
+      p.clip(dp, () => {
+        const fc = mul(o.dress, [0.5, 0.5, 0.6]), y0 = chin + 0.62 * HH, y1 = sole - 0.36 * HH;
+        for (const [k0, k1, wd] of [[-0.2, -0.3, 3.2], [0.02, 0.05, 2.6], [0.2, 0.33, 3.4], [0.34, 0.5, 2.2]]) taper(p, [300 + k1 * W2, y1], [300 + k0 * W2, y0 + (y1 - y0) * (0.25 + 0.2 * Math.abs(k0))], wd * u, 0.4 * u, fc);
+        p.band([[300 - D.a, y1 + 0.02 * HH], [300 + D.a, y1 + 0.02 * HH]], mul(o.dress, [1.16, 1.12, 1.05]), 0.045 * HH, 0.9 * u);
+      });
       p.inkRing(dp, ow, thick);
+      p.stroke([[300 - 0.36 * W2, chin + 0.47 * HH], [300, chin + 0.5 * HH], [300 + 0.36 * W2, chin + 0.47 * HH]], 1.8 * u, mul(o.dress, [0.5, 0.5, 0.6]));
       const Sw = { a: 0.37 * W2, b: 0.3 * HH, nTop: 2.2, nBot: 2.4, egg: 0.1, asym: 0, rot: 0, noise: 6e-3, seed: seed + 8 };
       const sp = blobPts(300, chin + 0.12 * HH, Sw);
-      p.gradFill(sp, o.jacket, mul(o.jacket, SH_CLOTH), light);
+      p.celFill(sp, o.jacket, mul(o.jacket, SH_CLOTH), light, Sw.a, 0.22);
       p.inkRing(sp, ow * 0.9, thick);
     } else {
-      p.gradFill(tp, o.jacket, mul(o.jacket, SH_CLOTH), light);
+      p.celFill(tp, o.jacket, mul(o.jacket, SH_CLOTH), light, T3.a, 0.24);
       p.clip(tp, () => {
         if (o.belt) {
           for (const s of [-1, 1]) p.band([[tcx - s * 0.75 * T3.a, chin - 0.05 * HH], [tcx + s * 0.8 * T3.a, torsoBot - 0.1 * HH]], o.belt, 5.5 * u, 1.8 * u);
@@ -28326,11 +28431,15 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
     p.rot = Ah ? [rad(Ah), 300, chin, cpx - 300, cpy - chin] : null;
     hatBehind(p, o, H2, 300, hc, light, thick, ow, false);
     const hp = blobPts(300, hc, H2);
-    p.shadedFill(hp, skin, mul(skin, SH_SKIN), light, H2.a);
+    p.celFill(hp, skin, mul(skin, [0.9, 0.8, 0.78]), light, H2.a, 0.13);
     p.inkRing(hp, ow, thick);
     hatOn(p, o, hp, H2, 300, hc, light, seed, facing, false);
     const brim = !!o.hat && o.hat !== "hair" && o.hat !== "bonnet" && o.hat !== "cap";
     faceFront(p, 300, hc, W2, expr, facing, look, lid, brim, skin, o.moustache, o.build === "stout");
+    if (frz) for (const [dx, dy, r] of [[-0.62, -0.5, 1], [0.66, -0.2, 0.8], [-0.7, 0.05, 0.7]]) {
+      const x = 300 + dx * W2, y = hc + dy * HH, k = 3.4 * u * r;
+      p.poly([[x, y - 2.4 * k], [x + k, y], [x + 0.7 * k, y + 0.9 * k], [x, y + 1.2 * k], [x - 0.7 * k, y + 0.9 * k], [x - k, y]], "#dff1fb", 1.1 * u);
+    }
     p.rot = null;
   };
   var ik = (hip, ank, l1, l2) => {
@@ -29175,6 +29284,427 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
     return result;
   }
 
+  // src/cathedral.ts
+  var clean = (q) => {
+    const o = q.index ? q.toNonIndexed() : q;
+    for (const k of Object.keys(o.attributes)) if (k !== "position" && k !== "normal" && k !== "uv") o.deleteAttribute(k);
+    return o;
+  };
+  var TAU2 = Math.PI * 2;
+  var lancet = (p, cx, y0, w2, h) => {
+    const hs = Math.max(h - w2 * 1.05, h * 0.45), k = y0 + hs + (h - hs) * 0.62;
+    p.moveTo(cx - w2 / 2, y0);
+    p.lineTo(cx - w2 / 2, y0 + hs);
+    p.quadraticCurveTo(cx - w2 / 2, k, cx, y0 + h);
+    p.quadraticCurveTo(cx + w2 / 2, k, cx + w2 / 2, y0 + hs);
+    p.lineTo(cx + w2 / 2, y0);
+    p.closePath();
+    return p;
+  };
+  var circ = (cx, cy, r) => {
+    const p = new Path();
+    p.absarc(cx, cy, r, 0, TAU2, true);
+    return p;
+  };
+  var rect = (x0, y0, w2, h) => {
+    const p = new Path();
+    p.moveTo(x0, y0);
+    p.lineTo(x0 + w2, y0);
+    p.lineTo(x0 + w2, y0 + h);
+    p.lineTo(x0, y0 + h);
+    p.closePath();
+    return p;
+  };
+  var ext = (sh, depth, z, seg = 8) => {
+    const e = new ExtrudeGeometry(sh, { depth, bevelEnabled: false, curveSegments: seg });
+    e.translate(0, 0, z);
+    return e;
+  };
+  function buildCathedral(stoneM, glassM, doorM, leadM) {
+    const S = [], GL = [], DR = [], LD = [];
+    const box = (x, y, z, a, b, c, to = S) => {
+      const q = new BoxGeometry(a, b, c);
+      q.translate(x, y, z);
+      to.push(q);
+      return q;
+    };
+    const pyr = (x, y, z, r, h, n = 4) => {
+      const q = new ConeGeometry(r, h, n);
+      q.rotateY(Math.PI / n);
+      q.translate(x, y + h / 2, z);
+      S.push(q);
+    };
+    const pinnacle = (x, y, z, w2, h) => {
+      const sh = h * 0.5;
+      box(x, y + sh / 2, z, w2, sh, w2);
+      box(x, y + sh + 0.06, z, w2 * 1.3, 0.12, w2 * 1.3);
+      pyr(x, y + sh + 0.1, z, w2 * 0.78, h * 0.5);
+      for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) pyr(x + dx * w2 * 0.5, y + sh * 0.72, z + dz * w2 * 0.5, w2 * 0.3, h * 0.2);
+    };
+    const tracery = (cx, y0, w2, h, z, n, d = 0.32) => {
+      const sh = lancet(new Shape(), cx, y0, w2 + 0.3, h + 0.15), m = 0.17, lw = (w2 - (n + 1) * m) / n, lh = h * (n > 2 ? 0.62 : 0.66);
+      for (let i = 0; i < n; i++) sh.holes.push(lancet(new Path(), cx - w2 / 2 + m + lw / 2 + i * (lw + m), y0 + 0.12, lw, lh));
+      if (n > 2) {
+        sh.holes.push(circ(cx, y0 + h * 0.775, w2 * 0.165));
+        for (const s of [-1, 1]) sh.holes.push(circ(cx + s * w2 * 0.25, y0 + h * 0.675, w2 * 0.085));
+      } else sh.holes.push(circ(cx, y0 + h * 0.775, w2 * 0.19));
+      S.push(ext(sh, d, z));
+    };
+    const glass = (cx, y0, w2, h, z) => {
+      const q = new PlaneGeometry(w2, h);
+      q.translate(cx, y0 + h / 2, z);
+      GL.push(q);
+    };
+    const ZF = 6, WT = 2.6, ZB = ZF - WT;
+    const BX = [-15.6, -5.6, 5.6, 15.6], SC = 10.6;
+    const Y1 = 13.6, Y2 = 27, Y3 = 40;
+    const wall = new Shape();
+    wall.moveTo(-15.6, 0);
+    wall.lineTo(15.6, 0);
+    wall.lineTo(15.6, Y3);
+    wall.lineTo(-15.6, Y3);
+    wall.closePath();
+    const PORT = [[-SC, 5, 8.2], [0, 6.6, 10], [SC, 5, 8.2]];
+    for (const [cx, w2, h] of PORT) wall.holes.push(lancet(new Path(), cx, 0, w2, h));
+    const RY = 20.5, RR = 4.25;
+    wall.holes.push(circ(0, RY, RR));
+    for (const s of [-1, 1]) wall.holes.push(lancet(new Path(), s * SC, Y1 + 1.5, 4.4, 10.4));
+    for (const s of [-1, 1]) for (const dx of [-1.55, 1.55]) wall.holes.push(lancet(new Path(), s * SC + dx, Y2 + 2, 2, 9.6));
+    for (const dx of [-1.75, 1.75]) wall.holes.push(lancet(new Path(), dx, Y2 + 4.6, 2.3, 7.4));
+    for (let i = 0; i < 9; i++) wall.holes.push(lancet(new Path(), -3.6 + i * 0.9, Y2 + 0.9, 0.56, 2.6));
+    S.push(ext(wall, WT, ZB, 12));
+    box(0, Y3 / 2, ZB - 4.7, 31.2, Y3, 9.4);
+    for (const [cx, w2, h] of PORT) {
+      for (let k = 1; k <= 4; k++) {
+        const sh = lancet(new Shape(), cx, 0, w2 + 0.02, h + 0.02);
+        sh.holes.push(lancet(new Path(), cx, 0, w2 - k * 0.52, h - k * 0.3));
+        S.push(ext(sh, 0.5, ZF - 0.25 - k * 0.5, 12));
+      }
+      const iw = w2 - 4 * 0.52, ih = h - 1.2, dw = iw / 2 - 0.32, dh = ih * 0.56, zd = ZB + 0.25;
+      const tw = lancet(new Shape(), cx, 0, iw + 0.4, ih + 0.3);
+      for (const s of [-1, 1]) tw.holes.push(rect(cx + s * (dw / 2 + 0.16) - dw / 2, 0, dw, dh));
+      S.push(ext(tw, 0.35, zd, 12));
+      for (const s of [-1, 1]) {
+        const q = new PlaneGeometry(dw + 0.1, dh + 0.1);
+        q.translate(cx + s * (dw / 2 + 0.16), dh / 2, zd + 0.08);
+        DR.push(q);
+      }
+      box(cx, dh + 0.22, zd + 0.42, iw, 0.34, 0.24);
+      for (const yy of [0.34, 0.6]) box(cx, dh + (ih - dh) * yy, zd + 0.4, iw * (1 - yy * 0.75), 0.14, 0.16);
+      box(cx, dh / 2, zd + 0.5, 0.3, dh, 0.34);
+      const st = new CylinderGeometry(0.2, 0.26, dh * 0.42, 8);
+      st.translate(cx, dh * 0.62, zd + 0.78);
+      S.push(st);
+      const gb = h * 0.66, ga = h + w2 * 0.82, gw = w2 / 2 + 0.75, gs = new Shape(), hs = Math.max(h - w2 * 1.05, h * 0.45), kk = hs + (h - hs) * 0.62, arc = [];
+      for (let i = 0; i <= 24; i++) {
+        const t = i / 24, x = -(w2 / 2) * (1 - t) * (1 - t) - w2 / 2 * 2 * t * (1 - t), y = hs * (1 - t) * (1 - t) + kk * 2 * t * (1 - t) + h * t * t;
+        if (y >= gb) arc.push([x, y]);
+      }
+      gs.moveTo(cx - gw, gb);
+      gs.lineTo(cx, ga);
+      gs.lineTo(cx + gw, gb);
+      for (const [x, y] of arc) gs.lineTo(cx - x, y);
+      for (const [x, y] of arc.slice().reverse()) gs.lineTo(cx + x, y);
+      gs.closePath();
+      const oy = h + (ga - h) * 0.33, or = w2 * 0.1;
+      gs.holes.push(circ(cx, oy, or));
+      for (let i = 0; i < 3; i++) gs.holes.push(circ(cx + Math.sin(i * TAU2 / 3) * or * 1.75, oy + Math.cos(i * TAU2 / 3) * or * 1.75, or * 0.55));
+      S.push(ext(gs, 0.55, ZF, 12));
+      {
+        const b = new Shape();
+        b.moveTo(cx - gw - 0.2, gb);
+        b.lineTo(cx, ga + 0.3);
+        b.lineTo(cx + gw + 0.2, gb);
+        b.lineTo(cx + gw - 0.25, gb);
+        b.lineTo(cx, ga - 0.35);
+        b.lineTo(cx - gw + 0.25, gb);
+        b.closePath();
+        S.push(ext(b, 0.3, ZF + 0.55, 4));
+      }
+      const L = Math.hypot(gw, ga - gb);
+      for (const s of [-1, 1]) for (let t = 0.14; t < 0.95; t += 0.13) pyr(cx + s * gw * (1 - t), gb + (ga - gb) * t + 0.1, ZF + 0.3, 0.2, 0.55);
+      pinnacle(cx, ga - 0.2, ZF + 0.3, 0.42, 2.4);
+      for (const s of [-1, 1]) pinnacle(cx + s * (w2 / 2 + 0.95), 0, ZF + 0.45, 0.7, gb + 5.2);
+      for (const s of [-1, 1]) for (let k = 0; k < 3; k++) {
+        const c = new CylinderGeometry(0.13, 0.13, h * 0.5, 6);
+        c.translate(cx + s * (w2 / 2 - 0.3 - k * 0.5), h * 0.25, ZF - 0.4 - k * 0.5);
+        S.push(c);
+      }
+    }
+    {
+      const sh = new Shape();
+      sh.absarc(0, RY, RR + 0.2, 0, TAU2, false);
+      for (let i = 0; i < 16; i++) {
+        const a = i / 16 * TAU2, da = TAU2 / 16 * 0.4, p = new Path(), r0 = 1.25, r1 = 3.3, P2 = (r, t) => [Math.cos(t) * r, RY + Math.sin(t) * r];
+        const [ax, ay] = P2(r0, a - da * 0.55), [bx, by] = P2(r1, a - da), [mx, my] = P2(r1 + 0.62, a), [cx2, cy2] = P2(r1, a + da), [dx, dy] = P2(r0, a + da * 0.55);
+        p.moveTo(ax, ay);
+        p.lineTo(bx, by);
+        p.quadraticCurveTo(mx, my, cx2, cy2);
+        p.lineTo(dx, dy);
+        p.closePath();
+        sh.holes.push(p);
+        const [ox, oy] = P2(RR - 0.42, a + TAU2 / 32);
+        sh.holes.push(circ(ox, oy, 0.27));
+      }
+      sh.holes.push(circ(0, RY, 0.72));
+      S.push(ext(sh, 0.36, ZF - 1, 10));
+      const ring = new TorusGeometry(RR + 0.3, 0.26, 8, 40);
+      ring.translate(0, RY, ZF + 0.05);
+      S.push(ring);
+      const q = new CircleGeometry(RR + 0.1, 40);
+      q.translate(0, RY, ZF - 1.25);
+      GL.push(q);
+      const fr = new Shape();
+      fr.moveTo(-4.6, RY - 4.9);
+      fr.lineTo(4.6, RY - 4.9);
+      fr.lineTo(4.6, RY + 4.9);
+      fr.lineTo(-4.6, RY + 4.9);
+      fr.closePath();
+      fr.holes.push(circ(0, RY, RR + 0.12));
+      for (const sx of [-1, 1]) for (const sy of [-1, 1]) fr.holes.push(circ(sx * 3.95, RY + sy * 4.25, 0.42));
+      S.push(ext(fr, 0.3, ZF + 0.02, 10));
+    }
+    for (const s of [-1, 1]) {
+      tracery(s * SC, Y1 + 1.5, 4.4, 10.4, ZF - 1.3, 4);
+      glass(s * SC, Y1 + 1.5, 4.6, 10.6, ZF - 1.5);
+      for (const dx of [-1.55, 1.55]) {
+        tracery(s * SC + dx, Y2 + 2, 2, 9.6, ZF - 1.3, 2);
+        glass(s * SC + dx, Y2 + 2, 2.2, 9.8, ZF - 1.6);
+      }
+      const x0 = s * SC - 3.75, n = 13, pitch = 7.5 / (n - 1), top = Y2 - 0.9, zs = ZF + 1.25;
+      for (let i = 0; i < n; i++) box(x0 + i * pitch, (Y1 + 0.6 + top) / 2, zs, 0.13, top - Y1 - 0.6, 0.18);
+      const ar = new Shape();
+      ar.moveTo(x0 - 0.07, top - 1.5);
+      ar.lineTo(x0 + 7.57, top - 1.5);
+      ar.lineTo(x0 + 7.57, top + 0.25);
+      ar.lineTo(x0 - 0.07, top + 0.25);
+      ar.closePath();
+      for (let i = 0; i < n - 1; i++) ar.holes.push(lancet(new Path(), x0 + (i + 0.5) * pitch, top - 1.52, pitch - 0.13, 1.45));
+      S.push(ext(ar, 0.18, zs - 0.09, 6));
+      box(s * SC, (Y1 + top) / 2 + 0.6, zs, 7.6, 0.12, 0.2);
+    }
+    for (const dx of [-1.75, 1.75]) {
+      tracery(dx, Y2 + 4.6, 2.3, 7.4, ZF - 1.2, 2);
+      const q = new PlaneGeometry(2.5, 7.6);
+      q.translate(dx, Y2 + 4.6 + 3.8, ZF - 1.7);
+      DR.push(q);
+    }
+    for (let i = 0; i < 9; i++) {
+      const st = new CylinderGeometry(0.15, 0.19, 1.7, 6);
+      st.translate(-3.6 + i * 0.9, Y2 + 1.8, ZF - 0.5);
+      S.push(st);
+    }
+    const blind = (xa, xb, ya, yb, pitch, z = ZF) => {
+      const n = Math.max(1, Math.round((xb - xa) / pitch)), pw = (xb - xa) / n, sh = new Shape();
+      sh.moveTo(xa, ya);
+      sh.lineTo(xb, ya);
+      sh.lineTo(xb, yb);
+      sh.lineTo(xa, yb);
+      sh.closePath();
+      for (let i = 0; i < n; i++) sh.holes.push(lancet(new Path(), xa + (i + 0.5) * pw, ya + 0.14, pw - 0.16, yb - ya - 0.28));
+      S.push(ext(sh, 0.16, z, 6));
+    };
+    for (const s of [-1, 1]) {
+      blind(s * SC - 3.9, s * SC + 3.9, Y2 + 0.35, Y2 + 1.8, 0.65);
+      for (const e of [-1, 1]) blind(s * SC + e * 3.35 - 0.5, s * SC + e * 3.35 + 0.5, Y2 + 2.2, Y3 - 1.2, 0.5);
+      for (const e of [-1, 1]) blind(s * SC + e * 3.25 - 0.6, s * SC + e * 3.25 + 0.6, 0.6, 7.2, 0.6);
+    }
+    for (const e of [-1, 1]) {
+      blind(e * 3.95 - 0.6, e * 3.95 + 0.6, 0.6, 8.6, 0.6);
+      blind(e * 3.6 - 0.95, e * 3.6 + 0.95, Y2 + 4.2, Y3 - 1.2, 0.48);
+    }
+    blind(-4.5, 4.5, Y3 - 1.25, Y3 - 0.15, 0.6);
+    for (const s of [-1, 1]) blind(s * SC - 3.9, s * SC + 3.9, Y3 - 1.25, Y3 - 0.15, 0.6);
+    const parapet = (xa, xb, y, z) => {
+      const w2 = xb - xa, n = Math.max(1, Math.round(w2 / 0.85)), sh = new Shape();
+      sh.moveTo(xa, y);
+      sh.lineTo(xb, y);
+      sh.lineTo(xb, y + 1.15);
+      sh.lineTo(xa, y + 1.15);
+      sh.closePath();
+      for (let i = 0; i < n; i++) sh.holes.push(circ(xa + (i + 0.5) * (w2 / n), y + 0.55, 0.26));
+      S.push(ext(sh, 0.2, z, 8));
+      box((xa + xb) / 2, y + 1.2, z + 0.1, w2, 0.14, 0.34);
+    };
+    for (const y of [Y1, Y2, Y3]) {
+      for (let b = 0; b < 3; b++) {
+        const xa = BX[b] + 1, xb = BX[b + 1] - 1;
+        if (y === Y1 && b === 1) {
+          for (const [pa, pb] of [[xa, -2.6], [2.6, xb]]) {
+            box((pa + pb) / 2, y - 0.25, ZF + 0.5, pb - pa, 0.5, 1.2);
+            parapet(pa, pb, y, ZF + 0.9);
+          }
+          continue;
+        }
+        box((xa + xb) / 2, y - 0.25, ZF + 0.5, xb - xa, 0.5, 1.2);
+        if (!(y === Y1 && b !== 1)) parapet(xa, xb, y, ZF + 0.9);
+      }
+    }
+    for (const x of BX) {
+      const st = [[0, Y1, 2.4, 3.3], [Y1, Y2, 2, 2.5], [Y2, Y3, 1.6, 1.7]];
+      st.forEach(([ya, yb, w2, d], k) => {
+        box(x, (ya + yb) / 2, ZF + d / 2, w2, yb - ya, d);
+        const zf = ZF + d, ny = ya + (yb - ya) * 0.42, nh = (yb - ya) * 0.4, fr = lancet(new Shape(), x, ny, w2 * 0.8, nh);
+        fr.holes.push(lancet(new Path(), x, ny + 0.12, w2 * 0.58, nh - 0.3));
+        S.push(ext(fr, 0.22, zf, 8));
+        const fig = new CylinderGeometry(0.16, 0.24, nh * 0.55, 6);
+        fig.translate(x, ny + 0.2 + nh * 0.28, zf + 0.12);
+        S.push(fig);
+        const hd = new SphereGeometry(0.17, 6, 5);
+        hd.translate(x, ny + 0.3 + nh * 0.6, zf + 0.12);
+        S.push(hd);
+        box(x, ny - 0.1, zf + 0.15, w2 * 0.9, 0.2, 0.4);
+        const nd = k < 2 ? st[k + 1][3] : 0.6;
+        pinnacle(x, yb, ZF + (d + nd) / 2 + 0.1, Math.min(0.75, (d - nd) * 0.8 + 0.25), 3.4);
+        box(x, ya + 0.5, ZF + d / 2 + 0.06, w2 + 0.25, 1, d + 0.12);
+      });
+      pinnacle(x, Y3, ZF + 0.5, 1.05, 6.6);
+    }
+    box(0, Y3 + 0.2, ZB - 4.7 + 1.3, 31.2, 0.4, 12);
+    box(SC, Y3 + 1.9, -1, 4.2, 3, 3.6);
+    {
+      const r = new ConeGeometry(3.2, 2.2, 4);
+      r.rotateY(Math.PI / 4);
+      r.translate(SC, Y3 + 4.5, -1);
+      LD.push(r);
+    }
+    const TX = -SC, TZ = -0.6, R = 4.75, AP = R * Math.cos(Math.PI / 8), FW = 2 * R * Math.sin(Math.PI / 8), OH = 21.5, YO = Y3 + 0.4;
+    const place = (q, a, r, y) => {
+      q.rotateY(a);
+      q.translate(TX + Math.sin(a) * r, y, TZ + Math.cos(a) * r);
+      S.push(q);
+    };
+    box(TX, YO + 0.3, TZ, 10.6, 0.6, 10.6);
+    for (let k = 0; k < 8; k++) {
+      const a = k * TAU2 / 8;
+      const sh = new Shape();
+      sh.moveTo(-FW / 2, 0);
+      sh.lineTo(FW / 2, 0);
+      sh.lineTo(FW / 2, OH);
+      sh.lineTo(-FW / 2, OH);
+      sh.closePath();
+      sh.holes.push(lancet(new Path(), 0, 1.6, 2.25, OH - 3.4));
+      place(ext(sh, 0.7, -0.35, 10), a, AP, YO + 0.6);
+      const tr = lancet(new Shape(), 0, 1.6, 2.4, OH - 3.3), lw = 0.93;
+      for (const s of [-1, 1]) tr.holes.push(lancet(new Path(), s * 0.56, 1.7, lw, (OH - 3.4) * 0.7));
+      tr.holes.push(circ(0, 1.6 + (OH - 3.4) * 0.82, 0.5));
+      place(ext(tr, 0.22, -0.11, 8), a, AP, YO + 0.6);
+      const tb = new BoxGeometry(2.3, 0.22, 0.24);
+      place(tb, a, AP, YO + 0.6 + 1.6 + (OH - 3.4) * 0.36);
+      const gs = new Shape();
+      gs.moveTo(-FW / 2, 0);
+      gs.lineTo(FW / 2, 0);
+      gs.lineTo(0, 3);
+      gs.closePath();
+      gs.holes.push(circ(0, 1, 0.42));
+      place(ext(gs, 0.3, -0.15, 8), a, AP + 0.2, YO + 0.6 + OH);
+      const av = a + TAU2 / 16, px2 = TX + Math.sin(av) * (R + 0.15), pz2 = TZ + Math.cos(av) * (R + 0.15);
+      const pier = new CylinderGeometry(0.42, 0.5, OH, 6);
+      pier.translate(px2, YO + 0.6 + OH / 2, pz2);
+      S.push(pier);
+      pinnacle(px2, YO + 0.6 + OH, pz2, 0.62, 4.6);
+      const cor = new BoxGeometry(FW + 0.5, 0.5, 1);
+      place(cor, a, AP + 0.1, YO + 0.6 + OH);
+    }
+    for (let t = 0; t < 4; t++) {
+      const a = TAU2 / 8 + t * TAU2 / 4, cx = TX + Math.sin(a) * 6.55, cz2 = TZ + Math.cos(a) * 6.55, r = 1.12, H2 = OH + 1.5;
+      for (let i = 0; i < 6; i++) {
+        const b = i * TAU2 / 6, b2 = (i + 1) * TAU2 / 6, x1 = cx + Math.cos(b) * r, z1 = cz2 + Math.sin(b) * r, x2 = cx + Math.cos(b2) * r, z2 = cz2 + Math.sin(b2) * r;
+        box(x1, YO + H2 / 2, z1, 0.22, H2, 0.22);
+        for (let y = 0; y <= H2 + 0.01; y += H2 / 8) {
+          const bar = new BoxGeometry(Math.hypot(x2 - x1, z2 - z1), 0.14, 0.12);
+          bar.rotateY(-Math.atan2(z2 - z1, x2 - x1));
+          bar.translate((x1 + x2) / 2, YO + y, (z1 + z2) / 2);
+          S.push(bar);
+          if (y < H2 - 0.1) {
+            const dg = new BoxGeometry(Math.hypot(Math.hypot(x2 - x1, z2 - z1), H2 / 8), 0.1, 0.1);
+            dg.rotateZ(Math.atan2(H2 / 8, Math.hypot(x2 - x1, z2 - z1)));
+            dg.rotateY(-Math.atan2(z2 - z1, x2 - x1));
+            dg.translate((x1 + x2) / 2, YO + y + H2 / 16, (z1 + z2) / 2);
+            S.push(dg);
+          }
+        }
+        pinnacle(x1, YO + H2, z1, 0.26, 1.7);
+      }
+      const core = new CylinderGeometry(0.2, 0.2, H2, 6);
+      core.translate(cx, YO + H2 / 2, cz2);
+      S.push(core);
+      const nd = new CylinderGeometry(0.05, 0.5, 5.2, 6);
+      nd.translate(cx, YO + H2 + 2.6, cz2);
+      S.push(nd);
+      for (const y of [5, 12, 19]) {
+        const br = new BoxGeometry(0.3, 0.3, 2);
+        br.rotateY(a);
+        br.translate(TX + Math.sin(a) * 5.3, YO + y, TZ + Math.cos(a) * 5.3);
+        S.push(br);
+      }
+    }
+    {
+      const y0 = YO + 0.6 + OH + 0.4, TH = 3, NT = 6, rad2 = (t) => 4.35 - t * 0.6;
+      const beam = (a, b, w2) => {
+        const d = b.clone().sub(a), q = new BoxGeometry(w2, d.length(), w2);
+        q.applyQuaternion(new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), d.clone().normalize()));
+        const m = a.clone().add(b).multiplyScalar(0.5);
+        q.translate(m.x, m.y, m.z);
+        S.push(q);
+      };
+      const V = (r, k, y) => new Vector3(TX + Math.sin(k * TAU2 / 8 + TAU2 / 16) * r, y, TZ + Math.cos(k * TAU2 / 8 + TAU2 / 16) * r);
+      for (let t = 0; t < NT; t++) {
+        const r = rad2(t), rn = rad2(t + 1), y = y0 + t * TH;
+        for (let k = 0; k < 8; k++) {
+          const p = V(r, k, y), p2 = V(r, k + 1, y);
+          beam(p, p2, 0.24);
+          beam(V(r, k, y + 1.9), V(r, k + 1, y + 1.9), 0.16);
+          const lw = 0.3;
+          for (const [dx, dz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) box(p.x + dx * lw, y + 1.25, p.z + dz * lw, 0.11, 2.5, 0.11);
+          box(p.x, y + 2.5, p.z, 0.86, 0.14, 0.86);
+          pyr(p.x, y + 2.55, p.z, 0.5, 1.5);
+          beam(V(r, k, y + 2.5), V(rn, k, y + TH), 0.2);
+          beam(V(r * 0.5, k, y), V(rn * 0.5, k, y + TH), 0.17);
+          beam(V(r * 0.5, k, y), V(r * 0.5, k + 1, y), 0.13);
+          beam(V(r * 0.5, k, y), p, 0.11);
+        }
+      }
+      const yt = y0 + NT * TH, rt = rad2(NT);
+      for (let k = 0; k < 8; k++) {
+        beam(V(rt, k, yt), V(rt, k, yt + 3.2), 0.17);
+        beam(V(rt, k, yt), V(rt, k + 1, yt), 0.2);
+        beam(V(rt, k, yt + 3.2), V(rt, k + 1, yt + 3.2), 0.2);
+        beam(V(rt, k, yt + 3.2), V(rt + 0.45, k, yt + 4.1), 0.15);
+        beam(V(rt + 0.45, k, yt + 4.1), V(rt + 0.45, k + 1, yt + 4.1), 0.15);
+        beam(V(rt + 0.45, k, yt + 4.1), V(0.14, k, yt + 8.2), 0.15);
+      }
+      const sp = new CylinderGeometry(0.06, 0.2, 2.4, 6);
+      sp.translate(TX, yt + 9.2, TZ);
+      S.push(sp);
+      const kn = new SphereGeometry(0.32, 8, 6);
+      kn.translate(TX, yt + 8.3, TZ);
+      S.push(kn);
+      box(TX, yt + 10.9, TZ, 0.13, 1.5, 0.13);
+      box(TX, yt + 11.1, TZ, 0.9, 0.13, 0.13);
+    }
+    box(0, 15, ZB - 9.4 - 30, 20, 30, 60);
+    {
+      const sh = new Shape();
+      sh.moveTo(-10.4, 30);
+      sh.lineTo(10.4, 30);
+      sh.lineTo(0, 39);
+      sh.closePath();
+      const e = ext(sh, 60, ZB - 9.4 - 60, 4);
+      LD.push(e);
+    }
+    const g = new Group();
+    g.name = "cathedral";
+    for (const [list, mat, nm] of [[S, stoneM, "cath_stone"], [GL, glassM, "cath_glass"], [DR, doorM, "cath_door"], [LD, leadM, "cath_lead"]]) {
+      if (!list.length) continue;
+      const m = new Mesh(mergeGeometries(list.map(clean)), mat);
+      m.name = nm;
+      m.castShadow = m.receiveShadow = true;
+      g.add(m);
+    }
+    return g;
+  }
+
   // src/stras.ts
   var rng2 = (seed) => () => {
     seed = seed * 1664525 + 1013904223 >>> 0;
@@ -29461,142 +29991,28 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
     t.wrapS = t.wrapT = RepeatWrapping;
     return t;
   };
-  var westFront = () => tex(960, 1344, (g) => {
-    const r = rng2(9), W2 = 960, H2 = 1344;
-    g.fillStyle = "#bf7458";
-    g.fillRect(0, 0, W2, H2);
-    blotches(g, r, W2, H2, 60, "90,40,30", 0.08);
-    blotches(g, r, W2, H2, 40, "255,215,190", 0.08);
-    g.strokeStyle = "rgba(95,45,38,0.55)";
-    g.lineWidth = 3;
-    for (let x = 10; x < W2; x += 20) {
-      g.beginPath();
-      g.moveTo(x, 0);
-      g.lineTo(x, H2 - 330);
-      g.stroke();
-    }
-    for (const y of [H2 - 330, H2 - 620, H2 - 900, 150]) {
-      g.fillStyle = "#b5745f";
-      g.fillRect(0, y - 14, W2, 28);
-      g.fillStyle = "rgba(60,25,20,0.5)";
-      g.fillRect(0, y + 14, W2, 4);
-    }
-    for (const bx of [0, 310, 630, 930]) {
-      g.fillStyle = "#bd7d67";
-      g.fillRect(bx, 0, 30, H2);
-      g.fillStyle = "rgba(60,25,20,0.45)";
-      g.fillRect(bx + 30, 0, 4, H2);
-    }
-    const arch = (cx2, w2, h, base, fill) => {
-      g.beginPath();
-      g.moveTo(cx2 - w2 / 2, base);
-      g.lineTo(cx2 - w2 / 2, base - h * 0.55);
-      g.quadraticCurveTo(cx2 - w2 / 2, base - h * 0.9, cx2, base - h);
-      g.quadraticCurveTo(cx2 + w2 / 2, base - h * 0.9, cx2 + w2 / 2, base - h * 0.55);
-      g.lineTo(cx2 + w2 / 2, base);
-      g.closePath();
-      g.fillStyle = fill;
-      g.fill();
-    };
-    for (const [cx2, w2, h] of [[170, 190, 290], [480, 250, 320], [790, 190, 290]]) {
-      g.beginPath();
-      g.moveTo(cx2 - w2 * 0.62, H2 - h * 0.75);
-      g.lineTo(cx2, H2 - h * 1.5);
-      g.lineTo(cx2 + w2 * 0.62, H2 - h * 0.75);
-      g.closePath();
-      g.fillStyle = "#b9765f";
-      g.fill();
-      g.strokeStyle = "rgba(70,30,25,0.7)";
-      g.lineWidth = 4;
-      g.stroke();
-      arch(cx2, w2, h, H2, "#a86a56");
-      arch(cx2, w2 * 0.78, h * 0.86, H2, "#8f5646");
-      arch(cx2, w2 * 0.5, h * 0.62, H2, "#2e1d1c");
-    }
-    const cx = 480, cy = H2 - 760, R = 150;
-    g.fillStyle = "#b06c58";
-    g.beginPath();
-    g.arc(cx, cy, R + 26, 0, 7);
-    g.fill();
-    g.fillStyle = "#3d3a5c";
-    g.beginPath();
-    g.arc(cx, cy, R, 0, 7);
-    g.fill();
-    g.strokeStyle = "#d39a80";
-    g.lineWidth = 5;
-    for (let i = 0; i < 16; i++) {
-      const a = i / 16 * Math.PI * 2;
-      g.beginPath();
-      g.moveTo(cx + 34 * Math.cos(a), cy + 34 * Math.sin(a));
-      g.lineTo(cx + R * Math.cos(a), cy + R * Math.sin(a));
-      g.stroke();
-    }
-    for (const rr of [34, 95, R]) {
-      g.beginPath();
-      g.arc(cx, cy, rr, 0, 7);
-      g.stroke();
-    }
-    for (const [x0, n] of [[70, 2], [690, 2]]) for (let i = 0; i < n; i++) arch(x0 + 50 + i * 100, 60, 250, H2 - 640, "#3d3a5c");
-    for (let i = 0; i < 9; i++) arch(75 + i * 101, 50, 170, H2 - 930, "#4a3550");
-    for (let i = 0; i < 14; i++) {
-      const x = 50 + i * 66;
-      arch(x, 30, 90, H2 - 345, "#8f5646");
-      g.fillStyle = "#e0b29c";
-      g.fillRect(x - 5, H2 - 400, 10, 44);
-      g.beginPath();
-      g.arc(x, H2 - 406, 7, 0, 7);
-      g.fill();
-    }
-    for (let i = 0; i < 12; i++) {
-      const x = 40 + i * 80;
-      g.beginPath();
-      g.moveTo(x - 22, H2 - 905);
-      g.lineTo(x, H2 - 985);
-      g.lineTo(x + 22, H2 - 905);
-      g.closePath();
-      g.fillStyle = "#a9634e";
-      g.fill();
-    }
-    for (let i = 0; i < 10; i++) arch(70 + i * 91, 46, 130, 140, "#4a3550");
-    g.strokeStyle = "rgba(70,28,22,0.75)";
-    g.lineWidth = 5;
-    g.strokeRect(2, 2, W2 - 4, H2 - 4);
-  });
-  var towerTex = () => tex(320, 768, (g) => {
-    const r = rng2(4);
-    g.fillStyle = "#bf7458";
-    g.fillRect(0, 0, 320, 768);
-    blotches(g, r, 320, 768, 30, "90,40,30", 0.08);
-    g.strokeStyle = "rgba(95,45,38,0.55)";
-    g.lineWidth = 3;
-    for (let x = 10; x < 320; x += 20) {
-      g.beginPath();
-      g.moveTo(x, 0);
-      g.lineTo(x, 768);
-      g.stroke();
-    }
-    for (const cx of [100, 220]) {
-      g.fillStyle = "#3d3a5c";
-      g.beginPath();
-      g.moveTo(cx - 32, 700);
-      g.lineTo(cx - 32, 260);
-      g.quadraticCurveTo(cx - 32, 150, cx, 110);
-      g.quadraticCurveTo(cx + 32, 150, cx + 32, 260);
-      g.lineTo(cx + 32, 700);
-      g.closePath();
-      g.fill();
-    }
-    g.fillStyle = "#b5745f";
-    g.fillRect(0, 0, 320, 26);
-    g.fillRect(0, 742, 320, 26);
-  });
   var TROFFEA = { jacket: "#9c3d3a", dress: "#9c3d3a", pants: "#6b3a2a", boots: "#5a3b2a", hat: "bonnet", cap: "#f1ece0", skin: "#ffe2c2" };
   var WOMAN2 = { jacket: "#56703e", dress: "#56703e", pants: "#5a3b2a", boots: "#5a3b2a", hat: "bonnet", cap: "#e9e2d2", skin: "#f5c9a0" };
   var PEASANT = { jacket: "#6e5a44", pants: "#8a4a36", boots: "#5a3b2a", hat: "cap", cap: "#6b5138", skin: "#ecd0b6", belt: "#3d2a1e" };
   var PEASANT2 = { jacket: "#7d7f86", pants: "#5b4a3a", boots: "#4a3426", hat: "hair", hair: "#3a2a20", skin: "#c99067", belt: "#3d2a1e" };
   var COUNCIL = { jacket: "#4a4458", dress: "#4a4458", pants: "#2a2630", boots: "#1f1a1a", hat: "beret", cap: "#1f1c24", skin: "#f5c9a0", moustache: "#6a5a4a", build: "stout" };
-  var dance = (ph, ex = "dazed") => ({ mode: "march", phase: ph, expr: ex, wave: 1, tilt: 0.2 * Math.sin(ph * 6.283), headTilt: -0.22 * Math.sin(ph * 6.283), lift: 1 });
   var stand = (ex, look = 0) => ({ mode: "stand", expr: ex, look });
+  var frenzy = (ph, ex = "pained") => ({ mode: "march", phase: ph, expr: ex, pose: "frenzy", tilt: -11 + 5 * Math.sin(ph * 6.283), headTilt: 21 - 6 * Math.sin(ph * 6.283), lift: 1 });
+  var MERCHANT = { jacket: "#3f5a6e", pants: "#4a3a2e", boots: "#3a2a20", hat: "beret", cap: "#7a2f2a", skin: "#ecd0b6", belt: "#3d2a1e", build: "stout" };
+  var WOMAN3 = { jacket: "#c9a55a", dress: "#8a6a3a", pants: "#5a3b2a", boots: "#5a3b2a", hat: "bonnet", cap: "#efe7d6", skin: "#ffe2c2" };
+  var WOMAN4 = { jacket: "#5e6f8c", dress: "#5e6f8c", pants: "#5a3b2a", boots: "#4a3426", hat: "bonnet", cap: "#e4dccb", skin: "#c99067" };
+  var BOY = { jacket: "#8c7a4e", pants: "#5b4a3a", boots: "#4a3426", hat: "hair", hair: "#6a4a2a", skin: "#f5c9a0", build: "kid" };
+  var MONK = { jacket: "#5a4636", dress: "#5a4636", pants: "#3a2a20", boots: "#3a2a20", hat: "hair", hair: "#4a3a30", skin: "#ecd0b6", build: "stout" };
+  var BG = [
+    { o: MERCHANT, x: 3.6, z: -11.5, front: stand("stern", -1) },
+    { o: WOMAN3, x: 2.7, z: -12.4, front: stand("nervous", -1) },
+    { o: BOY, x: -3.3, z: -9.2, front: stand("shock", 1) },
+    { o: WOMAN4, x: -2.4, z: -17.5, front: stand("nervous", 1) },
+    { o: MONK, x: 1, z: -22, front: stand("stern", 0) },
+    { o: PEASANT, x: -1.6, z: -30, front: stand("neutral", 1) },
+    { o: WOMAN3, x: 2.2, z: -36, front: stand("neutral", -1) }
+  ];
+  var dance = (ph, ex = "dazed") => ({ mode: "march", phase: ph, expr: ex, wave: 1, tilt: 0.2 * Math.sin(ph * 6.283), headTilt: -0.22 * Math.sin(ph * 6.283), lift: 1 });
   var FRAMINGS = [
     {
       name: "street wide",
@@ -29606,7 +30022,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       cInf: 0,
       az: 155,
       el: 58,
-      cast: [{ o: TROFFEA, x: -0.3, z: 6.5, front: dance(0.1), roll: 0.16 }, { o: PEASANT, x: 2.5, z: 9.6, front: stand("shock", -1) }, { o: WOMAN2, x: -2.9, z: 3.5, front: stand("nervous", 1) }, { o: PEASANT2, x: 1.8, z: -4, front: stand("nervous", -1) }]
+      cast: [{ o: TROFFEA, x: -0.3, z: 6.5, front: frenzy(0.1) }, { o: PEASANT, x: 2.5, z: 9.6, front: stand("shock", -1) }, { o: WOMAN2, x: -2.9, z: 3.5, front: stand("nervous", 1) }, { o: PEASANT2, x: 1.8, z: -4, front: stand("nervous", -1) }, ...BG]
     },
     {
       name: "Troffea MS",
@@ -29617,7 +30033,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       az: 150,
       el: 56,
       focus: [-0.4, 1.5, -1],
-      cast: [{ o: TROFFEA, x: -0.4, z: -1, front: dance(0.35, "pained"), roll: -0.17 }, { o: PEASANT2, x: 3, z: -8, front: stand("nervous", -1) }]
+      cast: [{ o: TROFFEA, x: -0.4, z: -1, front: frenzy(0.35) }, { o: PEASANT2, x: 3, z: -8, front: stand("nervous", -1) }, ...BG.slice(3)]
     },
     {
       name: "onlookers",
@@ -29640,7 +30056,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       el: 52,
       gaz: 60,
       cast: [
-        { o: TROFFEA, x: -11.5, z: -27, front: dance(0.6), roll: 0.18 },
+        { o: TROFFEA, x: -11.5, z: -27, front: frenzy(0.6) },
         { o: WOMAN2, x: -9.6, z: -27.6, front: dance(0.2, "pained"), roll: -0.2 },
         { o: PEASANT2, x: -13.2, z: -27.4, front: dance(0.85), roll: 0.12 },
         { o: COUNCIL, x: -5.2, z: -21.5, front: stand("stern", -1) },
@@ -29657,7 +30073,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       az: 160,
       el: 58,
       focus: [1.75, 1.4, -35.5],
-      cast: [{ o: TROFFEA, x: 1.75, z: -35.5, front: dance(0.8, "pained"), roll: -0.12 }, { o: COUNCIL, x: -1.9, z: -39, front: stand("stern", 1) }]
+      cast: [{ o: TROFFEA, x: 1.75, z: -35.5, front: frenzy(0.8) }, { o: COUNCIL, x: -1.9, z: -39, front: stand("stern", 1) }]
     },
     {
       name: "councillor CU",
@@ -29680,7 +30096,73 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       el: 52,
       gaz: 50,
       cast: [{ o: WOMAN2, x: -12.96, z: -20.22, front: stand("smile", 1) }, { o: PEASANT, x: -11.16, z: -20.52, front: stand("shock", 1) }, { o: PEASANT2, x: -13.99, z: -20.54, front: stand("nervous", -1) }]
-    }
+    },
+    { name: "cathedral validation", pos: [0, 16, -40], look: [-1.5, 27, -104], fov: 50, cInf: 0, az: 150, el: 50, cast: [] },
+    { name: "cathedral detail", pos: [3.5, 3, -84], look: [-2, 12, -104], fov: 50, cInf: 0, az: 150, el: 50, cast: [] },
+    {
+      name: "HERO A intimate",
+      pos: [1.2, 1.42, 3.3],
+      look: [-0.45, 1.3, -1],
+      fov: 31,
+      cInf: 6,
+      az: 150,
+      el: 56,
+      focus: [-0.4, 1.5, -1],
+      cast: [{ o: TROFFEA, x: -0.4, z: -1, front: frenzy(0.35) }, { o: WOMAN2, x: 1.5, z: -4.6, front: stand("shock", -1) }, { o: BOY, x: -2.5, z: -5.4, front: stand("shock", 1) }, { o: PEASANT2, x: 2.9, z: -8, front: stand("nervous", -1) }, ...BG.slice(3)]
+    },
+    {
+      name: "HERO B street",
+      pos: [1, 1.25, 8.6],
+      look: [-1.7, 3.3, -13.2],
+      fov: 44,
+      cInf: 2.5,
+      az: 150,
+      el: 56,
+      focus: [-0.9, 1.4, 1.2],
+      cast: [
+        { o: TROFFEA, x: -0.9, z: 1.2, front: frenzy(0.6) },
+        { o: PEASANT, x: 1.4, z: -2.2, front: stand("shock", -1) },
+        { o: WOMAN2, x: 2.1, z: -3.6, front: stand("nervous", -1) },
+        { o: BOY, x: -2.6, z: -3.5, front: stand("shock", 1) },
+        { o: COUNCIL, x: 1, z: -6.5, front: stand("stern", -1) },
+        ...BG.slice(0, 5)
+      ]
+    },
+    {
+      name: "HERO C cathedral",
+      pos: [2.7, 0.42, -31],
+      look: [-3.4, 14.5, -78],
+      fov: 43,
+      roll: 0.05,
+      cInf: 3,
+      az: 160,
+      el: 58,
+      focus: [2.3, 1.4, -36.5],
+      cast: [{ o: TROFFEA, x: 2.3, z: -36.5, front: frenzy(0.8) }, { o: COUNCIL, x: -2.4, z: -41, front: stand("stern", 1) }, { o: WOMAN4, x: -4.4, z: -47, front: stand("nervous", 1) }, { o: MONK, x: -1.2, z: -52, front: stand("stern", 1) }, { o: PEASANT2, x: 3.4, z: -55, front: stand("nervous", -1) }]
+    },
+    {
+      name: "character validation",
+      pos: [0, 1.25, -44.5],
+      look: [0, 1.1, -60],
+      fov: 30,
+      cInf: 9,
+      az: 150,
+      el: 50,
+      focus: [0, 1.3, -60],
+      cast: [{ o: TROFFEA, x: -1.75, z: -60, front: frenzy(0.35) }, { o: TROFFEA, x: -0.6, z: -60, front: stand("nervous", 0) }, { o: PEASANT, x: 0.55, z: -60, front: stand("shock", 0) }, { o: COUNCIL, x: 1.7, z: -60, front: stand("stern", 0) }]
+    },
+    {
+      name: "character close-up",
+      pos: [0.55, 1.5, 1.05],
+      look: [-0.36, 1.5, -1],
+      fov: 26,
+      cInf: 8,
+      az: 150,
+      el: 56,
+      focus: [-0.4, 1.5, -1],
+      cast: [{ o: TROFFEA, x: -0.4, z: -1, front: frenzy(0.35) }, { o: PEASANT2, x: 2.9, z: -8, front: stand("nervous", -1) }]
+    },
+    { name: "material close-up", pos: [-1.9, 1.05, -0.2], look: [-4.7, 1, -2.6], fov: 42, cInf: 0, az: 150, el: 56, cast: [] }
   ];
   var Stras = class {
     constructor() {
@@ -30081,10 +30563,10 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
         wl.add(bk);
         PR.add(wl);
       }
-      for (const [cx, cz2, cs, cy] of [[-3.9, 9.5, 0.7, 0], [-3.5, 8.7, 0.55, 0], [-3.8, 9.3, 0.5, 0.7], [3.9, -3.5, 0.7, 0], [-6.4, -13.6, 0.6, 0], [-12, -31.5, 0.7, 0], [-11.3, -31.2, 0.5, 0], [3.9, -27, 0.65, 0]]) {
+      for (const [cx, cz, cs, cy] of [[-3.9, 9.5, 0.7, 0], [-3.5, 8.7, 0.55, 0], [-3.8, 9.3, 0.5, 0.7], [3.9, -3.5, 0.7, 0], [-6.4, -13.6, 0.6, 0], [-12, -31.5, 0.7, 0], [-11.3, -31.2, 0.5, 0], [3.9, -27, 0.65, 0]]) {
         const c = new Mesh(new BoxGeometry(cs, cs, cs), plankM);
         c.name = "prop_crate";
-        c.position.set(cx, cs / 2 + cy, cz2);
+        c.position.set(cx, cs / 2 + cy, cz);
         c.rotation.y = cx * 1.7;
         PR.add(c);
       }
@@ -30130,141 +30612,68 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
           PR.add(m);
         });
       }
+      for (const [ax, az2, aw, c1, c2] of [[5.2, -3.2, 3.4, "#b9483f", "#efe6d2"], [-5.2, -12.5, 3, "#3f6a8a", "#efe6d2"], [5.2, 5, 3, "#c79a3c", "#efe6d2"], [-5.2, -24, 3.2, "#b9483f", "#efe6d2"]]) {
+        const sd = ax > 0 ? -1 : 1, t = tex(64, 64, (g) => {
+          for (let i = 0; i < 8; i++) {
+            g.fillStyle = i % 2 ? c1 : c2;
+            g.fillRect(i * 8, 0, 8, 64);
+          }
+        });
+        const geo = new PlaneGeometry(aw, 1.75, 8, 3);
+        const pa = geo.attributes.position;
+        for (let i = 0; i < pa.count; i++) pa.setZ(i, -0.07 * Math.sin((pa.getX(i) / aw + 0.5) * Math.PI) * (0.5 - pa.getY(i) / 1.75));
+        geo.computeVertexNormals();
+        const cloth = new Mesh(geo, lam({ map: t, side: DoubleSide }));
+        const pv = new Group();
+        pv.position.set(ax + sd * 0.82, 2.62, az2);
+        pv.rotation.y = sd * Math.PI / 2;
+        cloth.rotation.x = -1.2;
+        pv.add(cloth);
+        PR.add(pv);
+        for (const dz of [-aw / 2 + 0.08, aw / 2 - 0.08]) {
+          const po = new Mesh(new BoxGeometry(0.07, 2.35, 0.07), darkWood);
+          po.position.set(ax + sd * 1.6, 1.17, az2 + dz);
+          PR.add(po);
+        }
+        const tb = new Mesh(new BoxGeometry(0.8, 0.06, aw - 0.5), plankM);
+        tb.position.set(ax + sd * 0.85, 0.82, az2);
+        PR.add(tb);
+        for (const dz of [-aw / 2 + 0.4, aw / 2 - 0.4]) {
+          const lg = new Mesh(new BoxGeometry(0.7, 0.8, 0.07), darkWood);
+          lg.position.set(ax + sd * 0.85, 0.4, az2 + dz);
+          PR.add(lg);
+        }
+        [["#c9b27a", 0.24], ["#a8552f", 0.2], ["#d8d2c0", 0.22], ["#7a8a3e", 0.2]].forEach(([c, r], k) => {
+          const lo = new Mesh(new SphereGeometry(r, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), lam({ color: c }));
+          lo.position.set(ax + sd * 0.85, 0.85, az2 - aw / 2 + 0.55 + k * ((aw - 1.1) / 3));
+          lo.scale.y = 0.75;
+          PR.add(lo);
+        });
+      }
       PR.traverse((m) => {
         if (m instanceof Mesh) {
           m.castShadow = true;
           m.receiveShadow = true;
         }
       });
-      const stoneM = lam({ color: "#b96f55" }, "R_stone");
+      const stoneM = lam({ color: "#b0705a" }, "R_stone");
       const CG = new Group();
       CG.position.set(0, 0, -108);
       CG.scale.setScalar(0.72);
       R.add(CG);
-      const cz = 0, front2 = new Mesh(new BoxGeometry(30, 42, 12), [stoneM, stoneM, stoneM, stoneM, lam({ map: westFront() }, "R_stone"), stoneM]);
-      front2.position.set(0, 21, cz);
-      CG.add(front2);
-      const tw = new Mesh(new BoxGeometry(10, 24, 10), lam({ map: towerTex() }, "R_stone"));
-      tw.position.set(-10, 54, cz + 1);
-      CG.add(tw);
       {
-        let y = 72.5;
-        const tiers = [[4.4, 3.5, 9], [3.5, 2.6, 9], [2.6, 1.7, 9], [1.7, 0.9, 8], [0.9, 0.12, 12]];
-        for (const [r0, r1, h] of tiers) {
-          const t = new Mesh(new CylinderGeometry(r1, r0, h, 8), stoneM);
-          t.position.set(-10, y + h / 2, cz + 1);
-          t.rotation.y = Math.PI / 8;
-          CG.add(t);
-          const lg = new Mesh(new CylinderGeometry(r0 + 0.45, r0 + 0.45, 0.55, 8), stoneM);
-          lg.position.set(-10, y, cz + 1);
-          lg.rotation.y = Math.PI / 8;
-          CG.add(lg);
-          if (r0 > 1.5) for (let k = 0; k < 4; k++) {
-            const a = k / 4 * Math.PI * 2 + Math.PI / 4, pn = new Mesh(new ConeGeometry(0.42, 4.2, 6), stoneM);
-            pn.position.set(-10 + Math.cos(a) * (r0 + 0.2), y + 2.4, cz + 1 + Math.sin(a) * (r0 + 0.2));
-            CG.add(pn);
+        const glassT = tex(256, 256, (g) => {
+          const r = rng2(77);
+          g.fillStyle = "#1c2440";
+          g.fillRect(0, 0, 256, 256);
+          for (let i = 0; i < 900; i++) {
+            g.fillStyle = ["#2b3f7a", "#243263", "#6a2530", "#7a5a22", "#1f4a52", "#31508f"][Math.floor(r() * 6)];
+            g.fillRect(Math.floor(r() * 32) * 8, Math.floor(r() * 32) * 8, 7, 7);
           }
-          y += h;
-        }
-        for (const px2 of [-9.7, 9.7]) {
-          for (const sx of [-1, 1]) {
-            const jb = new Mesh(new BoxGeometry(1.3, 9.2, 2), stoneM);
-            jb.position.set(px2 + sx * 3.9, 4.6, cz + 7);
-            CG.add(jb);
-          }
-          const lt = new Mesh(new BoxGeometry(9.2, 1.1, 2.2), stoneM);
-          lt.position.set(px2, 9.6, cz + 7.1);
-          CG.add(lt);
-        }
-        const bal = new Mesh(new BoxGeometry(31.4, 0.9, 1.9), stoneM);
-        bal.position.set(0, 19.2, cz + 6.9);
-        CG.add(bal);
-        for (let x = -15; x <= 15.01; x += 1.5) {
-          const ba = new Mesh(new BoxGeometry(0.28, 1.5, 0.28), stoneM);
-          ba.position.set(x, 20.3, cz + 7.6);
-          CG.add(ba);
-        }
-        const rail = new Mesh(new BoxGeometry(31.4, 0.3, 0.4), stoneM);
-        rail.position.set(0, 21.1, cz + 7.6);
-        CG.add(rail);
-      }
-      for (let i = 0; i < 4; i++) {
-        const p = new Mesh(new ConeGeometry(0.9, 9, 6), stoneM);
-        p.position.set(-10 + (i & 1 ? 4.4 : -4.4), 70.5, cz + 1 + (i & 2 ? 4.4 : -4.4));
-        CG.add(p);
-      }
-      const oct = new Mesh(new CylinderGeometry(4.6, 5, 9, 8), stoneM);
-      oct.position.set(-10, 68, cz + 1);
-      oct.rotation.y = Math.PI / 8;
-      CG.add(oct);
-      for (let i = 0; i < 4; i++) {
-        const tr = new Mesh(new CylinderGeometry(0.8, 0.8, 22, 8), stoneM);
-        tr.position.set(-10 + (i & 1 ? 4.6 : -4.6), 62, cz + 1 + (i & 2 ? 4.6 : -4.6));
-        CG.add(tr);
-      }
-      for (let i = 0; i < 7; i++) {
-        const pn = new Mesh(new ConeGeometry(0.7, 6, 6), stoneM);
-        pn.position.set(-13.5 + i * 4.6, 45, cz + 5.6);
-        CG.add(pn);
-      }
-      {
-        const cg = [], bx = (x, y, z, a, b, c) => {
-          const q = new BoxGeometry(a, b, c);
-          q.translate(x, y, z);
-          cg.push(q);
-        };
-        for (const x of [-15, -5, 5, 15]) {
-          bx(x, 8, cz + 7.3, 2.3, 16, 2.6);
-          bx(x, 23, cz + 6.95, 1.9, 14, 1.9);
-          bx(x, 36, cz + 6.65, 1.5, 12, 1.3);
-          const pn = new ConeGeometry(0.95, 6, 6);
-          pn.translate(x, 45, cz + 6.6);
-          cg.push(pn.toNonIndexed());
-        }
-        for (const y of [10.3, 19.4, 28.1, 37.4, 41.8]) bx(0, y, cz + 6.35, 30.8, 0.55, 0.9);
-        for (let x = -13.75; x < 14; x += 1.25) if (Math.abs(Math.abs(x) - 5) > 1.3) {
-          bx(x, 33, cz + 6.15, 0.16, 9, 0.3);
-          const c = new CylinderGeometry(0.13, 0.13, 5.2, 6);
-          c.translate(x + 0.62, 31.7, cz + 6.5);
-          cg.push(c.toNonIndexed());
-        }
-        const ring = new TorusGeometry(5.25, 0.42, 8, 36);
-        ring.translate(0, 23.75, cz + 6.25);
-        cg.push(ring.toNonIndexed());
-        const ring2 = new TorusGeometry(1.2, 0.2, 6, 20);
-        ring2.translate(0, 23.75, cz + 6.2);
-        cg.push(ring2.toNonIndexed());
-        for (let i = 0; i < 16; i++) {
-          const a = i / 16 * Math.PI * 2, sp = new BoxGeometry(3.7, 0.16, 0.22);
-          sp.translate(3.1, 0, 0);
-          sp.rotateZ(a);
-          sp.translate(0, 23.75, cz + 6.12);
-          cg.push(sp);
-        }
-        for (const [px2, pw, ph] of [[-9.7, 6.4, 9.1], [9.7, 6.4, 9.1]]) {
-          const sh = new Shape();
-          sh.moveTo(-pw * 0.62, ph * 0.98);
-          sh.lineTo(0, ph * 1.62);
-          sh.lineTo(pw * 0.62, ph * 0.98);
-          sh.lineTo(pw * 0.5, ph * 0.98);
-          sh.lineTo(0, ph * 1.48);
-          sh.lineTo(-pw * 0.5, ph * 0.98);
-          sh.closePath();
-          const e = new ExtrudeGeometry(sh, { depth: 0.7, bevelEnabled: false });
-          e.translate(px2, 0, cz + 6);
-          cg.push(e.toNonIndexed());
-        }
-        for (const [tx, tzz] of [[-15, 6], [-5, 6], [-15, -4], [-5, -4]]) bx(tx, 54, cz + 1 + tzz - 1, 1.3, 24, 1.3);
-        const keep = cg.map((q) => {
-          const o = q.index ? q.toNonIndexed() : q;
-          for (const k of Object.keys(o.attributes)) if (k !== "position" && k !== "normal" && k !== "uv") o.deleteAttribute(k);
-          return o;
         });
-        CG.add(new Mesh(mergeGeometries(keep), stoneM));
+        glassT.wrapS = glassT.wrapT = RepeatWrapping;
+        CG.add(buildCathedral(stoneM, lam({ map: glassT }, "R_glass"), lam({ color: "#3b2a20" }, "R_door"), lam({ color: "#6e7b80" }, "R_lead")));
       }
-      const nave = new Mesh(new BoxGeometry(22, 30, 60), stoneM);
-      nave.position.set(0, 15, cz - 36);
-      CG.add(nave);
       for (const o of [CG, stage, cart]) o.traverse((m) => {
         if (m instanceof Mesh) {
           m.castShadow = true;
@@ -31249,8 +31658,8 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
         source: this.processImage(map.image, map.format, map.flipY, mimeType)
       };
       if (map.name) textureDef.name = map.name;
-      await this._invokeAllAsync(async function(ext) {
-        ext.writeTexture && await ext.writeTexture(map, textureDef);
+      await this._invokeAllAsync(async function(ext2) {
+        ext2.writeTexture && await ext2.writeTexture(map, textureDef);
       });
       const index = json.textures.push(textureDef) - 1;
       cache2.textures.set(map, index);
@@ -31350,8 +31759,8 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       if (material.side === DoubleSide) materialDef.doubleSided = true;
       if (material.name !== "") materialDef.name = material.name;
       this.serializeUserData(material, materialDef);
-      await this._invokeAllAsync(async function(ext) {
-        ext.writeMaterialAsync && await ext.writeMaterialAsync(material, materialDef);
+      await this._invokeAllAsync(async function(ext2) {
+        ext2.writeMaterialAsync && await ext2.writeMaterialAsync(material, materialDef);
       });
       const index = json.materials.push(materialDef) - 1;
       cache2.materials.set(material, index);
@@ -31530,8 +31939,8 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       }
       meshDef.primitives = primitives;
       if (!json.meshes) json.meshes = [];
-      await this._invokeAllAsync(function(ext) {
-        ext.writeMesh && ext.writeMesh(mesh, meshDef);
+      await this._invokeAllAsync(function(ext2) {
+        ext2.writeMesh && ext2.writeMesh(mesh, meshDef);
       });
       const index = json.meshes.push(meshDef) - 1;
       cache2.meshes.set(meshCacheKey, index);
@@ -31753,8 +32162,8 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
         }
         if (children.length > 0) nodeDef.children = children;
       }
-      await this._invokeAllAsync(function(ext) {
-        ext.writeNode && ext.writeNode(object, nodeDef);
+      await this._invokeAllAsync(function(ext2) {
+        ext2.writeNode && ext2.writeNode(object, nodeDef);
       });
       const nodeIndex = json.nodes.push(nodeDef) - 1;
       nodeMap.set(object, nodeIndex);
@@ -31803,8 +32212,8 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
     async processInputAsync(input) {
       const options = this.options;
       input = input instanceof Array ? input : [input];
-      await this._invokeAllAsync(function(ext) {
-        ext.beforeParse && ext.beforeParse(input);
+      await this._invokeAllAsync(function(ext2) {
+        ext2.beforeParse && ext2.beforeParse(input);
       });
       const objectsWithoutScene = [];
       for (let i = 0; i < input.length; i++) {
@@ -31823,8 +32232,8 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       for (let i = 0; i < options.animations.length; ++i) {
         this.processAnimation(options.animations[i], input[0]);
       }
-      await this._invokeAllAsync(function(ext) {
-        ext.afterParse && ext.afterParse(input);
+      await this._invokeAllAsync(function(ext2) {
+        ext2.afterParse && ext2.afterParse(input);
       });
     }
     async _invokeAllAsync(func) {

@@ -241,7 +241,6 @@ PHCACHE = {}
 if os.environ.get('BL_HERO', '1') == '1':
     try:
         # 1) the real central portal of Strasbourg Cathedral (photogrammetry, CC BY Renaud Toussaint) on our west front. three.js: front wall at z = -103.68
-        sf_fit('9facb742', 5.9, '-Y', target=(0.0, 103.68 - 2.5, 0.0), tint=(0.95, 0.62, 0.5), sat=0.5, val=1.25)
         # 2) two hero houses replace the procedural houses nearest to these street positions (three.js x, z)
         emps = [o for o in bpy.data.objects if o.name.startswith('house_')]
         for uid8, front, (tx, tz), tint in (('55df0214', '+Y', (-5.2, -8.0), (1.0, 0.97, 0.9)), ('5fe4f1fd', '-Y', (5.2, -13.0), (1.0, 0.95, 0.88))):
@@ -267,7 +266,9 @@ if os.environ.get('BL_HYBRID', '1') == '1':
         for nm, pos, rz, scl, tl in [('wine_barrel_01', (-4.35, 0, -2.3), 0.4, 1.15, 0), ('wine_barrel_01', (-3.75, 0, -3.1), 2.1, 1.0, 0), ('wooden_crate_02', (-4.3, 0, -0.5), 0.3, 1.0, 0),
                                      ('wicker_basket_01', (-4.3, 0.47, -0.5), 0.8, 1.5, 0), ('wooden_bucket_01', (-3.3, 0, -1.5), 0, 1.0, 0), ('wooden_ladder', (-4.6, 0, -4.6), 1.57, 1.9, -0.18),
                                      ('wooden_broom', (-4.72, 0, 0.9), 1.2, 1.0, -0.2), ('wooden_crate_01', (4.2, 0, -5.5), 0.5, 1.2, 0), ('wine_barrel_01', (4.3, 0, -6.6), 1.0, 1.1, 0),
-                                     ('wooden_bucket_01', (-15.2, 0, -20.4), 0.5, 1.0, 0), ('wicker_basket_01', (-8.6, 1.0, -15.5), 0.2, 1.6, 0), ('wooden_table_02', (-6.4, 0, -17.2), 0.3, 1.0, 0), ('jug_01', (-6.4, 0.8, -17.2), 0.6, 1.0, 0)]:
+                                     ('wooden_bucket_01', (-15.2, 0, -20.4), 0.5, 1.0, 0), ('wicker_basket_01', (-8.6, 1.0, -15.5), 0.2, 1.6, 0), ('wooden_table_02', (-6.4, 0, -17.2), 0.3, 1.0, 0), ('jug_01', (-6.4, 0.8, -17.2), 0.6, 1.0, 0),
+                                     ('wicker_basket_01', (4.35, 0.85, -2.6), 0.3, 1.3, 0), ('jug_01', (4.35, 0.85, -3.9), 1.0, 1.0, 0), ('wicker_basket_01', (3.9, 0, -4.9), 1.2, 1.5, 0), ('wicker_basket_01', (-4.35, 0.85, -12.0), 0.5, 1.3, 0),
+                                     ('wooden_bucket_01', (-3.8, 0, -13.9), 0.2, 1.0, 0), ('wine_barrel_01', (4.3, 0, 6.9), 0.7, 1.1, 0), ('wicker_basket_01', (4.35, 0.85, 5.4), 0.9, 1.3, 0), ('wooden_crate_01', (-4.2, 0, -25.6), 0.4, 1.1, 0)]:
             ph_place(nm, pos, rz, scl, tl)
         log('hybrid: aset terpakai', sorted(USED))
     except Exception as e:
@@ -546,6 +547,29 @@ sc.view_settings.exposure = float(os.environ.get('BL_EXPO', '0.75'))
 vl = sc.view_layers[0]; vl.use_pass_mist = True; vl.use_pass_normal = True; vl.use_pass_z = True
 try: vl.pass_alpha_threshold = 0.5
 except Exception as e: log('alpha threshold', e)
+# Hybrid 3 root cause: the Z pass is neither anti-aliased nor lens-blurred, so ink built from it was jagged, speckled where the lens
+# is soft (noisy per-sample depth) and left a grey halo around defocused silhouettes. Depth now comes from a shader AOV, which is
+# filtered and defocused exactly like the beauty pass: lines are smooth and fade by themselves where the picture is soft.
+# The cards write a second AOV (their alpha) so no compositor line is added on top of the characters' own drawn outline.
+INKSRC = os.environ.get('BL_INK_SRC', 'aov')
+if INKSRC == 'aov':
+    try:
+        for nm in ('inkz', 'inkm'):
+            a_ = vl.aovs.add(); a_.name = nm; a_.type = 'VALUE'
+        for m in bpy.data.materials:
+            if not m.use_nodes or m.node_tree is None: continue
+            nt = m.node_tree; iscard = m.name.startswith('mat_') or m.name.startswith('watchface')
+            ao_ = nt.nodes.new('ShaderNodeOutputAOV'); ao_.aov_name = 'inkm' if iscard else 'inkz'
+            if iscard:
+                tx_ = next((n for n in nt.nodes if n.type == 'TEX_IMAGE'), None)
+                if tx_: nt.links.new(tx_.outputs['Alpha'], ao_.inputs['Value'])
+                else: ao_.inputs['Value'].default_value = 1.0
+            else:
+                cdn = nt.nodes.new('ShaderNodeCameraData'); lg_ = nt.nodes.new('ShaderNodeMath'); lg_.operation = 'LOGARITHM'; lg_.inputs[1].default_value = 2.0
+                ad_ = nt.nodes.new('ShaderNodeMath'); ad_.operation = 'ADD'; ad_.inputs[1].default_value = 8.0
+                nt.links.new(cdn.outputs['View Z Depth'], lg_.inputs[0]); nt.links.new(lg_.outputs[0], ad_.inputs[0]); nt.links.new(ad_.outputs[0], ao_.inputs['Value'])
+        log('ink AOV: on')
+    except Exception as e: log('ink AOV gagal:', repr(e)); INKSRC = 'z'
 ng = bpy.data.node_groups.new('comp', 'CompositorNodeTree'); sc.compositing_node_group = ng
 ng.interface.new_socket(name='Image', in_out='OUTPUT', socket_type='NodeSocketColor')
 rl = ng.nodes.new('CompositorNodeRLayers'); out = ng.nodes.new('NodeGroupOutput')
@@ -574,7 +598,9 @@ try:
     dz = rl.outputs.get('Depth') or rl.outputs.get('Z'); nr = rl.outputs.get('Normal')
     lg = ng.nodes.new('ShaderNodeMath'); lg.operation = 'LOGARITHM'; lg.inputs[1].default_value = 2.0; L.new(dz, lg.inputs[0])
     e_n = gain(sobel(nr), float(os.environ.get('BL_INK_N', '0.75')))
-    ab = ng.nodes.new('ShaderNodeMath'); ab.operation = 'ABSOLUTE'; L.new(sobel(lg.outputs[0], 'Laplace'), ab.inputs[0]); e_d = gain(ab.outputs[0], float(os.environ.get('BL_INK_D', '5')))
+    aovz = rl.outputs.get('inkz') if INKSRC == 'aov' else None; aovm = rl.outputs.get('inkm') if INKSRC == 'aov' else None
+    log('ink source:', 'AOV' if aovz is not None else 'Z pass')
+    ab = ng.nodes.new('ShaderNodeMath'); ab.operation = 'ABSOLUTE'; L.new(sobel(aovz if aovz is not None else lg.outputs[0], 'Laplace'), ab.inputs[0]); e_d = gain(ab.outputs[0], float(os.environ.get('BL_INK_D', '5')))
     mxm = ng.nodes.new('ShaderNodeMath'); mxm.operation = 'MAXIMUM'; L.new(e_n, mxm.inputs[0]); L.new(e_d, mxm.inputs[1])
     thr = ng.nodes.new('ShaderNodeMath'); thr.operation = 'SMOOTHSTEP' if False else 'SUBTRACT'; thr.use_clamp = True; thr.inputs[1].default_value = 0.35; L.new(mxm.outputs[0], thr.inputs[0])
     eo = thr.outputs[0]
@@ -599,7 +625,14 @@ try:
         kK.inputs[0].default_value = float(os.environ.get('BL_INK_DOF', '0.6')) * c.get('cinf', 0); kK.inputs[0].keyframe_insert('default_value', frame=d['f'])
     blur = mth('MULTIPLY', mth('ABSOLUTE', mth('SUBTRACT', invz.outputs[0], kF.outputs[0]).outputs[0]).outputs[0], kK.outputs[0], True)
     sharp = mth('SUBTRACT', 1.0, blur.outputs[0], True)
-    eo = mth('MULTIPLY', eo, sharp.outputs[0]).outputs[0]
+    if aovz is None: eo = mth('MULTIPLY', eo, sharp.outputs[0]).outputs[0]
+    if aovm is not None:   # keep the compositor line off the characters (they carry their own drawn outline)
+        try:
+            dm = ng.nodes.new('CompositorNodeDilateErode')
+            try: dm.inputs['Size'].default_value = 3
+            except Exception: dm.distance = 3
+            L.new(mth('GREATER_THAN', aovm, 0.02).outputs[0], dm.inputs.get('Mask') or dm.inputs[0]); eo = mth('MULTIPLY', eo, mth('SUBTRACT', 1.0, dm.outputs[0], True).outputs[0]).outputs[0]
+        except Exception as e: log('ink mask gagal:', repr(e))
     try:   # anti-alias the line mask
         bl_ = ng.nodes.new('CompositorNodeBlur')
         try: bl_.inputs['Size'].default_value = (1.2, 1.2)
@@ -609,7 +642,7 @@ try:
         L.new(eo, bl_.inputs['Image']); eo = bl_.outputs['Image']; log('ink blur: on')
     except Exception as e: log('ink blur gagal:', repr(e))
     edge = gain(eo, 3.0 * float(os.environ.get('BL_INK', '0.9')))
-    ink = ng.nodes.new('ShaderNodeMix'); ink.data_type = 'RGBA'; ink.blend_type = 'MIX'; ink.inputs[7].default_value = (0.012, 0.01, 0.016, 1)
+    ink = ng.nodes.new('ShaderNodeMix'); ink.data_type = 'RGBA'; ink.blend_type = 'MIX'; ink.inputs[7].default_value = (*[float(x) for x in os.environ.get('BL_INK_COL', '0.06,0.032,0.022').split(',')], 1)
     L.new(edge, ink.inputs[0]); L.new(rl.outputs['Image'], ink.inputs[6]); L.new(ink.outputs[2], gl.inputs['Image']); log('ink: on')
 except Exception as e:
     log('ink gagal:', repr(e))
@@ -626,6 +659,7 @@ for nm, col in (('Lift', (1.0, 0.985, 0.97, 1)), ('Gamma', (1.0, 0.99, 0.97, 1))
         if sk.name == nm and sk.type == 'RGBA': sk.default_value = col
 hsat = ng.nodes.new('CompositorNodeHueSat'); hsat.inputs['Saturation'].default_value = float(os.environ.get('BL_SAT', '1.02'))
 L.new(mx.outputs[2], cbal.inputs['Image']); L.new(cbal.outputs['Image'], hsat.inputs['Image']); L.new(hsat.outputs['Image'], out.inputs[0])
+if os.environ.get('BL_RAW') == '1': L.new(rl.outputs['Image'], out.inputs[0]); log('RAW: beauty pass straight to the output (no ink, haze, bloom, grade)')
 # exposure and colour per sky: the noon shots a little brighter and calmer in colour, the dusk shots as they are (held per shot)
 EXPO = {'noon': float(os.environ.get('BL_EXPO', '0.95')), 'dusk': float(os.environ.get('BL_EXPO_DUSK', '0.6')), 'night': float(os.environ.get('BL_EXPO_NIGHT', '0.4'))}
 SAT = {'noon': float(os.environ.get('BL_SAT', '0.86')), 'dusk': float(os.environ.get('BL_SAT_DUSK', '1.0')), 'night': float(os.environ.get('BL_SAT_NIGHT', '1.15'))}
