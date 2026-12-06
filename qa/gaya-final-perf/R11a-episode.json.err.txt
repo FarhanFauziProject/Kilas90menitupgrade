@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "C:\Users\fauzi\kilas90menitupgrade\gaya-final\render.py", line 173, in <module>
+    main()
+  File "C:\Users\fauzi\kilas90menitupgrade\gaya-final\render.py", line 69, in main
+    b, page = open_page(p)
+              ^^^^^^^^^^^^
+  File "C:\Users\fauzi\kilas90menitupgrade\gaya-final\render.py", line 56, in open_page
+    print('Error:', page.evaluate('window.err')); sys.exit(1)
+                                                  ^^^^^^^^^^^
+SystemExit: 1

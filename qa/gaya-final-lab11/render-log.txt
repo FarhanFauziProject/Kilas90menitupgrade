@@ -1,0 +1,81 @@
+GPU: ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028A1) Direct3D11 vs_5_0 ps_5_0, D3D11)
+i7-I7S-0-r0.3 t=0.30 I7S 5.45s
+i7-I7S-1-r0.95 t=0.95 I7S 0.16s
+i7-I7S-2-r1.3 t=1.30 I7S 0.14s
+i7-I7S-3-r1.75 t=1.75 I7S 0.13s
+i7-I7S-4-r2.1 t=2.10 I7S 0.14s
+i7-I7S-5-r2.6 t=2.60 I7S 0.14s
+i7-I7S-6-r3.0 t=3.00 I7S 0.13s
+i7-I7S-7-r4.4 t=4.40 I7S 0.13s
+i7-I7R-0-r0.3 t=6.30 I7R 0.14s
+i7-I7R-1-r0.95 t=6.95 I7R 0.13s
+i7-I7R-2-r1.3 t=7.30 I7R 0.13s
+i7-I7R-3-r1.75 t=7.75 I7R 0.13s
+i7-I7R-4-r2.1 t=8.10 I7R 0.13s
+i7-I7R-5-r2.6 t=8.60 I7R 0.13s
+i7-I7R-6-r3.0 t=9.00 I7R 0.14s
+i7-I7R-7-r4.4 t=10.40 I7R 0.15s
+i7-I7F-0-r0.3 t=12.30 I7F 0.92s
+i7-I7F-1-r0.95 t=12.95 I7F 0.17s
+i7-I7F-2-r1.3 t=13.30 I7F 0.16s
+i7-I7F-3-r1.75 t=13.75 I7F 0.17s
+i7-I7F-4-r2.1 t=14.10 I7F 0.16s
+i7-I7F-5-r2.6 t=14.60 I7F 0.17s
+i7-I7F-6-r3.0 t=15.00 I7F 0.16s
+i7-I7F-7-r4.4 t=16.40 I7F 0.15s
+bos-B4-0-r0.5 t=18.50 B4 0.26s
+bos-B4-1-r1.2 t=19.20 B4 0.17s
+bos-B4-2-r1.5 t=19.50 B4 0.17s
+bos-B4-3-r1.7 t=19.70 B4 0.17s
+bos-B4-4-r2.0 t=20.00 B4 0.17s
+bos-B4-5-r2.4 t=20.40 B4 0.17s
+bos-B4-6-r3.2 t=21.20 B4 0.16s
+bos-B4-7-r4.1 t=22.10 B4 0.15s
+bos-B5-0-r0.5 t=22.70 B5 0.16s
+bos-B5-1-r1.2 t=23.40 B5 0.15s
+bos-B5-2-r1.5 t=23.70 B5 0.15s
+bos-B5-3-r1.7 t=23.90 B5 0.15s
+bos-B5-4-r2.0 t=24.20 B5 0.15s
+bos-B5-5-r2.4 t=24.60 B5 0.15s
+bos-B5-6-r3.2 t=25.40 B5 0.15s
+bos-B5-7-r4.1 t=26.30 B5 0.15s
+warm i7-I7S-0-r0.3 0.13s
+warm i7-I7S-1-r0.95 0.13s
+warm i7-I7S-2-r1.3 0.13s
+warm i7-I7S-3-r1.75 0.13s
+warm i7-I7S-4-r2.1 0.13s
+warm i7-I7S-5-r2.6 0.13s
+warm i7-I7S-6-r3.0 0.13s
+warm i7-I7S-7-r4.4 0.13s
+warm i7-I7R-0-r0.3 0.13s
+warm i7-I7R-1-r0.95 0.13s
+warm i7-I7R-2-r1.3 0.13s
+warm i7-I7R-3-r1.75 0.13s
+warm i7-I7R-4-r2.1 0.13s
+warm i7-I7R-5-r2.6 0.13s
+warm i7-I7R-6-r3.0 0.13s
+warm i7-I7R-7-r4.4 0.13s
+warm i7-I7F-0-r0.3 0.14s
+warm i7-I7F-1-r0.95 0.15s
+warm i7-I7F-2-r1.3 0.15s
+warm i7-I7F-3-r1.75 0.15s
+warm i7-I7F-4-r2.1 0.14s
+warm i7-I7F-5-r2.6 0.15s
+warm i7-I7F-6-r3.0 0.14s
+warm i7-I7F-7-r4.4 0.14s
+warm bos-B4-0-r0.5 0.16s
+warm bos-B4-1-r1.2 0.16s
+warm bos-B4-2-r1.5 0.16s
+warm bos-B4-3-r1.7 0.16s
+warm bos-B4-4-r2.0 0.16s
+warm bos-B4-5-r2.4 0.15s
+warm bos-B4-6-r3.2 0.15s
+warm bos-B4-7-r4.1 0.16s
+warm bos-B5-0-r0.5 0.15s
+warm bos-B5-1-r1.2 0.16s
+warm bos-B5-2-r1.5 0.15s
+warm bos-B5-3-r1.7 0.16s
+warm bos-B5-4-r2.0 0.16s
+warm bos-B5-5-r2.4 0.15s
+warm bos-B5-6-r3.2 0.15s
+warm bos-B5-7-r4.1 0.15s
