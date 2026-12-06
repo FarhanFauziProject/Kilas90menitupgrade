@@ -264,7 +264,7 @@ export function buildShots() {
       return { set: 'papua', plane: { p: P0, ry: Math.PI / 2, rz: 0.06 }, mb: 0, cam: cam(cp, [P0[0] + lerp(40, 5, k), P0[1] + lerp(4, 40, k), P0[2] + lerp(70, 700, k)], lerp(36, 42, k), { near: 1 }), dof: { cinf: 0 }, shadow: { ext: 3000, c: [P0[0], P0[2] + 1500] } }; }),
     // C29 the valley floor: the team bus on the road among the gardens and the honai, tracked from the air
     S('C29', (u, lf, t) => { const k = E.io(u), tt = t - SH.C29, bx = -700 + 14 * tt, bz = 1300 - 8 * tt;
-      return { set: 'papua', bus: [bx, bz, Math.atan2(14, -8)], mb: 0, cam: cam([bx - 38 + 10 * k, heightAt(bx, bz) + lerp(48, 40, k), bz - 52 + 8 * k], [bx + 4, heightAt(bx, bz) + 10, bz + 40], 40, { near: 0.5 }), dof: { cinf: 0 }, shadow: { ext: 500, c: [bx, bz + 150] } }; }),
+      return { set: 'papua', bus: [bx, bz, Math.atan2(14, -8)], mb: 0, cam: cam([bx - 38 + 10 * k, heightAt(bx, bz) + lerp(48, 40, k), bz - 52 + 8 * k], [bx + 2, heightAt(bx, bz) + 2, bz + 8], 40, { near: 0.5 }), dof: { cinf: 0 }, shadow: { ext: 500, c: [bx, bz + 150] } }; }),
     // C30 at the stadium: the bus rolls along the road by the wall, mountains behind (low tracking)
     S('C30', (u, lf, t) => { const tt = t - SH.C30, bz = 110 - 9 * tt; return { set: 'pendidikan', bus: [62, bz, Math.PI], mb: 0.2, cam: cam([52, 1.7, bz - 30], [61, 3.5, bz + 6], 34), dof: { cinf: 0 }, shadow: { ext: 60, c: [60, bz] } }; }),
     // C31 Stadion Pendidikan from above the corner, the green bowl small under the mountains; a slow push-in
@@ -291,7 +291,7 @@ export function buildShots() {
     // C37b match cut to Old Trafford: the No.80 presented to a red stand, arms up, the squad clapping
     S('C37b', (u, lf, t) => { const k = E.io(u); return { set: 'ot', flash: 0.6 * Math.exp(-Math.pow((t - 46.95) / 0.07, 2)), mb: 0.1, cam: cam([lerp(0.5, 0.2, k), lerp(0.8, 0.95, k), lerp(23.6, 23.0, k)], [0, 1.6, 19.6], 46), dof: { cinf: 2 }, shadow: { ext: 8, c: [0, 20] } }; }),
     // C38 the statement: the coach at the top table, serious; a slow push; TRUST THE PROCESS.; hard cut to black
-    S('C38', (u, lf, t) => { const k = E.io(clamp((t - SH.C38) / 5.2)); return { set: 'konpers', slide: 'rebuild', title: { txt: 'TRUST THE PROCESS.', k: clamp((t - 51.72) / 0.25), y: 560, size: 104 }, black: t > 54.1 ? 1 : 0, ov: { noSub: t > 51.7 },
+    S('C38', (u, lf, t) => { const k = E.io(clamp((t - SH.C38) / 5.2)); return { set: 'konpers', slide: 'rebuild', title: { txt: 'TRUST THE PROCESS.', k: clamp((t - 51.72) / 0.25), y: 560, size: 104 }, black: t > 54.1 ? 1 : 0, label: t <= 54.1, logo: t <= 54.1, ov: { noSub: t > 51.7 },
       mb: 0, cam: cam(lerp([-2.2, 1.25, -0.4], [-2.2, 1.22, -1.5], k), [-2.2, 1.12, -3.3], 40), dof: { cinf: 2 }, shadow: { ext: 5, c: [-2.2, -3] } }; }),
   ];
 }
