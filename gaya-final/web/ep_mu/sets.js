@@ -219,7 +219,7 @@ export function fantasi() {
   const back = textPlane(16, 9, (g, w, h) => { const gr = g.createRadialGradient(w / 2, h * 0.45, 0, w / 2, h * 0.45, w * 0.6); gr.addColorStop(0, '#ffcf6a'); gr.addColorStop(0.35, '#d6402b'); gr.addColorStop(1, '#1a0d14'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
     g.globalAlpha = 0.2; g.fillStyle = '#fff'; for (let i = 0; i < 14; i++) { g.save(); g.translate(w / 2, h); g.rotate(-Math.PI / 2 + (i - 6.5) * 0.12); g.fillRect(-6, 0, 12, -h * 1.2); g.restore(); } }, { pw: 1600, emissive: '#ffffff' });
   back.material.emissiveMap = back.material.map; back.material.emissiveIntensity = 0.8; back.position.set(0, 4.5, -6); S.add(back);
-  const table = textPlane(3.2, 3.6, (g, w, h) => drawTable(g, w, h, [['Man United', 'mu', 102], ['Persib', 'persib', 58], ['Persija', 'persija', 55], ['Persebaya', 'persebaya', 51], ['Bali United', 'baliutd', 49]], 0, 'KLASEMEN (BAYANGAN)'), { pw: 1024, emissive: '#ffffff' });
+  const table = textPlane(3.2, 3.6, (g, w, h) => drawTable(g, w, h, [['Man United', 'mu', 102], ['Persib', 'persib', 58], ['Persija', 'persija', 55], ['Persebaya', 'persebaya', 51], ['Bali United', 'baliutd', 49]], 0, 'KLASEMEN'), { pw: 1024, emissive: '#ffffff' });
   table.material.emissiveMap = table.material.map; table.material.emissiveIntensity = 0.85; table.position.set(3.6, 2.4, -2.5); table.rotation.y = -0.35; S.add(table); S.userData.table = table;
   const trophy = piala(0.62); S.add(trophy);
   const conf = konfeti(700, 9, 6); S.add(conf);
@@ -261,7 +261,8 @@ export function stadion(o = {}) {
   const lines = textPlane(68, 105, (g, w, h) => { g.strokeStyle = '#ffffff'; g.lineWidth = 6; g.strokeRect(3, 3, w - 6, h - 6); g.beginPath(); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke(); g.beginPath(); g.arc(w / 2, h / 2, w * 0.134, 0, 7); g.stroke();
     for (const sd of [0, 1]) { const y0 = sd ? h : 0, d = sd ? -1 : 1; g.strokeRect(w * 0.205, sd ? h - h * 0.157 : 0, w * 0.59, h * 0.157); g.strokeRect(w * 0.365, sd ? h - h * 0.052 : 0, w * 0.27, h * 0.052); g.fillStyle = '#fff'; g.beginPath(); g.arc(w / 2, y0 + d * h * 0.105, 5, 0, 7); g.fill(); } }, { pw: 1300 });
   lines.rotation.x = -Math.PI / 2; lines.position.y = 0.02; lines.receiveShadow = true; S.add(lines);
-  S.add(box(140, 0.1, 180, mat('#2f6a2c'), 0, -0.06, 0));
+  const outer = mesh(new THREE.PlaneGeometry(600, 600), new THREE.MeshStandardMaterial({ color: '#3d7a37', roughness: 1 }), 0, -0.03, 0); outer.rotation.x = -Math.PI / 2; S.add(outer);
+  const track = mesh(new THREE.PlaneGeometry(84, 124), mat('#7a3b2c', { roughness: 0.95 }), 0, -0.015, 0); track.rotation.x = -Math.PI / 2; S.add(track);
   // goals at z = +-52.5 (posts, bar, a net box)
   const post = mat('#f4f4f4', { roughness: 0.4 }), netM = new THREE.MeshStandardMaterial({ map: canvasTex(256, 256, (g, w, h) => { g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 3; for (let i = 0; i <= 16; i++) { g.beginPath(); g.moveTo(i * 16, 0); g.lineTo(i * 16, h); g.stroke(); g.beginPath(); g.moveTo(0, i * 16); g.lineTo(w, i * 16); g.stroke(); } }, { repeat: [4, 2] }), transparent: true, alphaTest: 0.3, side: THREE.DoubleSide, roughness: 0.9 });
   S.userData.goals = [];

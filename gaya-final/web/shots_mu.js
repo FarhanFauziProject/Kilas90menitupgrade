@@ -109,7 +109,7 @@ function cast(t) {
   // after the 3-0: the No.10 lifts the medal off, slowly, eyes down
   else if (t >= SH.C17) {
     const off = sm(18.9, 19.7, t);
-    A.push({ id: 'muA', rig: 'C', x: 0, z: 20, face: 10, ex: 'sad', medal: 1, hands: { L: lerp([-50, 470, 150], [-45, 700, 170], off), R: lerp([50, 470, 150], [45, 700, 170], off) }, hand: { L: 'grip', R: 'grip' }, headNod: 16 - 10 * off, sq: idle(t, 0.9, 0.5).sq });
+    A.push({ id: 'muA', rig: 'C', x: 0, z: 20, face: 10, ex: 'sad', medal: 1, headNod: 30, look: [0, -0.8], hands: { L: lerp([-60, 470, 120], [-40, 470, 190], off), R: lerp([60, 470, 120], [40, 470, 190], off) }, hand: { L: 'grip', R: 'grip' }, sq: idle(t, 0.9, 0.5).sq });
     A.push({ id: 'muB', rig: 'C', x: -1.6, z: 18.2, face: 20, ex: 'sad', headNod: 22, crouch: 30, hands: { L: [-90, 420, 60], R: [90, 420, 60] }, hand: { L: 'mitten', R: 'mitten' } });
   }
   return A;
@@ -148,7 +148,7 @@ export function buildShots() {
     // C11 the dream table: Man United first by a mile; a push-in on the board
     S('C11', (u, lf, t) => { const k = E.io(u); return { set: 'fantasi', trophy: { p: [0, 2.22, 0.05] }, confetti: 1, mb: 0, cam: cam(lerp([1.0, 2.4, 2.6], [1.9, 2.4, 0.9], k), [3.6, 2.6, -2.5], 40), dof: { cinf: 0 } }; }),
     // C12 the tactics board: DATANG -> MENANG -> JUARA, the coach taps it, proud; dramatic push-in
-    S('C12', (u, lf, t) => { const k = E.io(u); return { set: 'taktik', wb: 'DATANG\n↓\nMENANG\n↓\nJUARA', mb: 0, cam: cam(lerp([-0.9, 1.45, 2.6], [-0.6, 1.6, 1.2], k), [-0.5, 1.6, -3.3], 40), dof: { cinf: 2 }, shadow: { ext: 5 } }; }),
+    S('C12', (u, lf, t) => { const k = E.io(u); return { set: 'taktik', wb: 'DATANG\n↓\nMENANG\n↓\nJUARA', mb: 0, cam: cam(lerp([-0.5, 1.45, 2.7], [-0.3, 1.6, 1.4], k), [-0.15, 1.6, -3.3], 40), dof: { cinf: 2 }, shadow: { ext: 5 } }; }),
     // C13 Bandung: a high reveal over the blue stand, the koreo PERSIB, down to the pitch
     S('C13', (u, lf, t) => { const k = E.io(u); return { set: 'bandung', mb: 0.3, cam: cam(lerp([34, 18, -46], [28, 9, -30], k), lerp([-40, 8, 6], [-38, 6, 12], k), 46), dof: { cinf: 0 } }; }),
     // C14 the MU players walk out, confident, the blue crowd behind; low and in front
