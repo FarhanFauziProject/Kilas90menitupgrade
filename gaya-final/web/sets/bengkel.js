@@ -279,7 +279,7 @@ export function bengkel() {
   flat(S, 220, 7, new THREE.MeshStandardMaterial({ map: streetTex(), roughness: 0.92 }), 20, 9.5, 0.0);
   for (const z of [5.9, 13.1]) box(S, 220, 0.16, 0.22, mat('#d8d4ca'), 20, 0.08, z);
   flat(S, 220, 1.9, pbr('concrete', [55, 0.5], { color: '#cfcdc6' }), 20, 4.95, 0.12);   // overhaul: grey concrete slabs (the red-brown pavers made every street shot brown)
-  for (let i = 0, xs = [12.6, 16.1, 21.0, 25.5, 30.0]; i < xs.length; i++) featherFlag(S, xs[i], 5.72, 0.35 + 0.2 * Math.sin(i * 1.7), i);
+  for (let i = 0, xs = [12.6, 15.2, 21.0, 25.5, 30.0]; i < xs.length; i++) featherFlag(S, xs[i], 5.72, Math.PI + 0.3 + 0.2 * Math.sin(i * 1.7), i);   // cloth trails up the street (away from the S15 lens)
   flat(S, 220, 2.2, pbr('rectangular_paving', [70, 0.8], { color: '#e3dccf' }), 20, 14.3, 0.12);
   { const g = new THREE.BoxGeometry(220, 0.112, 1.9); const b = mesh(g, mat('#bdb6a8'), 20, 0.056, 4.95, { cast: false }); S.add(b); const b2 = mesh(new THREE.BoxGeometry(220, 0.112, 2.2), mat('#bdb6a8'), 20, 0.056, 14.3, { cast: false }); S.add(b2); }
   flat(S, 10.2, 4.2, pbr('concrete', [3, 1.3], { color: '#d9d2c6' }), 0, 2.0, 0.125);   // forecourt

@@ -208,7 +208,7 @@ export function buildShots() {
   const scene = (t, o = {}) => {
     const yard = YARD_T(t), over = t >= SH.S18 ? 130 : 0;
     const truck = t >= 23.8 && t < SH.S18 ? { x: truckAt(t), ramp: rampK(t), load: t > 26.4 ? 5 : 6 } : null;
-    return { set: 'bengkel', sun: [-45, 55, 52], glow: 0.1, actors: [ujang(t), bos(t)].filter(Boolean), yard, over, truck, rollBike: t > 26.0 && t < SH.S15 ? rollBike(t) : null,
+    return { set: 'bengkel', sun: [-45, 55, 52], actors: [ujang(t), bos(t)].filter(Boolean), yard, over, truck, rollBike: t > 26.0 && t < SH.S15 ? rollBike(t) : null,
       board: t < SH.S28 ? { page: 'calc', k: t < 15.2 ? 0 : t < SH.S11 ? 0.71 : clamp(0.71 + 0.29 * (t - 18.7) / 2.3) } : { page: 'poll', hi: t < WS('u16', 9) ? -1 : t < WS('u16', 13) ? 0 : t < WS('u16', 16) ? 1 : 2 },
       clock: 16 * 60 + 20 + (t > 21.5 ? clamp((t - 22.4) / 1.2) * 4 : 0), hero: { x: HERO.x, z: HERO.z, ry: HERO.ry }, ...o };
   };
