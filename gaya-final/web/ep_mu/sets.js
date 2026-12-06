@@ -7,10 +7,11 @@ import { GLTFLoader } from '../lib/GLTFLoader.js';
 import { mat, mesh, canvasTex, textPlane, redraw, sun, BOX } from '../sets/util.js';
 
 const L = new GLTFLoader(), LIB = {};
-const SF = ['loker', 'laptop', 'globe_kantor', 'pesawat', 'koper_troli', 'pohon_pisang', 'bangku_cadangan', 'mikrofon'];
+const SF = ['loker', 'laptop', 'globe_kantor', 'pesawat', 'koper_troli', 'pohon_pisang', 'bangku_cadangan', 'mikrofon', 'pesawat_n219', 'bus_coach', 'pinus', 'koper_uang'];
 const PH = ['metal_office_desk', 'modern_arm_chair_01', 'mounted_fluorescent_lights', 'potted_plant_01', 'projector_screen'];
 const img = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
 export const IMG = {};
+let DEM = null, DEMM = null;
 // a gold cup trophy (code): lathe body on a two-step base, two loop handles; height 1 (scaled by the caller)
 export function piala(h = 0.6) {
   const G = new THREE.Group(), gold = new THREE.MeshStandardMaterial({ color: '#ffcf4a', metalness: 0.55, roughness: 0.3, emissive: '#5a3a00', emissiveIntensity: 0.35 }), dark = new THREE.MeshStandardMaterial({ color: '#2a2018', roughness: 0.5 });
@@ -35,6 +36,7 @@ export async function loadEp() {
   for (const k of ['mu', 'persib', 'persebaya', 'baliutd']) IMG[k] = await img(`assets/klub/${k}.svg`);
   for (const k of ['persija', 'persiwa']) IMG[k] = await img(`assets/klub/${k}.png`);
   IMG.earth = await img('tex/ep/earth_bluemarble.jpg');
+  DEM = new Uint16Array(await (await fetch('tex/ep/wamena_dem513.u16')).arrayBuffer()); DEMM = await (await fetch('tex/ep/wamena_dem513.json')).json();
 }
 // a clone of a model, scaled so its size along `axis` is `size` metres, resting on y = 0, centred in x/z (then placed)
 export function fit(key, size, axis = 'y', o = {}) {
@@ -374,5 +376,152 @@ export function konpers() {
     sky: false, env: true, envCols: [[0.78, 0.75, 0.7], [0.36, 0.34, 0.33]], fog: ['#4a4644', 40, 120] };
   let key = ''; S.userData.update = (st) => { const k = st.slide || 'rebuild'; if (k !== key) { key = k; redraw(sl, (g, w, h) => drawSlide(g, w, h, k)); sl.material.emissiveMap = sl.material.map; } };
   S.userData.spots = { slide: [3.2, 1.9, -3.7], table: [-2.2, 0.8, -3.0] };
+  return S;
+}
+
+// ===================== act 4: Papua =====================
+// ---------- the real Baliem valley around Wamena: 24.4 km of real elevation (AWS Terrain Tiles / SRTM), centred on Stadion Pendidikan
+// (y = 0 at the stadium, x east, z south), coloured by height and slope (valley gardens, forest, high moss) — no photo pasted ----------
+const hash = (x, z) => { const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return s - Math.floor(s); };
+let TERR = null;
+function terrainGeo() {
+  if (TERR) return TERR; const n = DEMM.n, size = DEMM.size_m, h0 = DEMM.stadion_h, geo = new THREE.PlaneGeometry(size, size, n - 1, n - 1); geo.rotateX(-Math.PI / 2);
+  const P = geo.attributes.position, C = new Float32Array(P.count * 3), H = (i, j) => DEM[Math.min(n - 1, Math.max(0, j)) * n + Math.min(n - 1, Math.max(0, i))];
+  const c = new THREE.Color(), garden = ['#6e9a3a', '#86803f', '#4f8a35', '#9a8a4a', '#5e9440'].map((x) => new THREE.Color(x));
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = j * n + i, h = H(i, j) - h0; P.setY(k, h);
+    const sl = Math.hypot(H(i + 1, j) - H(i - 1, j), H(i, j + 1) - H(i, j - 1)) / (2 * size / (n - 1)), x = P.getX(k), z = P.getZ(k);
+    if (h < 90 && sl < 0.12) c.copy(garden[Math.floor(hash(Math.floor(x / 140), Math.floor(z / 110)) * 5)]).lerp(new THREE.Color('#3f6f2c'), hash(x, z) * 0.25);
+    else if (h < 1300) c.set('#2c5a27').lerp(new THREE.Color('#1f4520'), Math.min(1, sl * 0.8)).lerp(new THREE.Color('#3a6a2e'), hash(Math.floor(x / 60), Math.floor(z / 60)) * 0.3);
+    else c.set('#3e5e3a').lerp(new THREE.Color('#6d7768'), Math.min(1, (h - 1300) / 1200));
+    C[k * 3] = c.r; C[k * 3 + 1] = c.g; C[k * 3 + 2] = c.b; }
+  geo.setAttribute('color', new THREE.BufferAttribute(C, 3)); geo.computeVertexNormals(); TERR = geo; return geo;
+}
+export function heightAt(x, z) { const n = DEMM.n, size = DEMM.size_m, fi = (x / size + 0.5) * (n - 1), fj = (z / size + 0.5) * (n - 1), i = Math.floor(fi), j = Math.floor(fj), a = fi - i, b = fj - j, H = (ii, jj) => DEM[Math.min(n - 1, Math.max(0, jj)) * n + Math.min(n - 1, Math.max(0, ii))];
+  return (H(i, j) * (1 - a) + H(i + 1, j) * a) * (1 - b) + (H(i, j + 1) * (1 - a) + H(i + 1, j + 1) * a) * b - DEMM.stadion_h; }
+function terrain(S) { const m = mesh(terrainGeo(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }), 0, 0, 0); m.receiveShadow = true; m.castShadow = false; S.add(m); return m; }
+function cloudBanks(S, n, seed, y0, y1, r0, r1) { const tex = cloudTex(), M = new THREE.SpriteMaterial({ map: tex, depthWrite: false, transparent: true, opacity: 0.85, fog: true });
+  let s0 = seed; const r = () => (s0 = (s0 * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < n; i++) { const a = r() * Math.PI * 2, d = r0 + r() * (r1 - r0), sp = new THREE.Sprite(M), x = Math.cos(a) * d, z = Math.sin(a) * d, s = 500 + r() * 1100;
+    sp.position.set(x, Math.max(heightAt(x, z) + 150, y0 + r() * (y1 - y0)), z); sp.scale.set(s, s * 0.42, 1); S.add(sp); } }
+// a honai: round wall of wood, a domed thatch roof (code; used in small groups on the valley floor)
+function honai(r = 2.2) { const G = new THREE.Group(); G.add(mesh(new THREE.CylinderGeometry(r, r, 1.6, 20), mat('#6b4a30', { roughness: 0.9 }), 0, 0.8, 0));
+  const roof = mesh(new THREE.SphereGeometry(r * 1.18, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), mat('#8c7a52', { roughness: 1 }), 0, 1.5, 0); roof.scale.y = 1.05; G.add(roof); return G; }
+const PAPUA_LOOK = { hemi: ['#dfe9f2', '#55684a', 1.2], sat: 1.12, expo: 1.05, bloom: 0.18, ink: 1.5, inkMix: 0.28, ao: 0.35, tone: 1, gain: '#fff6e6', curve: 0.07, glow: 0.12, lift: 0.03, liftCol: '#4a5a60', warm: 0.75, vig: 0.2,
+  sky: true, skyCols: [[0.93, 0.9, 0.84], [0.32, 0.55, 0.88]], clouds: 0.7, env: true };
+export function papua() {
+  const S = new THREE.Group(); S.name = 'papua'; terrain(S);
+  // the town around the stadium: low houses with tin roofs (green / red / grey), the airstrip to the east, a few honai groups out in the gardens
+  const roofs = ['#3f7a4a', '#b5452f', '#8a8f96', '#2f5f8a'].map((c) => mat(c, { roughness: 0.6, metalness: 0.3 })), wall = mat('#e6dfd2');
+  for (let i = 0; i < 260; i++) { const a = hash(i, 1) * Math.PI * 2, d = 120 + hash(i, 2) * 1300, x = Math.cos(a) * d * 1.3, z = Math.sin(a) * d; if (Math.abs(x - 930) < 120 && Math.abs(z - 337) < 900) continue; const y = heightAt(x, z), w = 7 + hash(i, 3) * 8;
+    S.add(box(w, 3, w * 0.8, wall, x, y + 1.5, z)); const rf = box(w * 1.1, 0.6, w * 0.9, roofs[i % 4], x, y + 3.3, z); rf.rotation.y = hash(i, 4) * 0.4; S.add(rf); }
+  const rw = mesh(new THREE.PlaneGeometry(30, 1700), mat('#4a4a4e', { roughness: 0.9 }), 930, heightAt(930, 337) + 0.3, 337); rw.rotation.x = -Math.PI / 2; rw.rotation.z = 0.35; S.add(rw);
+  for (const [gx, gz] of [[-1400, -900], [-1800, 600], [1700, -1300], [-600, 1700], [2300, 900]]) for (let k = 0; k < 6; k++) { const x = gx + (hash(k, gx) - 0.5) * 60, z = gz + (hash(k, gz) - 0.5) * 60, h = honai(2.4); h.position.set(x, heightAt(x, z), z); S.add(h); }
+  // the stadium seen from afar: a green rectangle with a white edge and a stand
+  const pf = mesh(new THREE.PlaneGeometry(80, 115), mat('#47b04a'), 0, 0.3, 0); pf.rotation.x = -Math.PI / 2; S.add(pf); S.add(box(70, 6, 8, mat('#d9d4ca'), -46, 3, 0));
+  // the plane and the team bus (moved per shot), clouds on the ridges
+  const plane = fit('pesawat_n219', 19, 'x'); S.add(plane); S.userData.plane = plane;
+  const bus = fit('bus_coach', 12, 'z', { tint: '#ff4a4a' }); S.add(bus); S.userData.bus = bus;
+  cloudBanks(S, 70, 3, 700, 1500, 3000, 11000);
+  sun(S, [-0.3, 0.55, 0.6].map((v) => v * 100), 2500, { color: '#ffe2b4', i: 3.2, map: 4096 });
+  S.userData.look = { ...PAPUA_LOOK, fog: ['#c9d6dc', 2500, 22000] };
+  S.userData.update = (st) => { const P = st.plane; plane.visible = !!P; if (P) { plane.position.set(...P.p); plane.rotation.set(P.rx || 0, P.ry || 0, P.rz || 0); }
+    const B = st.bus; bus.visible = !!B; if (B) { bus.position.set(B[0], heightAt(B[0], B[1]) + 0.2, B[1]); bus.rotation.y = B[2] || 0; } };
+  return S;
+}
+// ---------- inside the small plane: a narrow cabin, two seats a row, round windows full of bright sky ----------
+export function kabin() {
+  const S = new THREE.Group(); S.name = 'kabin';
+  const shell = mesh(new THREE.CylinderGeometry(1.25, 1.25, 12, 28, 1, true, 0, Math.PI * 2), mat('#e9e6df', { side: THREE.BackSide, roughness: 0.7 }), 0, 1.0, 0); shell.rotation.x = Math.PI / 2; S.add(shell);
+  S.add(box(2.2, 0.1, 12, mat('#4a4f5a'), 0, 0.0, 0));
+  const seatM = mat('#2f3b55', { roughness: 0.8 });
+  for (let r = 0; r < 5; r++) for (const x of [-0.6, 0.6]) { const z = -4 + r * 1.6; S.add(box(0.5, 0.45, 0.5, seatM, x, 0.3, z)); S.add(box(0.5, 0.75, 0.12, seatM, x, 0.85, z + 0.26)); }
+  const winM = new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#dff0ff', emissiveIntensity: 1.6 });
+  for (let r = 0; r < 7; r++) for (const sd of [-1, 1]) { const w = mesh(new THREE.CircleGeometry(0.17, 20), winM, sd * 1.2, 1.25, -4.8 + r * 1.6); w.rotation.y = -sd * Math.PI / 2; w.scale.y = 1.35; w.castShadow = false; S.add(w); }
+  const lamp = new THREE.PointLight('#fff6ea', 4, 8, 1.5); lamp.position.set(0, 2.0, 0); S.add(lamp);
+  sun(S, [-40, 30, 10], 6, { color: '#fff1da', i: 1.6, map: 2048 });
+  S.userData.look = { ...PAPUA_LOOK, sky: false, env: true, envCols: [[0.85, 0.88, 0.92], [0.4, 0.42, 0.46]], fog: ['#cfd8e0', 30, 90], warm: 0.5 };
+  return S;
+}
+// ---------- Stadion Pendidikan (after the 2025 renovation): synthetic pitch, a low white wall with red posts, a green fence, one covered stand and
+// open terraces, pines, tin-roof houses outside, and the real mountains behind (same terrain) ----------
+export function pendidikan(o = {}) {
+  const S = new THREE.Group(); S.name = 'pendidikan'; const T = terrain(S); T.position.y = -0.4;
+  const grass = canvasTex(512, 512, (g, w, h) => { for (let i = 0; i < 12; i++) { g.fillStyle = i % 2 ? '#3fae46' : '#4cbd52'; g.fillRect(0, i * h / 12, w, h / 12); } });
+  const pitch = mesh(new THREE.PlaneGeometry(74, 112), new THREE.MeshStandardMaterial({ map: grass, roughness: 0.9 }), 0, 0.01, 0); pitch.rotation.x = -Math.PI / 2; S.add(pitch);
+  const lines = textPlane(68, 105, (g, w, h) => { g.strokeStyle = '#ffffff'; g.lineWidth = 6; g.strokeRect(3, 3, w - 6, h - 6); g.beginPath(); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke(); g.beginPath(); g.arc(w / 2, h / 2, w * 0.134, 0, 7); g.stroke();
+    for (const sd of [0, 1]) { g.strokeRect(w * 0.205, sd ? h - h * 0.157 : 0, w * 0.59, h * 0.157); g.strokeRect(w * 0.365, sd ? h - h * 0.052 : 0, w * 0.27, h * 0.052); } }, { pw: 1300 });
+  lines.rotation.x = -Math.PI / 2; lines.position.y = 0.03; S.add(lines);
+  const ring = mesh(new THREE.PlaneGeometry(96, 136), mat('#b7ab92', { roughness: 0.95 }), 0, -0.01, 0); ring.rotation.x = -Math.PI / 2; S.add(ring);
+  // the wall: white panels with red posts; the fence behind it (green mesh)
+  const white = mat('#f2f0ea'), red = mat('#c62a2a'), fenceM = new THREE.MeshStandardMaterial({ map: canvasTex(128, 128, (g, w, h) => { g.strokeStyle = '#1f6a3a'; g.lineWidth = 4; for (let i = -8; i < 16; i++) { g.beginPath(); g.moveTo(i * 16, 0); g.lineTo(i * 16 + 128, 128); g.stroke(); g.beginPath(); g.moveTo(i * 16 + 128, 0); g.lineTo(i * 16, 128); g.stroke(); } }, { repeat: [40, 2] }), transparent: true, alphaTest: 0.3, side: THREE.DoubleSide });
+  const edge = (cx, cz, len, ry) => { const G = new THREE.Group(); G.position.set(cx, 0, cz); G.rotation.y = ry; S.add(G); G.add(box(len, 1.1, 0.2, white, 0, 0.55, 0)); for (let x = -len / 2; x <= len / 2; x += 5) G.add(box(0.3, 1.2, 0.3, red, x, 0.6, 0));
+    const f = mesh(new THREE.PlaneGeometry(len, 3), fenceM, 0, 2.6, 0.2); G.add(f); return G; };
+  edge(0, -60, 90, 0); edge(0, 60, 90, 0); edge(-45, 0, 120, Math.PI / 2); edge(45, 0, 120, Math.PI / 2);
+  // stands: a covered grandstand on the west (x<0), open terraces east; supporters in green
+  const CT = crowdTex(o.crowd || ['#1d8a3e', '#0f0f10', '#1d8a3e', '#f2f2f2']), CM = new THREE.MeshStandardMaterial({ map: CT, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.9 }), seat = mat('#8e949c'), quad = new THREE.PlaneGeometry(4.2, 1.05); quad.translate(0, 0.52, 0);
+  const terrace = (cx, cz, ry, len, rows, roof) => { const G = new THREE.Group(); G.position.set(cx, 0, cz); G.rotation.y = ry; S.add(G);
+    for (let r = 0; r < rows; r++) G.add(box(len, 0.5, 0.9, seat, 0, 0.6 + r * 0.55, -r * 0.9));
+    const cnt = Math.floor(len / 4.2) * rows, I = new THREE.InstancedMesh(quad, CM, cnt); let k = 0; const m4 = new THREE.Matrix4();
+    for (let r = 0; r < rows; r++) for (let i = 0; i < Math.floor(len / 4.2); i++) { m4.makeTranslation(-len / 2 + 2.1 + i * 4.2, 0.85 + r * 0.55, -r * 0.9 + 0.1); I.setMatrixAt(k++, m4); }
+    I.castShadow = false; G.add(I); if (roof) { const rf = box(len, 0.3, rows * 0.9 + 3, mat('#3d7a4a', { metalness: 0.3, roughness: 0.6 }), 0, rows * 0.55 + 5, -rows * 0.45); rf.castShadow = true; G.add(rf);
+      for (let x = -len / 2; x <= len / 2; x += 10) G.add(box(0.3, rows * 0.55 + 5, 0.3, mat('#d9d4ca'), x, (rows * 0.55 + 5) / 2, -rows * 0.9)); } return G; };
+  terrace(-52, 0, Math.PI / 2, 80, 12, true); terrace(52, 0, -Math.PI / 2, 80, 7, false); terrace(0, -66, 0, 60, 5, false); terrace(0, 66, Math.PI, 60, 5, false);
+  // goals, the ball
+  const post = mat('#f4f4f4', { roughness: 0.4 }), netM = new THREE.MeshStandardMaterial({ map: canvasTex(256, 256, (g, w, h) => { g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 3; for (let i = 0; i <= 16; i++) { g.beginPath(); g.moveTo(i * 16, 0); g.lineTo(i * 16, h); g.stroke(); g.beginPath(); g.moveTo(0, i * 16); g.lineTo(w, i * 16); g.stroke(); } }, { repeat: [4, 2] }), transparent: true, alphaTest: 0.3, side: THREE.DoubleSide });
+  for (const sd of [-1, 1]) { const G = new THREE.Group(); G.position.z = sd * 52.5; G.rotation.y = sd > 0 ? 0 : Math.PI; S.add(G); for (const x of [-3.66, 3.66]) G.add(box(0.12, 2.44, 0.12, post, x, 1.22, 0)); G.add(box(7.44, 0.12, 0.12, post, 0, 2.44, 0)); G.add(mesh(new THREE.PlaneGeometry(7.32, 2.44), netM, 0, 1.22, 2)); }
+  // pines around (the downloaded pine, instanced by cloning), houses outside, a floodlight pole, flags
+  for (let i = 0; i < 26; i++) { const a = (i / 26) * Math.PI * 2 + hash(i, 9) * 0.1, x = Math.cos(a) * (78 + hash(i, 5) * 30), z = Math.sin(a) * (95 + hash(i, 6) * 30); S.add(fit('pinus', 16 + hash(i, 7) * 10, 'y', { x, z, ry: hash(i, 8) * 6 })); }
+  const roofs = ['#3f7a4a', '#b5452f', '#8a8f96'].map((c) => mat(c, { roughness: 0.6, metalness: 0.3 }));
+  for (let i = 0; i < 60; i++) { const a = hash(i, 11) * Math.PI * 2, d = 140 + hash(i, 12) * 260, x = Math.cos(a) * d, z = Math.sin(a) * d * 1.2, w = 7 + hash(i, 13) * 6; S.add(box(w, 3, w * 0.8, mat('#e6dfd2'), x, 1.5, z)); S.add(box(w * 1.1, 0.6, w * 0.9, roofs[i % 3], x, 3.3, z)); }
+  for (const [x, z] of [[-60, -70], [60, 70]]) { S.add(mesh(new THREE.CylinderGeometry(0.4, 0.7, 26, 10), mat('#9aa1ab', { metalness: 0.6 }), x, 13, z)); S.add(box(5, 3, 0.5, mat('#3a3f48'), x, 26, z)); }
+  S.userData.flags = []; for (const x of [-30, -10, 10, 30]) { S.add(box(0.1, 8, 0.1, mat('#dcdcdc'), x, 4, -64)); const f = textPlane(3, 2, (g, w, h) => { g.fillStyle = '#1d8a3e'; g.fillRect(0, 0, w, h); g.fillStyle = '#0f0f10'; g.fillRect(0, h * 0.7, w, h * 0.3); }, { pw: 256, double: true }); f.position.set(x + 1.55, 7, -64); S.add(f); S.userData.flags.push(f); }
+  const ball = mesh(new THREE.SphereGeometry(0.11, 24, 16), new THREE.MeshStandardMaterial({ map: ballTex(), roughness: 0.5 }), 0, 0.11, 0); S.add(ball);
+  const bus = fit('bus_coach', 12, 'z', { tint: '#ff4a4a' }); S.add(bus);
+  const cash = fit('koper_uang', 0.55, 'x'); S.add(cash);
+  const paper = textPlane(0.21, 0.297, (g, w, h) => drawKontrak(g, w, h, 0), { pw: 256, double: true }); S.add(paper);
+  cloudBanks(S, 40, 5, 500, 1300, 2500, 9000);
+  sun(S, [-35, 40, 45], 90, { color: '#ffe2b4', i: 3.2, map: 4096 });
+  S.userData.look = { ...PAPUA_LOOK, fog: ['#c9d6dc', 1500, 20000] };
+  S.userData.update = (st) => { const t = st.t || 0; S.userData.flags.forEach((f, i) => { f.rotation.y = 0.25 * Math.sin(t * 3 + i); });
+    const B = st.ball; ball.visible = !!B; if (B) ball.position.set(...B);
+    const U = st.bus; bus.visible = !!U; if (U) { bus.position.set(U[0], 0, U[1]); bus.rotation.y = U[2] || 0; }
+    const K = st.cash; cash.visible = !!K; if (K) { cash.position.set(...K.p); cash.rotation.y = K.ry || 0; }
+    const Q = st.paper; paper.visible = !!Q; if (Q) { paper.position.set(...Q.p); paper.rotation.set(Q.rx || 0, Q.ry || 0, Q.rz || 0); } };
+  return S;
+}
+// ---------- the players' tunnel: concrete, dim, the bright pitch at the end ----------
+export function lorong() {
+  const S = new THREE.Group(); S.name = 'lorong'; const conc = mat('#7d7a74', { roughness: 0.95 });
+  S.add(box(3.2, 0.1, 16, mat('#4a4844'), 0, -0.05, 0)); S.add(box(0.2, 2.8, 16, conc, -1.6, 1.4, 0)); S.add(box(0.2, 2.8, 16, conc, 1.6, 1.4, 0)); S.add(box(3.2, 0.2, 16, conc, 0, 2.8, 0));
+  const end = textPlane(3.0, 2.6, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#f6f1e2'); gr.addColorStop(0.55, '#e9eef2'); gr.addColorStop(0.62, '#7fc96b'); gr.addColorStop(1, '#4cbd52'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    g.fillStyle = 'rgba(60,110,70,.55)'; g.beginPath(); g.moveTo(0, h * 0.58); for (let x = 0; x <= w; x += w / 12) g.lineTo(x, h * (0.42 + 0.12 * Math.abs(Math.sin(x * 0.01)))); g.lineTo(w, h * 0.6); g.closePath(); g.fill(); }, { pw: 512, emissive: '#ffffff' });
+  end.material.emissiveMap = end.material.map; end.material.emissiveIntensity = 1.8; end.position.set(0, 1.3, -8); S.add(end);
+  const back = new THREE.PointLight('#fff2da', 30, 14, 1.4); back.position.set(0, 1.6, -7.2); S.add(back);
+  sun(S, [0, 10, -30], 6, { color: '#fff2da', i: 1.2, map: 2048 });
+  S.userData.look = { ...PAPUA_LOOK, sky: false, env: true, envCols: [[0.45, 0.45, 0.45], [0.12, 0.12, 0.12]], fog: ['#1c1b19', 8, 30], bloom: 0.45, glow: 0.3, vig: 0.4 };
+  return S;
+}
+// ---------- the contract on a desk: "KONTRAK TRANSFER", £80.000.000, a pen; the briefcase of cash beside it ----------
+export function drawKontrak(g, w, h, sign = 0) {
+  g.fillStyle = '#fbf8f0'; g.fillRect(0, 0, w, h); g.fillStyle = '#1a1a1a'; g.textAlign = 'center'; g.font = `800 ${w * 0.06}px Manrope`; g.fillText('KONTRAK TRANSFER', w / 2, h * 0.1);
+  if (IMG.mu) g.drawImage(IMG.mu, w * 0.06, h * 0.03, w * 0.12, w * 0.12);
+  g.fillStyle = '#7a7a7a'; for (let i = 0; i < 6; i++) g.fillRect(w * 0.1, h * (0.18 + i * 0.035), w * (0.8 - (i % 3) * 0.1), h * 0.012);
+  g.fillStyle = '#5a5a5a'; g.font = `700 ${w * 0.04}px Manrope`; g.fillText('NILAI TRANSFER', w / 2, h * 0.45);
+  g.fillStyle = '#0f6a2f'; g.font = `400 ${w * 0.15}px Anton`; g.fillText('£80.000.000', w / 2, h * 0.58);
+  g.fillStyle = '#7a7a7a'; for (let i = 0; i < 4; i++) g.fillRect(w * 0.1, h * (0.66 + i * 0.035), w * 0.8, h * 0.012);
+  g.strokeStyle = '#1a1a1a'; g.lineWidth = 3; g.beginPath(); g.moveTo(w * 0.55, h * 0.9); g.lineTo(w * 0.9, h * 0.9); g.stroke();
+  if (sign > 0) { g.strokeStyle = '#1f3a9c'; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); const n = Math.floor(40 * Math.min(1, sign)); for (let i = 0; i <= n; i++) { const u = i / 40; const x = w * (0.57 + 0.3 * u), y = h * (0.875 - 0.03 * Math.sin(u * 18) * (1 - u * 0.5)); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
+}
+export function kontrak() {
+  const S = new THREE.Group(); S.name = 'kontrak';
+  S.add(box(3, 0.08, 1.6, mat('#5a3e2a', { roughness: 0.5 }), 0, 0.76, 0)); S.add(box(10, 0.1, 10, mat('#2a2522'), 0, -0.05, 0));
+  const paper = textPlane(0.42, 0.594, (g, w, h) => drawKontrak(g, w, h, 0), { pw: 1024 }); paper.rotation.x = -Math.PI / 2; paper.position.set(0, 0.805, 0.1); S.add(paper);
+  const pen = new THREE.Group(); pen.add(mesh(new THREE.CylinderGeometry(0.008, 0.006, 0.15, 10), mat('#141414', { metalness: 0.6, roughness: 0.3 }), 0, 0, 0)); pen.rotation.z = Math.PI / 2.4; S.add(pen);
+  S.add(fit('koper_uang', 0.6, 'x', { x: -0.7, y: 0.8, z: -0.2, ry: 0.5 }));
+  const lamp = new THREE.PointLight('#ffe9c4', 6, 4, 1.5); lamp.position.set(0.3, 1.6, 0.4); S.add(lamp);
+  sun(S, [10, 25, 12], 3, { color: '#fff0d6', i: 2.0, map: 2048 });
+  S.userData.look = { ...WARM, sky: false, env: true, envCols: [[0.7, 0.62, 0.52], [0.25, 0.2, 0.18]], fog: ['#2a2522', 10, 40], warm: 0.7 };
+  let key = -1; S.userData.update = (st) => { const k = Math.round((st.sign ?? 0) * 20) / 20; if (k !== key) { key = k; redraw(paper, (g, w, h) => drawKontrak(g, w, h, k)); }
+    const p = st.pen || [0.12, 0.83, 0.32]; pen.position.set(...p); };
   return S;
 }

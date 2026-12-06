@@ -1,0 +1,12 @@
+{
+ "file": "wamena_dem513.u16",
+ "n": 513,
+ "size_m": 24397.250986804702,
+ "center": "Stadion Pendidikan",
+ "stadion_h": 1660.0173952849623,
+ "bandara_xz": [
+  930.5809829952989,
+  336.9645145772313
+ ],
+ "note": "Uint16 little-endian metres, row 0 = north; x east, z south; centre = stadium"
+}

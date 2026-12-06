@@ -330,6 +330,7 @@ function paintOverlay(st, t, forBl) {
   g.clearRect(0, 0, W, H);
   if (LAYER !== 'full') { g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, 0, 360, 70); g.fillStyle = '#ffd84a'; g.font = '700 40px Manrope'; g.textBaseline = 'alphabetic'; g.fillText('LAYER: ' + LAYER.toUpperCase(), 18, 50); }
   else { if (forBl && st.flash) { g.fillStyle = `rgba(255,255,255,${Math.min(1, st.flash)})`; g.fillRect(0, 0, W, H); }   // impact flash (the web render flashes in the ink pass; Blender gets it from the overlay)
+    if (SHOTMOD.overlay) SHOTMOD.overlay(g, st, t, W, H);   // ep-mu: an episode may draw its own titles / cards / fades under the subtitles
     if (!(st.ov || {}).noSub) subtitle(t, st.subY, st.sub); if ((st.ov || {}).end !== undefined) endCard(st.ov.end);
     // ep-mu: a small standing label (e.g. "SIMULASI FIKTIF / SATIR"), top right inside the safe zone, from frame 0
     if (SHOTMOD.LABEL && st.label !== false) { g.save(); g.font = '800 34px Manrope'; g.textAlign = 'right'; g.textBaseline = 'middle'; const tw = g.measureText(SHOTMOD.LABEL).width;
