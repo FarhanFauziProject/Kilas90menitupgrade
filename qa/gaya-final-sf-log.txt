@@ -1,18 +1,1 @@
-gagal: bus_tim: HTTP Error 401: Unauthorized
-gagal: pesawat: HTTP Error 401: Unauthorized
-gagal: koper_uang: HTTP Error 401: Unauthorized
-gagal: mikrofon: HTTP Error 401: Unauthorized
-gagal: trofi: HTTP Error 401: Unauthorized
-gagal: globe_kantor: HTTP Error 401: Unauthorized
-gagal: ruang_ganti: HTTP Error 401: Unauthorized
-gagal: tanaman_tropis: HTTP Error 401: Unauthorized
-gagal: kantor_manajemen: HTTP Error 401: Unauthorized
-gagal: kabin_pesawat: HTTP Error 401: Unauthorized
-gagal: pesawat_n219: HTTP Error 401: Unauthorized
-gagal: rumah_bulat: HTTP Error 401: Unauthorized
-gagal: hutan_pinus: HTTP Error 401: Unauthorized
-gagal: gawang: HTTP Error 401: Unauthorized
-gagal: bangku_cadangan: HTTP Error 401: Unauthorized
-gagal: koper_troli: HTTP Error 401: Unauthorized
-gagal: laptop: HTTP Error 401: Unauthorized
-gagal: papan_kontrak: HTTP Error 401: Unauthorized
+gagal: token Sketchfab ditolak (401) untuk Token maupun Bearer. Token di Documents\FortuneFolly\sketchfab_token.txt kedaluwarsa/salah; buat baru di sketchfab.com/settings/password (API token).
