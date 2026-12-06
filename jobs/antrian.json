@@ -1,8 +1,5 @@
 {
-  "id": "gf-gmclip-r6",
-  "job": "gmclip",
-  "proyek": "gaya-final",
-  "dir": "gaya-final-gm",
-  "only": "S01,S15,S16",
-  "nama": "clip-r6"
+  "id": "gf-cek-overhaul-r6",
+  "job": "cek",
+  "proyek": "gaya-final"
 }
