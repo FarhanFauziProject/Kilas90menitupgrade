@@ -289,7 +289,7 @@ function drawBrim(g, B) {   // slab: underside and rim band first (darker), the 
 export const UJANG = {
   R: 112, headY: 732, hipY: 329, hipX: 38, stance: { L: [-4, 0, 24, 0], R: [4, 0, -20, 0] }, legL: 290, ankleY: 40, shoeDrop: 40, shoeCol: '#5b3a26', shoulderX: 84, shoulderY: 578, armL: 250, handX: 110, handY: 375, handR: 25, nose: true,
   face: { smudge: [34, -16] },
-  torso: { W: 192, Dp: 158, y0: 313, y1: 615, col: '#36507e', front: ujangFront, back: ujangBack, side: ujangSide, over: ujangCollar },
+  torso: { W: 192, Dp: 158, y0: 313, y1: 615, col: '#36507e', waist: 12, front: ujangFront, back: ujangBack, side: ujangSide, over: ujangCollar },
   drawLeg(g, hip, kn, ank) { hose(g, hip, kn, ank, 46, '#30486f'); stitch(g, () => { g.beginPath(); g.moveTo(hip[0], hip[1] + 14); g.quadraticCurveTo(kn[0], kn[1], ank[0], ank[1] - 12); }, 'rgba(255,255,255,.35)', 2.5);
     inked(g, '#273c5e', 5, () => { g.beginPath(); g.roundRect(ank[0] - 25, ank[1] - 22, 50, 22, 5); }); },
   drawArm(g, sh, el, hd) { hose(g, sh, el, hd, 27, '#36507e', 10); stitch(g, () => { g.beginPath(); g.moveTo(sh[0], sh[1]); g.quadraticCurveTo(el[0], el[1], hd[0], hd[1]); }, 'rgba(255,255,255,.28)', 2.2); },
@@ -326,7 +326,7 @@ export const BOS = {
   R: 110, headY: 734, hipY: 285, hipX: 33, stance: { L: [-6, 0, 22, 0], R: [6, 0, -22, 0] }, legL: 252, ankleY: 38, shoeDrop: 38, shoeCol: '#1d1a1a', shoulderX: 86, shoulderY: 582, armL: 250, handX: 104, handY: 365, handR: 25, nose: true,
   face: { mouthEl: -26, mustache: (g, R, s) => { if ((s.ex || 'smug') === 'shock') return; g.fillStyle = '#1e1716'; g.beginPath(); g.moveTo(-R * 0.28, R * 0.06); g.quadraticCurveTo(0, -R * 0.07, R * 0.3, R * 0.03); g.quadraticCurveTo(0, R * 0.01, -R * 0.28, R * 0.06); g.fill(); } },
   ex: 'smug',
-  torso: { W: 196, Dp: 162, y0: 263, y1: 619, col: '#e9dcc0', shade: 'rgba(60,40,10,.22)', taper: 8, front: bosFront, back: bosBack, side: bosSide },
+  torso: { W: 196, Dp: 162, y0: 263, y1: 619, col: '#e9dcc0', shade: 'rgba(60,40,10,.22)', taper: 16, waist: 22, front: bosFront, back: bosBack, side: bosSide },
   drawLeg(g, hip, kn, ank) { hose(g, hip, kn, ank, 38, '#4a3b33', 10); inked(g, '#3e3129', 4.5, () => { g.beginPath(); g.roundRect(ank[0] - 21, ank[1] - 16, 42, 16, 4); }); },
   drawArm(g, sh, el, hd) { hose(g, sh, el, hd, 28, '#e9dcc0', 10); },
   drawWrist(g, A, ang) { g.save(); g.translate(A.hd[0], A.hd[1]); g.rotate(ang); inked(g, '#ffffff', 4, () => { g.beginPath(); g.roundRect(-38, -15, 12, 30, 4); });
