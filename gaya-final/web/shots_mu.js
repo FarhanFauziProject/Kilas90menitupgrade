@@ -60,7 +60,7 @@ function cast(t) {
   else if (t < SH.C06) {
     const iM = idle(t, 0.9, 0.5), tap = Math.abs(Math.sin(t * 22)) * (t < 3.6 ? 1 : 0);
     A.push({ id: 'manajer', rig: 'C', x: 0.6, z: -0.42, face: 180, crouch: 68, feet: { L: [-16, 0, 120, 0], R: [16, 0, 120, 0] }, ex: 'neutral', headNod: 14, sq: iM.sq,
-      hands: { L: [-60, 470 + 14 * tap, 230], R: [60, 470 + 14 * (1 - tap), 230] }, hand: { L: 'mitten', R: 'mitten' } });
+      hands: { L: [-60, 430 + 10 * tap, 150], R: [60, 430 + 10 * (1 - tap), 150] }, hand: { L: 'mitten', R: 'mitten' } });
     const pt = sm(5.05, 5.3, t), eur = sm(5.3, 5.5, t);
     A.push({ id: 'muB', rig: 'C', x: -3.42, z: -0.95, face: -100, cheat: 0.75, cheatB: 0.45, ex: eur > 0.5 ? 'happy' : 'confused', brows: { tilt: -0.4, raise: 1.1 * eur }, eyes: eur > 0.5 ? 'wide' : undefined,
       handsW: pt > 0.05 ? { R: MAP_ID } : undefined, handsAbsW: { R: pt }, hand: { L: 'mitten', R: 'point' }, hands: { L: [-104, 380, 8], R: [118, 600, 90] }, sq: 1 + 0.03 * Math.exp(-Math.pow((t - 5.32) / 0.06, 2)), crouch: -8 * eur, look: [-0.6, 0.1] });
@@ -85,7 +85,7 @@ export function buildShots() {
     // C04 punch-in on the screen: the results, Indonesia highlighted
     S('C04', (u, lf, t) => { const k = E.snap(clamp(u * 3)); return { set: 'kantor', type: 1, res: clamp((t - 3.85) / 0.3), mb: 0, cam: cam(lerp([0.37, 0.95, -0.66], [0.37, 0.93, -0.78], k), [0.37, 0.89, -1.27], 30), dof: { cinf: 0 }, shadow: { ext: 3 } }; }),
     // C05 a player at the wall map jabs Indonesia, eyes wide (the "solution"); a quick comic punch-in on the jab
-    S('C05', (u, lf, t) => { const k = sm(5.25, 5.4, t); return { set: 'kantor', type: 1, res: 1, pin: clamp((t - 5.25) / 0.2), mb: 0.3, cam: cam(lerp([-1.9, 1.38, 0.45], [-2.45, 1.42, -0.2], k), lerp([-3.5, 1.42, -1.15], [-3.6, 1.5, -1.3], k), lerp(42, 36, k)), dof: { cinf: 3 }, shadow: { ext: 5 } }; }),
+    S('C05', (u, lf, t) => { const k = sm(5.25, 5.4, t); return { set: 'kantor', type: 1, res: 1, pin: clamp((t - 5.25) / 0.2), mb: 0.3, cam: cam(lerp([-1.85, 1.22, 0.5], [-2.4, 1.25, -0.15], k), lerp([-3.5, 1.38, -1.2], [-3.6, 1.45, -1.32], k), lerp(46, 40, k)), dof: { cinf: 3 }, shadow: { ext: 5 } }; }),
     // C06 the globe: the camera swings from Europe to Asia as the arc draws from Manchester to Jakarta, the plane at its head
     S('C06', (u, lf, t) => { const k = E.io(u); return { set: 'globe', arc: clamp((t - 6.15) / 1.15), spin: 0, mb: 0, cam: cam(gdir(lerp(38, 12, k), lerp(25, 95, k), 21), [0, 0, 0], 40), dof: { cinf: 0 }, logo: true }; }),
     // C07 above the clouds: the airliner cruising past, tracked from the side, a slight bank
