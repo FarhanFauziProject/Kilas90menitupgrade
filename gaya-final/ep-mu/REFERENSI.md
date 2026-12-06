@@ -40,3 +40,18 @@ Untuk medan pegunungan, batu, vegetasi. File hanya di laptop (`web/models/mega/`
 
 ## Dibangun dengan kode
 Stadion Pendidikan, ruang konpers, bandara Wamena (honai), globe, papan skor, klasemen, kontrak, pohon araucaria, medan lembah.
+
+## Data medan asli (S07 hero shot pegunungan Papua)
+- `web/tex/ep/baliem_dem16.png` + `.json`: peta ketinggian ASLI Lembah Baliem 2048×2048 px, 38 m/px (±78 km), 1.000–4.716 m,
+  posisi Stadion Pendidikan & Bandara Wamena dalam piksel ada di json. Sumber: AWS Terrain Tiles (terrarium z12; SRTM dll., open data).
+  Dipakai sebagai GEOMETRI medan (bukan foto) → bentuk lembah, punggungan, dan ngarai sungai sesuai aslinya.
+- `ep-mu/ref/baliem_s2cloudless2016.jpg`: citra satelit Sentinel-2 cloudless 2016 untuk acuan warna/sebaran hutan–kebun.
+  Lisensi CC BY 4.0: "Sentinel-2 cloudless – https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016)".
+  (Versi 2018+ = CC BY-NC-SA, jangan dipakai karena kanal dimonetisasi.) Hanya acuan, tidak ditempel ke video.
+
+## Sumber aset realistis lain (dicek 7 Des)
+- BlenderKit (gratis, royalty-free/CC0, perlu akun + add-on Blender di laptop): trofi emas, lampu sorot stadion (CC0), koper hitam,
+  tiang gawang, medan gunung. Tidak ada honai/araucaria.
+- CGTrader / TurboSquid gratis: perlu login, lisensi royalty-free; free3d & poly.pizza tertutup dari sini.
+- ambientCG (CC0): tekstur tanah, seng, beton tambahan bila perlu.
+- OpenStreetMap (Overpass) untuk denah jalan/bangunan sekitar stadion: server sedang gagal, coba lagi nanti.

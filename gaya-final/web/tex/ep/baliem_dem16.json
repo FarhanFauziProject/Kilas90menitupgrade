@@ -1,0 +1,24 @@
+{
+ "file": "baliem_dem16.png",
+ "size": 2048,
+ "min_m": 1000.0,
+ "max_m": 4716.0,
+ "m_per_px": 38.12070466688235,
+ "nw": [
+  -3.7765593098768635,
+  138.603515625
+ ],
+ "se": [
+  -4.477856485570588,
+  139.306640625
+ ],
+ "stadion_pendidikan_px": [
+  1004.3126215110533,
+  942.7815223560901
+ ],
+ "bandara_wamena_px": [
+  1028.724053333397,
+  951.6209317406174
+ ],
+ "sumber": "AWS Terrain Tiles (terrarium z12; SRTM/NASA dll., open data) \u2014 tampilkan sebagai acuan medan, bukan foto"
+}
