@@ -38,6 +38,18 @@ export function buildCathedral(stoneM: THREE.Material, glassM: THREE.Material, d
     else sh.holes.push(circ(cx, y0 + h * 0.775, w * 0.19));
     S.push(ext(sh, d, z));
   };
+  /** Hybrid 4: openwork tracery panel standing on the edge p1-p2, leaning in by `lean` rad toward (cx, cz) */
+  const tracePanel = (p1: THREE.Vector3, p2: THREE.Vector3, h: number, lean: number, cx: number, cz: number, d = 0.12, lights = 2) => {
+    const w = p1.distanceTo(p2) * 0.9; if (w < 0.25) return;
+    const sh = lancet(new THREE.Shape(), 0, 0, w, h), m = 0.09, lw = (w - (lights + 1) * m) / lights;
+    for (let i = 0; i < lights; i++) sh.holes.push(lancet(new THREE.Path(), -w / 2 + m + lw / 2 + i * (lw + m), 0.12, lw, h * 0.6));
+    if (h > w * 1.1) sh.holes.push(circ(0, h * 0.8, Math.min(w * 0.2, h * 0.09)));
+    const g = new THREE.ExtrudeGeometry(sh, { depth: d, bevelEnabled: false, curveSegments: 6 }); g.translate(0, 0, -d / 2);
+    const mid = p1.clone().add(p2).multiplyScalar(0.5), xA = p2.clone().sub(p1).normalize(), n0 = new THREE.Vector3(mid.x - cx, 0, mid.z - cz).normalize();
+    const yA = new THREE.Vector3(0, Math.cos(lean), 0).addScaledVector(n0, -Math.sin(lean)), zA = new THREE.Vector3().crossVectors(xA, yA).normalize();
+    if (zA.dot(n0) < 0) xA.negate(), zA.negate();
+    g.applyMatrix4(new THREE.Matrix4().makeBasis(xA, yA, zA).setPosition(mid)); S.push(g);
+  };
   const glass = (cx: number, y0: number, w: number, h: number, z: number) => { const q = new THREE.PlaneGeometry(w, h); q.translate(cx, y0 + h / 2, z); GL.push(q); };
 
   const ZF = 6, WT = 2.6, ZB = ZF - WT;          // wall face, wall thickness, back of the wall
@@ -62,6 +74,15 @@ export function buildCathedral(stoneM: THREE.Material, glassM: THREE.Material, d
     for (const s of [-1, 1]) { const q = new THREE.PlaneGeometry(dw + 0.1, dh + 0.1); q.translate(cx + s * (dw / 2 + 0.16), dh / 2, zd + 0.08); DR.push(q); }
     box(cx, dh + 0.22, zd + 0.42, iw, 0.34, 0.24); for (const yy of [0.34, 0.6]) box(cx, dh + (ih - dh) * yy, zd + 0.4, iw * (1 - yy * 0.75), 0.14, 0.16);  // lintel and tympanum registers
     box(cx, dh / 2, zd + 0.5, 0.3, dh, 0.34); const st = new THREE.CylinderGeometry(0.2, 0.26, dh * 0.42, 8); st.translate(cx, dh * 0.62, zd + 0.78); S.push(st);       // trumeau and its statue
+    // Hybrid 4: tympanum in three registers of simplified figures, Christ in a mandorla at the top
+    const fig = (x: number, y: number, z: number, h: number) => { const b = new THREE.CylinderGeometry(h * 0.16, h * 0.24, h * 0.72, 7); b.translate(x, y + h * 0.36, z); S.push(b); const hd = new THREE.SphereGeometry(h * 0.13, 7, 5); hd.translate(x, y + h * 0.84, z); S.push(hd); };
+    const regs: [number, number, number][] = [[dh + 0.4, dh + (ih - dh) * 0.34 - 0.05, 1.0], [dh + (ih - dh) * 0.34 + 0.12, dh + (ih - dh) * 0.6 - 0.05, 1 - 0.34 * 0.75]];
+    for (const [ya, yb, wf] of regs) { const n = Math.max(3, Math.floor(iw * wf / 0.42)); for (let i = 0; i < n; i++) fig(cx - iw * wf * 0.42 + (i + 0.5) * (iw * wf * 0.84 / n), ya, zd + 0.42, (yb - ya) * 0.92); }
+    { const yc = dh + (ih - dh) * 0.6 + 0.15, hc2 = (ih - dh) * 0.27; fig(cx, yc, zd + 0.46, hc2 * 0.8); const mand = new THREE.TorusGeometry(hc2 * 0.42, 0.05, 5, 20); mand.scale(0.75, 1.15, 1); mand.translate(cx, yc + hc2 * 0.45, zd + 0.44); S.push(mand);
+      for (const s2 of [-1, 1]) fig(cx + s2 * hc2 * 0.55, yc, zd + 0.42, hc2 * 0.55); }
+    // statuettes set into the archivolt rings, one every ~0.55 m along each ring
+    for (let k = 1; k <= 4; k++) { const ring = lancet(new THREE.Path(), cx, 0, w - k * 0.52 + 0.26, h - k * 0.3 + 0.15), pts = ring.getSpacedPoints(60), zk = ZF + 0.25 - k * 0.5 + 0.07;
+      for (let j = 0; j < pts.length; j += 1) { const q = pts[j]; if (q.y < 1.0 || j % 2) continue; const sg = new THREE.CylinderGeometry(0.07, 0.1, 0.34, 6); sg.translate(q.x, q.y, zk); S.push(sg); const hd = new THREE.SphereGeometry(0.07, 6, 4); hd.translate(q.x, q.y + 0.22, zk); S.push(hd); } }
     // gable (Wimperg) standing proud of the wall, pierced by an oculus
     const gb = h * 0.66, ga = h + w * 0.82, gw = w / 2 + 0.75, gs = new THREE.Shape(), hs = Math.max(h - w * 1.05, h * 0.45), kk = hs + (h - hs) * 0.62, arc: [number, number][] = [];
     for (let i = 0; i <= 24; i++) { const t = i / 24, x = -(w / 2) * (1 - t) * (1 - t) - (w / 2) * 2 * t * (1 - t), y = hs * (1 - t) * (1 - t) + kk * 2 * t * (1 - t) + h * t * t; if (y >= gb) arc.push([x, y]); }   // the arch above the gable foot
@@ -75,11 +96,15 @@ export function buildCathedral(stoneM: THREE.Material, glassM: THREE.Material, d
   }
   // ---- rose window: 16 petals, rim of small oculi, glass behind ----
   { const sh = new THREE.Shape(); sh.absarc(0, RY, RR + 0.2, 0, TAU, false);
-    for (let i = 0; i < 16; i++) { const a = (i / 16) * TAU, da = TAU / 16 * 0.4, p = new THREE.Path(), r0 = 1.25, r1 = 3.3, P = (r: number, t: number) => [Math.cos(t) * r, RY + Math.sin(t) * r];
-      const [ax, ay] = P(r0, a - da * 0.55), [bx, by] = P(r1, a - da), [mx, my] = P(r1 + 0.62, a), [cx2, cy2] = P(r1, a + da), [dx, dy] = P(r0, a + da * 0.55);
-      p.moveTo(ax, ay); p.lineTo(bx, by); p.quadraticCurveTo(mx, my, cx2, cy2); p.lineTo(dx, dy); p.closePath(); sh.holes.push(p);
-      const [ox, oy] = P(RR - 0.42, a + TAU / 32); sh.holes.push(circ(ox, oy, 0.27)); }
-    sh.holes.push(circ(0, RY, 0.72)); S.push(ext(sh, 0.36, ZF - 1.0, 10));
+    const rot = (pts: THREE.Vector2[], a: number, r0: number) => pts.map((q) => { const x = q.x, y = q.y + r0; return new THREE.Vector2(Math.cos(a) * y - Math.sin(a) * x, RY + Math.sin(a) * y + Math.cos(a) * x); });
+    for (let i = 0; i < 16; i++) { const a = (i / 16) * TAU - Math.PI / 2;
+      const lp = lancet(new THREE.Path(), 0, 0, 0.44, 1.75).getPoints(6), q = new THREE.Path(); const R2 = rot(lp, a - Math.PI / 2, 1.38); q.setFromPoints(R2); q.closePath(); sh.holes.push(q);   // radiating light
+      const c = (rr: number, da: number, rad: number) => { const t = a + da; sh.holes.push(circ(Math.cos(t) * rr, RY + Math.sin(t) * rr, rad)); };
+      c(3.5, 0, 0.17); c(3.36, 0.065, 0.11); c(3.36, -0.065, 0.11);                                          // trefoil head
+      c(3.95, TAU / 32, 0.13); }                                                                             // outer ring of oculi
+    sh.holes.push(circ(0, RY, 0.7)); for (let i = 0; i < 8; i++) { const t = i * TAU / 8; sh.holes.push(circ(Math.cos(t) * 1.03, RY + Math.sin(t) * 1.03, 0.15)); }   // cusped centre
+    S.push(ext(sh, 0.36, ZF - 1.0, 10));
+    const ring2 = new THREE.TorusGeometry(1.2, 0.07, 6, 32); ring2.translate(0, RY, ZF - 0.62); S.push(ring2); const ring3 = new THREE.TorusGeometry(3.22, 0.07, 6, 48); ring3.translate(0, RY, ZF - 0.62); S.push(ring3);
     const ring = new THREE.TorusGeometry(RR + 0.3, 0.26, 8, 40); ring.translate(0, RY, ZF + 0.05); S.push(ring);
     const q = new THREE.CircleGeometry(RR + 0.1, 40); q.translate(0, RY, ZF - 1.25); GL.push(q);
     // square frame with pierced spandrels around the rose
@@ -140,7 +165,7 @@ export function buildCathedral(stoneM: THREE.Material, glassM: THREE.Material, d
     for (let i = 0; i < 6; i++) { const b = i * TAU / 6, b2 = (i + 1) * TAU / 6, x1 = cx + Math.cos(b) * r, z1 = cz2 + Math.sin(b) * r, x2 = cx + Math.cos(b2) * r, z2 = cz2 + Math.sin(b2) * r;
       box(x1, YO + H / 2, z1, 0.22, H, 0.22);
       for (let y = 0; y <= H + 0.01; y += H / 8) { const bar = new THREE.BoxGeometry(Math.hypot(x2 - x1, z2 - z1), 0.14, 0.12); bar.rotateY(-Math.atan2(z2 - z1, x2 - x1)); bar.translate((x1 + x2) / 2, YO + y, (z1 + z2) / 2); S.push(bar);
-        if (y < H - 0.1) { const dg = new THREE.BoxGeometry(Math.hypot(Math.hypot(x2 - x1, z2 - z1), H / 8), 0.1, 0.1); dg.rotateZ(Math.atan2(H / 8, Math.hypot(x2 - x1, z2 - z1))); dg.rotateY(-Math.atan2(z2 - z1, x2 - x1)); dg.translate((x1 + x2) / 2, YO + y + H / 16, (z1 + z2) / 2); S.push(dg); } }   // the winding stair
+        if (y < H - 0.1) tracePanel(new THREE.Vector3(x1, YO + y + 0.07, z1), new THREE.Vector3(x2, YO + y + 0.07, z2), H / 8 - 0.1, 0, cx, cz2, 0.07, 1); }   // open arcades around the winding stair
       pinnacle(x1, YO + H, z1, 0.26, 1.7); }
     const core = new THREE.CylinderGeometry(0.2, 0.2, H, 6); core.translate(cx, YO + H / 2, cz2); S.push(core);
     const nd = new THREE.CylinderGeometry(0.05, 0.5, 5.2, 6); nd.translate(cx, YO + H + 2.6, cz2); S.push(nd);
@@ -155,7 +180,8 @@ export function buildCathedral(stoneM: THREE.Material, glassM: THREE.Material, d
         const lw = 0.3; for (const [dx, dz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) box(p.x + dx * lw, y + 1.25, p.z + dz * lw, 0.11, 2.5, 0.11);   // corner lantern: four posts
         box(p.x, y + 2.5, p.z, 0.86, 0.14, 0.86); pyr(p.x, y + 2.55, p.z, 0.5, 1.5);
         beam(V(r, k, y + 2.5), V(rn, k, y + TH), 0.2);                                                                              // rib up to the next tier
-        beam(V(r * 0.5, k, y), V(rn * 0.5, k, y + TH), 0.17); beam(V(r * 0.5, k, y), V(r * 0.5, k + 1, y), 0.13); beam(V(r * 0.5, k, y), p, 0.11); } }   // inner frame, tied to the outer
+        tracePanel(V(r, k, y + 0.2), V(r, k + 1, y + 0.2), TH * 0.62, Math.atan2(r - rn, TH), TX, TZ, 0.12, t < 3 ? 3 : 2);                // openwork tracery screen on this face
+        tracePanel(V(r * 0.62, k, y), V(r * 0.62, k + 1, y), TH * 0.9, Math.atan2(r - rn, TH) * 0.62, TX, TZ, 0.1, 2); } }                   // inner screen seen through the outer
     const yt = y0 + NT * TH, rt = rad(NT);
     for (let k = 0; k < 8; k++) { beam(V(rt, k, yt), V(rt, k, yt + 3.2), 0.17); beam(V(rt, k, yt), V(rt, k + 1, yt), 0.2); beam(V(rt, k, yt + 3.2), V(rt, k + 1, yt + 3.2), 0.2); beam(V(rt, k, yt + 3.2), V(rt + 0.45, k, yt + 4.1), 0.15); beam(V(rt + 0.45, k, yt + 4.1), V(rt + 0.45, k + 1, yt + 4.1), 0.15); beam(V(rt + 0.45, k, yt + 4.1), V(0.14, k, yt + 8.2), 0.15); }
     const sp = new THREE.CylinderGeometry(0.06, 0.2, 2.4, 6); sp.translate(TX, yt + 9.2, TZ); S.push(sp); const kn = new THREE.SphereGeometry(0.32, 8, 6); kn.translate(TX, yt + 8.3, TZ); S.push(kn);

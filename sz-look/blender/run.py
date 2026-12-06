@@ -48,6 +48,14 @@ def find_blender():
 
 
 def frames_for(shots, total):
+    if JOB.get('motion'):   # Hybrid 4 motion preview: every frame of the clip
+        return list(range(round(JOB['motion'].get('dur', 10) * FPS)))
+    if MODE == 'cek' and JOB.get('pick'):
+        fs = []
+        for s in shots:
+            if s['id'] not in JOB['pick']: continue
+            for u in JOB.get('u', (0.12, 0.5, 0.88)): fs.append(round((s['t0'] + (s['t1'] - s['t0']) * u) * FPS))
+        return sorted(set(fs))
     if MODE == 'cek':
         fs = []
         for s in shots:
@@ -61,6 +69,7 @@ def export():
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=WEB); handler.log_message = lambda *a: None
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler); threading.Thread(target=srv.serve_forever, daemon=True).start()
     url = f'http://127.0.0.1:{srv.server_address[1]}/index.html?fps={FPS}' + (f"&shots={JOB['shots']}" if JOB.get('shots') else '')
+    if JOB.get('motion'): M = JOB['motion']; url += f"&mo={M['framing']}&dur={M.get('dur', 10)}&t0={M.get('t0', 0)}"
     for d in ('cards', 'watch', 'ov', 'frames'):
         shutil.rmtree(os.path.join(OUT, d), ignore_errors=True); os.makedirs(os.path.join(OUT, d))
     with sync_playwright() as p:
@@ -132,6 +141,15 @@ def blender():
 
 def finish(info, fs):
     from PIL import Image, ImageDraw, ImageFont
+    if JOB.get('motion'):   # Hybrid 4: motion preview -> mp4 + a contact sheet of every 10th frame (the sheet is what the agent sends back)
+        mp4 = os.path.join(OUT, 'motion.mp4')
+        subprocess.check_call([ffmpeg(), '-v', 'error', '-y', '-framerate', str(FPS), '-i', os.path.join(OUT, 'frames', '%04d.png'), '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p',
+                               '-c:v', 'libx264', '-crf', '16', '-preset', 'medium', mp4])
+        fl = sorted(glob.glob(os.path.join(OUT, 'frames', '*.png')))[::10]; tw, th, cols = 216, 384, 10
+        sheet = Image.new('RGB', (cols * tw, ((len(fl) + cols - 1) // cols) * th), '#111')
+        for k, fn in enumerate(fl): sheet.paste(Image.open(fn).convert('RGB').resize((tw, th)), ((k % cols) * tw, (k // cols) * th))
+        sheet.save(os.path.join(OUT, 'storyboard.jpg'), quality=85); log('selesai', mp4, len(fl), 'tiles')
+        return
     if MODE == 'cek':
         tw, th, cols = 300, 533, 7; tiles = []
         try: font = ImageFont.truetype(os.path.join(WEB, 'fonts', 'manrope-800.ttf'), 19)

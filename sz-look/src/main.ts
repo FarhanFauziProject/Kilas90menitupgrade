@@ -26,8 +26,9 @@ try {
   const tone = new ToneMappingEffect({ mode: ToneMappingMode.NEUTRAL }), grade = new GradeEffect(GRADES.day, GRADE_STRENGTH.day);
   composer.addPass(ink); composer.addPass(new EffectPass(cam, lens.pre)); composer.addPass(new EffectPass(cam, lens.main)); composer.addPass(new EffectPass(cam, bloom, tone, grade));
   composer.setSize(W, H, false);
-  w.SHOTS_INFO = FRAMINGS.map((f, i) => ({ id: i + 1, t0: i, t1: i + 1, name: f.name }));
-  w.TOTAL_SEC = FRAMINGS.length;
+  const qp = new URLSearchParams(location.search), MO = qp.get("mo") !== null ? Number(qp.get("mo")) : -1, MDUR = Number(qp.get("dur") ?? 10), MT0 = Number(qp.get("t0") ?? 0);
+  w.SHOTS_INFO = MO >= 0 ? [{ id: 1, t0: 0, t1: MDUR, name: FRAMINGS[MO].name }] : FRAMINGS.map((f, i) => ({ id: i + 1, t0: i, t1: i + 1, name: f.name }));
+  w.TOTAL_SEC = MO >= 0 ? MDUR : FRAMINGS.length;
   const fwd = new THREE.Vector3();
   w.renderAt = (t: number) => {
     const i = Math.min(FRAMINGS.length - 1, Math.max(0, Math.floor(t))), u = Math.min(0.999, Math.max(0, t - i));
@@ -41,9 +42,11 @@ try {
     return i + 1;
   };
   // ---- Blender path (same contract as sz-tes/blender): world GLB once, camera + cards per frame, empty overlay ----
-  const lightAt = (t: number) => { const i = Math.min(FRAMINGS.length - 1, Math.max(0, Math.floor(t))), u = Math.min(0.999, Math.max(0, t - i)); return { i, u, light: (["day", "golden", "night"] as const)[Math.floor(u * 3)] as LightName }; };
+  const lightAt0 = (t: number) => { const i = Math.min(FRAMINGS.length - 1, Math.max(0, Math.floor(t))), u = Math.min(0.999, Math.max(0, t - i)); return { i, u, light: (["day", "golden", "night"] as const)[Math.floor(u * 3)] as LightName }; };
+  // Hybrid 4 motion previews: one framing, day light, the acting clock runs from t0
+  const lightAt = (t: number) => MO >= 0 ? { i: MO, u: 0.15, light: "day" as LightName, tau: MT0 + t } : { ...lightAt0(t), tau: undefined as number | undefined };
   const b64 = (buf: ArrayBuffer) => { let s = ""; const u8 = new Uint8Array(buf); for (let k = 0; k < u8.length; k += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(k, k + 0x8000) as any); return btoa(s); };
-  w.blInfo = () => ({ total: FRAMINGS.length, tags: [], sun: [40, 60, 30], shots: w.SHOTS_INFO, lanterns: world.lanternPos });
+  w.blInfo = () => ({ total: w.TOTAL_SEC, tags: [], sun: [40, 60, 30], shots: w.SHOTS_INFO, lanterns: world.lanternPos });
   w.blScene = async () => {
     world.update(0, "day", 0, cam, scene); world.glowForExport(true);
     const off: THREE.Object3D[] = [], cards = new Set(world.cardMeshes());
@@ -54,10 +57,10 @@ try {
     return b64(glb);
   };
   w.blFrame = (t: number) => {
-    const { i, u, light } = lightAt(t), r = world.update(i, light, u, cam, scene);
+    const { i, u, light, tau } = lightAt(t), r = world.update(i, light, MO >= 0 ? 0 : u, cam, scene, tau);
     cam.getWorldDirection(fwd);
     const sun = world.lastSun.clone().multiplyScalar(100).toArray();
-    return { t, shot: i + 1, hide: [], watch: null, movers: {},
+    return { t, shot: MO >= 0 ? 1 : i + 1, hide: [], watch: null, movers: world.movers(),
       cam: { pos: cam.position.toArray(), quat: cam.quaternion.toArray(), fov: cam.fov, focus: Math.max(0.3, r.focus.clone().sub(cam.position).dot(fwd)), cinf: r.cInf, mb: 0 },
       actors: world.lastCards.map((c) => ({ id: c.id, pos: [c.mesh.position.x, c.mesh.position.y - 25 * SU * c.mesh.scale.y, c.mesh.position.z], quat: c.mesh.quaternion.toArray(), scale: c.mesh.scale.toArray(), w: 600 * SU, h: 1000 * SU, png: c.canvas.toDataURL("image/png") })),
       bl: { env: light === "day" ? "noon" : light === "golden" ? "dusk" : "night", sun, sky: null, expo: null, sat: null } };

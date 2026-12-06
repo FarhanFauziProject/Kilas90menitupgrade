@@ -11,6 +11,7 @@ import { Actor, Fx, Pool } from "./bridge/cast";
 import { bodyFront, bodySide, fxContact, Outfit, FrontOpts, SideOpts, Expr } from "./bridge/toon";
 import { cloudHD, roofHD } from "./bridge/paint";
 import { buildCathedral } from "./cathedral";
+import { troffeaAt, crowdAt, poseOpts, POSE_ORDER } from "./acting";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
 export type LightName = "day" | "golden" | "night";
@@ -172,8 +173,10 @@ const towerTex = () => tex(320, 768, (g) => { const r = rng(4); g.fillStyle = "#
   g.fillStyle = "#b5745f"; g.fillRect(0, 0, 320, 26); g.fillRect(0, 742, 320, 26); });
 
 // ---------------- world ----------------
-export type Who = { o: Outfit; x: number; z: number; side?: boolean; mirror?: boolean; scale?: number; front?: FrontOpts; sd?: SideOpts; roll?: number; hop?: number };
-export type Framing = { name: string; pos: V3; look: V3; fov: number; roll?: number; cInf: number; az?: number; el?: number; gaz?: number; focus?: V3; cast: Who[] };
+export type Who = { o: Outfit; x: number; z: number; yaw?: number; side?: boolean; mirror?: boolean; scale?: number; front?: FrontOpts; sd?: SideOpts; roll?: number; hop?: number };
+export type Framing = { name: string; pos: V3; look: V3; fov: number; roll?: number; cInf: number; az?: number; el?: number; gaz?: number; focus?: V3; cast: Who[];
+  /** Hybrid 4: a living cast and a moving camera, both driven by the acting clock tau (seconds) */
+  act?: (tau: number) => Who[]; tau?: number; camAt?: (tau: number) => { pos: V3; look: V3; focus?: V3 } };
 const TROFFEA: Outfit = { jacket: "#9c3d3a", dress: "#9c3d3a", pants: "#6b3a2a", boots: "#5a3b2a", hat: "bonnet", cap: "#f1ece0", skin: "#ffe2c2" };
 const WOMAN2: Outfit = { jacket: "#56703e", dress: "#56703e", pants: "#5a3b2a", boots: "#5a3b2a", hat: "bonnet", cap: "#e9e2d2", skin: "#f5c9a0" };
 const PEASANT: Outfit = { jacket: "#6e5a44", pants: "#8a4a36", boots: "#5a3b2a", hat: "cap", cap: "#6b5138", skin: "#ecd0b6", belt: "#3d2a1e" };
@@ -190,18 +193,26 @@ const MONK: Outfit = { jacket: "#5a4636", dress: "#5a4636", pants: "#3a2a20", bo
 const BG: Who[] = [{ o: MERCHANT, x: 3.6, z: -11.5, front: stand("stern", -1) }, { o: WOMAN3, x: 2.7, z: -12.4, front: stand("nervous", -1) }, { o: BOY, x: -3.3, z: -9.2, front: stand("shock", 1) },
   { o: WOMAN4, x: -2.4, z: -17.5, front: stand("nervous", 1) }, { o: MONK, x: 1.0, z: -22, front: stand("stern", 0) }, { o: PEASANT, x: -1.6, z: -30, front: stand("neutral", 1) }, { o: WOMAN3, x: 2.2, z: -36, front: stand("neutral", -1) }];
 const dance = (ph: number, ex: Expr = "dazed"): FrontOpts => ({ mode: "march", phase: ph, expr: ex, wave: 1, tilt: 0.2 * Math.sin(ph * 6.283), headTilt: -0.22 * Math.sin(ph * 6.283), lift: 1 });
+const OUTFITS: Record<string, Outfit> = { TROFFEA, WOMAN2, WOMAN3, WOMAN4, PEASANT, PEASANT2, COUNCIL, MERCHANT, BOY, MONK };
+/** the street staging: Troffea at (-0.9, 1.2) and the townspeople reacting, shifted by (dx, dz) and filtered */
+const street = (tau: number, dx = 0, dz = 0, keep?: string[]): Who[] => [
+  { o: TROFFEA, x: -0.9 + dx, z: 1.2 + dz, front: troffeaAt(tau) },
+  ...crowdAt(tau).filter((c) => !keep || keep.includes(c.name)).map((c) => ({ o: OUTFITS[c.outfit], x: c.x + dx, z: c.z + dz, yaw: c.yaw, mirror: c.mirror, front: c.front })),
+  ...BG.slice(3).map((w) => ({ ...w, x: w.x + dx, z: w.z + dz - 4 })) ];
+const lerp3 = (a: V3, b: V3, k: number): V3 => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+const easeIO = (k: number) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
 export const FRAMINGS: Framing[] = [
   { name: "street wide", pos: [0.8, 1.5, 15], look: [0, 10, -30], fov: 52, cInf: 0, az: 155, el: 58,
-    cast: [{ o: TROFFEA, x: -0.3, z: 6.5, front: frenzy(0.1) }, { o: PEASANT, x: 2.5, z: 9.6, front: stand("shock", -1) }, { o: WOMAN2, x: -2.9, z: 3.5, front: stand("nervous", 1) }, { o: PEASANT2, x: 1.8, z: -4, front: stand("nervous", -1) }, ...BG] },
+    cast: [{ o: TROFFEA, x: -0.3, z: 6.5, front: troffeaAt(4.2 + 0.1) }, { o: PEASANT, x: 2.5, z: 9.6, front: stand("shock", -1) }, { o: WOMAN2, x: -2.9, z: 3.5, front: stand("nervous", 1) }, { o: PEASANT2, x: 1.8, z: -4, front: stand("nervous", -1) }, ...BG] },
   { name: "Troffea MS", pos: [1.1, 1.3, 4.6], look: [-0.3, 1.3, -1], fov: 38, cInf: 13, az: 150, el: 56, focus: [-0.4, 1.5, -1],
-    cast: [{ o: TROFFEA, x: -0.4, z: -1, front: frenzy(0.35) }, { o: PEASANT2, x: 3.0, z: -8, front: stand("nervous", -1) }, ...BG.slice(3)] },
+    cast: [{ o: TROFFEA, x: -0.4, z: -1, front: troffeaAt(4.2 + 0.35) }, { o: PEASANT2, x: 3.0, z: -8, front: stand("nervous", -1) }, ...BG.slice(3)] },
   { name: "onlookers", pos: [-2.4, 1.2, 1.4], look: [1.5, 1.5, -4.2], fov: 38, cInf: 10, az: 150, el: 56, focus: [1.2, 1.5, -2.6],
     cast: [{ o: PEASANT, x: 1.2, z: -2.6, front: stand("shock", -1), roll: -0.07 }, { o: WOMAN2, x: 2.5, z: -4.6, front: stand("nervous", -1), roll: 0.04 }, { o: PEASANT2, x: 0.3, z: -7.0, front: stand("stern", 1), scale: 1.04 }] },
   { name: "stage square", pos: [-1.5, 2.2, -14], look: [-11, 1.9, -27], fov: 46, cInf: 0, az: 110, el: 52, gaz: 60,
-    cast: [{ o: TROFFEA, x: -11.5, z: -27, front: frenzy(0.6) }, { o: WOMAN2, x: -9.6, z: -27.6, front: dance(0.2, "pained"), roll: -0.2 }, { o: PEASANT2, x: -13.2, z: -27.4, front: dance(0.85), roll: 0.12 },
+    cast: [{ o: TROFFEA, x: -11.5, z: -27, front: troffeaAt(4.2 + 0.6) }, { o: WOMAN2, x: -9.6, z: -27.6, front: dance(0.2, "pained"), roll: -0.2 }, { o: PEASANT2, x: -13.2, z: -27.4, front: dance(0.85), roll: 0.12 },
       { o: COUNCIL, x: -5.2, z: -21.5, front: stand("stern", -1) }, { o: PEASANT, x: -7.6, z: -20.6, front: stand("shock", -1) }] },
   { name: "low angle cathedral", pos: [1.4, 0.4, -29], look: [0, 9.5, -60], fov: 46, roll: 0.07, cInf: 7, az: 160, el: 58, focus: [1.75, 1.4, -35.5],
-    cast: [{ o: TROFFEA, x: 1.75, z: -35.5, front: frenzy(0.8) }, { o: COUNCIL, x: -1.9, z: -39, front: stand("stern", 1) }] },
+    cast: [{ o: TROFFEA, x: 1.75, z: -35.5, front: troffeaAt(4.2 + 0.8) }, { o: COUNCIL, x: -1.9, z: -39, front: stand("stern", 1) }] },
   { name: "councillor CU", pos: [-3.1, 1.62, -19.4], look: [-5.2, 1.62, -21.5], fov: 30, cInf: 15, az: 80, el: 45, gaz: 70,
     cast: [{ o: COUNCIL, x: -5.2, z: -21.5, front: stand("stern", 0) }] },
   { name: "market corner", pos: [-6.6, 1.55, -23.6], look: [-16.4, 2.0, -19.4], fov: 46, cInf: 0, az: 120, el: 52, gaz: 50,
@@ -209,17 +220,32 @@ export const FRAMINGS: Framing[] = [
   { name: "cathedral validation", pos: [0, 16, -40], look: [-1.5, 27, -104], fov: 50, cInf: 0, az: 150, el: 50, cast: [] },
   { name: "cathedral detail", pos: [3.5, 3, -84], look: [-2, 12, -104], fov: 50, cInf: 0, az: 150, el: 50, cast: [] },
   { name: "HERO A intimate", pos: [1.2, 1.42, 3.3], look: [-0.45, 1.3, -1], fov: 31, cInf: 6, az: 150, el: 56, focus: [-0.4, 1.5, -1],
-    cast: [{ o: TROFFEA, x: -0.4, z: -1, front: frenzy(0.35) }, { o: WOMAN2, x: 1.5, z: -4.6, front: stand("shock", -1) }, { o: BOY, x: -3.5, z: -4.0, front: stand("shock", 1) }, { o: PEASANT2, x: 2.9, z: -8, front: stand("nervous", -1) }, ...BG.slice(3)] },
+    cast: [{ o: TROFFEA, x: -0.4, z: -1, front: troffeaAt(4.2 + 0.35) }, { o: WOMAN2, x: 1.5, z: -4.6, front: stand("shock", -1) }, { o: BOY, x: -3.5, z: -4.0, front: stand("shock", 1) }, { o: PEASANT2, x: 2.9, z: -8, front: stand("nervous", -1) }, ...BG.slice(3)] },
   { name: "HERO B street", pos: [1.0, 1.25, 8.6], look: [-1.7, 3.3, -13.2], fov: 44, cInf: 2.5, az: 150, el: 56, focus: [-0.9, 1.4, 1.2],
-    cast: [{ o: TROFFEA, x: -0.9, z: 1.2, front: frenzy(0.6) }, { o: PEASANT, x: 1.4, z: -2.2, front: stand("shock", -1) }, { o: WOMAN2, x: 2.1, z: -3.6, front: stand("nervous", -1) }, { o: BOY, x: 0.35, z: -5.6, front: stand("shock", 1) },
+    cast: [{ o: TROFFEA, x: -0.9, z: 1.2, front: troffeaAt(4.2 + 0.6) }, { o: PEASANT, x: 1.4, z: -2.2, front: stand("shock", -1) }, { o: WOMAN2, x: 2.1, z: -3.6, front: stand("nervous", -1) }, { o: BOY, x: 0.35, z: -5.6, front: stand("shock", 1) },
       { o: COUNCIL, x: 1.0, z: -6.5, front: stand("stern", -1) }, ...BG.slice(0, 5)] },
   { name: "HERO C cathedral", pos: [2.7, 0.42, -31], look: [-3.4, 14.5, -78], fov: 43, roll: 0.05, cInf: 3, az: 160, el: 58, focus: [2.3, 1.4, -36.5],
-    cast: [{ o: TROFFEA, x: 2.3, z: -36.5, front: frenzy(0.8) }, { o: COUNCIL, x: -2.4, z: -41, front: stand("stern", 1) }, { o: WOMAN4, x: -4.4, z: -47, front: stand("nervous", 1) }, { o: MONK, x: -1.2, z: -52, front: stand("stern", 1) }, { o: PEASANT2, x: 3.4, z: -55, front: stand("nervous", -1) }] },
+    cast: [{ o: TROFFEA, x: 2.3, z: -36.5, front: troffeaAt(4.2 + 0.8) }, { o: COUNCIL, x: -2.4, z: -41, front: stand("stern", 1) }, { o: WOMAN4, x: -4.4, z: -47, front: stand("nervous", 1) }, { o: MONK, x: -1.2, z: -52, front: stand("stern", 1) }, { o: PEASANT2, x: 3.4, z: -55, front: stand("nervous", -1) }] },
   { name: "character validation", pos: [0, 1.25, -44.5], look: [0, 1.1, -60], fov: 30, cInf: 9, az: 150, el: 50, focus: [0, 1.3, -60],
-    cast: [{ o: TROFFEA, x: -1.75, z: -60, front: frenzy(0.35) }, { o: TROFFEA, x: -0.6, z: -60, front: stand("nervous", 0) }, { o: PEASANT, x: 0.55, z: -60, front: stand("shock", 0) }, { o: COUNCIL, x: 1.7, z: -60, front: stand("stern", 0) }] },
+    cast: [{ o: TROFFEA, x: -1.75, z: -60, front: troffeaAt(4.2 + 0.35) }, { o: TROFFEA, x: -0.6, z: -60, front: stand("nervous", 0) }, { o: PEASANT, x: 0.55, z: -60, front: stand("shock", 0) }, { o: COUNCIL, x: 1.7, z: -60, front: stand("stern", 0) }] },
   { name: "character close-up", pos: [0.6, 1.48, 1.5], look: [-0.42, 1.42, -1], fov: 30, cInf: 8, az: 150, el: 56, focus: [-0.4, 1.5, -1],
-    cast: [{ o: TROFFEA, x: -0.4, z: -1, front: frenzy(0.35) }, { o: PEASANT2, x: 2.9, z: -8, front: stand("nervous", -1) }] },
+    cast: [{ o: TROFFEA, x: -0.4, z: -1, front: troffeaAt(4.2 + 0.35) }, { o: PEASANT2, x: 2.9, z: -8, front: stand("nervous", -1) }] },
   { name: "material close-up", pos: [-1.9, 1.05, -0.2], look: [-4.7, 1.0, -2.6], fov: 42, cInf: 0, az: 150, el: 56, cast: [] },
+  // ---- Hybrid 4 ----
+  { name: "C1 cathedral establishing", pos: [3.6, 0.5, -29.2], look: [-2.6, 16.5, -80], fov: 46, roll: 0.03, cInf: 3, az: 160, el: 58, focus: [2.1, 1.3, -36.2], cast: [], tau: 4.8,
+    act: (t) => street(t, 3.0, -37.4, ["pointer", "stepback", "whisper_a", "whisper_b", "concerned"]) },
+  { name: "B1 street storytelling", pos: [1.0, 1.25, 8.6], look: [-1.7, 3.3, -13.2], fov: 44, cInf: 2.5, az: 150, el: 56, focus: [-0.9, 1.4, 1.2], cast: [], tau: 5.25, act: (t) => street(t) },
+  { name: "A1 emotional close-up", pos: [0.25, 1.38, 3.55], look: [-0.95, 1.4, 1.2], fov: 30, cInf: 8, az: 150, el: 56, focus: [-0.9, 1.45, 1.2], cast: [], tau: 8.05, act: (t) => street(t) },
+  { name: "D1 crowd reaction", pos: [-1.6, 1.42, 0.6], look: [2.2, 1.35, -4.6], fov: 38, cInf: 7, az: 150, el: 56, focus: [1.5, 1.4, -3.9], cast: [], tau: 5.3, act: (t) => street(t) },
+  { name: "E1 feet low angle", pos: [-0.3, 0.14, 3.0], look: [-0.95, 0.3, 1.2], fov: 42, cInf: 9, az: 150, el: 56, focus: [-0.9, 0.2, 1.2], cast: [], tau: 4.95, act: (t) => street(t) },
+  { name: "F1 over the shoulder", pos: [1.75, 1.6, 6.6], look: [-0.9, 1.35, 1.2], fov: 34, cInf: 7, az: 150, el: 56, focus: [-0.9, 1.4, 1.2], cast: [], tau: 4.7,
+    act: (t) => [{ o: WOMAN4, x: 1.32, z: 4.95, yaw: 8, front: { mode: "stand", expr: "neutral", back: true, tilt: -2, act: { head: -6, armL: [10, 0.48, 12, 0.93, 0], armR: [16, 0.4, 4, 0.62, 0] } } }, ...street(t)] },
+  ...POSE_ORDER.map((n, k): Framing => ({ name: `pose ${k + 1} ${n}`, pos: [0, 1.0, -55.4], look: [0, 0.9, -60], fov: 30, cInf: 9, az: 150, el: 50, focus: [0, 1.0, -60],
+    cast: [{ o: TROFFEA, x: 0, z: -60, front: poseOpts(n) }] })),
+  { name: "ACT acting test", pos: [1.35, 1.32, 6.1], look: [-0.55, 1.2, -1.6], fov: 36, cInf: 4, az: 150, el: 56, focus: [-0.9, 1.35, 1.2], cast: [], tau: 5.0, act: (t) => street(t),
+    camAt: (t) => { const k = easeIO(t / 10); return { pos: lerp3([1.35, 1.32, 6.1], [1.05, 1.3, 4.9], k), look: lerp3([-0.55, 1.2, -1.6], [-0.75, 1.1, -1.2], k) }; } },
+  { name: "cathedral spire close-up", pos: [-2.5, 38, -66], look: [-7.6, 56, -108], fov: 38, cInf: 0, az: 150, el: 50, cast: [] },
+  { name: "cathedral portal close-up", pos: [1.5, 2.4, -92], look: [0, 6.5, -104], fov: 44, cInf: 0, az: 150, el: 50, cast: [] },
 ];
 
 export class Stras {
@@ -234,6 +260,13 @@ export class Stras {
   /** Blender export: glow materials get a small emissive so the exporter keeps their emissive texture */
   glowForExport(on: boolean) { for (const m of this.glowMats) m.emissive.setRGB(on ? 0.02 : 0, on ? 0.02 : 0, on ? 0.02 : 0); }
   lastCards: { id: string; mesh: THREE.Mesh; canvas: HTMLCanvasElement }[] = []; lastSun = new THREE.Vector3(0.4, 0.8, 0.3);
+  // Hybrid 4: market awnings sway a little (secondary motion); exported to Blender as "movers"
+  awnings: { pv: THREE.Group; q0: THREE.Quaternion; k: number }[] = []; tau = 0;
+  swayAwnings(t: number) { const ax = new THREE.Vector3(1, 0, 0);
+    for (const a of this.awnings) { const g = 0.035 * Math.sin(2 * Math.PI * (0.55 + 0.11 * a.k) * t + a.k * 1.7) + 0.015 * Math.sin(2 * Math.PI * 1.7 * t + a.k);
+      a.pv.quaternion.copy(a.q0).multiply(new THREE.Quaternion().setFromAxisAngle(ax, g)); a.pv.updateMatrixWorld(true); } }
+  movers() { const out: Record<string, { pos: number[]; quat: number[] }> = {}, p = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3();
+    for (const a of this.awnings) { a.pv.matrixWorld.decompose(p, q, sc); out[a.pv.name] = { pos: p.toArray(), quat: q.toArray() }; } return out; }
   /** objects that must not go into the exported world (cards, blobs) */
   cardMeshes() { return [...this.actors.map((a) => a.mesh), ...this.fxs.map((f) => f.mesh)]; } private cloudMaps: Record<LightName, THREE.Texture[]>;
   constructor() {
@@ -376,7 +409,8 @@ export class Stras {
     for (const [ax, az2, aw, c1, c2] of [[5.2, -3.2, 3.4, "#b9483f", "#efe6d2"], [-5.2, -12.5, 3.0, "#3f6a8a", "#efe6d2"], [5.2, 5.0, 3.0, "#c79a3c", "#efe6d2"], [-5.2, -24, 3.2, "#b9483f", "#efe6d2"]] as [number, number, number, string, string][]) {
       const sd = ax > 0 ? -1 : 1, t = tex(64, 64, (g) => { for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? c1 : c2; g.fillRect(i * 8, 0, 8, 64); } });
       const geo = new THREE.PlaneGeometry(aw, 1.75, 8, 3); const pa = geo.attributes.position; for (let i = 0; i < pa.count; i++) pa.setZ(i, -0.07 * Math.sin((pa.getX(i) / aw + 0.5) * Math.PI) * (0.5 - pa.getY(i) / 1.75)); geo.computeVertexNormals();
-      const cloth = new THREE.Mesh(geo, lam({ map: t, side: THREE.DoubleSide })); const pv = new THREE.Group(); pv.position.set(ax + sd * 0.82, 2.62, az2); pv.rotation.y = sd * Math.PI / 2; cloth.rotation.x = -1.2; pv.add(cloth); PR.add(pv);
+      const cloth = new THREE.Mesh(geo, lam({ map: t, side: THREE.DoubleSide })); const pv = new THREE.Group(); pv.name = `awning_${this.awnings.length}`; pv.position.set(ax + sd * 0.82, 2.62, az2); pv.rotation.y = sd * Math.PI / 2; cloth.rotation.x = -1.2; pv.add(cloth); PR.add(pv);
+      this.awnings.push({ pv, q0: pv.quaternion.clone(), k: this.awnings.length });
       for (const dz of [-aw / 2 + 0.08, aw / 2 - 0.08]) { const po = new THREE.Mesh(new THREE.BoxGeometry(0.07, 2.35, 0.07), darkWood); po.position.set(ax + sd * 1.6, 1.17, az2 + dz); PR.add(po); }
       const tb = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.06, aw - 0.5), plankM); tb.position.set(ax + sd * 0.85, 0.82, az2); PR.add(tb);
       for (const dz of [-aw / 2 + 0.4, aw / 2 - 0.4]) { const lg = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.8, 0.07), darkWood); lg.position.set(ax + sd * 0.85, 0.4, az2 + dz); PR.add(lg); }
@@ -407,8 +441,10 @@ export class Stras {
   private fx(i: number) { while (this.fxs.length <= i) this.fxs.push(new Fx(this.root)); return this.fxs[i]; }
 
   /** pose the world for framing i under a light; push = 0..1 slow push-in. Returns the DOF focus point and blur size. */
-  update(i: number, light: LightName, push: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene) {
-    const F = FRAMINGS[i], L = LIGHTS[light], K = LOOK[light], k = 1 - 0.06 * push;
+  update(i: number, light: LightName, push: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene, tau?: number) {
+    const F0 = FRAMINGS[i], T = tau ?? F0.tau ?? 0, CM = F0.camAt ? F0.camAt(T) : null, F: Framing = CM ? { ...F0, pos: CM.pos, look: CM.look, focus: CM.focus ?? F0.focus } : F0;
+    const CAST = F.act ? F.act(T) : F.cast, L = LIGHTS[light], K = LOOK[light], k = 1 - 0.06 * push;
+    this.tau = T; this.swayAwnings(T);
     cam.position.set(F.look[0] + (F.pos[0] - F.look[0]) * k, F.look[1] + (F.pos[1] - F.look[1]) * k, F.look[2] + (F.pos[2] - F.look[2]) * k);
     cam.up.set(0, 1, 0); cam.lookAt(...F.look); cam.rotateZ(F.roll ?? 0); cam.fov = F.fov; cam.near = 0.2; cam.far = 1500; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     cam.layers.enable(NOINK);
@@ -440,13 +476,13 @@ export class Stras {
     const lightAng = Math.round(Math.atan2(-sunDir.y, sunDir.dot(right)) / (Math.PI / 4)) * (Math.PI / 4);
     const blobCol = night ? "#565c8c" : light === "golden" ? "#7d6f96" : "#6f7196";
     let ai = 0, fi = 0; const used: Actor[] = [], fused: Fx[] = [];
-    F.cast.forEach((w, ci) => {
+    CAST.forEach((w, ci) => {
       const d = cam.position.distanceTo(new THREE.Vector3(w.x, 1.2, w.z)) / (w.scale ?? 1);
       const [cw, chh, ck] = d < 3.2 ? [1800, 3000, 3.0] : d < 6.5 ? [1080, 1800, 1.8] : d < 16 ? [480, 800, 0.8] : [240, 400, 0.4];
       const a = this.actor(ai++), fo: FrontOpts = { ...(w.front ?? {}), light: lightAng, seed: ci + 2 }, so: SideOpts = { ...(w.sd ?? {}), light: lightAng, seed: ci + 2 };
       a.r = this.pool.req(`${w.side ? "S" : "F"}|${i}|${ci}|${lightAng}|${JSON.stringify(w.side ? so : fo)}`, cw, chh, ck, (p) => (w.side ? bodySide(p, w.o, so) : bodyFront(p, w.o, fo)));
       const s = w.scale ?? 1, onStage = w.x < -8 && w.x > -15 && w.z < -25 && w.z > -29 ? 1.04 : 0;
-      a.mesh.visible = true; a.mesh.position.set(w.x, onStage, w.z); a.mesh.rotation.set(0, Math.atan2(cam.position.x - w.x, cam.position.z - w.z), w.roll ?? 0); a.mesh.position.y += w.hop ?? 0;
+      a.mesh.visible = true; a.mesh.position.set(w.x, onStage, w.z); a.mesh.rotation.set(0, Math.atan2(cam.position.x - w.x, cam.position.z - w.z) + THREE.MathUtils.degToRad(w.yaw ?? 0), w.roll ?? 0); a.mesh.position.y += w.hop ?? 0;
       a.mesh.scale.set(w.mirror ? -s : s, s, s); a.mesh.castShadow = L.actorShadow; used.push(a);
       const b = this.fx(fi++); b.r = this.pool.req(`blob|contact|${blobCol}`, 128, 128, 1, (p) => fxContact(p, blobCol)); b.use(false);
       b.mesh.visible = true; b.mesh.position.set(w.x, onStage + 0.025, w.z); b.mesh.rotation.set(-Math.PI / 2, 0, 0); b.mesh.scale.set(0.62 * s, 0.46 * s, 1); fused.push(b);

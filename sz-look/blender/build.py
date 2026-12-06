@@ -104,10 +104,24 @@ def pbr(m):
         out = mix(1.0, painted, rg.outputs[0], 'MULTIPLY')
         nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 0.11; nz.inputs['Detail'].default_value = 6; nz.inputs['Roughness'].default_value = 0.62; LK.new(tc.outputs['Object'], nz.inputs['Vector'])
         pr = N.new('ShaderNodeMapRange'); pr.inputs[1].default_value = 0.38; pr.inputs[2].default_value = 0.68; LK.new(nz.outputs['Fac'], pr.inputs[0])
-        out = mix(pr.outputs[0], mix(1.0, out, (0.6, 0.5, 0.5, 1), 'MULTIPLY'), out)          # soot / rain-dark patches several metres across
+        out = mix(pr.outputs[0], mix(1.0, out, (0.84, 0.78, 0.76, 1), 'MULTIPLY'), out)          # soot / rain-dark patches several metres across
         geo = N.new('ShaderNodeNewGeometry'); sx = N.new('ShaderNodeSeparateXYZ'); LK.new(geo.outputs['Position'], sx.inputs[0])
         hg = N.new('ShaderNodeMapRange'); hg.inputs[1].default_value = 0.0; hg.inputs[2].default_value = 70.0; hg.inputs[3].default_value = 0.78; hg.inputs[4].default_value = 1.12; LK.new(sx.outputs['Z'], hg.inputs[0])
         out = hsv(mix(1.0, out, hg.outputs[0], 'MULTIPLY'), 0.82, 1.0)                           # darker foot, lighter spire
+        # Hybrid 4: block scale (ashlar courses, each block its own tone, fine joints), mineral hue drift, worn convex edges
+        sxo = N.new('ShaderNodeSeparateXYZ'); LK.new(tc.outputs['Object'], sxo.inputs[0]); ad = N.new('ShaderNodeMath'); ad.operation = 'ADD'; LK.new(sxo.outputs['X'], ad.inputs[0]); LK.new(sxo.outputs['Y'], ad.inputs[1])
+        cv = N.new('ShaderNodeCombineXYZ'); LK.new(ad.outputs[0], cv.inputs['X']); LK.new(sxo.outputs['Z'], cv.inputs['Y'])
+        br = N.new('ShaderNodeTexBrick'); LK.new(cv.outputs['Vector'], br.inputs['Vector']); br.inputs['Scale'].default_value = 1.0; br.inputs['Brick Width'].default_value = 1.05; br.inputs['Row Height'].default_value = 0.42
+        br.inputs['Mortar Size'].default_value = 0.01; br.inputs['Mortar Smooth'].default_value = 0.3; br.inputs['Bias'].default_value = 0.0
+        br.inputs['Color1'].default_value = (1.0, 1.0, 1.0, 1); br.inputs['Color2'].default_value = (0.86, 0.83, 0.81, 1); br.inputs['Mortar'].default_value = (0.7, 0.64, 0.62, 1)
+        out = mix(1.0, out, br.outputs['Color'], 'MULTIPLY')
+        nm_ = N.new('ShaderNodeTexNoise'); nm_.inputs['Scale'].default_value = 0.38; nm_.inputs['Detail'].default_value = 2; LK.new(tc.outputs['Object'], nm_.inputs['Vector'])
+        out = mix(1.0, out, mix(nm_.outputs['Fac'], (1.04, 0.97, 0.94, 1), (0.95, 0.95, 0.97, 1)), 'MULTIPLY')
+        try:
+            ao_e = N.new('ShaderNodeAmbientOcclusion'); ao_e.inside = True; ao_e.samples = 4; ao_e.inputs['Distance'].default_value = 0.1
+            em = N.new('ShaderNodeMapRange'); em.inputs[1].default_value = 0.75; em.inputs[2].default_value = 0.3; em.inputs[3].default_value = 0.0; em.inputs[4].default_value = 0.35; LK.new(ao_e.outputs['AO'], em.inputs[0])
+            out = mix(em.outputs[0], out, (0.86, 0.66, 0.58, 1))                                  # convex edges a little lighter and dustier
+        except Exception as e: log('edge wear gagal', repr(e))
     else: out = hsv(colsock, 0.7, 1.1)
     if isinstance(out, tuple): base.default_value = out
     else: LK.new(out, base)
@@ -162,6 +176,20 @@ for m in list(bpy.data.materials):
         weather(m); nw += 1
     except Exception as e: log('weather', m.name, repr(e))
 log('weathered materials', nw)
+for m in bpy.data.materials:   # Hybrid 4: stained glass reads dark and rich from outside, never neon
+    if not m.name.startswith('R_glass') or not m.use_nodes: continue
+    try:
+        nt_ = m.node_tree; b_ = next(n for n in nt_.nodes if n.type == 'BSDF_PRINCIPLED'); bc = b_.inputs['Base Color']
+        if bc.is_linked:
+            src_ = bc.links[0].from_socket; h_ = nt_.nodes.new('ShaderNodeHueSaturation'); h_.inputs['Saturation'].default_value = 0.62; h_.inputs['Value'].default_value = 0.55; nt_.links.new(src_, h_.inputs['Color']); nt_.links.new(h_.outputs['Color'], bc)
+        b_.inputs['Roughness'].default_value = 0.14; b_.inputs['Specular IOR Level'].default_value = 0.6; m['pbr'] = 1
+        if b_.inputs['Normal'].is_linked: nt_.links.remove(b_.inputs['Normal'].links[0])
+    except Exception as e: log('kaca gagal', repr(e))
+def img_mean(im):
+    try:
+        w_, h_ = im.size; px_ = np.empty(w_ * h_ * 4, dtype=np.float32); im.pixels.foreach_get(px_); a_ = px_.reshape(-1, 4)[::97, :3]; return [float(x) for x in a_.mean(axis=0)]
+    except Exception: return None
+import numpy as np
 # ---------------- hybrid props: Poly Haven models (CC0, local library) replace the proxy barrels/crates and dress the hero area ----------------
 def ph_model(name):
     import glob
@@ -186,6 +214,12 @@ def ph_place(name, pos3, rotz=0.0, scale=1.0, tilt=0.0):
                 for n in m.node_tree.nodes:
                     if n.type == 'NORMAL_MAP': n.inputs['Strength'].default_value = 0.3
             harmonise(list(mats), sat=0.82, val=1.08)
+            for m in mats:   # Hybrid 4: pull the photo texture 45 % toward its own average colour -> lower texture frequency, still reads as wood
+                b_ = next((n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None); tx_ = up_tex0(b_.inputs['Base Color']) if b_ else None
+                c_ = img_mean(tx_.image) if tx_ is not None and tx_.image is not None else None
+                if c_ is None or not b_.inputs['Base Color'].is_linked: continue
+                src_ = b_.inputs['Base Color'].links[0].from_socket; fl = m.node_tree.nodes.new('ShaderNodeMix'); fl.data_type = 'RGBA'; fl.inputs[0].default_value = float(os.environ.get('BL_PROPFLAT', '0.45'))
+                m.node_tree.links.new(src_, fl.inputs[6]); fl.inputs[7].default_value = (c_[0], c_[1], c_[2], 1); m.node_tree.links.new(fl.outputs[2], b_.inputs['Base Color'])
         except Exception as e: log('stylise prop gagal:', repr(e))
     else:
         src_root, meshes = PHCACHE[name]; root = bpy.data.objects.new('ph_' + name, None); sc.collection.objects.link(root)
@@ -211,11 +245,21 @@ def robust(meshes, lo=1.5, hi=98.5):
     for o in meshes:
         n = len(o.data.vertices); a = np.empty(n * 3, 'f'); o.data.vertices.foreach_get('co', a); M = np.array(o.matrix_world); pts.append(a.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3])
     A = np.concatenate(pts); return np.percentile(A, lo, axis=0), np.percentile(A, hi, axis=0)
+def slate_to_clay(m, b):
+    # Hybrid 4: a slate roof (dark, cool) becomes the street's clay tile, whether its colour is a texture or a flat value
+    nt = m.node_tree; base = b.inputs['Base Color']; tx = up_tex0(base) if base.is_linked else None
+    c = img_mean(tx.image) if tx is not None and tx.image is not None else list(base.default_value[:3]) if not base.is_linked else None
+    if c is None: return False
+    lum = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+    if not (c[2] >= c[0] * 0.92 and lum < 0.33): return False
+    if base.is_linked: nt.links.remove(base.links[0])
+    base.default_value = (0.6, 0.36, 0.29, 1); m.name = 'R_roof_sf_' + m.name; pbr(m); log('slate -> genteng tanah liat:', m.name, [round(x, 2) for x in c]); return True
 def harmonise(mats, tint=(1, 1, 1), sat=0.8, val=1.1, clay=False):
     for m in mats:
         if not m.use_nodes: continue
         nt = m.node_tree; b = next((n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'), None)
         if b is None: continue
+        if clay and slate_to_clay(m, b): continue
         base = b.inputs['Base Color']
         if base.is_linked:
             src = base.links[0].from_socket; h = nt.nodes.new('ShaderNodeHueSaturation'); h.inputs['Saturation'].default_value = sat; h.inputs['Value'].default_value = val; nt.links.new(src, h.inputs['Color'])
@@ -279,7 +323,7 @@ if os.environ.get('BL_HYBRID', '1') == '1':
                                      ('wooden_broom', (-4.72, 0, 0.9), 1.2, 1.0, -0.2), ('wooden_crate_01', (4.2, 0, -5.5), 0.5, 1.2, 0), ('wine_barrel_01', (4.3, 0, -6.6), 1.0, 1.1, 0),
                                      ('wooden_bucket_01', (-15.2, 0, -20.4), 0.5, 1.0, 0), ('wicker_basket_01', (-8.6, 1.0, -15.5), 0.2, 1.6, 0), ('wooden_table_02', (-6.4, 0, -17.2), 0.3, 1.0, 0), ('jug_01', (-6.4, 0.8, -17.2), 0.6, 1.0, 0),
                                      ('wicker_basket_01', (4.35, 0.85, -2.6), 0.3, 1.3, 0), ('jug_01', (4.35, 0.85, -3.9), 1.0, 1.0, 0), ('wicker_basket_01', (3.9, 0, -4.9), 1.2, 1.5, 0), ('wicker_basket_01', (-4.35, 0.85, -12.0), 0.5, 1.3, 0),
-                                     ('wooden_bucket_01', (-3.8, 0, -13.9), 0.2, 1.0, 0), ('wine_barrel_01', (4.3, 0, 6.9), 0.7, 1.1, 0), ('wicker_basket_01', (4.35, 0.85, 5.4), 0.9, 1.3, 0), ('wooden_crate_01', (-4.2, 0, -25.6), 0.4, 1.1, 0)]:
+                                     ('wooden_bucket_01', (-3.8, 0, -13.9), 0.2, 1.0, 0), ('wine_barrel_01', (4.3, 0, 6.9), 0.7, 1.1, 0), ('wicker_basket_01', (4.35, 0.85, 5.4), 0.9, 1.3, 0), ('wooden_crate_01', (-4.2, 0, -25.6), 0.4, 1.1, 0), ('wine_barrel_01', (1.55, 0, 6.75), 0.5, 1.15, 0), ('wicker_basket_01', (1.5, 1.05, 6.72), 0.8, 1.2, 0)]:
             ph_place(nm, pos, rz, scl, tl)
         log('hybrid: aset terpakai', sorted(USED))
     except Exception as e:
@@ -337,6 +381,31 @@ for d in FR:
         mp.inputs['Rotation'].default_value = (0, 0, turn(kk, sun)); mp.inputs['Rotation'].keyframe_insert('default_value', frame=d['f'])
     for kk, mxe in mixes:
         mxe.inputs[0].default_value = 1.0 if kk == k else 0.0; mxe.inputs[0].keyframe_insert('default_value', frame=d['f'])
+# Hybrid 4 lighting alternatives for the day frames: BL_LOOK = warm (HDRI sun, warmer) | overcast (no sun disc, soft sky) | late (low warm key lamp)
+LOOKV = os.environ.get('BL_LOOK', '')
+if LOOKV in ('overcast', 'late') and 'noon' in NODES:
+    try:   # clamp the HDRI for lighting rays so its sun disc disappears; the camera still sees the real sky
+        mp0, g0 = NODES['noon']; env0 = next(n for n in nt.nodes if n.type == 'TEX_ENVIRONMENT' and n.image == ENVS['noon'][0])
+        sep = nt.nodes.new('ShaderNodeSeparateColor'); com = nt.nodes.new('ShaderNodeCombineColor'); nt.links.new(env0.outputs['Color'], sep.inputs[0])
+        cap = float(os.environ.get('BL_SUNCAP', '2.5')) * ENVS['noon'][3]
+        for ch in range(3):
+            mn = nt.nodes.new('ShaderNodeMath'); mn.operation = 'MINIMUM'; mn.inputs[1].default_value = cap; nt.links.new(sep.outputs[ch], mn.inputs[0]); nt.links.new(mn.outputs[0], com.inputs[ch])
+        cs = nt.nodes.new('ShaderNodeMix'); cs.data_type = 'RGBA'; nt.links.new(lp.outputs['Is Camera Ray'], cs.inputs[0]); nt.links.new(com.outputs[0], cs.inputs[6]); nt.links.new(env0.outputs['Color'], cs.inputs[7])
+        if LOOKV == 'overcast':   # grey-white cloud light, the camera sky a paler, flatter blue
+            gy = nt.nodes.new('ShaderNodeMix'); gy.data_type = 'RGBA'; gy.inputs[0].default_value = 0.55; nt.links.new(cs.outputs[2], gy.inputs[6]); gy.inputs[7].default_value = (0.75, 0.77, 0.8, 1)
+            nt.links.new(gy.outputs[2], g0.inputs[6]); bg.inputs['Strength'].default_value = float(os.environ.get('BL_OVC_SKY', '2.2')); hs.inputs['Saturation'].default_value = 0.7
+        else: nt.links.new(cs.outputs[2], g0.inputs[6]); bg.inputs['Strength'].default_value = float(os.environ.get('BL_LATE_SKY', '0.7'))
+        log('look', LOOKV, 'sun cap', round(cap, 3))
+    except Exception as e: log('look gagal', repr(e))
+if LOOKV == 'late':   # low warm key from the shot's sun azimuth, 18 deg above the horizon
+    kl = bpy.data.lights.new('late_sun', 'SUN'); kl.color = (1.0, 0.78, 0.58); kl.angle = math.radians(1.5); kl.energy = float(os.environ.get('BL_LATE_SUN', '4.5'))
+    ko = bpy.data.objects.new('late_sun', kl); sc.collection.objects.link(ko); ko.rotation_mode = 'QUATERNION'
+    for d in FR:
+        sv = P((d.get('bl') or {}).get('sun') or info['sun']).normalized(); hz = Vector((sv.x, sv.y, 0)).normalized(); el_ = math.radians(18)
+        v = Vector((hz.x * math.cos(el_), hz.y * math.cos(el_), math.sin(el_))); ko.rotation_quaternion = (-v).normalized().to_track_quat('-Z', 'Y'); ko.keyframe_insert('rotation_quaternion', frame=d['f'])
+if LOOKV == 'warm':
+    try: NODES['noon'][1].inputs[7].default_value = (1.06, 0.99, 0.9, 1); log('look warm')
+    except Exception as e: log('look warm gagal', repr(e))
 # a warm low sun lamp for the dusk shots (the sunset sky alone is too blue and soft); off in the noon shots, whose HDRI has a strong sun
 dl = bpy.data.lights.new('dusk_sun', 'SUN'); dl.color = (1.0, 0.8, 0.64); dl.angle = math.radians(1.2)
 dsun = bpy.data.objects.new('dusk_sun', dl); sc.collection.objects.link(dsun); dsun.rotation_mode = 'QUATERNION'
@@ -482,6 +551,23 @@ for aid in anim['actors']:
     for f in loc: key(ob, 'location', f, loc[f]); key(ob, 'rotation_quaternion', f, rot[f]); key(ob, 'scale', f, scl[f])
     hold_cuts(ob, 'location', loc); hold_cuts(ob, 'rotation_quaternion', smooth_quats(rot)); hold_cuts(ob, 'scale', scl)
 
+# Hybrid 4: soft contact shadow under every character (ambient grounding the sun shadow alone does not give)
+cm_ = bpy.data.materials.new('contact_shadow'); cm_.use_nodes = True; cn = cm_.node_tree; cn.nodes.clear()
+gr_ = cn.nodes.new('ShaderNodeTexGradient'); gr_.gradient_type = 'SPHERICAL'; tco = cn.nodes.new('ShaderNodeTexCoord'); mpp = cn.nodes.new('ShaderNodeMapping'); mpp.inputs['Location'].default_value = (0, 0, 0)
+cn.links.new(tco.outputs['Object'], mpp.inputs['Vector']); cn.links.new(mpp.outputs['Vector'], gr_.inputs['Vector'])
+rmp_ = cn.nodes.new('ShaderNodeMapRange'); rmp_.inputs[1].default_value = 0.0; rmp_.inputs[2].default_value = 1.0; rmp_.inputs[3].default_value = 0.0; rmp_.inputs[4].default_value = float(os.environ.get('BL_CONTACT', '0.42')); cn.links.new(gr_.outputs['Fac'], rmp_.inputs[0])
+tr_ = cn.nodes.new('ShaderNodeBsdfTransparent'); dk_ = cn.nodes.new('ShaderNodeBsdfDiffuse'); dk_.inputs['Color'].default_value = (0.05, 0.035, 0.03, 1)
+ms_ = cn.nodes.new('ShaderNodeMixShader'); cn.links.new(rmp_.outputs[0], ms_.inputs[0]); cn.links.new(tr_.outputs[0], ms_.inputs[1]); cn.links.new(dk_.outputs[0], ms_.inputs[2])
+oo_ = cn.nodes.new('ShaderNodeOutputMaterial'); cn.links.new(ms_.outputs[0], oo_.inputs['Surface'])
+try: cm_.blend_method = 'BLEND'
+except Exception: pass
+for aid in anim['actors']:
+    me_ = bpy.data.meshes.new('contact_' + aid); r_ = 1.0; me_.from_pydata([(-r_, -r_, 0), (r_, -r_, 0), (r_, r_, 0), (-r_, r_, 0)], [], [(0, 1, 2, 3)]); me_.materials.append(cm_)
+    co_ = bpy.data.objects.new('contact_' + aid, me_); sc.collection.objects.link(co_); co_.visible_shadow = False
+    for d in FR:
+        a = next((x for x in d['actors'] if x['id'] == aid), None); f = d['f']; key(co_, 'hide_render', f, a is None)
+        if a:
+            pp = P(a['pos']); s_ = abs(a['scale'][1]) * a['h'] * 0.19; key(co_, 'location', f, Vector((pp.x, pp.y, pp.z + 0.012))); key(co_, 'scale', f, Vector((s_ * 1.25, s_ * 0.85, 1)))
 # ---------------- stopwatch: real chrome, face as an image sequence, hand turned per frame ----------------
 def add(op, **kw):
     getattr(bpy.ops.mesh, op)(**kw); o = bpy.context.active_object; return o
@@ -701,6 +787,7 @@ for idb in (sc, ng):
 os.makedirs(os.path.join(OUT, 'frames'), exist_ok=True)
 t0 = time.time()
 ONLY = [int(x) for x in os.environ.get('BL_ONLY', '').split(',') if x]
+sc.render.use_persistent_data = len(FR) > 40   # Hybrid 4 motion previews: keep the BVH/textures between frames
 if MODE == 'cek':
     for d in FR:
         if ONLY and d['f'] not in ONLY: continue

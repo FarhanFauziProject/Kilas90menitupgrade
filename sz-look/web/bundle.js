@@ -23294,23 +23294,23 @@ void main() {
      * @private
      */
     updateEffectiveSize() {
-      const base = this.baseSize;
+      const base2 = this.baseSize;
       const preferred = this.preferredSize;
       const effective = this.effectiveSize;
       const scale = this.scale;
       if (preferred.width !== AUTO_SIZE) {
         effective.width = preferred.width;
       } else if (preferred.height !== AUTO_SIZE) {
-        effective.width = Math.round(preferred.height * (base.width / Math.max(base.height, 1)));
+        effective.width = Math.round(preferred.height * (base2.width / Math.max(base2.height, 1)));
       } else {
-        effective.width = Math.round(base.width * scale);
+        effective.width = Math.round(base2.width * scale);
       }
       if (preferred.height !== AUTO_SIZE) {
         effective.height = preferred.height;
       } else if (preferred.width !== AUTO_SIZE) {
-        effective.height = Math.round(preferred.width / Math.max(base.width / Math.max(base.height, 1), 1));
+        effective.height = Math.round(preferred.width / Math.max(base2.width / Math.max(base2.height, 1), 1));
       } else {
-        effective.height = Math.round(base.height * scale);
+        effective.height = Math.round(base2.height * scale);
       }
     }
     /**
@@ -27349,14 +27349,14 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor)
     }
     /** switch preset per shot (day <-> golden) or blend two presets during a crossfade/time-of-day change */
     set(p, q, t = 0) {
-      const L = (a, b) => a + (b - a) * t;
+      const L2 = (a, b) => a + (b - a) * t;
       const r = q ? {
-        ky: p.ky.map((v, i) => L(v, q.ky[i])),
-        sat: [L(p.sat[0], q.sat[0]), L(p.sat[1], q.sat[1]), L(p.sat[2], q.sat[2])],
-        tintS: [L(p.tintS[0], q.tintS[0]), L(p.tintS[1], q.tintS[1])],
-        tintM: [L(p.tintM[0], q.tintM[0]), L(p.tintM[1], q.tintM[1])],
-        tintH: [L(p.tintH[0], q.tintH[0]), L(p.tintH[1], q.tintH[1])],
-        vig: [L(p.vig[0], q.vig[0]), L(p.vig[1], q.vig[1])]
+        ky: p.ky.map((v, i) => L2(v, q.ky[i])),
+        sat: [L2(p.sat[0], q.sat[0]), L2(p.sat[1], q.sat[1]), L2(p.sat[2], q.sat[2])],
+        tintS: [L2(p.tintS[0], q.tintS[0]), L2(p.tintS[1], q.tintS[1])],
+        tintM: [L2(p.tintM[0], q.tintM[0]), L2(p.tintM[1], q.tintM[1])],
+        tintH: [L2(p.tintH[0], q.tintH[0]), L2(p.tintH[1], q.tintH[1])],
+        vig: [L2(p.vig[0], q.vig[0]), L2(p.vig[1], q.vig[1])]
       } : p;
       const u = this.uniforms;
       u.get("gradeKy").value = r.ky.slice();
@@ -27827,24 +27827,24 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
     }
     /** flat fill + soft crescent on the side away from the light (light = canvas angle the light comes FROM).
      *  Radial ramp centred `shift` R toward the light: flat out to ~0.6 R on the far side, full shadow by ~0.8 R. */
-    shadedFill(pts, base, shadow, light, R, shift = 0.45, r0 = 1.05, r1 = 1.25) {
+    shadedFill(pts, base2, shadow, light, R2, shift = 0.45, r0 = 1.05, r1 = 1.25) {
       const g = this.g, n = pts.length;
       let cx = 0, cy = 0;
       for (const [x, y] of pts) {
         cx += x / n;
         cy += y / n;
       }
-      const [gx, gy] = this.P(cx + Math.cos(light) * shift * R, cy + Math.sin(light) * shift * R);
-      const gr = g.createRadialGradient(gx, gy, 0, gx, gy, r1 * R);
-      gr.addColorStop(0, base);
-      gr.addColorStop(r0 / r1, base);
+      const [gx, gy] = this.P(cx + Math.cos(light) * shift * R2, cy + Math.sin(light) * shift * R2);
+      const gr = g.createRadialGradient(gx, gy, 0, gx, gy, r1 * R2);
+      gr.addColorStop(0, base2);
+      gr.addColorStop(r0 / r1, base2);
       gr.addColorStop(1, shadow);
       this.path(pts, true);
       g.fillStyle = gr;
       g.fill();
     }
     /** broad gradient across a shape along the light: lit edge = base, far edge = shadow (torsos, coats) */
-    gradFill(pts, base, shadow, light, flat = 0.22) {
+    gradFill(pts, base2, shadow, light, flat = 0.22) {
       const g = this.g, dx = Math.cos(light), dy = Math.sin(light), n = pts.length;
       let cx = 0, cy = 0, lo = Infinity, hi = -Infinity;
       for (const [x, y] of pts) {
@@ -27857,8 +27857,8 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       const dc = cx * dx + cy * dy;
       const [ax, ay] = this.P(cx + dx * (hi - dc), cy + dy * (hi - dc)), [bx, by] = this.P(cx + dx * (lo - dc), cy + dy * (lo - dc));
       const gr = g.createLinearGradient(ax, ay, bx, by);
-      gr.addColorStop(0, base);
-      gr.addColorStop(flat, base);
+      gr.addColorStop(0, base2);
+      gr.addColorStop(flat, base2);
       gr.addColorStop(1, shadow);
       this.path(pts, true);
       g.fillStyle = gr;
@@ -27866,8 +27866,8 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
     }
     /** thick-thin ink ring: w(θ) = w0 (1 + k cos(θ − thick)), θ from the contour centroid (canvas angles) */
     /** cel shading: flat base with one hard-edged shadow crescent on the side away from the light */
-    celFill(pts, base, shadow, light, R, cut = 0.2) {
-      const g = this.g, dx = Math.cos(light) * cut * R, dy = Math.sin(light) * cut * R;
+    celFill(pts, base2, shadow, light, R2, cut = 0.2) {
+      const g = this.g, dx = Math.cos(light) * cut * R2, dy = Math.sin(light) * cut * R2;
       this.path(pts, true);
       g.fillStyle = shadow;
       g.fill();
@@ -27875,7 +27875,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       this.path(pts, true);
       g.clip();
       this.path(pts.map(([x, y]) => [x + dx, y + dy]), true);
-      g.fillStyle = base;
+      g.fillStyle = base2;
       g.fill();
       g.restore();
     }
@@ -28003,7 +28003,17 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
     pained: { eye: ["squeeze", "lid"], brow: [-3, 2], mouth: "teeth" },
     smile: { eye: ["dot", "dot"], brow: [0, -1], mouth: "smirk" },
     smile_closed: { eye: ["happy", "happy"], brow: [0, -1], mouth: "smile" },
-    lick: { eye: ["dot", "dot"], brow: [0, -1], mouth: "lick" }
+    lick: { eye: ["dot", "dot"], brow: [0, -1], mouth: "lick" },
+    // Hybrid 4 acting library
+    twitch: { eye: ["squeeze", "dot"], brow: [-1, 3], mouth: "wave" },
+    puzzled: { eye: ["small", "small"], brow: [-5, -1], mouth: "o" },
+    panic: { eye: ["shock", "shock"], brow: [-6, 1], mouth: "teeth" },
+    strain: { eye: ["squeeze", "squeeze"], brow: [4, -3], mouth: "teeth" },
+    exhausted: { eye: ["slit", "slit"], brow: [-4, 2], mouth: "o" },
+    faint: { eye: ["dash", "dash"], brow: [-3, 3], mouth: "o" },
+    worried: { eye: ["small", "small"], brow: [-5, 3], mouth: "frown" },
+    whisper: { eye: ["lid", "lid"], brow: [-1, 0], mouth: "o" },
+    curious: { eye: ["dot", "dot"], brow: [-4, -3], mouth: "dash" }
   };
   var halfLid = (k) => k === "dot" || k === "small" ? "lid" : k === "lid" ? "slit" : k === "shock" ? "shockHalf" : k;
   var eyeKind = (k, lid) => lid >= 1 && k !== "happy" && k !== "squeeze" && k !== "spiral" ? "dash" : lid > 0 ? halfLid(k) : k;
@@ -28102,8 +28112,8 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
         break;
     }
   };
-  var faceFront = (p, cx, cy, W2, expr, facing, look, lid, brim, skin, moustache, stout = false) => {
-    const u = W2 / 100, F = FACE[expr], fx = cx + 7 * u * facing;
+  var faceFront = (p, cx, cy, W3, expr, facing, look, lid, brim, skin, moustache, stout = false) => {
+    const u = W3 / 100, F = FACE[expr], fx = cx + 7 * u * facing;
     const ex = (F.eye[0] === "shock" ? 12 : 13) * u, ey = cy;
     for (const side of [-1, 1]) {
       const x = fx + side * ex;
@@ -28119,8 +28129,8 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       taper(p, [mx + s * 1.5 * u, cy + 12.5 * u], [mx + s * (stout ? 19 : 15) * u, cy + (stout ? 10.5 : 15) * u], stout ? 5.5 * u : 4.5 * u, 1.6 * u, moustache);
     if (expr === "nervous") p.ell(cx + 40 * u * (facing || 1), cy - 22 * u, 3 * u, 5 * u, "#9fd4ff", 2 * u);
   };
-  var faceSide = (p, hx, hy, W2, expr, lid, brim, skin, moustache, stout = false) => {
-    const u = W2 / 100, F = FACE[expr], ex = hx + 27 * u, ey = hy;
+  var faceSide = (p, hx, hy, W3, expr, lid, brim, skin, moustache, stout = false) => {
+    const u = W3 / 100, F = FACE[expr], ex = hx + 27 * u, ey = hy;
     const kind = eyeKind(F.eye[1], lid);
     eye(p, kind, ex, ey, u, 1, 0.6, skin);
     const by = ey - (brim ? 17 : 20) * u, [dI, dO] = F.brow;
@@ -28140,35 +28150,35 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
     p.inkRing(bb, ow * 0.85, thick);
   };
   var hatOn = (p, o, hp, H2, cx, hc, light, seed, facing, side) => {
-    const W2 = 2 * H2.a, HH = 2 * H2.b, u = W2 / 100, crown = hc - H2.b, ow = 0.85 * 5 * u;
+    const W3 = 2 * H2.a, HH = 2 * H2.b, u = W3 / 100, crown = hc - H2.b, ow = 0.85 * 5 * u;
     const a = H2.rot + rad(4 * (rnd(seed, 20) - 0.5));
-    const R = (pts) => rotPts(pts, a, cx, hc);
+    const R2 = (pts) => rotPts(pts, a, cx, hc);
     const sag = (yb, wb) => {
-      const base = [];
+      const base2 = [];
       for (let i = 0; i <= 12; i++) {
         const t = i / 12;
-        base.push([cx + wb * (2 * t - 1), yb + 3 * u * (1 - (2 * t - 1) ** 2)]);
+        base2.push([cx + wb * (2 * t - 1), yb + 3 * u * (1 - (2 * t - 1) ** 2)]);
       }
-      return base;
+      return base2;
     };
     if (o.hat === "shako" || o.hat === "shako_tall") {
       const tall = o.hat === "shako_tall", yb = crown + 0.25 * HH, ht = (tall ? 0.66 : 0.56) * HH, wb = 46 * u, wt = 52 * u;
-      const body = R([...sag(yb, wb).reverse(), [cx - wt, yb - ht], [cx + wt, yb - ht]]);
+      const body = R2([...sag(yb, wb).reverse(), [cx - wt, yb - ht], [cx + wt, yb - ht]]);
       p.shadedFill(body, "#3a3d47", "#24262d", light, wt, 0.4);
-      if (tall) p.clip(body, () => p.band(R([[cx - wt - 5 * u, yb - ht + 0.07 * HH], [cx + wt + 5 * u, yb - ht + 0.07 * HH]]), "#e8c45a", 0.06 * HH, 1.5 * u));
+      if (tall) p.clip(body, () => p.band(R2([[cx - wt - 5 * u, yb - ht + 0.07 * HH], [cx + wt + 5 * u, yb - ht + 0.07 * HH]]), "#e8c45a", 0.06 * HH, 1.5 * u));
       p.poly(body, null, ow);
       const deg = a * 180 / Math.PI;
       if (side) {
-        p.poly(R([[cx + 36 * u, yb - 1 * u], [cx + 60 * u, yb + 8 * u], [cx + 34 * u, yb + 6 * u]]), "#16171b", 2.5 * u);
-        const [tx, ty] = R([[cx + 24 * u, yb - ht - 6 * u]])[0];
+        p.poly(R2([[cx + 36 * u, yb - 1 * u], [cx + 60 * u, yb + 8 * u], [cx + 34 * u, yb + 6 * u]]), "#16171b", 2.5 * u);
+        const [tx, ty] = R2([[cx + 24 * u, yb - ht - 6 * u]])[0];
         p.ell(tx, ty, 7 * u, 7 * u, "#2b7a4b", 2.5 * u);
       } else {
-        const [px2, py2] = R([[cx + 3 * u * facing, yb + 3 * u]])[0];
+        const [px2, py2] = R2([[cx + 3 * u * facing, yb + 3 * u]])[0];
         p.ell(px2, py2, 34 * u, 0.045 * HH, "#16171b", 2.5 * u, 0, 180, deg);
-        const [bx, by] = R([[cx, yb - 0.45 * ht]])[0];
+        const [bx, by] = R2([[cx, yb - 0.45 * ht]])[0];
         p.ell(bx, by, 7 * u, 6 * u, tall ? "#e8c45a" : "#c9ccd2", 2 * u, 0, 360, deg);
         p.arc(bx, by, 3.5 * u, 2.8 * u, 200, 500, 1.6 * u);
-        const [tx, ty] = R([[cx, yb - ht - 6 * u]])[0];
+        const [tx, ty] = R2([[cx, yb - ht - 6 * u]])[0];
         p.ell(tx, ty, 7 * u, 7 * u, "#2b7a4b", 2.5 * u);
       }
     } else if (o.hat === "cap" || o.hat === "hair") {
@@ -28190,29 +28200,29 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       }
       if (o.hat === "cap") {
         const deg = a * 180 / Math.PI;
-        if (side) p.poly(R([[cx + 40 * u, cut - 2 * u], [cx + 74 * u, cut + 4 * u], [cx + 40 * u, cut + 6 * u]]), shade(col, 0.8), ow);
+        if (side) p.poly(R2([[cx + 40 * u, cut - 2 * u], [cx + 74 * u, cut + 4 * u], [cx + 40 * u, cut + 6 * u]]), shade(col, 0.8), ow);
         else {
-          const s = facing || (rnd(seed, 21) < 0.5 ? -1 : 1), [px2, py2] = R([[cx + s * 4 * u, cut + 1.5 * u]])[0];
+          const s = facing || (rnd(seed, 21) < 0.5 ? -1 : 1), [px2, py2] = R2([[cx + s * 4 * u, cut + 1.5 * u]])[0];
           p.ell(px2, py2, 32 * u, 0.06 * HH, shade(col, 0.8), ow, 0, 180, deg);
         }
       }
     } else if (o.hat === "tophat") {
-      const yb = crown + 0.22 * HH, ht = 0.8 * HH, wb = 0.31 * W2, wt = 0.33 * W2, col = "#2e2a36";
-      const body = R([...sag(yb, wb).reverse(), [cx - wt, yb - ht], [cx + wt, yb - ht]]);
+      const yb = crown + 0.22 * HH, ht = 0.8 * HH, wb = 0.31 * W3, wt = 0.33 * W3, col = "#2e2a36";
+      const body = R2([...sag(yb, wb).reverse(), [cx - wt, yb - ht], [cx + wt, yb - ht]]);
       p.shadedFill(body, col, mul(col, SH_FELT), light, wt, 0.4);
-      p.clip(body, () => p.band(R([[cx - wt - 4 * u, yb - 0.13 * HH], [cx + wt + 4 * u, yb - 0.13 * HH]]), shade(o.jacket, 0.9), 0.14 * HH, 0.8 * u));
+      p.clip(body, () => p.band(R2([[cx - wt - 4 * u, yb - 0.13 * HH], [cx + wt + 4 * u, yb - 0.13 * HH]]), shade(o.jacket, 0.9), 0.14 * HH, 0.8 * u));
       p.poly(body, null, ow);
-      const [bx, by] = R([[cx, yb + 1 * u]])[0];
-      p.ell(bx, by, 0.45 * W2, 0.05 * HH, "#1d1b22", ow, 0, 360, a * 180 / Math.PI);
+      const [bx, by] = R2([[cx, yb + 1 * u]])[0];
+      p.ell(bx, by, 0.45 * W3, 0.05 * HH, "#1d1b22", ow, 0, 360, a * 180 / Math.PI);
     } else if (o.hat === "beret") {
-      const yb = crown + 0.2 * HH, ht = 0.2 * HH, wb = 0.36 * W2, wt = 0.52 * W2, col = o.cap ?? "#1f1c24";
-      const body = R([...sag(yb, wb).reverse(), [cx - wt, yb - ht * 0.55], [cx - wt * 0.7, yb - ht], [cx + wt * 0.7, yb - ht], [cx + wt, yb - ht * 0.55]]);
+      const yb = crown + 0.2 * HH, ht = 0.2 * HH, wb = 0.36 * W3, wt = 0.52 * W3, col = o.cap ?? "#1f1c24";
+      const body = R2([...sag(yb, wb).reverse(), [cx - wt, yb - ht * 0.55], [cx - wt * 0.7, yb - ht], [cx + wt * 0.7, yb - ht], [cx + wt, yb - ht * 0.55]]);
       p.shadedFill(body, col, mul(col, SH_FELT), light, wt, 0.4);
       p.poly(body, null, ow);
     } else if (o.hat === "bonnet") {
-      const [bx, by] = R([[cx + (side ? 6 * u : 0), crown + 0.16 * HH]])[0];
-      p.arc(bx, by, 0.5 * W2, 0.2 * HH, 200, 340, 7 * u, o.cap ? shade(o.cap, 0.86) : BONNET_BRIM);
-      p.arc(bx, by, 0.5 * W2 + 3.5 * u, 0.2 * HH + 3.5 * u, 200, 340, 1.2 * u);
+      const [bx, by] = R2([[cx + (side ? 6 * u : 0), crown + 0.16 * HH]])[0];
+      p.arc(bx, by, 0.5 * W3, 0.2 * HH, 200, 340, 7 * u, o.cap ? shade(o.cap, 0.86) : BONNET_BRIM);
+      p.arc(bx, by, 0.5 * W3 + 3.5 * u, 0.2 * HH + 3.5 * u, 200, 340, 1.2 * u);
       const cy = hc + H2.b * 0.98;
       if (o.cap) {
         p.arc(cx, hc, H2.a * 1, H2.b * 1, 18, 162, 9 * u, o.cap);
@@ -28221,10 +28231,10 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       p.stroke([[cx - 14 * u, cy - 4 * u], [cx, cy + 2 * u], [cx + 14 * u, cy - 4 * u]], 2 * u, o.cap ? shade(o.cap, 0.86) : BONNET_BRIM);
       if (o.cap && !side) {
         const fc = mul(o.cap, [0.78, 0.78, 0.84]);
-        p.limb(curve([cx + 0.47 * W2, hc + 0.18 * HH], [cx + 0.62 * W2, hc + 0.42 * HH], [cx + 0.5 * W2, hc + 0.74 * HH]), 13 * u, 5 * u, o.cap, 1.4 * u);
-        p.ell(cx + 0.47 * W2, hc + 0.2 * HH, 5.5 * u, 6.5 * u, o.cap, 1.4 * u);
-        for (const [k, w2] of [[0.3, 2.2], [0.44, 1.8]]) p.arc(bx, by + k * 0.2 * HH, 0.4 * W2, 0.16 * HH, 215, 325, w2 * u, fc);
-        taper(p, [cx + 0.5 * W2, hc + 0.3 * HH], [cx + 0.55 * W2, hc + 0.6 * HH], 2 * u, 0.5 * u, fc);
+        p.limb(curve([cx + 0.47 * W3, hc + 0.18 * HH], [cx + 0.62 * W3 + SCARF_SWING * 0.5 * u, hc + 0.42 * HH], [cx + 0.5 * W3 + SCARF_SWING * u, hc + 0.74 * HH - Math.abs(SCARF_SWING) * 0.25 * u]), 13 * u, 5 * u, o.cap, 1.4 * u);
+        p.ell(cx + 0.47 * W3, hc + 0.2 * HH, 5.5 * u, 6.5 * u, o.cap, 1.4 * u);
+        for (const [k, w2] of [[0.3, 2.2], [0.44, 1.8]]) p.arc(bx, by + k * 0.2 * HH, 0.4 * W3, 0.16 * HH, 215, 325, w2 * u, fc);
+        taper(p, [cx + 0.5 * W3, hc + 0.3 * HH], [cx + 0.55 * W3 + SCARF_SWING * 0.6 * u, hc + 0.6 * HH], 2 * u, 0.5 * u, fc);
       }
     }
   };
@@ -28233,6 +28243,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
     stout: { a: 118, torso: 1.15, legs: 1.32, tw: 0.92 },
     kid: { a: 112, torso: 0.85, legs: 1, tw: 0.72 }
   };
+  var SCARF_SWING = 0;
   var footStroke = (p, a, b, w2, col) => {
     const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l, nx = -uy, ny = ux, h = w2 * 0.62, Q = (t, k) => [a[0] + ux * t + nx * k, a[1] + uy * t + ny * k];
     const up = ny > 0 ? -1 : 1;
@@ -28264,15 +28275,18 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       seed = 1,
       pose
     } = opts;
-    const frz = pose === "frenzy", Bd = BUILD[o.build ?? "adult"], skin = o.skin ?? SKIN, two = Math.PI * 2, lid = lidOf(blink);
-    const H2 = headBlob(seed, Bd.a, facing), W2 = 2 * H2.a, HH = 2 * H2.b, u = W2 / 100;
+    const ac = opts.act ?? {}, hasAct = !!opts.act, drop = ac.drop ?? 0, hipX = ac.hip ?? 0, kneel = (ac.kneel ?? 0) > 0.5;
+    SCARF_SWING = ac.scarf ?? 0;
+    const frz = pose === "frenzy" && !hasAct, Bd = BUILD[o.build ?? "adult"], skin = o.skin ?? SKIN, two = Math.PI * 2, lid = lidOf(blink);
+    const H2 = headBlob(seed, Bd.a, facing), W3 = 2 * H2.a, HH = 2 * H2.b, u = W3 / 100;
     const tall = (1 + Bd.torso + Bd.legs) * HH, sole = 975;
     const bob = mode === "march" ? 0.025 * tall * Math.cos(2 * two * phase) : mode === "stroll" ? 0.015 * tall * Math.cos(2 * two * phase) : 0;
-    const torsoBot = mode === "sit" ? sole - 0.2 * HH : sole - Bd.legs * HH + bob + (frz ? 0.05 * HH : 0);
+    const torsoBot = mode === "sit" ? sole - 0.2 * HH : sole - Bd.legs * HH + bob + (frz ? 0.05 * HH : 0) + drop * HH;
     const chin = torsoBot - Bd.torso * HH, hc = chin - H2.b, crown = hc - H2.b, hipY = torsoBot - 0.12 * HH;
     const thick = thickAngle(light), ow = 3.5 * u;
     const legCol = mix(o.pants, INK, 0.12), armCol = mix(o.jacket, INK, 0.16), footCol = o.boots;
     const legW = 5.8 * u, footW = 7.5 * u, LR = 1.5 * u;
+    const hemY = kneel ? sole - 0.02 * HH : Math.min(sole - 0.06 * HH, sole - 0.35 * HH + drop * 0.62 * HH);
     p.rot = null;
     if (mode === "sit") {
       for (const side of [-1, 1]) {
@@ -28289,6 +28303,19 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
         p.limb(curve(h, k, f), legW * 1.7, legW * 1.05, legCol, LR);
         footStroke(p, f, [f[0] + (i ? 14 : -14) * u, f[1] + (i ? -6 : 4) * u], footW, footCol);
       });
+    } else if (o.dress && hasAct) {
+      if (kneel) for (const side of [-1, 1]) footStroke(p, [300 + hipX * u + side * 14 * u, sole - 3 * u], [300 + hipX * u + side * 30 * u, sole - 2 * u], footW, footCol);
+      else for (const side of [-1, 1]) {
+        const f = (side < 0 ? ac.footL : ac.footR) ?? [0, 0, 0], fx = 300 + side * (12 + f[0]) * u, fy = sole - 4 * u - f[1] * HH, tx = 300 + hipX * u * 0.7 + side * 12 * u, ty = hemY - 0.1 * HH;
+        p.limb(curve([tx, ty], [(tx + fx) / 2 + side * (f[2] ?? 0) * u, (ty + fy) / 2], [fx + side * u, fy]), legW * 1.55, legW * 1.1, mix(skin, o.dress, 0.25), LR);
+        footStroke(p, [fx - side * 3 * u, fy], [fx + side * 12 * u, fy + (f[1] > 0.04 ? -4 : 1) * u], footW, footCol);
+      }
+    } else if (!o.dress && hasAct) {
+      for (const side of [-1, 1]) {
+        const f = (side < 0 ? ac.footL : ac.footR) ?? [0, 0, 0], hx = 300 + hipX * u + side * 15 * u, fx = 300 + side * (22 + f[0]) * u, fy = sole - 4 * u - f[1] * HH;
+        p.limb(curve([hx, hipY], [(hx + fx) / 2 + side * (1.5 + (f[2] ?? 0)) * u, (hipY + fy) / 2], [fx, fy]), legW * 1.8, legW * 1.1, legCol, LR);
+        footStroke(p, [fx - side * 3 * u, fy], [fx + side * 13 * u, fy + 0.5 * u], footW, footCol);
+      }
     } else if (o.dress) {
       for (const side of [-1, 1]) {
         const kick = frz && side === 1, fx = 300 + side * (kick ? 30 : 12) * u, fy = sole - 4 * u - (kick ? 0.13 * HH : 0);
@@ -28296,9 +28323,9 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
         footStroke(p, [fx - side * 3 * u, fy], [fx + side * 12 * u, fy + (kick ? -4 : 1) * u], footW, footCol);
       }
     } else {
-      const L = mode === "march" ? lift * 1.25 : mode === "stroll" ? lift * 0.55 : 0;
+      const L2 = mode === "march" ? lift * 1.25 : mode === "stroll" ? lift * 0.55 : 0;
       for (const [side, ph] of [[-1, 0], [1, 0.5]]) {
-        const up = Math.max(0, Math.sin(two * (phase + ph))) * L;
+        const up = Math.max(0, Math.sin(two * (phase + ph))) * L2;
         const hx = 300 + side * 15 * u, fx = 300 + side * 22 * u, fy = sole - 4 * u - up;
         const k = [(hx + fx) / 2 + side * (1.5 * u + up * 0.16), (hipY + fy) / 2 - up * 0.08];
         p.limb(curve([hx, hipY], k, [fx, fy]), legW * 1.8, legW * 1.1, legCol, LR);
@@ -28307,10 +28334,10 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
     }
     const sway = mode === "march" ? 1.6 * Math.sin(two * phase) : mode === "stroll" ? 1 * Math.sin(two * phase) : 0;
     const A = tilt + sway;
-    p.rot = A ? [rad(A), 300, hipY] : null;
+    p.rot = A || hipX ? [rad(A), 300, hipY, hipX * u, 0] : null;
     const dress = !!o.dress && mode !== "sit" && mode !== "fall";
     const T3 = {
-      a: Bd.tw / 2 * W2 / 1.06,
+      a: Bd.tw / 2 * W3 / 1.06,
       b: 0.5 * (torsoBot - (chin - 0.25 * HH)),
       nTop: 2.2,
       nBot: 2.6,
@@ -28333,7 +28360,13 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
     const arms = [];
     if (mode === "sit") for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.1 * T3.a + 6 * u), sh(side)[1] + 0.4 * HH], [tcx + side * (1.2 * T3.a + 10 * u), torsoBot + 0.04 * HH]], front: false });
     else if (mode === "fall") for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.15 * T3.a + 12 * u), sh(side)[1] - 0.25 * HH], [tcx + side * (1.3 * T3.a + 24 * u), sh(side)[1] - 0.68 * HH]], front: false });
-    else {
+    else if (hasAct) {
+      const mk = (side, a) => {
+        const S = sh(side), q = a ?? [10, 0.48, 12, 0.93, 0];
+        return { pts: [S, [S[0] + side * q[0] * u, S[1] + q[1] * HH], [S[0] + side * q[2] * u, S[1] + q[3] * HH]], front: !!o.dress || q[2] < 14, limp: !!q[4] };
+      };
+      arms.push(mk(-1, ac.armL), mk(1, ac.armR));
+    } else {
       if (frz) {
         const S0 = sh(-1), S1 = sh(1), w2 = Math.sin(two * phase);
         arms.push({ pts: [S0, [tcx - 1.55 * T3.a - 24 * u, S0[1] - (0.08 + 0.05 * w2) * HH], [tcx - 1.75 * T3.a - (30 + 5 * w2) * u, S0[1] - 0.72 * HH]], front: false, limp: true });
@@ -28357,7 +28390,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       } else arms.push({ pts: hang(1, sw), front: false });
     }
     const drawArm = (a) => {
-      p.limb(curve(a.pts[0], a.pts[1], a.pts[2]), 8.2 * u, 5.4 * u, armCol, LR);
+      p.limb(curve(a.pts[0], a.pts[1], a.pts[2]), (o.dress ? 10 : 8.2) * u, (o.dress ? 6.4 : 5.4) * u, armCol, LR);
       hand(p, a.pts[2], a.limp ? [a.pts[2][0] + (a.pts[2][0] < 300 ? 5 : -3) * u, a.pts[2][1] - 10 * u] : a.pts[1], u, skin);
     };
     if (rifle) {
@@ -28370,17 +28403,18 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
     }
     for (const a of arms) if (!a.front) drawArm(a);
     if (dress) {
-      const D = { a: 0.5 * W2 * 0.98, b: 0.5 * (sole - 0.35 * HH - (chin - 0.2 * HH)), nTop: 2, nBot: 3, egg: 0.35, asym: 0.03 * facing, rot: 0, noise: 6e-3, seed: seed + 9 };
-      const dp = blobPts(300, sole - 0.35 * HH - D.b, D);
+      const D = { a: 0.5 * W3 * 0.98 * (1 + 0.12 * drop) * (kneel ? 1.22 : 1), b: 0.5 * (hemY - (chin - 0.2 * HH)), nTop: 2, nBot: 3, egg: 0.35, asym: 0.03 * facing, rot: 0, noise: 6e-3, seed: seed + 9 };
+      const y0h = chin + 0.3 * HH, hem = ac.hem ?? 0;
+      const dp = blobPts(300, hemY - D.b, D).map(([x, y]) => [x + hem * u * Math.pow(clamp2((y - y0h) / (hemY - y0h), 0, 1), 2), y]);
       p.celFill(dp, o.dress, mul(o.dress, SH_CLOTH), light, D.a, 0.26);
       p.clip(dp, () => {
-        const fc = mul(o.dress, [0.5, 0.5, 0.6]), y0 = chin + 0.62 * HH, y1 = sole - 0.36 * HH;
-        for (const [k0, k1, wd] of [[-0.2, -0.3, 3.2], [0.02, 0.05, 2.6], [0.2, 0.33, 3.4], [0.34, 0.5, 2.2]]) taper(p, [300 + k1 * W2, y1], [300 + k0 * W2, y0 + (y1 - y0) * (0.25 + 0.2 * Math.abs(k0))], wd * u, 0.4 * u, fc);
+        const fc = mul(o.dress, [0.5, 0.5, 0.6]), y0 = chin + 0.62 * HH, y1 = hemY - 0.01 * HH;
+        for (const [k0, k1, wd] of [[-0.2, -0.3, 3.2], [0.02, 0.05, 2.6], [0.2, 0.33, 3.4], [0.34, 0.5, 2.2]]) taper(p, [300 + k1 * W3, y1], [300 + k0 * W3, y0 + (y1 - y0) * (0.25 + 0.2 * Math.abs(k0))], wd * u, 0.4 * u, fc);
         p.band([[300 - D.a, y1 + 0.02 * HH], [300 + D.a, y1 + 0.02 * HH]], mul(o.dress, [1.16, 1.12, 1.05]), 0.045 * HH, 0.9 * u);
       });
       p.inkRing(dp, ow, thick);
-      p.stroke([[300 - 0.36 * W2, chin + 0.47 * HH], [300, chin + 0.5 * HH], [300 + 0.36 * W2, chin + 0.47 * HH]], 1.8 * u, mul(o.dress, [0.5, 0.5, 0.6]));
-      const Sw = { a: 0.37 * W2, b: 0.3 * HH, nTop: 2.2, nBot: 2.4, egg: 0.1, asym: 0, rot: 0, noise: 6e-3, seed: seed + 8 };
+      p.stroke([[300 - 0.36 * W3, chin + 0.47 * HH], [300, chin + 0.5 * HH], [300 + 0.36 * W3, chin + 0.47 * HH]], 1.8 * u, mul(o.dress, [0.5, 0.5, 0.6]));
+      const Sw = { a: 0.37 * W3, b: 0.3 * HH, nTop: 2.2, nBot: 2.4, egg: 0.1, asym: 0, rot: 0, noise: 6e-3, seed: seed + 8 };
       const sp = blobPts(300, chin + 0.12 * HH, Sw);
       p.celFill(sp, o.jacket, mul(o.jacket, SH_CLOTH), light, Sw.a, 0.22);
       p.inkRing(sp, ow * 0.9, thick);
@@ -28427,17 +28461,29 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       p.ell(hx, hy + 31 * u, 3.5 * u, 3.5 * u, "#2b7a4b", 1.5 * u);
       p.dot(hx, hy, 5.5 * u);
     }
-    const Ah = A + headTilt, [cpx, cpy] = rotAbout([300, chin], rad(A), [300, hipY]);
+    const Ah = A + headTilt + (ac.head ?? 0), [cpx0, cpy] = rotAbout([300, chin], rad(A), [300, hipY]), cpx = cpx0 + (hipX + (ac.headX ?? 0)) * u;
     p.rot = Ah ? [rad(Ah), 300, chin, cpx - 300, cpy - chin] : null;
     hatBehind(p, o, H2, 300, hc, light, thick, ow, false);
     const hp = blobPts(300, hc, H2);
+    if (opts.back) {
+      const hcol = o.hat === "bonnet" ? o.cap ?? BONNET : o.hair ?? "#4a3426";
+      p.celFill(hp, hcol, mul(hcol, [0.82, 0.82, 0.88]), light, H2.a, 0.2);
+      p.inkRing(hp, ow, thick);
+      if (o.hat === "bonnet") {
+        const fc = mul(hcol, [0.78, 0.78, 0.84]);
+        for (const k of [0.25, 0.5, 0.72]) p.arc(300, hc + 0.1 * HH, H2.a * (0.95 - k * 0.3), H2.b * 0.8, 200, 340, 1.8 * u, fc);
+        p.ell(300, hc + 0.42 * HH, 7 * u, 6 * u, hcol, 1.4 * u);
+      } else if (o.hat && o.hat !== "hair") hatOn(p, o, hp, H2, 300, hc, light, seed, facing, false);
+      p.rot = null;
+      return;
+    }
     p.celFill(hp, skin, mul(skin, [0.9, 0.8, 0.78]), light, H2.a, 0.13);
     p.inkRing(hp, ow, thick);
     hatOn(p, o, hp, H2, 300, hc, light, seed, facing, false);
     const brim = !!o.hat && o.hat !== "hair" && o.hat !== "bonnet" && o.hat !== "cap";
-    faceFront(p, 300, hc, W2, expr, facing, look, lid, brim, skin, o.moustache, o.build === "stout");
-    if (frz) for (const [dx, dy, r] of [[-0.62, -0.5, 1], [0.66, -0.2, 0.8], [-0.7, 0.05, 0.7]]) {
-      const x = 300 + dx * W2, y = hc + dy * HH, k = 3.4 * u * r;
+    faceFront(p, 300, hc, W3, expr, facing, look, lid, brim, skin, o.moustache, o.build === "stout");
+    if (frz || (ac.sweat ?? 0) > 0.5) for (const [dx, dy, r] of [[-0.62, -0.5, 1], [0.66, -0.2, 0.8], [-0.7, 0.05, 0.7]]) {
+      const x = 300 + dx * W3, y = hc + dy * HH, k = 3.4 * u * r;
       p.poly([[x, y - 2.4 * k], [x + k, y], [x + 0.7 * k, y + 0.9 * k], [x, y + 1.2 * k], [x - 0.7 * k, y + 0.9 * k], [x - k, y]], "#dff1fb", 1.1 * u);
     }
     p.rot = null;
@@ -28452,7 +28498,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
     const { phase = 0, expr = "neutral", mode = "march", blink = false, stomp: stomp2 = 1, pose = 0, stride = 1, light = DEF_LIGHT, seed = 1 } = opts;
     const Bd = BUILD[o.build ?? "adult"], skin = o.skin ?? SKIN, two = Math.PI * 2, lid = lidOf(blink);
     const H2 = { ...headBlob(seed, Bd.a, 1), asym: 0.12, rot: rad(3 + 3 * (rnd(seed, 7) - 0.5)) };
-    const W2 = 2 * H2.a, HH = 2 * H2.b, u = W2 / 100, sole = 975, ankY = sole - 4 * u;
+    const W3 = 2 * H2.a, HH = 2 * H2.b, u = W3 / 100, sole = 975, ankY = sole - 4 * u;
     const thick = thickAngle(light), ow = 5 * u;
     const legLen = (Bd.legs + 0.12) * HH - 4 * u, l1 = legLen / 2, l2 = legLen / 2;
     const nearCol = mix(o.pants, INK, 0.55), farCol = mix(o.pants, INK, 0.75), footCol = o.boots;
@@ -28472,8 +28518,8 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       const nL = st(0), fL = st(0.5), stance = nL.stance ? nL : fL;
       const Leff = legLen * (1 - 0.035 * Math.sin(Math.PI * stance.s));
       hipY = ankY - Math.sqrt(Math.max(1, Leff * Leff - stance.x * stance.x));
-      for (const [L, near2] of [[fL, false], [nL, true]])
-        legs.push({ ank: [300 + L.x, ankY - L.h], pitch: L.stance ? 0 : rad(35 * Math.sin(Math.PI * L.s) * (1 - 1.6 * L.s)), near: near2 });
+      for (const [L2, near2] of [[fL, false], [nL, true]])
+        legs.push({ ank: [300 + L2.x, ankY - L2.h], pitch: L2.stance ? 0 : rad(35 * Math.sin(Math.PI * L2.s) * (1 - 1.6 * L2.s)), near: near2 });
       lean = 4 + 3 * Math.cos(2 * two * phase);
       nearFwd = nL.x / (S2 / 2);
     } else if (mode === "push") {
@@ -28492,22 +28538,22 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
     }
     const torsoBot = hipY + 0.12 * HH, chin = torsoBot - Bd.torso * HH, hc = chin - H2.b, crown = hc - H2.b, hip = [300, hipY];
     p.rot = null;
-    for (const L of legs) {
-      const knee = mode === "swing" ? [300 + l1 * 0.98 + (L.near ? 0 : -6 * u), hipY + 6 * u] : ik(hip, L.ank, l1, l2);
-      const hp0 = [300 + (L.near ? 0 : -5 * u), hipY];
-      p.stroke([hp0, knee, L.ank], 5.8 * u, L.near ? nearCol : farCol);
-      const c = Math.cos(L.pitch), s = Math.sin(L.pitch);
+    for (const L2 of legs) {
+      const knee = mode === "swing" ? [300 + l1 * 0.98 + (L2.near ? 0 : -6 * u), hipY + 6 * u] : ik(hip, L2.ank, l1, l2);
+      const hp0 = [300 + (L2.near ? 0 : -5 * u), hipY];
+      p.stroke([hp0, knee, L2.ank], 5.8 * u, L2.near ? nearCol : farCol);
+      const c = Math.cos(L2.pitch), s = Math.sin(L2.pitch);
       footStroke(
         p,
-        [L.ank[0] - 3 * u * c, L.ank[1] - 3 * u * s],
-        [L.ank[0] + 13 * u * c, L.ank[1] + 13 * u * s + 0.5 * u],
+        [L2.ank[0] - 3 * u * c, L2.ank[1] - 3 * u * s],
+        [L2.ank[0] + 13 * u * c, L2.ank[1] + 13 * u * s + 0.5 * u],
         7.5 * u,
-        L.near ? footCol : footCol === INK ? INK : shade(footCol, 0.82)
+        L2.near ? footCol : footCol === INK ? INK : shade(footCol, 0.82)
       );
     }
     p.rot = lean ? [rad(lean), 300, hipY] : null;
     const T3 = {
-      a: (o.build === "stout" ? 0.36 : 0.31) * W2,
+      a: (o.build === "stout" ? 0.36 : 0.31) * W3,
       b: 0.5 * (torsoBot - (chin - 0.25 * HH)),
       nTop: 2.2,
       nBot: 2.5,
@@ -28575,7 +28621,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
     p.inkRing(hp, ow, thick);
     hatOn(p, o, hp, H2, hx, hc, light, seed, 1, true);
     const brim = !!o.hat && o.hat !== "hair" && o.hat !== "bonnet" && o.hat !== "cap";
-    faceSide(p, hx, hc, W2, expr, lid, brim, skin, o.moustache, o.build === "stout");
+    faceSide(p, hx, hc, W3, expr, lid, brim, skin, o.moustache, o.build === "stout");
     p.rot = null;
   };
   var fxContact = (p, col) => {
@@ -28717,10 +28763,10 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
   var S15b = (f) => dolly([-1.3, D0 + 1.6, -13], [0, D0 + 1.5, -7.5], pushK(f, 1890, 15e-4, 6e-3, 32), { fov: 38 });
   var CRANE = [[0, 18, -16], [17, 15, -44], [0, 7, 2]];
   var S15c = (f) => {
-    const a = S15b(1932), s = glide((f - 1932) / 93), r = 1 - s, [C2, B, L] = CRANE;
+    const a = S15b(1932), s = glide((f - 1932) / 93), r = 1 - s, [C2, B, L2] = CRANE;
     return {
       pos: [0, 1, 2].map((i) => r * r * a.pos[i] + 2 * s * r * C2[i] + s * s * B[i]),
-      look: [0, 1, 2].map((i) => a.look[i] + (L[i] - a.look[i]) * s),
+      look: [0, 1, 2].map((i) => a.look[i] + (L2[i] - a.look[i]) * s),
       fov: (a.fov ?? 40) + (44 - (a.fov ?? 40)) * s,
       roll: 0
     };
@@ -29041,15 +29087,15 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
   var _jc = new Color();
   var U = (r, a, b) => a + (b - a) * r();
   var TAU = Math.PI * 2;
-  var wrapX = (W2, x, w2, fn) => {
+  var wrapX = (W3, x, w2, fn) => {
     fn(x);
-    if (x + w2 > W2) fn(x - W2);
-    if (x < 0) fn(x + W2);
+    if (x + w2 > W3) fn(x - W3);
+    if (x < 0) fn(x + W3);
   };
-  var wrap2 = (W2, H2, x, y, rad2, fn) => {
-    for (const ox of [0, -W2, W2]) for (const oy of [0, -H2, H2]) {
+  var wrap2 = (W3, H2, x, y, rad2, fn) => {
+    for (const ox of [0, -W3, W3]) for (const oy of [0, -H2, H2]) {
       const X = x + ox, Y = y + oy;
-      if (X + rad2 > 0 && X - rad2 < W2 && Y + rad2 > 0 && Y - rad2 < H2) fn(X, Y);
+      if (X + rad2 > 0 && X - rad2 < W3 && Y + rad2 > 0 && Y - rad2 < H2) fn(X, Y);
     }
   };
   var blotch = (g, x, y, rad2, sx, rgb, a) => {
@@ -29099,15 +29145,15 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
   var CLOUD_DAY = { lit: "#fbf8f1", mid: "#e1e5f3", shade: "#c3cbe9" };
   var cloudHD = (seed, pal = CLOUD_DAY) => ctex(`cloudHD_${pal.lit}_${seed}`, 1024, 512, (g) => {
     const r = rng(seed * 7919 + 17);
-    const W2 = 1024, H2 = 512, base = 400;
+    const W3 = 1024, H2 = 512, base2 = 400;
     const n = 6 + Math.floor(r() * 4), lobes = [];
     for (let i = 0; i < n; i++) {
       const t = (i + 0.5) / n, rad2 = (60 + 110 * Math.sin(Math.PI * t) ** 0.8) * U(r, 0.75, 1.15);
-      lobes.push({ x: 150 + t * 724 + U(r, -30, 30), y: base - rad2 * U(r, 0.35, 0.65), r: rad2 });
+      lobes.push({ x: 150 + t * 724 + U(r, -30, 30), y: base2 - rad2 * U(r, 0.35, 0.65), r: rad2 });
     }
     for (let i = 0; i < Math.floor(n / 2); i++) {
       const t = U(r, 0.25, 0.75), rad2 = U(r, 60, 110);
-      lobes.push({ x: 150 + t * 724, y: base - 150 - rad2 * U(r, 0.3, 0.7), r: rad2 });
+      lobes.push({ x: 150 + t * 724, y: base2 - 150 - rad2 * U(r, 0.3, 0.7), r: rad2 });
     }
     const layer = (dx, dy, k, col, blur) => {
       g.save();
@@ -29126,11 +29172,11 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
     layer(-0.04, -0.12, 0.9, pal.mid, 8);
     layer(-0.1, -0.26, 0.72, pal.lit, 10);
     g.globalCompositeOperation = "destination-in";
-    const m = g.createLinearGradient(0, base - 18, 0, base + 6);
+    const m = g.createLinearGradient(0, base2 - 18, 0, base2 + 6);
     m.addColorStop(0, "rgba(0,0,0,1)");
     m.addColorStop(1, "rgba(0,0,0,0)");
     g.fillStyle = m;
-    g.fillRect(0, 0, W2, H2);
+    g.fillRect(0, 0, W3, H2);
     g.globalCompositeOperation = "source-over";
   });
 
@@ -29350,6 +29396,20 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       } else sh.holes.push(circ(cx, y0 + h * 0.775, w2 * 0.19));
       S.push(ext(sh, d, z));
     };
+    const tracePanel = (p1, p2, h, lean, cx, cz, d = 0.12, lights = 2) => {
+      const w2 = p1.distanceTo(p2) * 0.9;
+      if (w2 < 0.25) return;
+      const sh = lancet(new Shape(), 0, 0, w2, h), m = 0.09, lw = (w2 - (lights + 1) * m) / lights;
+      for (let i = 0; i < lights; i++) sh.holes.push(lancet(new Path(), -w2 / 2 + m + lw / 2 + i * (lw + m), 0.12, lw, h * 0.6));
+      if (h > w2 * 1.1) sh.holes.push(circ(0, h * 0.8, Math.min(w2 * 0.2, h * 0.09)));
+      const g2 = new ExtrudeGeometry(sh, { depth: d, bevelEnabled: false, curveSegments: 6 });
+      g2.translate(0, 0, -d / 2);
+      const mid = p1.clone().add(p2).multiplyScalar(0.5), xA = p2.clone().sub(p1).normalize(), n0 = new Vector3(mid.x - cx, 0, mid.z - cz).normalize();
+      const yA = new Vector3(0, Math.cos(lean), 0).addScaledVector(n0, -Math.sin(lean)), zA = new Vector3().crossVectors(xA, yA).normalize();
+      if (zA.dot(n0) < 0) xA.negate(), zA.negate();
+      g2.applyMatrix4(new Matrix4().makeBasis(xA, yA, zA).setPosition(mid));
+      S.push(g2);
+    };
     const glass = (cx, y0, w2, h, z) => {
       const q = new PlaneGeometry(w2, h);
       q.translate(cx, y0 + h / 2, z);
@@ -29395,6 +29455,41 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       const st = new CylinderGeometry(0.2, 0.26, dh * 0.42, 8);
       st.translate(cx, dh * 0.62, zd + 0.78);
       S.push(st);
+      const fig = (x, y, z, h2) => {
+        const b = new CylinderGeometry(h2 * 0.16, h2 * 0.24, h2 * 0.72, 7);
+        b.translate(x, y + h2 * 0.36, z);
+        S.push(b);
+        const hd = new SphereGeometry(h2 * 0.13, 7, 5);
+        hd.translate(x, y + h2 * 0.84, z);
+        S.push(hd);
+      };
+      const regs = [[dh + 0.4, dh + (ih - dh) * 0.34 - 0.05, 1], [dh + (ih - dh) * 0.34 + 0.12, dh + (ih - dh) * 0.6 - 0.05, 1 - 0.34 * 0.75]];
+      for (const [ya, yb, wf] of regs) {
+        const n = Math.max(3, Math.floor(iw * wf / 0.42));
+        for (let i = 0; i < n; i++) fig(cx - iw * wf * 0.42 + (i + 0.5) * (iw * wf * 0.84 / n), ya, zd + 0.42, (yb - ya) * 0.92);
+      }
+      {
+        const yc = dh + (ih - dh) * 0.6 + 0.15, hc2 = (ih - dh) * 0.27;
+        fig(cx, yc, zd + 0.46, hc2 * 0.8);
+        const mand = new TorusGeometry(hc2 * 0.42, 0.05, 5, 20);
+        mand.scale(0.75, 1.15, 1);
+        mand.translate(cx, yc + hc2 * 0.45, zd + 0.44);
+        S.push(mand);
+        for (const s2 of [-1, 1]) fig(cx + s2 * hc2 * 0.55, yc, zd + 0.42, hc2 * 0.55);
+      }
+      for (let k = 1; k <= 4; k++) {
+        const ring = lancet(new Path(), cx, 0, w2 - k * 0.52 + 0.26, h - k * 0.3 + 0.15), pts = ring.getSpacedPoints(60), zk = ZF + 0.25 - k * 0.5 + 0.07;
+        for (let j = 0; j < pts.length; j += 1) {
+          const q = pts[j];
+          if (q.y < 1 || j % 2) continue;
+          const sg = new CylinderGeometry(0.07, 0.1, 0.34, 6);
+          sg.translate(q.x, q.y, zk);
+          S.push(sg);
+          const hd = new SphereGeometry(0.07, 6, 4);
+          hd.translate(q.x, q.y + 0.22, zk);
+          S.push(hd);
+        }
+      }
       const gb = h * 0.66, ga = h + w2 * 0.82, gw = w2 / 2 + 0.75, gs = new Shape(), hs = Math.max(h - w2 * 1.05, h * 0.45), kk = hs + (h - hs) * 0.62, arc = [];
       for (let i = 0; i <= 24; i++) {
         const t = i / 24, x = -(w2 / 2) * (1 - t) * (1 - t) - w2 / 2 * 2 * t * (1 - t), y = hs * (1 - t) * (1 - t) + kk * 2 * t * (1 - t) + h * t * t;
@@ -29421,7 +29516,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
         b.closePath();
         S.push(ext(b, 0.3, ZF + 0.55, 4));
       }
-      const L = Math.hypot(gw, ga - gb);
+      const L2 = Math.hypot(gw, ga - gb);
       for (const s of [-1, 1]) for (let t = 0.14; t < 0.95; t += 0.13) pyr(cx + s * gw * (1 - t), gb + (ga - gb) * t + 0.1, ZF + 0.3, 0.2, 0.55);
       pinnacle(cx, ga - 0.2, ZF + 0.3, 0.42, 2.4);
       for (const s of [-1, 1]) pinnacle(cx + s * (w2 / 2 + 0.95), 0, ZF + 0.45, 0.7, gb + 5.2);
@@ -29434,20 +29529,38 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
     {
       const sh = new Shape();
       sh.absarc(0, RY, RR + 0.2, 0, TAU2, false);
+      const rot = (pts, a, r0) => pts.map((q2) => {
+        const x = q2.x, y = q2.y + r0;
+        return new Vector2(Math.cos(a) * y - Math.sin(a) * x, RY + Math.sin(a) * y + Math.cos(a) * x);
+      });
       for (let i = 0; i < 16; i++) {
-        const a = i / 16 * TAU2, da = TAU2 / 16 * 0.4, p = new Path(), r0 = 1.25, r1 = 3.3, P2 = (r, t) => [Math.cos(t) * r, RY + Math.sin(t) * r];
-        const [ax, ay] = P2(r0, a - da * 0.55), [bx, by] = P2(r1, a - da), [mx, my] = P2(r1 + 0.62, a), [cx2, cy2] = P2(r1, a + da), [dx, dy] = P2(r0, a + da * 0.55);
-        p.moveTo(ax, ay);
-        p.lineTo(bx, by);
-        p.quadraticCurveTo(mx, my, cx2, cy2);
-        p.lineTo(dx, dy);
-        p.closePath();
-        sh.holes.push(p);
-        const [ox, oy] = P2(RR - 0.42, a + TAU2 / 32);
-        sh.holes.push(circ(ox, oy, 0.27));
+        const a = i / 16 * TAU2 - Math.PI / 2;
+        const lp = lancet(new Path(), 0, 0, 0.44, 1.75).getPoints(6), q2 = new Path();
+        const R22 = rot(lp, a - Math.PI / 2, 1.38);
+        q2.setFromPoints(R22);
+        q2.closePath();
+        sh.holes.push(q2);
+        const c = (rr, da, rad2) => {
+          const t = a + da;
+          sh.holes.push(circ(Math.cos(t) * rr, RY + Math.sin(t) * rr, rad2));
+        };
+        c(3.5, 0, 0.17);
+        c(3.36, 0.065, 0.11);
+        c(3.36, -0.065, 0.11);
+        c(3.95, TAU2 / 32, 0.13);
       }
-      sh.holes.push(circ(0, RY, 0.72));
+      sh.holes.push(circ(0, RY, 0.7));
+      for (let i = 0; i < 8; i++) {
+        const t = i * TAU2 / 8;
+        sh.holes.push(circ(Math.cos(t) * 1.03, RY + Math.sin(t) * 1.03, 0.15));
+      }
       S.push(ext(sh, 0.36, ZF - 1, 10));
+      const ring2 = new TorusGeometry(1.2, 0.07, 6, 32);
+      ring2.translate(0, RY, ZF - 0.62);
+      S.push(ring2);
+      const ring3 = new TorusGeometry(3.22, 0.07, 6, 48);
+      ring3.translate(0, RY, ZF - 0.62);
+      S.push(ring3);
       const ring = new TorusGeometry(RR + 0.3, 0.26, 8, 40);
       ring.translate(0, RY, ZF + 0.05);
       S.push(ring);
@@ -29568,7 +29681,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       r.translate(SC, Y3 + 4.5, -1);
       LD.push(r);
     }
-    const TX = -SC, TZ = -0.6, R = 4.75, AP = R * Math.cos(Math.PI / 8), FW = 2 * R * Math.sin(Math.PI / 8), OH = 21.5, YO = Y3 + 0.4;
+    const TX = -SC, TZ = -0.6, R2 = 4.75, AP = R2 * Math.cos(Math.PI / 8), FW = 2 * R2 * Math.sin(Math.PI / 8), OH = 21.5, YO = Y3 + 0.4;
     const place = (q, a, r, y) => {
       q.rotateY(a);
       q.translate(TX + Math.sin(a) * r, y, TZ + Math.cos(a) * r);
@@ -29598,7 +29711,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       gs.closePath();
       gs.holes.push(circ(0, 1, 0.42));
       place(ext(gs, 0.3, -0.15, 8), a, AP + 0.2, YO + 0.6 + OH);
-      const av = a + TAU2 / 16, px2 = TX + Math.sin(av) * (R + 0.15), pz2 = TZ + Math.cos(av) * (R + 0.15);
+      const av = a + TAU2 / 16, px2 = TX + Math.sin(av) * (R2 + 0.15), pz2 = TZ + Math.cos(av) * (R2 + 0.15);
       const pier = new CylinderGeometry(0.42, 0.5, OH, 6);
       pier.translate(px2, YO + 0.6 + OH / 2, pz2);
       S.push(pier);
@@ -29616,13 +29729,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
           bar.rotateY(-Math.atan2(z2 - z1, x2 - x1));
           bar.translate((x1 + x2) / 2, YO + y, (z1 + z2) / 2);
           S.push(bar);
-          if (y < H2 - 0.1) {
-            const dg = new BoxGeometry(Math.hypot(Math.hypot(x2 - x1, z2 - z1), H2 / 8), 0.1, 0.1);
-            dg.rotateZ(Math.atan2(H2 / 8, Math.hypot(x2 - x1, z2 - z1)));
-            dg.rotateY(-Math.atan2(z2 - z1, x2 - x1));
-            dg.translate((x1 + x2) / 2, YO + y + H2 / 16, (z1 + z2) / 2);
-            S.push(dg);
-          }
+          if (y < H2 - 0.1) tracePanel(new Vector3(x1, YO + y + 0.07, z1), new Vector3(x2, YO + y + 0.07, z2), H2 / 8 - 0.1, 0, cx, cz2, 0.07, 1);
         }
         pinnacle(x1, YO + H2, z1, 0.26, 1.7);
       }
@@ -29660,9 +29767,8 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
           box(p.x, y + 2.5, p.z, 0.86, 0.14, 0.86);
           pyr(p.x, y + 2.55, p.z, 0.5, 1.5);
           beam(V(r, k, y + 2.5), V(rn, k, y + TH), 0.2);
-          beam(V(r * 0.5, k, y), V(rn * 0.5, k, y + TH), 0.17);
-          beam(V(r * 0.5, k, y), V(r * 0.5, k + 1, y), 0.13);
-          beam(V(r * 0.5, k, y), p, 0.11);
+          tracePanel(V(r, k, y + 0.2), V(r, k + 1, y + 0.2), TH * 0.62, Math.atan2(r - rn, TH), TX, TZ, 0.12, t < 3 ? 3 : 2);
+          tracePanel(V(r * 0.62, k, y), V(r * 0.62, k + 1, y), TH * 0.9, Math.atan2(r - rn, TH) * 0.62, TX, TZ, 0.1, 2);
         }
       }
       const yt = y0 + NT * TH, rt = rad2(NT);
@@ -29705,6 +29811,187 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
     return g;
   }
 
+  // src/acting.ts
+  var P2 = (expr, tilt, a, look = 0) => ({
+    expr,
+    tilt,
+    look,
+    act: { drop: 0, hip: 0, head: 0, headX: 0, hem: 0, scarf: 0, sweat: 0, kneel: 0, armL: [10, 0.48, 12, 0.93, 0], armR: [10, 0.48, 12, 0.93, 0], footL: [0, 0, 0], footR: [0, 0, 0], ...a }
+  });
+  var POSES = {
+    stand: P2("neutral", 0, {}),
+    twitch: P2("twitch", 4, { hip: 4, head: 9, headX: 2, hem: -4, scarf: -4, armL: [9, 0.48, 9, 0.92, 0], armR: [24, 0.28, 34, 0.12, 1], footR: [5, 0.06, 4] }),
+    confused: P2("puzzled", -2, { head: 11, headX: 3, armL: [12, 0.48, 16, 0.9, 0], armR: [20, 0.5, 6, 0.4, 0] }, 1),
+    dance: P2("panic", -11, { drop: 0.07, hip: -6, head: 20, headX: -2, hem: 10, scarf: 10, sweat: 1, armL: [26, -0.06, 40, -0.72, 1], armR: [22, 0.3, 42, 0.12, 1], footL: [2, 0, 0], footR: [18, 0.14, 10] }),
+    stop: P2("strain", 1, { drop: 0.09, head: 6, scarf: 2, sweat: 1, armL: [18, 0.42, 3, 0.76, 0], armR: [18, 0.42, 3, 0.76, 0], footL: [9, 0, 5], footR: [9, 0, 5] }),
+    exhausted: P2("exhausted", 6, { drop: 0.14, hip: 3, head: 16, headX: 5, hem: 2, scarf: 3, sweat: 1, armL: [6, 0.52, 3, 1, 1], armR: [9, 0.53, 10, 1.02, 1], footL: [6, 0, 3], footR: [3, 0, 2] }),
+    balance: P2("panic", 17, { drop: 0.1, hip: -10, head: -14, headX: -3, hem: -12, scarf: -14, sweat: 1, armL: [26, -0.18, 32, -0.62, 1], armR: [30, 0.02, 54, -0.14, 0], footL: [-2, 0.14, 8], footR: [16, 0, 6] }),
+    collapse: P2("faint", 9, { kneel: 1, drop: 0.44, hip: 4, head: 20, headX: 4, hem: 3, scarf: 4, sweat: 1, armL: [6, 0.5, -8, 0.82, 1], armR: [22, 0.55, 40, 1.28, 0] }),
+    // in-between beats used by the timeline
+    antic: P2("nervous", 3, { drop: 0.1, head: -4, armL: [14, 0.4, 18, 0.72, 0], armR: [14, 0.4, 18, 0.72, 0], footL: [4, 0, 6], footR: [4, 0, 6] }),
+    danceB: P2("pained", 9, { drop: 0.05, hip: 7, head: -16, headX: 2, hem: -9, scarf: -10, sweat: 1, armL: [24, 0.32, 44, 0.2, 1], armR: [20, -0.1, 30, -0.64, 1], footL: [16, 0.12, 8], footR: [3, 0, 0] })
+  };
+  var POSE_ORDER = ["stand", "twitch", "confused", "dance", "stop", "exhausted", "balance", "collapse"];
+  var L = (a, b, t) => a + (b - a) * t;
+  var LA = (a, b, t) => a.map((x, i) => L(x ?? 0, b[i] ?? 0, t));
+  var ease = (t) => {
+    t = Math.max(0, Math.min(1, t));
+    return t * t * (3 - 2 * t);
+  };
+  var mixPose = (a, b, t) => ({
+    expr: t < 0.5 ? a.expr : b.expr,
+    tilt: L(a.tilt, b.tilt, t),
+    look: L(a.look ?? 0, b.look ?? 0, t),
+    act: {
+      drop: L(a.act.drop, b.act.drop, t),
+      hip: L(a.act.hip, b.act.hip, t),
+      head: L(a.act.head, b.act.head, t),
+      headX: L(a.act.headX, b.act.headX, t),
+      hem: L(a.act.hem, b.act.hem, t),
+      scarf: L(a.act.scarf, b.act.scarf, t),
+      sweat: L(a.act.sweat, b.act.sweat, t),
+      kneel: L(a.act.kneel, b.act.kneel, t),
+      armL: LA(a.act.armL, b.act.armL, t),
+      armR: LA(a.act.armR, b.act.armR, t),
+      footL: LA(a.act.footL, b.act.footL, t),
+      footR: LA(a.act.footR, b.act.footR, t)
+    }
+  });
+  var toFront = (p, blink = 0) => ({ mode: "stand", expr: p.expr, tilt: p.tilt, look: p.look ?? 0, blink: blink || false, act: p.act });
+  var poseOpts = (name) => toFront(POSES[name]);
+  var W = (a, b, k) => mixPose(POSES[a], POSES[b], k);
+  var KEYS = [
+    [0, POSES.stand],
+    [1.12, POSES.stand],
+    [1.24, POSES.twitch],
+    [1.55, W("stand", "twitch", 0.25)],
+    [1.72, W("stand", "twitch", 0.65)],
+    [1.9, W("stand", "twitch", 0.2)],
+    [2.35, POSES.confused],
+    [2.95, POSES.confused],
+    [3.25, POSES.antic],
+    [3.5, POSES.dance],
+    [6.05, POSES.dance],
+    [6.4, POSES.stop],
+    [7.3, POSES.stop],
+    [7.75, POSES.exhausted],
+    [8.25, POSES.exhausted],
+    [8.5, POSES.balance],
+    [8.78, W("balance", "exhausted", 0.45)],
+    [9.12, POSES.collapse],
+    [10, POSES.collapse]
+  ];
+  var keyed = (t) => {
+    for (let i = 0; i < KEYS.length - 1; i++) {
+      const [t0, a] = KEYS[i], [t1, b] = KEYS[i + 1];
+      if (t <= t1) return mixPose(a, b, ease((t - t0) / Math.max(1e-6, t1 - t0)));
+    }
+    return KEYS[KEYS.length - 1][1];
+  };
+  var danceAmt = (t) => t < 3.45 || t > 6.3 ? 0 : Math.min(1, (t - 3.45) / 0.25) * Math.min(1, (6.3 - t) / 0.25);
+  var dancePh = (t) => {
+    const a = Math.max(0, t - 3.45);
+    return 1.35 * a + 0.16 * a * a;
+  };
+  var danceSide = (t) => 0.5 + 0.5 * Math.sin(2 * Math.PI * dancePh(t) - Math.PI / 2);
+  var troffeaAt = (t) => {
+    let p = keyed(t);
+    const d = danceAmt(t);
+    if (d > 0) {
+      const at = (lag) => mixPose(POSES.dance, POSES.danceB, danceSide(t - lag));
+      const hips = at(0), arms = at(0.09), head = at(0.13), cloth = at(0.2), esc = Math.min(1, (t - 3.45) / 2.2);
+      const q = mixPose(POSES.dance, hips, 1);
+      q.act.armL = arms.act.armL;
+      q.act.armR = arms.act.armR;
+      q.act.head = head.act.head * (0.75 + 0.35 * esc);
+      q.act.headX = head.act.headX;
+      q.act.hem = cloth.act.hem * (0.8 + 0.4 * esc);
+      q.act.scarf = cloth.act.scarf * (0.8 + 0.4 * esc);
+      q.tilt = hips.tilt * (0.7 + 0.45 * esc);
+      q.expr = t < 4.6 ? "panic" : t < 5.4 ? "pained" : "strain";
+      p = mixPose(p, q, d);
+    }
+    if (t > 6.3 && t < 7.4) {
+      p.tilt += 1.3 * Math.sin(2 * Math.PI * 9 * t);
+      p.act.head += 1.5 * Math.sin(2 * Math.PI * 7 * t + 1);
+      for (const tk of [6.62, 7.02]) {
+        const k = Math.max(0, 1 - Math.abs(t - tk) / 0.11);
+        p.act.footR = [p.act.footR[0] + 8 * k, p.act.footR[1] + 0.13 * k, (p.act.footR[2] ?? 0) + 6 * k];
+        p.act.hem += 6 * k;
+        p.tilt -= 5 * k;
+      }
+    }
+    if (t > 7.6 && t < 8.3) {
+      p.tilt += 2.5 * Math.sin(2 * Math.PI * 0.9 * (t - 7.6));
+      p.act.head += 3 * Math.sin(2 * Math.PI * 0.9 * (t - 7.75));
+    }
+    if (t > 9.12) {
+      const s = t - 9.12;
+      p.act.head += 7 * (1 - Math.exp(-s * 3));
+      p.act.scarf += 9 * Math.exp(-s * 2.5) * Math.cos(s * 9);
+      p.act.drop += 0.012 * Math.sin(2 * Math.PI * 0.55 * s);
+    }
+    if (t < 1.1) {
+      p.act.head += 1.2 * Math.sin(2 * Math.PI * 0.4 * t);
+      p.act.drop += 4e-3 * Math.sin(2 * Math.PI * 0.3 * t);
+    }
+    const blink = [0.65, 2.55, 7.95].some((b) => Math.abs(t - b) < 0.05) ? 1 : 0;
+    return toFront(p, blink);
+  };
+  var base = (expr, tilt = 0, look = 0, a = {}) => P2(expr, tilt, a, look);
+  var R = (t, t0, dur = 0.35) => ease((t - t0) / dur);
+  var idle = (p, t, seed) => {
+    p.act.head += 1.6 * Math.sin(2 * Math.PI * (0.31 + 0.07 * seed) * t + seed);
+    p.tilt += 0.7 * Math.sin(2 * Math.PI * (0.23 + 0.05 * seed) * t + 2 * seed);
+    return p;
+  };
+  var crowdAt = (t) => {
+    const out = [];
+    {
+      const work = base("neutral", 2, 0, { armL: [14, 0.38, 26, 0.58, 0], armR: [16, 0.34, 28, 0.5, 0] });
+      const r = R(t, 3.65, 0.3);
+      const busy = (1 - r) * Math.sin(2 * Math.PI * 1.1 * t);
+      work.act.armR = [16, 0.34 + 0.04 * busy, 28 + 4 * busy, 0.5 + 0.08 * busy, 0];
+      const p = mixPose(work, base("shock", -3, -1, { head: -8, headX: -3, armL: [14, 0.36, 26, 0.52, 0], armR: [16, 0.3, 26, 0.42, 0] }), r);
+      out.push({ name: "merchant", outfit: "MERCHANT", x: 3.55, z: -2.5, yaw: -22, front: toFront(idle(p, t, 1)) });
+    }
+    {
+      const p = mixPose(base("neutral", 0, 0), base("curious", -7, -1, { head: -6, headX: -4, hip: -3, armL: [8, 0.5, 4, 0.9, 0], armR: [12, 0.42, 6, 0.72, 0] }), R(t, 2.45, 0.6));
+      out.push({ name: "curious", outfit: "PEASANT2", x: 1.55, z: -1.1, yaw: -18, front: toFront(idle(p, t, 2)) });
+    }
+    {
+      let p = mixPose(base("neutral"), base("worried", -3, -1, { head: -5, armR: [14, 0.45, -14, 0.3, 0] }), R(t, 4.9, 0.5));
+      p = mixPose(p, base("worried", -9, -1, { head: -10, hip: -4, armL: [24, 0.2, 46, 0.32, 0], armR: [14, 0.45, -14, 0.3, 0], footL: [6, 0.05, 4] }), R(t, 9.2, 0.45));
+      out.push({ name: "concerned", outfit: "WOMAN4", x: 2.35, z: -3.9, yaw: -15, front: toFront(idle(p, t, 3)) });
+    }
+    {
+      const r = R(t, 4.05, 0.5);
+      const a = mixPose(base("neutral"), base("whisper", 7, -1, { head: 9, headX: 4, armR: [14, 0.5, -24, -0.3, 0] }), r);
+      const b = mixPose(base("neutral"), base("curious", -6, -1, { head: -10, headX: -4 }), R(t, 4.25, 0.5));
+      out.push({ name: "whisper_a", outfit: "WOMAN3", x: -2.75, z: -6.6, yaw: 14, front: toFront(idle(a, t, 4)) });
+      out.push({ name: "whisper_b", outfit: "PEASANT", x: -2.15, z: -6.75, yaw: 10, front: toFront(idle(b, t, 5)) });
+    }
+    {
+      const mom = mixPose(base("neutral"), base("worried", 4, -1, { armR: [14, 0.42, 4, 0.7, 0] }), R(t, 3.9, 0.4));
+      const r = R(t, 3.75, 0.5), kid = mixPose(base("curious", 0, -1), base("shock", 6, -1, { head: 8, armL: [10, 0.25, 22, 0.1, 0], armR: [10, 0.25, 22, 0.1, 0] }), r);
+      out.push({ name: "mother", outfit: "WOMAN2", x: 3, z: -5.7, yaw: -12, front: toFront(idle(mom, t, 6)) });
+      out.push({ name: "child", outfit: "BOY", x: 3 + 0.55 * (1 - r) + 0.34, z: -5.95 - 0.15 * r, front: toFront(idle(kid, t, 7)) });
+    }
+    {
+      const r = R(t, 4.4, 0.4), os = Math.max(0, Math.sin(Math.PI * Math.min(1, (t - 4.4) / 0.6))) * 0.15;
+      const p = mixPose(base("neutral"), base("shock", -4, -1, { head: -5, armL: [26, -0.05 - os, 60, -0.14 - os, 0] }), r);
+      out.push({ name: "pointer", outfit: "COUNCIL", x: 0.85, z: -6.4, yaw: -10, front: toFront(idle(p, t, 8)) });
+    }
+    {
+      const s1 = Math.max(0, Math.min(1, (t - 4.2) / 0.3)), s2 = Math.max(0, Math.min(1, (t - 4.55) / 0.3)), back = 0.22 * ease(s1) + 0.22 * ease(s2);
+      const p = mixPose(base("neutral"), base("shock", 7, -1, { head: 6, armL: [16, 0.25, 22, -0.02, 0], armR: [16, 0.25, 22, -0.02, 0] }), R(t, 4.15, 0.3));
+      p.act.footL = [0, 0.1 * Math.sin(Math.PI * s1), 4 * Math.sin(Math.PI * s1)];
+      p.act.footR = [0, 0.1 * Math.sin(Math.PI * s2), 4 * Math.sin(Math.PI * s2)];
+      out.push({ name: "stepback", outfit: "MONK", x: -1.75, z: -3.1 - back, yaw: 16, front: toFront(idle(p, t, 9)) });
+    }
+    return out;
+  };
+
   // src/stras.ts
   var rng2 = (seed) => () => {
     seed = seed * 1664525 + 1013904223 >>> 0;
@@ -29725,22 +30012,22 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
     if (role) m.name = role;
     return m;
   };
-  var blotches = (g, r, W2, H2, n, rgb, a = 0.06) => {
+  var blotches = (g, r, W3, H2, n, rgb, a = 0.06) => {
     for (let i = 0; i < n; i++) {
-      const x = r() * W2, y = r() * H2, R = (0.04 + r() * 0.1) * Math.max(W2, H2), gr = g.createRadialGradient(x, y, 0, x, y, R);
+      const x = r() * W3, y = r() * H2, R2 = (0.04 + r() * 0.1) * Math.max(W3, H2), gr = g.createRadialGradient(x, y, 0, x, y, R2);
       gr.addColorStop(0, `rgba(${rgb},${a})`);
       gr.addColorStop(1, `rgba(${rgb},0)`);
       g.fillStyle = gr;
-      g.fillRect(x - R, y - R, 2 * R, 2 * R);
+      g.fillRect(x - R2, y - R2, 2 * R2, 2 * R2);
     }
   };
   var TIMBER = "#4f3626";
   var facade = (seed, w2, floors, gable, plaster) => {
-    const PX = 64, FH = 2.7, h = floors * FH + gable, W2 = Math.round(w2 * PX), H2 = Math.round(h * PX), m = (v) => v * PX, r = rng2(seed);
+    const PX = 64, FH = 2.7, h = floors * FH + gable, W3 = Math.round(w2 * PX), H2 = Math.round(h * PX), m = (v) => v * PX, r = rng2(seed);
     const wins = [];
-    const P2 = { beams: [], braces: [], wins: [], shut: [] };
+    const P3 = { beams: [], braces: [], wins: [], shut: [] };
     const beam = (g, x, y, bw, bh, geo = true) => {
-      if (geo) P2.beams.push([x / PX, (H2 - (y + bh)) / PX, bw / PX, bh / PX]);
+      if (geo) P3.beams.push([x / PX, (H2 - (y + bh)) / PX, bw / PX, bh / PX]);
       g.fillStyle = TIMBER;
       g.fillRect(x, y, bw, bh);
       g.fillStyle = "rgba(255,220,180,0.13)";
@@ -29750,7 +30037,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       g.strokeRect(x + 1, y + 1, bw - 2, bh - 2);
     };
     const brace = (g, x0, y0, x1, y1, t) => {
-      P2.braces.push([x0 / PX, (H2 - y0) / PX, x1 / PX, (H2 - y1) / PX, t / PX]);
+      P3.braces.push([x0 / PX, (H2 - y0) / PX, x1 / PX, (H2 - y1) / PX, t / PX]);
       g.strokeStyle = TIMBER;
       g.lineWidth = t;
       g.lineCap = "butt";
@@ -29759,22 +30046,22 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       g.lineTo(x1, y1);
       g.stroke();
     };
-    const map = tex(W2, H2, (g) => {
+    const map = tex(W3, H2, (g) => {
       g.fillStyle = plaster;
-      g.fillRect(0, 0, W2, H2);
-      blotches(g, r, W2, H2, 40, "120,90,60", 0.07);
-      blotches(g, r, W2, H2, 25, "255,250,235", 0.08);
+      g.fillRect(0, 0, W3, H2);
+      blotches(g, r, W3, H2, 40, "120,90,60", 0.07);
+      blotches(g, r, W3, H2, 25, "255,250,235", 0.08);
       const t = m(0.2), nb = Math.max(2, Math.round(w2 / 1.7));
       for (let fl = 0; fl < floors; fl++) {
         const yTop = H2 - m((fl + 1) * FH), yBot = H2 - m(fl * FH);
         for (let i = 0; i < nb; i++) {
-          const x0 = i * W2 / nb, x1 = (i + 1) * W2 / nb, cx = (x0 + x1) / 2, k = r();
+          const x0 = i * W3 / nb, x1 = (i + 1) * W3 / nb, cx = (x0 + x1) / 2, k = r();
           if (k < 0.55) {
             const ww = Math.min(m(0.95), (x1 - x0) * 0.5), wh = m(1.25), wx = cx - ww / 2, wy = yTop + m(0.55);
             for (const sx of [wx - ww * 0.52 - 4, wx + ww + 4]) {
               g.fillStyle = "#7a3b2c";
               g.fillRect(sx, wy, ww * 0.52, wh);
-              P2.shut.push([sx / PX, (H2 - (wy + wh)) / PX, ww * 0.52 / PX, wh / PX]);
+              P3.shut.push([sx / PX, (H2 - (wy + wh)) / PX, ww * 0.52 / PX, wh / PX]);
               g.strokeStyle = "rgba(30,12,8,0.6)";
               g.lineWidth = 2;
               g.strokeRect(sx, wy, ww * 0.52, wh);
@@ -29789,7 +30076,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
             g.fillStyle = gl;
             g.fillRect(wx, wy, ww, wh);
             wins.push([wx, wy, ww, wh]);
-            P2.wins.push([wx / PX, (H2 - (wy + wh)) / PX, ww / PX, wh / PX]);
+            P3.wins.push([wx / PX, (H2 - (wy + wh)) / PX, ww / PX, wh / PX]);
             g.save();
             g.beginPath();
             g.rect(wx, wy, ww, wh);
@@ -29820,39 +30107,39 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
             beam(g, x0, yTop + m(1.3), x1 - x0, t * 0.8);
           } else brace(g, k < 0.9 ? x0 : x1, yBot, k < 0.9 ? x1 : x0, yTop, t * 0.85);
         }
-        for (let i = 0; i <= nb; i++) beam(g, Math.min(W2 - t, Math.max(0, i * W2 / nb - t / 2)), yTop, t, yBot - yTop);
-        beam(g, 0, yBot - t, W2, t);
-        beam(g, 0, yTop, W2, t * 0.9);
+        for (let i = 0; i <= nb; i++) beam(g, Math.min(W3 - t, Math.max(0, i * W3 / nb - t / 2)), yTop, t, yBot - yTop);
+        beam(g, 0, yBot - t, W3, t);
+        beam(g, 0, yTop, W3, t * 0.9);
       }
       if (gable > 0) {
-        const y0 = H2 - m(floors * FH), ax = W2 / 2;
+        const y0 = H2 - m(floors * FH), ax = W3 / 2;
         const tm = 0.2, upH = floors * FH;
         for (const yy of [0.33, 0.66]) {
-          beam(g, 0, y0 - m(gable * yy), W2, t * 0.8, false);
+          beam(g, 0, y0 - m(gable * yy), W3, t * 0.8, false);
           const hw = w2 / 2 * (1 - yy) - 0.05;
-          P2.beams.push([w2 / 2 - hw, upH + gable * yy - tm * 0.4, 2 * hw, tm * 0.8]);
+          P3.beams.push([w2 / 2 - hw, upH + gable * yy - tm * 0.4, 2 * hw, tm * 0.8]);
         }
         for (const k of [0.25, 0.5, 0.75]) {
-          beam(g, W2 * k - t / 2, 0, t * 0.85, y0, false);
-          P2.beams.push([w2 * k - tm * 0.42, upH, tm * 0.85, gable * (1 - Math.abs(k - 0.5) * 2) - 0.12]);
+          beam(g, W3 * k - t / 2, 0, t * 0.85, y0, false);
+          P3.beams.push([w2 * k - tm * 0.42, upH, tm * 0.85, gable * (1 - Math.abs(k - 0.5) * 2) - 0.12]);
         }
         brace(g, 0, y0, ax, 0, t * 1.1);
-        brace(g, W2, y0, ax, 0, t * 1.1);
-        brace(g, W2 * 0.25, y0, W2 * 0.5, y0 - m(gable * 0.33), t * 0.7);
-        brace(g, W2 * 0.75, y0, W2 * 0.5, y0 - m(gable * 0.33), t * 0.7);
+        brace(g, W3, y0, ax, 0, t * 1.1);
+        brace(g, W3 * 0.25, y0, W3 * 0.5, y0 - m(gable * 0.33), t * 0.7);
+        brace(g, W3 * 0.75, y0, W3 * 0.5, y0 - m(gable * 0.33), t * 0.7);
         const ww = m(0.6), wy = y0 - m(gable * 0.6);
         g.fillStyle = "#56639c";
         g.fillRect(ax - ww / 2, wy, ww, ww);
         wins.push([ax - ww / 2, wy, ww, ww]);
-        P2.wins.push([(ax - ww / 2) / PX, (H2 - (wy + ww)) / PX, ww / PX, ww / PX]);
+        P3.wins.push([(ax - ww / 2) / PX, (H2 - (wy + ww)) / PX, ww / PX, ww / PX]);
         g.strokeStyle = TIMBER;
         g.lineWidth = m(0.08);
         g.strokeRect(ax - ww / 2, wy, ww, ww);
       }
     });
-    const glow = tex(W2 >> 1, H2 >> 1, (g) => {
+    const glow = tex(W3 >> 1, H2 >> 1, (g) => {
       g.fillStyle = "#000";
-      g.fillRect(0, 0, W2, H2);
+      g.fillRect(0, 0, W3, H2);
       for (const [x, y, ww, wh] of wins) {
         if (r() > 0.6) continue;
         const k = 0.6 + 0.4 * r();
@@ -29863,23 +30150,23 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
         g.fillRect(x / 2, y / 2, ww / 2, wh / 2);
       }
     });
-    return { map, glow, P: P2 };
+    return { map, glow, P: P3 };
   };
   var groundFloor = (seed, w2, plaster) => {
-    const PX = 64, h = 3, W2 = Math.round(w2 * PX), H2 = h * PX, m = (v) => v * PX, r = rng2(seed);
-    return tex(W2, H2, (g) => {
+    const PX = 64, h = 3, W3 = Math.round(w2 * PX), H2 = h * PX, m = (v) => v * PX, r = rng2(seed);
+    return tex(W3, H2, (g) => {
       g.fillStyle = plaster;
-      g.fillRect(0, 0, W2, H2);
-      blotches(g, r, W2, H2, 30, "110,85,60", 0.09);
-      for (let x = 0, i = 0; x < W2; i++) {
+      g.fillRect(0, 0, W3, H2);
+      blotches(g, r, W3, H2, 30, "110,85,60", 0.09);
+      for (let x = 0, i = 0; x < W3; i++) {
         const bw = m(0.5 + r() * 0.5);
         g.fillStyle = ["#b98f7c", "#a9806f", "#c49a86", "#9d7868"][i % 4];
         g.fillRect(x, H2 - m(0.75), bw - 3, m(0.75));
         x += bw;
       }
       g.fillStyle = "rgba(60,35,30,0.5)";
-      g.fillRect(0, H2 - m(0.75) - 3, W2, 3);
-      const dx = W2 * (0.3 + 0.4 * r()), dw = m(1.15), dh = m(2.15);
+      g.fillRect(0, H2 - m(0.75) - 3, W3, 3);
+      const dx = W3 * (0.3 + 0.4 * r()), dw = m(1.15), dh = m(2.15);
       const path = (k) => {
         g.beginPath();
         g.moveTo(dx - dw / 2 - k, H2);
@@ -29905,7 +30192,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       g.strokeStyle = "rgba(25,14,8,0.8)";
       g.lineWidth = 3;
       g.stroke();
-      const wx = dx > W2 / 2 ? W2 * 0.18 : W2 * 0.72, ww = m(0.9), wh = m(1), wy = H2 - m(2.1);
+      const wx = dx > W3 / 2 ? W3 * 0.18 : W3 * 0.72, ww = m(0.9), wh = m(1), wy = H2 - m(2.1);
       g.fillStyle = "#56639c";
       g.fillRect(wx - ww / 2, wy, ww, wh);
       g.strokeStyle = "rgba(20,24,50,0.55)";
@@ -29997,7 +30284,6 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
   var PEASANT2 = { jacket: "#7d7f86", pants: "#5b4a3a", boots: "#4a3426", hat: "hair", hair: "#3a2a20", skin: "#c99067", belt: "#3d2a1e" };
   var COUNCIL = { jacket: "#4a4458", dress: "#4a4458", pants: "#2a2630", boots: "#1f1a1a", hat: "beret", cap: "#1f1c24", skin: "#f5c9a0", moustache: "#6a5a4a", build: "stout" };
   var stand = (ex, look = 0) => ({ mode: "stand", expr: ex, look });
-  var frenzy = (ph, ex = "pained") => ({ mode: "march", phase: ph, expr: ex, pose: "frenzy", tilt: -11 + 5 * Math.sin(ph * 6.283), headTilt: 21 - 6 * Math.sin(ph * 6.283), lift: 1 });
   var MERCHANT = { jacket: "#3f5a6e", pants: "#4a3a2e", boots: "#3a2a20", hat: "beret", cap: "#7a2f2a", skin: "#ecd0b6", belt: "#3d2a1e", build: "stout" };
   var WOMAN3 = { jacket: "#c9a55a", dress: "#8a6a3a", pants: "#5a3b2a", boots: "#5a3b2a", hat: "bonnet", cap: "#efe7d6", skin: "#ffe2c2" };
   var WOMAN4 = { jacket: "#5e6f8c", dress: "#5e6f8c", pants: "#5a3b2a", boots: "#4a3426", hat: "bonnet", cap: "#e4dccb", skin: "#c99067" };
@@ -30013,6 +30299,17 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
     { o: WOMAN3, x: 2.2, z: -36, front: stand("neutral", -1) }
   ];
   var dance = (ph, ex = "dazed") => ({ mode: "march", phase: ph, expr: ex, wave: 1, tilt: 0.2 * Math.sin(ph * 6.283), headTilt: -0.22 * Math.sin(ph * 6.283), lift: 1 });
+  var OUTFITS = { TROFFEA, WOMAN2, WOMAN3, WOMAN4, PEASANT, PEASANT2, COUNCIL, MERCHANT, BOY, MONK };
+  var street = (tau, dx = 0, dz = 0, keep) => [
+    { o: TROFFEA, x: -0.9 + dx, z: 1.2 + dz, front: troffeaAt(tau) },
+    ...crowdAt(tau).filter((c) => !keep || keep.includes(c.name)).map((c) => ({ o: OUTFITS[c.outfit], x: c.x + dx, z: c.z + dz, yaw: c.yaw, mirror: c.mirror, front: c.front })),
+    ...BG.slice(3).map((w2) => ({ ...w2, x: w2.x + dx, z: w2.z + dz - 4 }))
+  ];
+  var lerp3 = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+  var easeIO = (k) => {
+    k = Math.max(0, Math.min(1, k));
+    return k * k * (3 - 2 * k);
+  };
   var FRAMINGS = [
     {
       name: "street wide",
@@ -30022,7 +30319,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       cInf: 0,
       az: 155,
       el: 58,
-      cast: [{ o: TROFFEA, x: -0.3, z: 6.5, front: frenzy(0.1) }, { o: PEASANT, x: 2.5, z: 9.6, front: stand("shock", -1) }, { o: WOMAN2, x: -2.9, z: 3.5, front: stand("nervous", 1) }, { o: PEASANT2, x: 1.8, z: -4, front: stand("nervous", -1) }, ...BG]
+      cast: [{ o: TROFFEA, x: -0.3, z: 6.5, front: troffeaAt(4.2 + 0.1) }, { o: PEASANT, x: 2.5, z: 9.6, front: stand("shock", -1) }, { o: WOMAN2, x: -2.9, z: 3.5, front: stand("nervous", 1) }, { o: PEASANT2, x: 1.8, z: -4, front: stand("nervous", -1) }, ...BG]
     },
     {
       name: "Troffea MS",
@@ -30033,7 +30330,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       az: 150,
       el: 56,
       focus: [-0.4, 1.5, -1],
-      cast: [{ o: TROFFEA, x: -0.4, z: -1, front: frenzy(0.35) }, { o: PEASANT2, x: 3, z: -8, front: stand("nervous", -1) }, ...BG.slice(3)]
+      cast: [{ o: TROFFEA, x: -0.4, z: -1, front: troffeaAt(4.2 + 0.35) }, { o: PEASANT2, x: 3, z: -8, front: stand("nervous", -1) }, ...BG.slice(3)]
     },
     {
       name: "onlookers",
@@ -30056,7 +30353,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       el: 52,
       gaz: 60,
       cast: [
-        { o: TROFFEA, x: -11.5, z: -27, front: frenzy(0.6) },
+        { o: TROFFEA, x: -11.5, z: -27, front: troffeaAt(4.2 + 0.6) },
         { o: WOMAN2, x: -9.6, z: -27.6, front: dance(0.2, "pained"), roll: -0.2 },
         { o: PEASANT2, x: -13.2, z: -27.4, front: dance(0.85), roll: 0.12 },
         { o: COUNCIL, x: -5.2, z: -21.5, front: stand("stern", -1) },
@@ -30073,7 +30370,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       az: 160,
       el: 58,
       focus: [1.75, 1.4, -35.5],
-      cast: [{ o: TROFFEA, x: 1.75, z: -35.5, front: frenzy(0.8) }, { o: COUNCIL, x: -1.9, z: -39, front: stand("stern", 1) }]
+      cast: [{ o: TROFFEA, x: 1.75, z: -35.5, front: troffeaAt(4.2 + 0.8) }, { o: COUNCIL, x: -1.9, z: -39, front: stand("stern", 1) }]
     },
     {
       name: "councillor CU",
@@ -30108,7 +30405,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       az: 150,
       el: 56,
       focus: [-0.4, 1.5, -1],
-      cast: [{ o: TROFFEA, x: -0.4, z: -1, front: frenzy(0.35) }, { o: WOMAN2, x: 1.5, z: -4.6, front: stand("shock", -1) }, { o: BOY, x: -3.5, z: -4, front: stand("shock", 1) }, { o: PEASANT2, x: 2.9, z: -8, front: stand("nervous", -1) }, ...BG.slice(3)]
+      cast: [{ o: TROFFEA, x: -0.4, z: -1, front: troffeaAt(4.2 + 0.35) }, { o: WOMAN2, x: 1.5, z: -4.6, front: stand("shock", -1) }, { o: BOY, x: -3.5, z: -4, front: stand("shock", 1) }, { o: PEASANT2, x: 2.9, z: -8, front: stand("nervous", -1) }, ...BG.slice(3)]
     },
     {
       name: "HERO B street",
@@ -30120,7 +30417,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       el: 56,
       focus: [-0.9, 1.4, 1.2],
       cast: [
-        { o: TROFFEA, x: -0.9, z: 1.2, front: frenzy(0.6) },
+        { o: TROFFEA, x: -0.9, z: 1.2, front: troffeaAt(4.2 + 0.6) },
         { o: PEASANT, x: 1.4, z: -2.2, front: stand("shock", -1) },
         { o: WOMAN2, x: 2.1, z: -3.6, front: stand("nervous", -1) },
         { o: BOY, x: 0.35, z: -5.6, front: stand("shock", 1) },
@@ -30138,7 +30435,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       az: 160,
       el: 58,
       focus: [2.3, 1.4, -36.5],
-      cast: [{ o: TROFFEA, x: 2.3, z: -36.5, front: frenzy(0.8) }, { o: COUNCIL, x: -2.4, z: -41, front: stand("stern", 1) }, { o: WOMAN4, x: -4.4, z: -47, front: stand("nervous", 1) }, { o: MONK, x: -1.2, z: -52, front: stand("stern", 1) }, { o: PEASANT2, x: 3.4, z: -55, front: stand("nervous", -1) }]
+      cast: [{ o: TROFFEA, x: 2.3, z: -36.5, front: troffeaAt(4.2 + 0.8) }, { o: COUNCIL, x: -2.4, z: -41, front: stand("stern", 1) }, { o: WOMAN4, x: -4.4, z: -47, front: stand("nervous", 1) }, { o: MONK, x: -1.2, z: -52, front: stand("stern", 1) }, { o: PEASANT2, x: 3.4, z: -55, front: stand("nervous", -1) }]
     },
     {
       name: "character validation",
@@ -30149,7 +30446,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       az: 150,
       el: 50,
       focus: [0, 1.3, -60],
-      cast: [{ o: TROFFEA, x: -1.75, z: -60, front: frenzy(0.35) }, { o: TROFFEA, x: -0.6, z: -60, front: stand("nervous", 0) }, { o: PEASANT, x: 0.55, z: -60, front: stand("shock", 0) }, { o: COUNCIL, x: 1.7, z: -60, front: stand("stern", 0) }]
+      cast: [{ o: TROFFEA, x: -1.75, z: -60, front: troffeaAt(4.2 + 0.35) }, { o: TROFFEA, x: -0.6, z: -60, front: stand("nervous", 0) }, { o: PEASANT, x: 0.55, z: -60, front: stand("shock", 0) }, { o: COUNCIL, x: 1.7, z: -60, front: stand("stern", 0) }]
     },
     {
       name: "character close-up",
@@ -30160,9 +30457,71 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       az: 150,
       el: 56,
       focus: [-0.4, 1.5, -1],
-      cast: [{ o: TROFFEA, x: -0.4, z: -1, front: frenzy(0.35) }, { o: PEASANT2, x: 2.9, z: -8, front: stand("nervous", -1) }]
+      cast: [{ o: TROFFEA, x: -0.4, z: -1, front: troffeaAt(4.2 + 0.35) }, { o: PEASANT2, x: 2.9, z: -8, front: stand("nervous", -1) }]
     },
-    { name: "material close-up", pos: [-1.9, 1.05, -0.2], look: [-4.7, 1, -2.6], fov: 42, cInf: 0, az: 150, el: 56, cast: [] }
+    { name: "material close-up", pos: [-1.9, 1.05, -0.2], look: [-4.7, 1, -2.6], fov: 42, cInf: 0, az: 150, el: 56, cast: [] },
+    // ---- Hybrid 4 ----
+    {
+      name: "C1 cathedral establishing",
+      pos: [3.6, 0.5, -29.2],
+      look: [-2.6, 16.5, -80],
+      fov: 46,
+      roll: 0.03,
+      cInf: 3,
+      az: 160,
+      el: 58,
+      focus: [2.1, 1.3, -36.2],
+      cast: [],
+      tau: 4.8,
+      act: (t) => street(t, 3, -37.4, ["pointer", "stepback", "whisper_a", "whisper_b", "concerned"])
+    },
+    { name: "B1 street storytelling", pos: [1, 1.25, 8.6], look: [-1.7, 3.3, -13.2], fov: 44, cInf: 2.5, az: 150, el: 56, focus: [-0.9, 1.4, 1.2], cast: [], tau: 5.25, act: (t) => street(t) },
+    { name: "A1 emotional close-up", pos: [0.25, 1.38, 3.55], look: [-0.95, 1.4, 1.2], fov: 30, cInf: 8, az: 150, el: 56, focus: [-0.9, 1.45, 1.2], cast: [], tau: 8.05, act: (t) => street(t) },
+    { name: "D1 crowd reaction", pos: [-1.6, 1.42, 0.6], look: [2.2, 1.35, -4.6], fov: 38, cInf: 7, az: 150, el: 56, focus: [1.5, 1.4, -3.9], cast: [], tau: 5.3, act: (t) => street(t) },
+    { name: "E1 feet low angle", pos: [-0.3, 0.14, 3], look: [-0.95, 0.3, 1.2], fov: 42, cInf: 9, az: 150, el: 56, focus: [-0.9, 0.2, 1.2], cast: [], tau: 4.95, act: (t) => street(t) },
+    {
+      name: "F1 over the shoulder",
+      pos: [1.75, 1.6, 6.6],
+      look: [-0.9, 1.35, 1.2],
+      fov: 34,
+      cInf: 7,
+      az: 150,
+      el: 56,
+      focus: [-0.9, 1.4, 1.2],
+      cast: [],
+      tau: 4.7,
+      act: (t) => [{ o: WOMAN4, x: 1.32, z: 4.95, yaw: 8, front: { mode: "stand", expr: "neutral", back: true, tilt: -2, act: { head: -6, armL: [10, 0.48, 12, 0.93, 0], armR: [16, 0.4, 4, 0.62, 0] } } }, ...street(t)]
+    },
+    ...POSE_ORDER.map((n, k) => ({
+      name: `pose ${k + 1} ${n}`,
+      pos: [0, 1, -55.4],
+      look: [0, 0.9, -60],
+      fov: 30,
+      cInf: 9,
+      az: 150,
+      el: 50,
+      focus: [0, 1, -60],
+      cast: [{ o: TROFFEA, x: 0, z: -60, front: poseOpts(n) }]
+    })),
+    {
+      name: "ACT acting test",
+      pos: [1.35, 1.32, 6.1],
+      look: [-0.55, 1.2, -1.6],
+      fov: 36,
+      cInf: 4,
+      az: 150,
+      el: 56,
+      focus: [-0.9, 1.35, 1.2],
+      cast: [],
+      tau: 5,
+      act: (t) => street(t),
+      camAt: (t) => {
+        const k = easeIO(t / 10);
+        return { pos: lerp3([1.35, 1.32, 6.1], [1.05, 1.3, 4.9], k), look: lerp3([-0.55, 1.2, -1.6], [-0.75, 1.1, -1.2], k) };
+      }
+    },
+    { name: "cathedral spire close-up", pos: [-2.5, 38, -66], look: [-7.6, 56, -108], fov: 38, cInf: 0, az: 150, el: 50, cast: [] },
+    { name: "cathedral portal close-up", pos: [1.5, 2.4, -92], look: [0, 6.5, -104], fov: 44, cInf: 0, az: 150, el: 50, cast: [] }
   ];
   var Stras = class {
     constructor() {
@@ -30183,8 +30542,11 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       __publicField(this, "lanternPos", []);
       __publicField(this, "lastCards", []);
       __publicField(this, "lastSun", new Vector3(0.4, 0.8, 0.3));
+      // Hybrid 4: market awnings sway a little (secondary motion); exported to Blender as "movers"
+      __publicField(this, "awnings", []);
+      __publicField(this, "tau", 0);
       __publicField(this, "cloudMaps");
-      const R = this.root;
+      const R2 = this.root;
       this.skyMat = new ShaderMaterial({
         uniforms: { c0: { value: new Color() }, c1: { value: new Color() }, c2: { value: new Color() }, c3: { value: new Color() }, c4: { value: new Color() }, e: { value: new Vector4() } },
         vertexShader: "varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
@@ -30199,7 +30561,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       this.sky.renderOrder = -1;
       this.sky.frustumCulled = false;
       this.sky.layers.set(NOINK);
-      R.add(this.sky);
+      R2.add(this.sky);
       this.cloudMaps = { day: [0, 1, 2, 3].map((k) => cloudHD(k, LOOK.day.cloud)), golden: [0, 1, 2, 3].map((k) => cloudHD(k, LOOK.golden.cloud)), night: [0, 1, 2, 3].map((k) => cloudHD(k, LOOK.night.cloud)) };
       for (let i = 0; i < 7; i++) {
         const a = i / 7 * Math.PI * 2 + 0.5, d = 600 + i % 3 * 60, w2 = 140 + i % 4 * 30;
@@ -30209,15 +30571,15 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
         m.layers.set(NOINK);
         m.renderOrder = -0.8;
         this.clouds.push(m);
-        R.add(m);
+        R2.add(m);
       }
       this.sun.castShadow = true;
       this.sun.shadow.mapSize.set(4096, 4096);
-      R.add(this.hemi, this.sun, this.sun.target, this.lanterns);
+      R2.add(this.hemi, this.sun, this.sun.target, this.lanterns);
       const ground = new Mesh(new PlaneGeometry(320, 320), lam({ map: cobbles() }, "R_ground"));
       ground.rotation.x = -Math.PI / 2;
       ground.receiveShadow = true;
-      R.add(ground);
+      R2.add(ground);
       const PLASTER = ["#efe6d2", "#e3c57e", "#f3ecdd", "#dcb98a", "#e9dcc0", "#d9a76c", "#ece2cc"];
       const roofM = [lam({ map: roofHD("#a4553a") }, "R_roof"), lam({ map: roofHD("#8f4a36") }, "R_roof"), lam({ map: roofHD("#b0623f") }, "R_roof")];
       const woodM = lam({ color: TIMBER }, "R_timber");
@@ -30327,7 +30689,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
             o.receiveShadow = true;
           }
         });
-        R.add(g);
+        R2.add(g);
         return g;
       };
       const HALF = 5.2;
@@ -30389,7 +30751,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
         st.position.set(2, 0.15 * (i + 1), 2.2 + (2 - i) * 0.4);
         stage.add(st);
       }
-      R.add(stage);
+      R2.add(stage);
       const cart = new Group();
       cart.position.set(2.6, 0, -9.5);
       cart.rotation.y = 0.5;
@@ -30406,15 +30768,15 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
         sf.rotation.x = 0.12;
         cart.add(sf);
       }
-      R.add(cart);
+      R2.add(cart);
       for (const [bx, bz, bs] of [[-3.4, 3.2, 1], [-3, 2.4, 0.85], [3.5, -15, 1], [-6.2, -15.5, 0.9], [-17.5, -20, 1]]) {
         const b = new Mesh(new CylinderGeometry(0.34 * bs, 0.3 * bs, 0.9 * bs, 14), plankM);
         b.name = "prop_barrel";
         b.position.set(bx, 0.45 * bs, bz);
-        R.add(b);
+        R2.add(b);
       }
       const PR = new Group();
-      R.add(PR);
+      R2.add(PR);
       const ironM = lam({ color: "#2b2a30" });
       const signTex = (kind) => tex(256, 256, (g) => {
         g.fillStyle = ["#e9d9b0", "#d9c08a", "#efe2c4"][kind % 3];
@@ -30625,11 +30987,13 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
         geo.computeVertexNormals();
         const cloth = new Mesh(geo, lam({ map: t, side: DoubleSide }));
         const pv = new Group();
+        pv.name = `awning_${this.awnings.length}`;
         pv.position.set(ax + sd * 0.82, 2.62, az2);
         pv.rotation.y = sd * Math.PI / 2;
         cloth.rotation.x = -1.2;
         pv.add(cloth);
         PR.add(pv);
+        this.awnings.push({ pv, q0: pv.quaternion.clone(), k: this.awnings.length });
         for (const dz of [-aw / 2 + 0.08, aw / 2 - 0.08]) {
           const po = new Mesh(new BoxGeometry(0.07, 2.35, 0.07), darkWood);
           po.position.set(ax + sd * 1.6, 1.17, az2 + dz);
@@ -30660,7 +31024,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       const CG = new Group();
       CG.position.set(0, 0, -108);
       CG.scale.setScalar(0.72);
-      R.add(CG);
+      R2.add(CG);
       {
         const glassT = tex(256, 256, (g) => {
           const r = rng2(77);
@@ -30704,10 +31068,10 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
         pl.position.y = 0.03;
         pl.layers.set(NOINK);
         g.add(pl);
-        const L = new PointLight("#ffb36b", 0, 9, 2);
-        L.position.y = 2.6;
-        g.add(L);
-        this.lanternLights.push(L);
+        const L2 = new PointLight("#ffb36b", 0, 9, 2);
+        L2.position.y = 2.6;
+        g.add(L2);
+        this.lanternLights.push(L2);
         this.lanterns.add(g);
         this.lanternPos.push([lx, 2.6, lz]);
       }
@@ -30715,6 +31079,22 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
     /** Blender export: glow materials get a small emissive so the exporter keeps their emissive texture */
     glowForExport(on) {
       for (const m of this.glowMats) m.emissive.setRGB(on ? 0.02 : 0, on ? 0.02 : 0, on ? 0.02 : 0);
+    }
+    swayAwnings(t) {
+      const ax = new Vector3(1, 0, 0);
+      for (const a of this.awnings) {
+        const g = 0.035 * Math.sin(2 * Math.PI * (0.55 + 0.11 * a.k) * t + a.k * 1.7) + 0.015 * Math.sin(2 * Math.PI * 1.7 * t + a.k);
+        a.pv.quaternion.copy(a.q0).multiply(new Quaternion().setFromAxisAngle(ax, g));
+        a.pv.updateMatrixWorld(true);
+      }
+    }
+    movers() {
+      const out = {}, p = new Vector3(), q = new Quaternion(), sc = new Vector3();
+      for (const a of this.awnings) {
+        a.pv.matrixWorld.decompose(p, q, sc);
+        out[a.pv.name] = { pos: p.toArray(), quat: q.toArray() };
+      }
+      return out;
     }
     /** objects that must not go into the exported world (cards, blobs) */
     cardMeshes() {
@@ -30729,8 +31109,11 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       return this.fxs[i];
     }
     /** pose the world for framing i under a light; push = 0..1 slow push-in. Returns the DOF focus point and blur size. */
-    update(i, light, push, cam, scene) {
-      const F = FRAMINGS[i], L = LIGHTS[light], K = LOOK[light], k = 1 - 0.06 * push;
+    update(i, light, push, cam, scene, tau) {
+      const F0 = FRAMINGS[i], T3 = tau ?? F0.tau ?? 0, CM = F0.camAt ? F0.camAt(T3) : null, F = CM ? { ...F0, pos: CM.pos, look: CM.look, focus: CM.focus ?? F0.focus } : F0;
+      const CAST = F.act ? F.act(T3) : F.cast, L2 = LIGHTS[light], K = LOOK[light], k = 1 - 0.06 * push;
+      this.tau = T3;
+      this.swayAwnings(T3);
       cam.position.set(F.look[0] + (F.pos[0] - F.look[0]) * k, F.look[1] + (F.pos[1] - F.look[1]) * k, F.look[2] + (F.pos[2] - F.look[2]) * k);
       cam.up.set(0, 1, 0);
       cam.lookAt(...F.look);
@@ -30745,15 +31128,15 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       const n = Math.hypot(fx, fz) || 1;
       fx /= n;
       fz /= n;
-      const az = MathUtils.degToRad(light === "day" ? F.az ?? L.az : light === "golden" ? F.gaz ?? 24 : L.az), el = MathUtils.degToRad(light === "day" ? F.el ?? L.el : light === "golden" ? 27 : L.el);
+      const az = MathUtils.degToRad(light === "day" ? F.az ?? L2.az : light === "golden" ? F.gaz ?? 24 : L2.az), el = MathUtils.degToRad(light === "day" ? F.el ?? L2.el : light === "golden" ? 27 : L2.el);
       const hx = fx * Math.cos(az) - fz * Math.sin(az), hz = fz * Math.cos(az) + fx * Math.sin(az);
       const sunDir = new Vector3(hx * Math.cos(el), Math.sin(el), hz * Math.cos(el)).normalize();
       const focus = new Vector3(...F.focus ?? F.look), dist = cam.position.distanceTo(focus);
-      this.hemi.color.set(L.sky);
-      this.hemi.groundColor.set(L.ground);
-      this.hemi.intensity = L.hemiI;
-      this.sun.color.set(L.sunCol);
-      this.sun.intensity = L.sunI;
+      this.hemi.color.set(L2.sky);
+      this.hemi.groundColor.set(L2.ground);
+      this.hemi.intensity = L2.hemiI;
+      this.sun.color.set(L2.sunCol);
+      this.sun.intensity = L2.sunI;
       const Rr = MathUtils.clamp(dist * 1.15 + 9, 16, 95);
       this.sun.position.copy(focus).addScaledVector(sunDir, 220);
       this.sun.target.position.copy(focus);
@@ -30765,21 +31148,21 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       sc.near = 20;
       sc.far = 480;
       sc.updateProjectionMatrix();
-      this.sun.shadow.bias = L.bias;
-      this.sun.shadow.normalBias = L.normalBias * (Rr / 12);
-      TONE.uLitCol.value.set(...L.lit);
-      TONE.uShadeCol.value.set(...L.shade);
-      TONE.uShadeLift.value.set(...L.lift);
-      TONE.uLambert.value = L.lambert;
-      TONE.uSideK.value = L.sideK;
-      TONE.uTerm.value = L.term;
+      this.sun.shadow.bias = L2.bias;
+      this.sun.shadow.normalBias = L2.normalBias * (Rr / 12);
+      TONE.uLitCol.value.set(...L2.lit);
+      TONE.uShadeCol.value.set(...L2.shade);
+      TONE.uShadeLift.value.set(...L2.lift);
+      TONE.uLambert.value = L2.lambert;
+      TONE.uSideK.value = L2.sideK;
+      TONE.uTerm.value = L2.term;
       TONE.uBounce.value.set(...K.bounce);
       TONE.uSat.value = K.sat;
-      CHAR.uCharTint.value.set(...L.charTint);
-      CHAR.uCharShade.value = L.charShade;
-      CHAR.uGrad.value = L.charGrad;
-      CHAR.uBodyGrad.value = L.bodyGrad;
-      CHAR.uSideTint.value.set(...L.sideTint);
+      CHAR.uCharTint.value.set(...L2.charTint);
+      CHAR.uCharShade.value = L2.charShade;
+      CHAR.uGrad.value = L2.charGrad;
+      CHAR.uBodyGrad.value = L2.bodyGrad;
+      CHAR.uSideTint.value.set(...L2.sideTint);
       const night = light === "night";
       CARD_K.uGain.value = night ? 0.56 : 1.03;
       CARD_K.uTintK.value = night ? 0.85 : 0.55;
@@ -30791,9 +31174,9 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       const e = K.sky.e.map((d) => MathUtils.degToRad(d));
       su.e.value.set(e[1], e[2], e[3], e[4]);
       this.sky.position.copy(cam.position);
-      untone(L.fog, this.fog.color);
-      this.fog.near = L.fogNear;
-      this.fog.far = L.fogFar;
+      untone(L2.fog, this.fog.color);
+      this.fog.near = L2.fogNear;
+      this.fog.far = L2.fogFar;
       scene.fog = this.fog;
       scene.background = null;
       this.clouds.forEach((m, j) => {
@@ -30805,7 +31188,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       const blobCol = night ? "#565c8c" : light === "golden" ? "#7d6f96" : "#6f7196";
       let ai = 0, fi = 0;
       const used = [], fused = [];
-      F.cast.forEach((w2, ci) => {
+      CAST.forEach((w2, ci) => {
         const d = cam.position.distanceTo(new Vector3(w2.x, 1.2, w2.z)) / (w2.scale ?? 1);
         const [cw, chh, ck] = d < 3.2 ? [1800, 3e3, 3] : d < 6.5 ? [1080, 1800, 1.8] : d < 16 ? [480, 800, 0.8] : [240, 400, 0.4];
         const a = this.actor(ai++), fo = { ...w2.front ?? {}, light: lightAng, seed: ci + 2 }, so = { ...w2.sd ?? {}, light: lightAng, seed: ci + 2 };
@@ -30813,10 +31196,10 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
         const s = w2.scale ?? 1, onStage = w2.x < -8 && w2.x > -15 && w2.z < -25 && w2.z > -29 ? 1.04 : 0;
         a.mesh.visible = true;
         a.mesh.position.set(w2.x, onStage, w2.z);
-        a.mesh.rotation.set(0, Math.atan2(cam.position.x - w2.x, cam.position.z - w2.z), w2.roll ?? 0);
+        a.mesh.rotation.set(0, Math.atan2(cam.position.x - w2.x, cam.position.z - w2.z) + MathUtils.degToRad(w2.yaw ?? 0), w2.roll ?? 0);
         a.mesh.position.y += w2.hop ?? 0;
         a.mesh.scale.set(w2.mirror ? -s : s, s, s);
-        a.mesh.castShadow = L.actorShadow;
+        a.mesh.castShadow = L2.actorShadow;
         used.push(a);
         const b = this.fx(fi++);
         b.r = this.pool.req(`blob|contact|${blobCol}`, 128, 128, 1, (p) => fxContact(p, blobCol));
@@ -32746,19 +33129,19 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
   };
 
   // src/main.ts
-  var W = 1080;
+  var W2 = 1080;
   var H = 1920;
   var canvas = document.getElementById("c");
   var w = window;
   try {
     const renderer = new WebGLRenderer({ canvas, antialias: false, stencil: false, powerPreference: "high-performance", preserveDrawingBuffer: true });
     renderer.setPixelRatio(1);
-    renderer.setSize(W, H, false);
+    renderer.setSize(W2, H, false);
     renderer.outputColorSpace = SRGBColorSpace;
     renderer.toneMapping = NoToneMapping;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = PCFSoftShadowMap;
-    const scene = new Scene(), cam = new PerspectiveCamera(40, W / H, 0.2, 1500);
+    const scene = new Scene(), cam = new PerspectiveCamera(40, W2 / H, 0.2, 1500);
     const world = new Stras();
     scene.add(world.root);
     const composer = new EffectComposer(renderer, { multisampling: 4, frameBufferType: HalfFloatType });
@@ -32770,9 +33153,10 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
     composer.addPass(new EffectPass(cam, lens.pre));
     composer.addPass(new EffectPass(cam, lens.main));
     composer.addPass(new EffectPass(cam, bloom, tone, grade));
-    composer.setSize(W, H, false);
-    w.SHOTS_INFO = FRAMINGS.map((f, i) => ({ id: i + 1, t0: i, t1: i + 1, name: f.name }));
-    w.TOTAL_SEC = FRAMINGS.length;
+    composer.setSize(W2, H, false);
+    const qp = new URLSearchParams(location.search), MO = qp.get("mo") !== null ? Number(qp.get("mo")) : -1, MDUR = Number(qp.get("dur") ?? 10), MT0 = Number(qp.get("t0") ?? 0);
+    w.SHOTS_INFO = MO >= 0 ? [{ id: 1, t0: 0, t1: MDUR, name: FRAMINGS[MO].name }] : FRAMINGS.map((f, i) => ({ id: i + 1, t0: i, t1: i + 1, name: f.name }));
+    w.TOTAL_SEC = MO >= 0 ? MDUR : FRAMINGS.length;
     const fwd = new Vector3();
     w.renderAt = (t) => {
       const i = Math.min(FRAMINGS.length - 1, Math.max(0, Math.floor(t))), u = Math.min(0.999, Math.max(0, t - i));
@@ -32786,17 +33170,18 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       composer.render();
       return i + 1;
     };
-    const lightAt = (t) => {
+    const lightAt0 = (t) => {
       const i = Math.min(FRAMINGS.length - 1, Math.max(0, Math.floor(t))), u = Math.min(0.999, Math.max(0, t - i));
       return { i, u, light: ["day", "golden", "night"][Math.floor(u * 3)] };
     };
+    const lightAt = (t) => MO >= 0 ? { i: MO, u: 0.15, light: "day", tau: MT0 + t } : { ...lightAt0(t), tau: void 0 };
     const b64 = (buf) => {
       let s = "";
       const u8 = new Uint8Array(buf);
       for (let k = 0; k < u8.length; k += 32768) s += String.fromCharCode.apply(null, u8.subarray(k, k + 32768));
       return btoa(s);
     };
-    w.blInfo = () => ({ total: FRAMINGS.length, tags: [], sun: [40, 60, 30], shots: w.SHOTS_INFO, lanterns: world.lanternPos });
+    w.blInfo = () => ({ total: w.TOTAL_SEC, tags: [], sun: [40, 60, 30], shots: w.SHOTS_INFO, lanterns: world.lanternPos });
     w.blScene = async () => {
       world.update(0, "day", 0, cam, scene);
       world.glowForExport(true);
@@ -32813,22 +33198,22 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       return b64(glb);
     };
     w.blFrame = (t) => {
-      const { i, u, light } = lightAt(t), r = world.update(i, light, u, cam, scene);
+      const { i, u, light, tau } = lightAt(t), r = world.update(i, light, MO >= 0 ? 0 : u, cam, scene, tau);
       cam.getWorldDirection(fwd);
       const sun = world.lastSun.clone().multiplyScalar(100).toArray();
       return {
         t,
-        shot: i + 1,
+        shot: MO >= 0 ? 1 : i + 1,
         hide: [],
         watch: null,
-        movers: {},
+        movers: world.movers(),
         cam: { pos: cam.position.toArray(), quat: cam.quaternion.toArray(), fov: cam.fov, focus: Math.max(0.3, r.focus.clone().sub(cam.position).dot(fwd)), cinf: r.cInf, mb: 0 },
         actors: world.lastCards.map((c) => ({ id: c.id, pos: [c.mesh.position.x, c.mesh.position.y - 25 * SU * c.mesh.scale.y, c.mesh.position.z], quat: c.mesh.quaternion.toArray(), scale: c.mesh.scale.toArray(), w: 600 * SU, h: 1e3 * SU, png: c.canvas.toDataURL("image/png") })),
         bl: { env: light === "day" ? "noon" : light === "golden" ? "dusk" : "night", sun, sky: null, expo: null, sat: null }
       };
     };
     const blank2 = document.createElement("canvas");
-    blank2.width = W;
+    blank2.width = W2;
     blank2.height = H;
     w.blOverlay = () => blank2.toDataURL("image/png");
     w.ready = true;
