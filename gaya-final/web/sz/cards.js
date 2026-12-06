@@ -16,7 +16,7 @@ const INK = '#1c1517', SKIN = '#fbf7f0', SKIN2 = '#e6ded3';
 //  * a rim light on the silhouette edge that faces the shot's rim / key light (strongest when back-lit);
 //  * a firmer outer outline: the silhouette is dilated a few pixels in ink, so the outer line is heavier than the inner details.
 // CARD_U is shared by every character card; main.js sets the rim light per frame (view space) and the strengths per preset.
-export const CARD_U = { uRimDir: { value: new THREE.Vector3(0, 0, -1) }, uRimCol: { value: new THREE.Color(0, 0, 0) }, uPillow: { value: 1.25 }, uOut: { value: 5.0 },
+export const CARD_U = { uRimDir: { value: new THREE.Vector3(0, 0, -1) }, uRimCol: { value: new THREE.Color(0, 0, 0) }, uPillow: { value: 1.0 }, uOut: { value: 5.0 },
   uInk: { value: new THREE.Color('#1c1517').convertSRGBToLinear() }, uEmis: { value: 0.12 } };
 const OUTLINE_GLSL = `float cardDilate(sampler2D m, vec2 uv, vec2 tx, float r){ float a = 0.; for (int i = 0; i < 12; i++){ float an = float(i)*.5236; vec2 o = vec2(cos(an), sin(an))*r*tx;
     a = max(a, texture2D(m, uv + o).a); a = max(a, texture2D(m, uv + o*.55).a); } return a; }`;
@@ -45,7 +45,7 @@ function litCardMaterial(tex, tx) {
         struct LambertMaterial { vec3 diffuseColor; float specularStrength; };
         void RE_Direct_Lambert( const in IncidentLight directLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in LambertMaterial material, inout ReflectedLight reflectedLight ) {
           float d = dot( geometryNormal, directLight.direction );
-          float band = .45*smoothstep(-.06,.04,d) + .55*smoothstep(.34,.44,d);
+          float band = .58 + .34*smoothstep(.02,.16,d) + .08*smoothstep(.62,.7,d);
           reflectedLight.directDiffuse += band * directLight.color * BRDF_Lambert( material.diffuseColor ); }
         void RE_IndirectDiffuse_Lambert( const in vec3 irradiance, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in LambertMaterial material, inout ReflectedLight reflectedLight ) {
           reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseColor ); }
@@ -57,15 +57,17 @@ function litCardMaterial(tex, tx) {
         if (diffuseColor.a < .5 && cardDilate(map, vMapUv, uTx, uOut) > .5) { diffuseColor = vec4(uInk, 1.); cardInk = 1.; }`)
       // pillow normal from the blurred silhouette (coarse = body volume, fine = edge roll)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        vec2 cardG = vec2(0.);
+        vec2 cardG = vec2(0.), cardGf = vec2(0.);
         { vec2 a = vec2(uTx.x*56., 0.), b = vec2(0., uTx.y*56.), c = vec2(uTx.x*14., 0.), e = vec2(0., uTx.y*14.);
           cardG = vec2(textureLod(map, vMapUv+a, 5.5).a - textureLod(map, vMapUv-a, 5.5).a, textureLod(map, vMapUv+b, 5.5).a - textureLod(map, vMapUv-b, 5.5).a)
                 + .7*vec2(textureLod(map, vMapUv+c, 3.5).a - textureLod(map, vMapUv-c, 3.5).a, textureLod(map, vMapUv+e, 3.5).a - textureLod(map, vMapUv-e, 3.5).a);
+          cardGf = .7*vec2(textureLod(map, vMapUv+c, 3.5).a - textureLod(map, vMapUv-c, 3.5).a, textureLod(map, vMapUv+e, 3.5).a - textureLod(map, vMapUv-e, 3.5).a);
+          cardG = (cardG - .7*cardGf) * .55 + cardGf;   // r2: body-scale lean kept small, the edge roll carries the shape
           cardG *= uPillow * (1. - cardInk);
           normal = normalize(normal - (normalize(vTx)*cardG.x + normalize(vTy)*cardG.y)); }`)
       // rim on the silhouette edge facing the rim light; a little self light so the drawing never sinks into mud
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>
-        { vec2 n2 = normal.xy; float edge = smoothstep(.22, .62, length(n2)); vec3 L = normalize(uRimDir);
+        { vec2 n2 = -cardGf; float edge = smoothstep(.3, .62, length(cardGf * uPillow)); vec3 L = normalize(uRimDir);
           float face = max(0., dot(normalize(n2 + 1e-5), normalize(L.xy + 1e-5)));
           float back = .35 + .65*smoothstep(-.2, .6, -L.z);
           totalEmissiveRadiance += uRimCol * edge * smoothstep(.15, .7, face) * back * (1. - cardInk);

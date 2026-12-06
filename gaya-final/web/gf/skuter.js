@@ -9,7 +9,7 @@ export const SK = { len: 1.98, wid: 0.7, wb: WB, rf: RF, rr: RR, xf: XF, xr: XR 
 // overhaul: the body was flat near-black (#26272c, roughness .78) and swallowed every shape. Now: a deep blue-graphite painted
 // body under clear coat (the sky and the rim light run along its curves), satin black trim plastic, matte textured plastic,
 // grained seat, rubber, brushed alloy, chrome. Values stay dark enough to read as "black Aerox" but never clip to black.
-const C = { blue: '#2463d8', blueD: '#183f95', black: '#2b2e35', matte: '#2a303b', grey: '#5d626b', alloy: '#a3aab3', chrome: '#d9dde3', rubber: '#1d1d20',
+const C = { blue: '#2463d8', blueD: '#183f95', black: '#30343c', matte: '#2d394f', grey: '#5d626b', alloy: '#a3aab3', chrome: '#d9dde3', rubber: '#1d1d20',
   seat: '#26252a', gold: '#c99a2e', red: '#d01f2b', amber: '#f1a531', lamp: '#fffaf0', smoke: '#38404a' };
 const MATS = {};
 function M(key) {
@@ -19,7 +19,7 @@ function M(key) {
     rubber: { rough: 0.9, metal: 0 }, seat: { rough: 0.72, metal: 0, sheen: 0.5 }, gold: { rough: 0.3, metal: 0.85 },
     red: { rough: 0.25, metal: 0, em: 0.55, cc: 1 }, amber: { rough: 0.25, metal: 0, em: 0.35, cc: 1 }, lamp: { rough: 0.15, metal: 0, em: 1.1 }, smoke: { rough: 0.06, metal: 0.1, cc: 1, ccr: 0.03 } }[key];
   return (MATS[key] = new THREE.MeshPhysicalMaterial({ color: C[key], roughness: o.rough, metalness: o.metal, clearcoat: o.cc || 0, clearcoatRoughness: o.ccr ?? 0.1,
-    sheen: o.sheen || 0, sheenRoughness: 0.6, sheenColor: '#7c7a84', emissive: o.em ? C[key] : '#000000', emissiveIntensity: o.em || 0, envMapIntensity: 1.15 }));
+    sheen: o.sheen || 0, sheenRoughness: 0.6, sheenColor: '#7c7a84', emissive: o.em ? C[key] : '#000000', emissiveIntensity: o.em || 0, envMapIntensity: 1.45 }));
 }
 
 // an extruded side profile [[x, y]...] (x forward, y up), width w centred on z, bevelled; taper(x, y) scales z (narrower nose / tail)
