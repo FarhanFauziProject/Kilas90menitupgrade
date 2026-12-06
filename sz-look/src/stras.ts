@@ -235,7 +235,7 @@ export const FRAMINGS: Framing[] = [
   { name: "C1 cathedral establishing", pos: [3.6, 0.5, -29.2], look: [-2.6, 16.5, -80], fov: 46, roll: 0.03, cInf: 3, az: 160, el: 58, focus: [2.1, 1.3, -36.2], cast: [], tau: 4.8,
     act: (t) => street(t, 3.0, -37.4, ["pointer", "stepback", "whisper_a", "whisper_b", "concerned"]) },
   { name: "B1 street storytelling", pos: [1.0, 1.25, 8.6], look: [-1.7, 3.3, -13.2], fov: 44, cInf: 2.5, az: 150, el: 56, focus: [-0.9, 1.4, 1.2], cast: [], tau: 5.25, act: (t) => street(t) },
-  { name: "A1 emotional close-up", pos: [0.3, 1.36, 4.4], look: [-1.0, 1.32, 1.2], fov: 30, cInf: 8, az: 150, el: 56, focus: [-0.9, 1.45, 1.2], cast: [], tau: 8.05, act: (t) => street(t) },
+  { name: "A1 emotional close-up", pos: [-1.6, 1.3, 4.9], look: [-0.7, 1.5, 1.2], fov: 30, cInf: 8, az: 150, el: 56, focus: [-0.9, 1.45, 1.2], cast: [], tau: 8.05, act: (t) => street(t) },
   { name: "D1 crowd reaction", pos: [-2.1, 1.42, 1.7], look: [1.9, 1.3, -4.9], fov: 44, cInf: 7, az: 150, el: 56, focus: [1.5, 1.4, -3.9], cast: [], tau: 5.3, act: (t) => street(t) },
   { name: "E1 feet low angle", pos: [-0.25, 0.16, 4.3], look: [-0.9, 0.38, 1.2], fov: 40, cInf: 9, az: 150, el: 56, focus: [-0.9, 0.2, 1.2], cast: [], tau: 4.95, act: (t) => street(t) },
   { name: "F1 over the shoulder", pos: [1.75, 1.6, 6.6], look: [-0.9, 1.35, 1.2], fov: 34, cInf: 7, az: 150, el: 56, focus: [-0.9, 1.4, 1.2], cast: [], tau: 4.7,

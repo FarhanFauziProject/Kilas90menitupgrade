@@ -30476,7 +30476,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       act: (t) => street(t, 3, -37.4, ["pointer", "stepback", "whisper_a", "whisper_b", "concerned"])
     },
     { name: "B1 street storytelling", pos: [1, 1.25, 8.6], look: [-1.7, 3.3, -13.2], fov: 44, cInf: 2.5, az: 150, el: 56, focus: [-0.9, 1.4, 1.2], cast: [], tau: 5.25, act: (t) => street(t) },
-    { name: "A1 emotional close-up", pos: [0.3, 1.36, 4.4], look: [-1, 1.32, 1.2], fov: 30, cInf: 8, az: 150, el: 56, focus: [-0.9, 1.45, 1.2], cast: [], tau: 8.05, act: (t) => street(t) },
+    { name: "A1 emotional close-up", pos: [-1.6, 1.3, 4.9], look: [-0.7, 1.5, 1.2], fov: 30, cInf: 8, az: 150, el: 56, focus: [-0.9, 1.45, 1.2], cast: [], tau: 8.05, act: (t) => street(t) },
     { name: "D1 crowd reaction", pos: [-2.1, 1.42, 1.7], look: [1.9, 1.3, -4.9], fov: 44, cInf: 7, az: 150, el: 56, focus: [1.5, 1.4, -3.9], cast: [], tau: 5.3, act: (t) => street(t) },
     { name: "E1 feet low angle", pos: [-0.25, 0.16, 4.3], look: [-0.9, 0.38, 1.2], fov: 40, cInf: 9, az: 150, el: 56, focus: [-0.9, 0.2, 1.2], cast: [], tau: 4.95, act: (t) => street(t) },
     {
