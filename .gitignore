@@ -5,3 +5,6 @@ audio/*.mp3
 audio/*.wav
 .mcp.json
 .claude/settings.local.json
+
+# Megascans (Fab Standard License): hanya di laptop, jangan di-push (repo publik)
+gaya-final/web/models/mega/

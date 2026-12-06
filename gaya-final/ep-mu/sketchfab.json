@@ -1,0 +1,10 @@
+[
+  {"nama": "bus_tim", "uid": "b51273fe6c19486eb71e95bc9c5c7032", "untuk": "S07 bus tim MU menuju stadion (Hyundai Aero Space, merah-putih)"},
+  {"nama": "pesawat", "uid": "b6984cf34f894d3d9ca3b696dca1c77a", "untuk": "S02/S07 pesawat (Boeing 787 putih polos, livery dicat ulang)"},
+  {"nama": "koper_uang", "uid": "9490e77925934d199235030b1a4d32c9", "untuk": "S10 koper berisi uang tawaran £80 juta"},
+  {"nama": "mikrofon", "uid": "cf9580db045e4bd6818306d50f2fa2ce", "untuk": "S06/S10/S11 deretan mikrofon konferensi pers"},
+  {"nama": "trofi", "uid": "07b46238d3d34842af48ad817f38f341", "untuk": "S02/S03 trofi kosong & fantasi juara"},
+  {"nama": "globe_kantor", "uid": "78b47132c6be42bcb664545a69b380d9", "untuk": "S01 globe di kantor manajemen MU"},
+  {"nama": "ruang_ganti", "uid": "e7ffc07dfa094f83bac4ce3bae01d807", "untuk": "S01 ruang ganti (dicat ulang merah MU)"},
+  {"nama": "tanaman_tropis", "uid": "2f093afb792742438f0f7ba7eaab90f0", "untuk": "S02 bandara Indonesia (pisang, palem)"}
+]

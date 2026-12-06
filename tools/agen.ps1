@@ -81,6 +81,10 @@ while ($true) {
         # R10: native excerpt with final audio: {"job": "seq", "proyek": "gaya-final", "dir": "...", "nama": "seq", "t0": 24.4, "t1": 41.0, "look": "C"}
         'seq' { $d = $j.dir; $env:LOOK = $j.look; $env:SHOTFILE = $j.shotfile; $env:NOAUDIO = $j.noaudio; New-Item -ItemType Directory -Force "$ROOT\qa\$d" | Out-Null; python render.py seq "$ROOT\qa\$d\$($j.nama).mp4" $j.t0 $j.t1 --gpu --fps 30; $ok = $?; $env:LOOK = $null; $env:SHOTFILE = $null; $env:NOAUDIO = $null
                 $files = @("qa/$d/$($j.nama).mp4", "qa/$d/$($j.nama).mp4.log.txt") }
+        # ep-mu: unduh model Sketchfab (CC0/CC-BY) dengan token di laptop: {"job": "sfget", "proyek": "gaya-final", "daftar": "ep-mu/sketchfab.json"}
+        'sfget' { $dl = if ($j.daftar) { $j.daftar } else { 'ep-mu/sketchfab.json' }; python tools\sketchfab_get.py $dl; $ok = $?
+                  Copy-Item out\sf_log.txt "$ROOT\qa\$tag-sf-log.txt" -Force -ErrorAction SilentlyContinue; $files = @("qa/$tag-sf-log.txt")
+                  if (Test-Path out\sf_files.txt) { $files += @(Get-Content out\sf_files.txt | Where-Object { $_ }) } }
         'posting' { $prompt = 'Kerjakan tugas aktif di POSTING.md (bagian paling atas) persis seperti tertulis; Farhan sudah menyetujuinya untuk video itu (lihat catatan di POSTING.md). Jangan kerjakan tugas di bagian Arsip. Jangan ubah atau commit file apa pun. Di akhir, tulis ID/link jadwal keempat postingan, atau error-nya kalau gagal.'
                     claude -p $prompt --max-turns 60 --allowedTools 'Read' 'Glob' 'Grep' 'Bash(git pull:*)' 'Bash(ffprobe:*)' 'Bash(curl:*)' 'mcp__zernio1' 'mcp__zernio2' 2>&1 | Tee-Object -FilePath out\posting.log
                     $ok = ($LASTEXITCODE -eq 0); Copy-Item out\posting.log "$ROOT\qa\posting.txt" -Force -ErrorAction SilentlyContinue; $files = @("qa/posting.txt") }
