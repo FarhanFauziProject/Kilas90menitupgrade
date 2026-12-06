@@ -53,7 +53,8 @@ const ndCut = (map) => new THREE.ShaderMaterial({ uniforms: { map: { value: map 
 
 // ---------- post: ink + grade + depth of field + bloom ----------
 const SS = +(Q.get('ss') || 2), SW = W * SS, SH = H * SS;
-const rtColor = new THREE.WebGLRenderTarget(SW, SH, { samples: 4, type: THREE.HalfFloatType });
+const MSAA = +(Q.get('msaa') ?? 4);   // R9 perf A/B: MSAA on top of the 2x supersample
+const rtColor = new THREE.WebGLRenderTarget(SW, SH, { samples: MSAA, type: THREE.HalfFloatType });
 const rtNd = new THREE.WebGLRenderTarget(SW, SH, { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
 const rtInk = new THREE.WebGLRenderTarget(SW, SH, { type: THREE.HalfFloatType });
 const rtDof = new THREE.WebGLRenderTarget(SW, SH, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
@@ -246,7 +247,7 @@ window.perfReport = () => { const n = Math.max(1, PERF.n), i = renderer.info; re
   draw_calls_last_frame: i.render.calls, triangles_last_frame: i.render.triangles, textures: i.memory.textures, geometries: i.memory.geometries, programs: (i.programs || []).length,
   js_heap_mb: performance.memory ? performance.memory.usedJSHeapSize / 1048576 : null, canvas_px_per_frame: (window.__CANVAS_PX || 0) / n,
   // R9 split of the scene time: card texture upload (+ mips), colour pass (incl. shadow map), normal/depth pass
-  ms_gpu_card_upload: PERF.upload / n, ms_gpu_color_incl_shadow: PERF.color / n, ms_gpu_nd: PERF.nd / n, ss: SS, rt_px: rtColor.width * rtColor.height,
+  ms_gpu_card_upload: PERF.upload / n, ms_gpu_color_incl_shadow: PERF.color / n, ms_gpu_nd: PERF.nd / n, ss: SS, msaa: MSAA, rt_px: rtColor.width * rtColor.height,
   top_meshes_by_triangles: (() => { const L = []; scene.traverseVisible((o) => { if (!o.isMesh || !o.geometry) return; const g = o.geometry, tri = (g.index ? g.index.count : (g.attributes.position?.count || 0)) / 3 * (o.isInstancedMesh ? o.count : 1);
     let p = o, path = []; while (p && p !== scene && path.length < 3) { path.push(p.name || p.type); p = p.parent; } L.push([Math.round(tri), path.join('<'), o.castShadow ? 'shadow' : '']); });
     L.sort((a, b) => b[0] - a[0]); return { total_visible_tris: L.reduce((a, b) => a + b[0], 0), meshes: L.length, top: L.slice(0, 15) }; })() }; };
