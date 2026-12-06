@@ -1,7 +1,8 @@
 {
-  "id": "gf-gm-r6",
-  "job": "gm",
+  "id": "gf-gmclip-r6",
+  "job": "gmclip",
   "proyek": "gaya-final",
   "dir": "gaya-final-gm",
-  "stills": ["after-A-r6=0", "after-B-r6=27.75", "after-C-r6=28.6"]
+  "only": "S01,S15,S16",
+  "nama": "clip-r6"
 }
