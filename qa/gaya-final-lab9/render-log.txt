@@ -1,0 +1,75 @@
+GPU: ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028A1) Direct3D11 vs_5_0 ps_5_0, D3D11)
+rig-RA-point t=0.95 RA 5.53s
+rig-RA-chop t=2.25 RA 0.40s
+rig-RB-point t=3.95 RB 0.38s
+rig-RB-chop t=5.25 RB 0.34s
+rig-RC-point t=6.95 RC 0.36s
+rig-RC-chop t=8.25 RC 0.71s
+walk-WS-a t=10.30 WS 1.68s
+walk-WS-b t=10.55 WS 0.42s
+walk-WF-a t=13.50 WF 0.49s
+walk-WF-b t=13.75 WF 0.27s
+walk-W3-a t=16.70 W3 0.54s
+walk-W3-b t=16.95 W3 0.96s
+walk-WC-a t=19.90 WC 0.51s
+walk-WC-b t=20.15 WC 0.75s
+walk-WK-a t=23.10 WK 0.16s
+walk-WK-b t=23.35 WK 0.20s
+fall-F5-00-r0.9 t=25.90 F5 0.19s
+fall-F5-01-r1.15 t=26.15 F5 0.20s
+fall-F5-02-r1.3 t=26.30 F5 0.18s
+fall-F5-03-r1.5 t=26.50 F5 0.18s
+fall-F5-04-r1.9 t=26.90 F5 0.17s
+fall-F5-05-r2.25 t=27.25 F5 0.22s
+fall-F5-06-r2.45 t=27.45 F5 0.17s
+fall-F5-07-r2.5 t=27.50 F5 0.20s
+fall-F5-08-r2.55 t=27.55 F5 0.17s
+fall-F5-09-r2.7 t=27.70 F5 0.20s
+fall-F5-10-r3.3 t=28.30 F5 0.18s
+fall-F5-11-r4.3 t=29.30 F5 0.20s
+fall-F5-12-r5.3 t=30.30 F5 0.17s
+inter-I6-0-r0.0 t=30.60 I6 0.18s
+inter-I6-1-r0.6 t=31.20 I6 0.24s
+inter-I6-2-r1.3 t=31.90 I6 0.25s
+inter-I6-3-r1.95 t=32.55 I6 0.17s
+inter-I6-4-r2.35 t=32.95 I6 0.19s
+inter-I6-5-r2.8 t=33.40 I6 0.16s
+inter-I6-6-r3.42 t=34.02 I6 0.18s
+inter-I6-7-r4.4 t=35.00 I6 0.21s
+warm rig-RA-point 0.18s
+warm rig-RA-chop 0.15s
+warm rig-RB-point 0.32s
+warm rig-RB-chop 0.24s
+warm rig-RC-point 0.13s
+warm rig-RC-chop 0.13s
+warm walk-WS-a 0.32s
+warm walk-WS-b 0.73s
+warm walk-WF-a 0.40s
+warm walk-WF-b 0.33s
+warm walk-W3-a 0.32s
+warm walk-W3-b 0.33s
+warm walk-WC-a 0.31s
+warm walk-WC-b 0.31s
+warm walk-WK-a 0.42s
+warm walk-WK-b 0.55s
+warm fall-F5-00-r0.9 0.52s
+warm fall-F5-01-r1.15 0.50s
+warm fall-F5-02-r1.3 0.47s
+warm fall-F5-03-r1.5 0.37s
+warm fall-F5-04-r1.9 0.36s
+warm fall-F5-05-r2.25 0.36s
+warm fall-F5-06-r2.45 0.39s
+warm fall-F5-07-r2.5 0.72s
+warm fall-F5-08-r2.55 0.61s
+warm fall-F5-09-r2.7 0.45s
+warm fall-F5-10-r3.3 0.40s
+warm fall-F5-11-r4.3 0.36s
+warm fall-F5-12-r5.3 0.40s
+warm inter-I6-0-r0.0 0.37s
+warm inter-I6-1-r0.6 0.30s
+warm inter-I6-2-r1.3 0.24s
+warm inter-I6-3-r1.95 0.25s
+warm inter-I6-4-r2.35 0.24s
+warm inter-I6-5-r2.8 0.24s
+warm inter-I6-6-r3.42 0.59s
+warm inter-I6-7-r4.4 0.39s
