@@ -57,3 +57,5 @@ Render hanya di laptop: tugas lewat AGEN (`jobs/antrian.json`, proyek `sz-look`,
 - Hybrid 2 (revisi hero): katedral dulu — portal scan Strasbourg dipasang (penempatan robust terhadap serpihan scan), menara bertingkat,
   serambi samping lebih dalam, balkon galeri, batu pasir yang terbaca dari jauh; palet plester dikembalikan (tekstur hanya detail);
   genteng diredam; lantai diratakan; langit di tengah; bayangan diangkat (fill/sky/exposure); 2 rumah hero Sketchfab menggantikan 2 rumah prosedural.
+- Hybrid 2b: portal scan dipaskan ke bay tengah (5,9 m) — terlihat tapi warnanya masih abu pucat, belum menyatu dengan batu merah;
+  batu pasir masih terbaca polos dari jauh. Palet/langit/genteng/lantai/bayangan membaik. Katedral BELUM lolos.

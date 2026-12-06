@@ -17,8 +17,8 @@
    ],
    "material_config": "2 material glTF PBR",
    "role": "katedral: portal asli Strasbourg (scan)",
-   "status": "ok",
-   "dipakai": false
+   "status": "dipakai di hero shot (Hybrid 2), wajib kredit di deskripsi",
+   "dipakai": true
   },
   {
    "asset_id": "sf_5ccd4be8",
@@ -142,8 +142,8 @@
    ],
    "material_config": "11 material glTF PBR",
    "role": "rumah rangka kayu",
-   "status": "ok",
-   "dipakai": false
+   "status": "dipakai di hero shot (Hybrid 2), wajib kredit di deskripsi",
+   "dipakai": true
   },
   {
    "asset_id": "sf_5fe4f1fd",
@@ -161,8 +161,8 @@
    ],
    "material_config": "5 material glTF PBR",
    "role": "rumah rangka kayu low-poly",
-   "status": "ok",
-   "dipakai": false
+   "status": "dipakai di hero shot (Hybrid 2), wajib kredit di deskripsi",
+   "dipakai": true
   },
   {
    "asset_id": "sf_cc68d8a9",
