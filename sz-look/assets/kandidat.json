@@ -1,22 +1,115 @@
 {
-  "catatan": "Kandidat aset eksternal untuk sz-look. Lisensi diperiksa ulang saat unduh; yang NonCommercial/ShareAlike/NoDerivatives ditolak otomatis.",
-  "sketchfab": [
-    {"uid": "9facb742b3b04ce2a766f56dc72f65ce", "role": "katedral: portal asli Strasbourg (scan)"},
-    {"uid": "5ccd4be87d27425181bfd0d6fe84e0af", "role": "katedral gotik umum"},
-    {"uid": "9192b34b2136494aaf519b032a6ad1da", "role": "katedral gotik low-poly"},
-    {"uid": "bfac56858a5048eb82f9917816d8de68", "role": "katedral sederhana"},
-    {"uid": "4ba8c3cd025446dabe628fdef3c08525", "role": "katedral Strasbourg penuh (cek lisensi)"},
-    {"uid": "58120307edaa412893ccf8c4b05ec618", "role": "rumah medieval modular bergaya"},
-    {"uid": "38443304774c481e9498b3e810389e91", "role": "rumah medieval 3 pack"},
-    {"uid": "55df021409ac4fd28e908932e7574624", "role": "rumah rangka kayu"},
-    {"uid": "5fe4f1fd877f4ebd884c1c0248b28e20", "role": "rumah rangka kayu low-poly"},
-    {"uid": "cc68d8a98dc54b80ac5a0cc3d12fc606", "role": "rumah fantasi 5 pack"},
-    {"uid": "06b9953a953c427986217bc738d69bfd", "role": "rumah medieval bergaya"}
-  ],
-  "polyhaven": [
-    {"id": "wine_barrel_01", "role": "tong"}, {"id": "wooden_barrels_01", "role": "tong"}, {"id": "wooden_crate_01", "role": "peti"}, {"id": "wooden_crate_02", "role": "peti"},
-    {"id": "wooden_bucket_01", "role": "ember"}, {"id": "wicker_basket_01", "role": "keranjang"}, {"id": "Lantern_01", "role": "lentera"}, {"id": "wooden_lantern_01", "role": "lentera"},
-    {"id": "large_castle_door", "role": "pintu"}, {"id": "wooden_ladder", "role": "tangga"}, {"id": "wooden_table_02", "role": "meja kios"}, {"id": "jug_01", "role": "kendi"},
-    {"id": "gothic_statue", "role": "patung"}, {"id": "street_rat", "role": "tikus"}, {"id": "wooden_broom", "role": "sapu"}, {"id": "treasure_chest", "role": "peti"}
-  ]
+ "catatan": "Kandidat aset eksternal untuk sz-look. Lisensi diperiksa ulang saat unduh; yang NonCommercial/ShareAlike/NoDerivatives ditolak otomatis.",
+ "sketchfab": [
+  {
+   "uid": "9facb742b3b04ce2a766f56dc72f65ce",
+   "role": "katedral: portal asli Strasbourg (scan)"
+  },
+  {
+   "uid": "5ccd4be87d27425181bfd0d6fe84e0af",
+   "role": "katedral gotik umum"
+  },
+  {
+   "uid": "9192b34b2136494aaf519b032a6ad1da",
+   "role": "katedral gotik low-poly"
+  },
+  {
+   "uid": "bfac56858a5048eb82f9917816d8de68",
+   "role": "katedral sederhana"
+  },
+  {
+   "uid": "4ba8c3cd025446dabe628fdef3c08525",
+   "role": "katedral Strasbourg penuh (cek lisensi)"
+  },
+  {
+   "uid": "58120307edaa412893ccf8c4b05ec618",
+   "role": "rumah medieval modular bergaya"
+  },
+  {
+   "uid": "38443304774c481e9498b3e810389e91",
+   "role": "rumah medieval 3 pack"
+  },
+  {
+   "uid": "55df021409ac4fd28e908932e7574624",
+   "role": "rumah rangka kayu"
+  },
+  {
+   "uid": "5fe4f1fd877f4ebd884c1c0248b28e20",
+   "role": "rumah rangka kayu low-poly"
+  },
+  {
+   "uid": "cc68d8a98dc54b80ac5a0cc3d12fc606",
+   "role": "rumah fantasi 5 pack"
+  },
+  {
+   "uid": "06b9953a953c427986217bc738d69bfd",
+   "role": "rumah medieval bergaya"
+  }
+ ],
+ "polyhaven": [
+  {
+   "id": "wine_barrel_01",
+   "role": "tong"
+  },
+  {
+   "id": "wooden_barrels_01",
+   "role": "tong"
+  },
+  {
+   "id": "wooden_crate_01",
+   "role": "peti"
+  },
+  {
+   "id": "wooden_crate_02",
+   "role": "peti"
+  },
+  {
+   "id": "wooden_bucket_01",
+   "role": "ember"
+  },
+  {
+   "id": "wicker_basket_01",
+   "role": "keranjang"
+  },
+  {
+   "id": "Lantern_01",
+   "role": "lentera"
+  },
+  {
+   "id": "wooden_lantern_01",
+   "role": "lentera"
+  },
+  {
+   "id": "large_castle_door",
+   "role": "pintu"
+  },
+  {
+   "id": "wooden_ladder",
+   "role": "tangga"
+  },
+  {
+   "id": "wooden_table_02",
+   "role": "meja kios"
+  },
+  {
+   "id": "jug_01",
+   "role": "kendi"
+  },
+  {
+   "id": "gothic_statue",
+   "role": "patung"
+  },
+  {
+   "id": "street_rat",
+   "role": "tikus"
+  },
+  {
+   "id": "wooden_broom",
+   "role": "sapu"
+  },
+  {
+   "id": "treasure_chest",
+   "role": "peti"
+  }
+ ]
 }

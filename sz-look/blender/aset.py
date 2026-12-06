@@ -18,14 +18,29 @@ def ok_licence(label):
     return 'attribution' in l and not any(b in l for b in ('noncommercial', 'non-commercial', 'sharealike', 'share-alike', 'noderiv', 'no-deriv'))
 
 
+SCHEME = ['Token']
 def api(url, token=None):
-    rq = urllib.request.Request(url, headers={'User-Agent': 'sz-look/1.0', **({'Authorization': 'Token ' + token} if token else {})})
+    rq = urllib.request.Request(url, headers={'User-Agent': 'sz-look/1.0', **({'Authorization': SCHEME[0] + ' ' + token} if token else {})})
     with urllib.request.urlopen(rq, timeout=60) as r: return json.load(r)
 
 
+def read_token(log):
+    # the file may hold just the token, or a line like TOKEN=xxxx / "xxxx"; never print it
+    if not os.path.exists(TOKEN_FILE): return ''
+    raw = open(TOKEN_FILE, encoding='utf-8-sig', errors='ignore').read().strip()
+    cand = [w.strip('"\' ,;') for ln in raw.splitlines() for w in ln.replace('=', ' ').replace(':', ' ').split()]
+    cand = [w for w in cand if len(w) >= 20 and w.isalnum()]
+    tok = max(cand, key=len) if cand else raw
+    for sch in ('Token', 'Bearer'):
+        SCHEME[0] = sch
+        try: me = api('https://api.sketchfab.com/v3/me', tok); log('sketchfab login ok, skema', sch, '| panjang token', len(tok)); return tok
+        except Exception as e: log('sketchfab login gagal dengan skema', sch, '->', type(e).__name__, str(e)[:60], '| panjang token', len(tok), '| baris file', len(raw.splitlines()))
+    return ''
+
+
 def fetch_sketchfab(log):
-    token = open(TOKEN_FILE, encoding='utf-8').read().strip() if os.path.exists(TOKEN_FILE) else ''
-    log('sketchfab token:', 'ada' if token else 'TIDAK ADA (lewati unduhan)')
+    token = read_token(log)
+    log('sketchfab token:', 'valid' if token else 'TIDAK VALID / TIDAK ADA (lewati unduhan)')
     got = []
     for c in CAND['sketchfab']:
         uid = c['uid']; d = os.path.join(CACHE, 'sf_' + uid[:8]); meta_fn = os.path.join(d, 'meta.json')
