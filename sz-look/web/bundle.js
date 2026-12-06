@@ -20491,6 +20491,66 @@ void main() {
       return new _SphereGeometry(data.radius, data.widthSegments, data.heightSegments, data.phiStart, data.phiLength, data.thetaStart, data.thetaLength);
     }
   };
+  var TorusGeometry = class _TorusGeometry extends BufferGeometry {
+    constructor(radius = 1, tube = 0.4, radialSegments = 12, tubularSegments = 48, arc = Math.PI * 2) {
+      super();
+      this.type = "TorusGeometry";
+      this.parameters = {
+        radius,
+        tube,
+        radialSegments,
+        tubularSegments,
+        arc
+      };
+      radialSegments = Math.floor(radialSegments);
+      tubularSegments = Math.floor(tubularSegments);
+      const indices = [];
+      const vertices = [];
+      const normals = [];
+      const uvs = [];
+      const center = new Vector3();
+      const vertex2 = new Vector3();
+      const normal = new Vector3();
+      for (let j = 0; j <= radialSegments; j++) {
+        for (let i = 0; i <= tubularSegments; i++) {
+          const u = i / tubularSegments * arc;
+          const v = j / radialSegments * Math.PI * 2;
+          vertex2.x = (radius + tube * Math.cos(v)) * Math.cos(u);
+          vertex2.y = (radius + tube * Math.cos(v)) * Math.sin(u);
+          vertex2.z = tube * Math.sin(v);
+          vertices.push(vertex2.x, vertex2.y, vertex2.z);
+          center.x = radius * Math.cos(u);
+          center.y = radius * Math.sin(u);
+          normal.subVectors(vertex2, center).normalize();
+          normals.push(normal.x, normal.y, normal.z);
+          uvs.push(i / tubularSegments);
+          uvs.push(j / radialSegments);
+        }
+      }
+      for (let j = 1; j <= radialSegments; j++) {
+        for (let i = 1; i <= tubularSegments; i++) {
+          const a = (tubularSegments + 1) * j + i - 1;
+          const b = (tubularSegments + 1) * (j - 1) + i - 1;
+          const c = (tubularSegments + 1) * (j - 1) + i;
+          const d = (tubularSegments + 1) * j + i;
+          indices.push(a, b, d);
+          indices.push(b, c, d);
+        }
+      }
+      this.setIndex(indices);
+      this.setAttribute("position", new Float32BufferAttribute(vertices, 3));
+      this.setAttribute("normal", new Float32BufferAttribute(normals, 3));
+      this.setAttribute("uv", new Float32BufferAttribute(uvs, 2));
+    }
+    copy(source) {
+      super.copy(source);
+      this.parameters = Object.assign({}, source.parameters);
+      return this;
+    }
+    static fromJSON(data) {
+      return new _TorusGeometry(data.radius, data.tube, data.radialSegments, data.tubularSegments, data.arc);
+    }
+  };
   var MeshLambertMaterial = class extends Material {
     static get type() {
       return "MeshLambertMaterial";
@@ -28965,6 +29025,156 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
     g.globalCompositeOperation = "source-over";
   });
 
+  // ../../szlook/node_modules/three/examples/jsm/utils/BufferGeometryUtils.js
+  function mergeGeometries(geometries, useGroups = false) {
+    const isIndexed = geometries[0].index !== null;
+    const attributesUsed = new Set(Object.keys(geometries[0].attributes));
+    const morphAttributesUsed = new Set(Object.keys(geometries[0].morphAttributes));
+    const attributes = {};
+    const morphAttributes = {};
+    const morphTargetsRelative = geometries[0].morphTargetsRelative;
+    const mergedGeometry = new BufferGeometry();
+    let offset = 0;
+    for (let i = 0; i < geometries.length; ++i) {
+      const geometry = geometries[i];
+      let attributesCount = 0;
+      if (isIndexed !== (geometry.index !== null)) {
+        console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + i + ". All geometries must have compatible attributes; make sure index attribute exists among all geometries, or in none of them.");
+        return null;
+      }
+      for (const name in geometry.attributes) {
+        if (!attributesUsed.has(name)) {
+          console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + i + '. All geometries must have compatible attributes; make sure "' + name + '" attribute exists among all geometries, or in none of them.');
+          return null;
+        }
+        if (attributes[name] === void 0) attributes[name] = [];
+        attributes[name].push(geometry.attributes[name]);
+        attributesCount++;
+      }
+      if (attributesCount !== attributesUsed.size) {
+        console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + i + ". Make sure all geometries have the same number of attributes.");
+        return null;
+      }
+      if (morphTargetsRelative !== geometry.morphTargetsRelative) {
+        console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + i + ". .morphTargetsRelative must be consistent throughout all geometries.");
+        return null;
+      }
+      for (const name in geometry.morphAttributes) {
+        if (!morphAttributesUsed.has(name)) {
+          console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + i + ".  .morphAttributes must be consistent throughout all geometries.");
+          return null;
+        }
+        if (morphAttributes[name] === void 0) morphAttributes[name] = [];
+        morphAttributes[name].push(geometry.morphAttributes[name]);
+      }
+      if (useGroups) {
+        let count;
+        if (isIndexed) {
+          count = geometry.index.count;
+        } else if (geometry.attributes.position !== void 0) {
+          count = geometry.attributes.position.count;
+        } else {
+          console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + i + ". The geometry must have either an index or a position attribute");
+          return null;
+        }
+        mergedGeometry.addGroup(offset, count, i);
+        offset += count;
+      }
+    }
+    if (isIndexed) {
+      let indexOffset = 0;
+      const mergedIndex = [];
+      for (let i = 0; i < geometries.length; ++i) {
+        const index = geometries[i].index;
+        for (let j = 0; j < index.count; ++j) {
+          mergedIndex.push(index.getX(j) + indexOffset);
+        }
+        indexOffset += geometries[i].attributes.position.count;
+      }
+      mergedGeometry.setIndex(mergedIndex);
+    }
+    for (const name in attributes) {
+      const mergedAttribute = mergeAttributes(attributes[name]);
+      if (!mergedAttribute) {
+        console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed while trying to merge the " + name + " attribute.");
+        return null;
+      }
+      mergedGeometry.setAttribute(name, mergedAttribute);
+    }
+    for (const name in morphAttributes) {
+      const numMorphTargets = morphAttributes[name][0].length;
+      if (numMorphTargets === 0) break;
+      mergedGeometry.morphAttributes = mergedGeometry.morphAttributes || {};
+      mergedGeometry.morphAttributes[name] = [];
+      for (let i = 0; i < numMorphTargets; ++i) {
+        const morphAttributesToMerge = [];
+        for (let j = 0; j < morphAttributes[name].length; ++j) {
+          morphAttributesToMerge.push(morphAttributes[name][j][i]);
+        }
+        const mergedMorphAttribute = mergeAttributes(morphAttributesToMerge);
+        if (!mergedMorphAttribute) {
+          console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed while trying to merge the " + name + " morphAttribute.");
+          return null;
+        }
+        mergedGeometry.morphAttributes[name].push(mergedMorphAttribute);
+      }
+    }
+    return mergedGeometry;
+  }
+  function mergeAttributes(attributes) {
+    let TypedArray;
+    let itemSize;
+    let normalized;
+    let gpuType = -1;
+    let arrayLength = 0;
+    for (let i = 0; i < attributes.length; ++i) {
+      const attribute = attributes[i];
+      if (TypedArray === void 0) TypedArray = attribute.array.constructor;
+      if (TypedArray !== attribute.array.constructor) {
+        console.error("THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.array must be of consistent array types across matching attributes.");
+        return null;
+      }
+      if (itemSize === void 0) itemSize = attribute.itemSize;
+      if (itemSize !== attribute.itemSize) {
+        console.error("THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.itemSize must be consistent across matching attributes.");
+        return null;
+      }
+      if (normalized === void 0) normalized = attribute.normalized;
+      if (normalized !== attribute.normalized) {
+        console.error("THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.normalized must be consistent across matching attributes.");
+        return null;
+      }
+      if (gpuType === -1) gpuType = attribute.gpuType;
+      if (gpuType !== attribute.gpuType) {
+        console.error("THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.gpuType must be consistent across matching attributes.");
+        return null;
+      }
+      arrayLength += attribute.count * itemSize;
+    }
+    const array = new TypedArray(arrayLength);
+    const result = new BufferAttribute(array, itemSize, normalized);
+    let offset = 0;
+    for (let i = 0; i < attributes.length; ++i) {
+      const attribute = attributes[i];
+      if (attribute.isInterleavedBufferAttribute) {
+        const tupleOffset = offset / itemSize;
+        for (let j = 0, l = attribute.count; j < l; j++) {
+          for (let c = 0; c < itemSize; c++) {
+            const value = attribute.getComponent(j, c);
+            result.setComponent(j + tupleOffset, c, value);
+          }
+        }
+      } else {
+        array.set(attribute.array, offset);
+      }
+      offset += attribute.count * itemSize;
+    }
+    if (gpuType !== void 0) {
+      result.gpuType = gpuType;
+    }
+    return result;
+  }
+
   // src/stras.ts
   var rng2 = (seed) => () => {
     seed = seed * 1664525 + 1013904223 >>> 0;
@@ -28994,7 +29204,9 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
   var facade = (seed, w2, floors, gable, plaster) => {
     const PX = 64, FH = 2.7, h = floors * FH + gable, W2 = Math.round(w2 * PX), H2 = Math.round(h * PX), m = (v) => v * PX, r = rng2(seed);
     const wins = [];
-    const beam = (g, x, y, bw, bh) => {
+    const P2 = { beams: [], braces: [], wins: [], shut: [] };
+    const beam = (g, x, y, bw, bh, geo = true) => {
+      if (geo) P2.beams.push([x / PX, (H2 - (y + bh)) / PX, bw / PX, bh / PX]);
       g.fillStyle = TIMBER;
       g.fillRect(x, y, bw, bh);
       g.fillStyle = "rgba(255,220,180,0.13)";
@@ -29004,6 +29216,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       g.strokeRect(x + 1, y + 1, bw - 2, bh - 2);
     };
     const brace = (g, x0, y0, x1, y1, t) => {
+      P2.braces.push([x0 / PX, (H2 - y0) / PX, x1 / PX, (H2 - y1) / PX, t / PX]);
       g.strokeStyle = TIMBER;
       g.lineWidth = t;
       g.lineCap = "butt";
@@ -29027,6 +29240,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
             for (const sx of [wx - ww * 0.52 - 4, wx + ww + 4]) {
               g.fillStyle = "#7a3b2c";
               g.fillRect(sx, wy, ww * 0.52, wh);
+              P2.shut.push([sx / PX, (H2 - (wy + wh)) / PX, ww * 0.52 / PX, wh / PX]);
               g.strokeStyle = "rgba(30,12,8,0.6)";
               g.lineWidth = 2;
               g.strokeRect(sx, wy, ww * 0.52, wh);
@@ -29041,6 +29255,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
             g.fillStyle = gl;
             g.fillRect(wx, wy, ww, wh);
             wins.push([wx, wy, ww, wh]);
+            P2.wins.push([wx / PX, (H2 - (wy + wh)) / PX, ww / PX, wh / PX]);
             g.save();
             g.beginPath();
             g.rect(wx, wy, ww, wh);
@@ -29077,8 +29292,16 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       }
       if (gable > 0) {
         const y0 = H2 - m(floors * FH), ax = W2 / 2;
-        for (const yy of [0.33, 0.66]) beam(g, 0, y0 - m(gable * yy), W2, t * 0.8);
-        for (const k of [0.25, 0.5, 0.75]) beam(g, W2 * k - t / 2, 0, t * 0.85, y0);
+        const tm = 0.2, upH = floors * FH;
+        for (const yy of [0.33, 0.66]) {
+          beam(g, 0, y0 - m(gable * yy), W2, t * 0.8, false);
+          const hw = w2 / 2 * (1 - yy) - 0.05;
+          P2.beams.push([w2 / 2 - hw, upH + gable * yy - tm * 0.4, 2 * hw, tm * 0.8]);
+        }
+        for (const k of [0.25, 0.5, 0.75]) {
+          beam(g, W2 * k - t / 2, 0, t * 0.85, y0, false);
+          P2.beams.push([w2 * k - tm * 0.42, upH, tm * 0.85, gable * (1 - Math.abs(k - 0.5) * 2) - 0.12]);
+        }
         brace(g, 0, y0, ax, 0, t * 1.1);
         brace(g, W2, y0, ax, 0, t * 1.1);
         brace(g, W2 * 0.25, y0, W2 * 0.5, y0 - m(gable * 0.33), t * 0.7);
@@ -29087,6 +29310,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
         g.fillStyle = "#56639c";
         g.fillRect(ax - ww / 2, wy, ww, ww);
         wins.push([ax - ww / 2, wy, ww, ww]);
+        P2.wins.push([(ax - ww / 2) / PX, (H2 - (wy + ww)) / PX, ww / PX, ww / PX]);
         g.strokeStyle = TIMBER;
         g.lineWidth = m(0.08);
         g.strokeRect(ax - ww / 2, wy, ww, ww);
@@ -29105,7 +29329,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
         g.fillRect(x / 2, y / 2, ww / 2, wh / 2);
       }
     });
-    return { map, glow };
+    return { map, glow, P: P2 };
   };
   var groundFloor = (seed, w2, plaster) => {
     const PX = 64, h = 3, W2 = Math.round(w2 * PX), H2 = h * PX, m = (v) => v * PX, r = rng2(seed);
@@ -29511,6 +29735,8 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       const PLASTER = ["#efe6d2", "#e3c57e", "#f3ecdd", "#dcb98a", "#e9dcc0", "#d9a76c", "#ece2cc"];
       const roofM = [lam({ map: roofHD("#a4553a") }), lam({ map: roofHD("#8f4a36") }), lam({ map: roofHD("#b0623f") })];
       const woodM = lam({ color: TIMBER });
+      const timberM = lam({ map: planks("#553a28") }), plinthM = lam({ color: "#a98474" });
+      const shutterM = [lam({ color: "#7a3b2c" }), lam({ color: "#5d6b4a" }), lam({ color: "#6b4a36" }), lam({ color: "#3f5a6b" })];
       let hs = 1;
       const house = (x, z, w2, floors, face, gableFront) => {
         const r = rng2(hs * 97 + 5), d = 9, col = PLASTER[hs % PLASTER.length], gable = gableFront ? w2 * 0.62 : 0, upH = floors * 2.7, jet = 0.35;
@@ -29538,6 +29764,39 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
         const up = new Mesh(new ExtrudeGeometry(sh, { depth: d + jet, bevelEnabled: false }), [fm, sideM]);
         up.position.set(-w2 / 2, 3, -d);
         g.add(up);
+        {
+          const jr = rng2(hs * 211 + 3), tg = [], sg = [];
+          const box = (list, cx, cy, bw, bh, dep, rot = 0) => {
+            const q = new BoxGeometry(bw, bh, dep);
+            q.rotateZ(rot);
+            q.translate(-w2 / 2 + cx, 3 + cy, jet + dep / 2 - 0.01);
+            list.push(q);
+          };
+          for (const [x2, y, bw, bh] of F.P.beams) box(tg, x2 + bw / 2, y + bh / 2, bw * (0.92 + jr() * 0.2), bh * (0.92 + jr() * 0.2), 0.07 + jr() * 0.03, (jr() - 0.5) * 0.012);
+          for (const [x0, y0, x1, y1, t] of F.P.braces) box(tg, (x0 + x1) / 2, (y0 + y1) / 2, Math.hypot(x1 - x0, y1 - y0), t * (0.9 + jr() * 0.2), 0.06, Math.atan2(y1 - y0, x1 - x0));
+          for (const [x2, y, ww, wh] of F.P.wins) {
+            const f = 0.085;
+            box(tg, x2 + ww / 2, y + wh + f / 2, ww + 2 * f, f, 0.13);
+            box(tg, x2 + ww / 2, y - f * 0.7, ww + 2.6 * f, f * 1.4, 0.2);
+            box(tg, x2 - f / 2, y + wh / 2, f, wh, 0.13);
+            box(tg, x2 + ww + f / 2, y + wh / 2, f, wh, 0.13);
+            if (ww > 0.7) box(tg, x2 + ww / 2, y + wh / 2, f * 0.7, wh, 0.1);
+            box(tg, x2 + ww / 2, y + wh * 0.56, ww, f * 0.6, 0.1);
+          }
+          for (const [x2, y, sw, shh] of F.P.shut) {
+            box(sg, x2 + sw / 2, y + shh / 2, sw * 0.96, shh, 0.05, (jr() - 0.5) * 0.03);
+            for (const k of [0.2, 0.8]) box(sg, x2 + sw / 2, y + shh * k, sw * 0.96, 0.07, 0.075);
+          }
+          if (tg.length) g.add(new Mesh(mergeGeometries(tg), timberM));
+          if (sg.length) g.add(new Mesh(mergeGeometries(sg), shutterM[hs % shutterM.length]));
+          const pl = new Mesh(new BoxGeometry(w2 + 0.12, 0.78, 0.14), plinthM);
+          pl.position.set(0, 0.39, 0.05);
+          g.add(pl);
+          const st = new Mesh(new BoxGeometry(1.5, 0.16, 0.5), plinthM);
+          st.position.set(rng2(hs * 13)() < 0 ? 0 : 0, 0.08, 0.3);
+          st.visible = false;
+          g.add(st);
+        }
         for (let i = 0; i < Math.round(w2 / 0.7); i++) {
           const b = new Mesh(new BoxGeometry(0.2, 0.24, jet + 0.25), woodM);
           b.position.set(-w2 / 2 + 0.3 + i * ((w2 - 0.6) / Math.max(1, Math.round(w2 / 0.7) - 1)), 2.88, jet / 2 - 0.05);
@@ -29903,6 +30162,61 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
         const pn = new Mesh(new ConeGeometry(0.7, 6, 6), stoneM);
         pn.position.set(-13.5 + i * 4.6, 45, cz + 5.6);
         CG.add(pn);
+      }
+      {
+        const cg = [], bx = (x, y, z, a, b, c) => {
+          const q = new BoxGeometry(a, b, c);
+          q.translate(x, y, z);
+          cg.push(q);
+        };
+        for (const x of [-15, -5, 5, 15]) {
+          bx(x, 8, cz + 7.3, 2.3, 16, 2.6);
+          bx(x, 23, cz + 6.95, 1.9, 14, 1.9);
+          bx(x, 36, cz + 6.65, 1.5, 12, 1.3);
+          const pn = new ConeGeometry(0.95, 6, 6);
+          pn.translate(x, 45, cz + 6.6);
+          cg.push(pn.toNonIndexed());
+        }
+        for (const y of [10.3, 19.4, 28.1, 37.4, 41.8]) bx(0, y, cz + 6.35, 30.8, 0.55, 0.9);
+        for (let x = -13.75; x < 14; x += 1.25) if (Math.abs(Math.abs(x) - 5) > 1.3) {
+          bx(x, 33, cz + 6.15, 0.16, 9, 0.3);
+          const c = new CylinderGeometry(0.13, 0.13, 5.2, 6);
+          c.translate(x + 0.62, 31.7, cz + 6.5);
+          cg.push(c.toNonIndexed());
+        }
+        const ring = new TorusGeometry(5.25, 0.42, 8, 36);
+        ring.translate(0, 23.75, cz + 6.25);
+        cg.push(ring.toNonIndexed());
+        const ring2 = new TorusGeometry(1.2, 0.2, 6, 20);
+        ring2.translate(0, 23.75, cz + 6.2);
+        cg.push(ring2.toNonIndexed());
+        for (let i = 0; i < 16; i++) {
+          const a = i / 16 * Math.PI * 2, sp = new BoxGeometry(3.7, 0.16, 0.22);
+          sp.translate(3.1, 0, 0);
+          sp.rotateZ(a);
+          sp.translate(0, 23.75, cz + 6.12);
+          cg.push(sp);
+        }
+        for (const [px2, pw, ph] of [[-9.7, 6.4, 9.1], [0, 8.2, 10.2], [9.7, 6.4, 9.1]]) {
+          const sh = new Shape();
+          sh.moveTo(-pw * 0.62, ph * 0.98);
+          sh.lineTo(0, ph * 1.62);
+          sh.lineTo(pw * 0.62, ph * 0.98);
+          sh.lineTo(pw * 0.5, ph * 0.98);
+          sh.lineTo(0, ph * 1.48);
+          sh.lineTo(-pw * 0.5, ph * 0.98);
+          sh.closePath();
+          const e = new ExtrudeGeometry(sh, { depth: 0.7, bevelEnabled: false });
+          e.translate(px2, 0, cz + 6);
+          cg.push(e.toNonIndexed());
+        }
+        for (const [tx, tzz] of [[-15, 6], [-5, 6], [-15, -4], [-5, -4]]) bx(tx, 54, cz + 1 + tzz - 1, 1.3, 24, 1.3);
+        const keep = cg.map((q) => {
+          const o = q.index ? q.toNonIndexed() : q;
+          for (const k of Object.keys(o.attributes)) if (k !== "position" && k !== "normal" && k !== "uv") o.deleteAttribute(k);
+          return o;
+        });
+        CG.add(new Mesh(mergeGeometries(keep), stoneM));
       }
       const nave = new Mesh(new BoxGeometry(22, 30, 60), stoneM);
       nave.position.set(0, 15, cz - 36);

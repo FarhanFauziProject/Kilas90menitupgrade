@@ -31,6 +31,67 @@ for m in bpy.data.materials:
         if n.type == 'BSDF_PRINCIPLED':
             n.inputs['Emission Strength'].default_value = 0.0           # the roof "lift" was a trick for the web renderer; real bounce light does it here
             if n.inputs['Roughness'].default_value < 0.2 and n.inputs['Metallic'].default_value < 0.5: n.inputs['Roughness'].default_value = 0.25
+# ---------------- PASS 1 (environment fidelity): bevelled edges + weathered materials on every imported surface ----------------
+import bmesh
+nb = 0
+for o in list(bpy.data.objects):
+    if o.type != 'MESH' or len(o.data.polygons) == 0: continue
+    try:
+        bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0008); bm.to_mesh(o.data); bm.free()
+        try: o.data.free_normals_split()
+        except Exception: pass
+        for pl_ in o.data.polygons: pl_.use_smooth = False
+        if max(o.dimensions) > 0.25:
+            md = o.modifiers.new('bevel', 'BEVEL'); md.width = float(os.environ.get('BL_BEVEL', '0.022')); md.segments = 2; md.limit_method = 'ANGLE'; md.angle_limit = math.radians(35); md.harden_normals = False
+            wn = o.modifiers.new('wn', 'WEIGHTED_NORMAL'); wn.keep_sharp = False
+            for pl_ in o.data.polygons: pl_.use_smooth = True
+            nb += 1
+    except Exception as e: log('bevel', o.name, repr(e))
+log('bevelled meshes', nb)
+def weather(m):
+    nt = m.node_tree; N = nt.nodes; LK = nt.links
+    b = next((n for n in N if n.type == 'BSDF_PRINCIPLED'), None)
+    if b is None: return
+    base = b.inputs['Base Color']; src = base.links[0].from_socket if base.is_linked else None; col0 = tuple(base.default_value)
+    tx = up_tex0(base)
+    big = False
+    if tx is not None and tx.inputs['Vector'].is_linked:
+        mp = tx.inputs['Vector'].links[0].from_node
+        try: big = mp.type == 'MAPPING' and max(mp.inputs['Scale'].default_value[:2]) > 20
+        except Exception: big = False
+    ao = N.new('ShaderNodeAmbientOcclusion'); ao.inputs['Distance'].default_value = 0.7; ao.samples = 8
+    gr = N.new('ShaderNodeMath'); gr.operation = 'POWER'; gr.inputs[1].default_value = float(os.environ.get('BL_GRIME', '2.2')); LK.new(ao.outputs['AO'], gr.inputs[0])
+    tc = N.new('ShaderNodeTexCoord'); nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 0.35; nz.inputs['Detail'].default_value = 6.0; LK.new(tc.outputs['Object'], nz.inputs['Vector'])
+    nz2 = N.new('ShaderNodeTexNoise'); nz2.inputs['Scale'].default_value = 9.0; nz2.inputs['Detail'].default_value = 8.0; LK.new(tc.outputs['Object'], nz2.inputs['Vector'])
+    var = N.new('ShaderNodeMapRange'); var.inputs[1].default_value = 0.3; var.inputs[2].default_value = 0.7; var.inputs[3].default_value = 0.86; var.inputs[4].default_value = 1.08; LK.new(nz.outputs['Fac'], var.inputs[0])
+    m1 = N.new('ShaderNodeMix'); m1.data_type = 'RGBA'; m1.blend_type = 'MULTIPLY'; m1.inputs[0].default_value = 1.0
+    if src: LK.new(src, m1.inputs[6])
+    else: m1.inputs[6].default_value = col0
+    LK.new(var.outputs[0], m1.inputs[7])
+    m2 = N.new('ShaderNodeMix'); m2.data_type = 'RGBA'; m2.blend_type = 'MIX'; m2.inputs[6].default_value = (0.16, 0.12, 0.10, 1)
+    LK.new(gr.outputs[0], m2.inputs[0]); LK.new(m1.outputs[2], m2.inputs[7]); LK.new(m2.outputs[2], base)
+    rr = N.new('ShaderNodeMapRange'); rr.inputs[3].default_value = 0.55; rr.inputs[4].default_value = 0.92; LK.new(nz2.outputs['Fac'], rr.inputs[0]); LK.new(rr.outputs[0], b.inputs['Roughness'])
+    bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 1.0 if big else 0.45; bp.inputs['Distance'].default_value = 0.05 if big else 0.012
+    if tx is not None:
+        hv = N.new('ShaderNodeRGBToBW'); LK.new(tx.outputs['Color'], hv.inputs[0])
+        ad = N.new('ShaderNodeMath'); ad.operation = 'ADD'; LK.new(hv.outputs[0], ad.inputs[0])
+        sm = N.new('ShaderNodeMath'); sm.operation = 'MULTIPLY'; sm.inputs[1].default_value = 0.25; LK.new(nz2.outputs['Fac'], sm.inputs[0]); LK.new(sm.outputs[0], ad.inputs[1]); LK.new(ad.outputs[0], bp.inputs['Height'])
+    else: LK.new(nz2.outputs['Fac'], bp.inputs['Height'])
+    LK.new(bp.outputs['Normal'], b.inputs['Normal'])
+def up_tex0(sock, depth=0):
+    if not sock.is_linked or depth > 6: return None
+    n = sock.links[0].from_node
+    if n.type == 'TEX_IMAGE': return n
+    for i in n.inputs:
+        r = up_tex0(i, depth + 1)
+        if r: return r
+    return None
+nw = 0
+for m in list(bpy.data.materials):
+    if not m.use_nodes: continue
+    try: weather(m); nw += 1
+    except Exception as e: log('weather', m.name, repr(e))
+log('weathered materials', nw)
 # tagged groups from the web set (clothes lines, extra dressing): their meshes get hide_render keys per frame
 TAGMESH = {}
 for tg in info.get('tags', ['clothes']):

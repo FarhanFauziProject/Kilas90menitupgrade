@@ -10,6 +10,7 @@ import { CARD_K } from "./bridge/cardshade";
 import { Actor, Fx, Pool } from "./bridge/cast";
 import { bodyFront, bodySide, fxContact, Outfit, FrontOpts, SideOpts, Expr } from "./bridge/toon";
 import { cloudHD, roofHD } from "./bridge/paint";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
 export type LightName = "day" | "golden" | "night";
 type V3 = [number, number, number];
@@ -28,18 +29,22 @@ const blotches = (g: CanvasRenderingContext2D, r: () => number, W: number, H: nu
 
 // ---------------- painted textures ----------------
 const TIMBER = "#4f3626";
-type Fac = { map: THREE.Texture; glow: THREE.Texture };
+type Parts = { beams: number[][]; braces: number[][]; wins: number[][]; shut: number[][] };
+type Fac = { map: THREE.Texture; glow: THREE.Texture; P: Parts };
 /** half-timbered upper facade, w x h metres (h = floors x 2.7 + gable), 64 px/m. Gable-front: the texture covers the
  *  bounding box and the pentagon geometry cuts the corners. */
 const facade = (seed: number, w: number, floors: number, gable: number, plaster: string): Fac => {
   const PX = 64, FH = 2.7, h = floors * FH + gable, W = Math.round(w * PX), H = Math.round(h * PX), m = (v: number) => v * PX, r = rng(seed);
   const wins: [number, number, number, number][] = [];
-  const beam = (g: CanvasRenderingContext2D, x: number, y: number, bw: number, bh: number) => {
+  const P: Parts = { beams: [], braces: [], wins: [], shut: [] };
+  const beam = (g: CanvasRenderingContext2D, x: number, y: number, bw: number, bh: number, geo = true) => {
+    if (geo) P.beams.push([x / PX, (H - (y + bh)) / PX, bw / PX, bh / PX]);
     g.fillStyle = TIMBER; g.fillRect(x, y, bw, bh);
     g.fillStyle = "rgba(255,220,180,0.13)"; g.fillRect(x, y, bw, Math.max(2, bh * 0.12));
     g.strokeStyle = "rgba(25,14,8,0.55)"; g.lineWidth = 2; g.strokeRect(x + 1, y + 1, bw - 2, bh - 2);
   };
   const brace = (g: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1: number, t: number) => {
+    P.braces.push([x0 / PX, (H - y0) / PX, x1 / PX, (H - y1) / PX, t / PX]);
     g.strokeStyle = TIMBER; g.lineWidth = t; g.lineCap = "butt"; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
   };
   const map = tex(W, H, (g) => {
@@ -53,12 +58,12 @@ const facade = (seed: number, w: number, floors: number, gable: number, plaster:
         if (k < 0.55) {
           const ww = Math.min(m(0.95), (x1 - x0) * 0.5), wh = m(1.25), wx = cx - ww / 2, wy = yTop + m(0.55);
           for (const sx of [wx - ww * 0.52 - 4, wx + ww + 4]) { // shutters
-            g.fillStyle = "#7a3b2c"; g.fillRect(sx, wy, ww * 0.52, wh);
+            g.fillStyle = "#7a3b2c"; g.fillRect(sx, wy, ww * 0.52, wh); P.shut.push([sx / PX, (H - (wy + wh)) / PX, (ww * 0.52) / PX, wh / PX]);
             g.strokeStyle = "rgba(30,12,8,0.6)"; g.lineWidth = 2; g.strokeRect(sx, wy, ww * 0.52, wh);
             for (let ly = wy + 8; ly < wy + wh - 4; ly += 9) { g.fillStyle = "rgba(0,0,0,0.2)"; g.fillRect(sx + 3, ly, ww * 0.52 - 6, 2); }
           }
           const gl = g.createLinearGradient(0, wy, 0, wy + wh); gl.addColorStop(0, "#7f93c8"); gl.addColorStop(1, "#4d5a93");
-          g.fillStyle = gl; g.fillRect(wx, wy, ww, wh); wins.push([wx, wy, ww, wh]);
+          g.fillStyle = gl; g.fillRect(wx, wy, ww, wh); wins.push([wx, wy, ww, wh]); P.wins.push([wx / PX, (H - (wy + wh)) / PX, ww / PX, wh / PX]);
           g.save(); g.beginPath(); g.rect(wx, wy, ww, wh); g.clip(); g.strokeStyle = "rgba(20,24,50,0.55)"; g.lineWidth = 1.5; // leaded lattice
           for (let d = -wh; d < ww + wh; d += 11) { g.beginPath(); g.moveTo(wx + d, wy); g.lineTo(wx + d + wh, wy + wh); g.stroke(); g.beginPath(); g.moveTo(wx + d, wy + wh); g.lineTo(wx + d + wh, wy); g.stroke(); }
           g.restore();
@@ -72,12 +77,13 @@ const facade = (seed: number, w: number, floors: number, gable: number, plaster:
     }
     if (gable > 0) { // gable triangle: rafters, collar beams, struts, attic window
       const y0 = H - m(floors * FH), ax = W / 2;
-      for (const yy of [0.33, 0.66]) beam(g, 0, y0 - m(gable * yy), W, t * 0.8);
-      for (const k of [0.25, 0.5, 0.75]) beam(g, W * k - t / 2, 0, t * 0.85, y0);
+      const tm = 0.2, upH = floors * FH;
+      for (const yy of [0.33, 0.66]) { beam(g, 0, y0 - m(gable * yy), W, t * 0.8, false); const hw = (w / 2) * (1 - yy) - 0.05; P.beams.push([w / 2 - hw, upH + gable * yy - tm * 0.4, 2 * hw, tm * 0.8]); }
+      for (const k of [0.25, 0.5, 0.75]) { beam(g, W * k - t / 2, 0, t * 0.85, y0, false); P.beams.push([w * k - tm * 0.42, upH, tm * 0.85, gable * (1 - Math.abs(k - 0.5) * 2) - 0.12]); }
       brace(g, 0, y0, ax, 0, t * 1.1); brace(g, W, y0, ax, 0, t * 1.1);
       brace(g, W * 0.25, y0, W * 0.5, y0 - m(gable * 0.33), t * 0.7); brace(g, W * 0.75, y0, W * 0.5, y0 - m(gable * 0.33), t * 0.7);
       const ww = m(0.6), wy = y0 - m(gable * 0.6);
-      g.fillStyle = "#56639c"; g.fillRect(ax - ww / 2, wy, ww, ww); wins.push([ax - ww / 2, wy, ww, ww]);
+      g.fillStyle = "#56639c"; g.fillRect(ax - ww / 2, wy, ww, ww); wins.push([ax - ww / 2, wy, ww, ww]); P.wins.push([(ax - ww / 2) / PX, (H - (wy + ww)) / PX, ww / PX, ww / PX]);
       g.strokeStyle = TIMBER; g.lineWidth = m(0.08); g.strokeRect(ax - ww / 2, wy, ww, ww);
     }
   });
@@ -87,7 +93,7 @@ const facade = (seed: number, w: number, floors: number, gable: number, plaster:
       const gr = g.createLinearGradient(0, y / 2, 0, (y + wh) / 2); gr.addColorStop(0, `rgb(255,${Math.round(190 * k)},${Math.round(110 * k)})`); gr.addColorStop(1, `rgb(255,${Math.round(140 * k)},${Math.round(60 * k)})`);
       g.fillStyle = gr; g.fillRect(x / 2, y / 2, ww / 2, wh / 2); }
   });
-  return { map, glow };
+  return { map, glow, P };
 };
 /** ground floor: plaster over a sandstone plinth, arched door, small leaded window */
 const groundFloor = (seed: number, w: number, plaster: string) => {
@@ -227,6 +233,8 @@ export class Stras {
     const PLASTER = ["#efe6d2", "#e3c57e", "#f3ecdd", "#dcb98a", "#e9dcc0", "#d9a76c", "#ece2cc"];
     const roofM = [lam({ map: roofHD("#a4553a") }), lam({ map: roofHD("#8f4a36") }), lam({ map: roofHD("#b0623f") })];
     const woodM = lam({ color: TIMBER });
+    const timberM = lam({ map: planks("#553a28") }), plinthM = lam({ color: "#a98474" });
+    const shutterM = [lam({ color: "#7a3b2c" }), lam({ color: "#5d6b4a" }), lam({ color: "#6b4a36" }), lam({ color: "#3f5a6b" })];
     let hs = 1;
     /** a house whose street front faces +x (left row) or -x (right row); (x, z) = centre of the front at ground level */
     const house = (x: number, z: number, w: number, floors: number, face: 1 | -1, gableFront: boolean) => {
@@ -239,6 +247,22 @@ export class Stras {
       F.map.repeat.set(1 / w, 1 / (upH + gable)); F.glow.repeat.copy(F.map.repeat);
       const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(w, 0); sh.lineTo(w, upH); if (gableFront) sh.lineTo(w / 2, upH + gable); sh.lineTo(0, upH); sh.closePath();
       const up = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: d + jet, bevelEnabled: false }), [fm, sideM]); up.position.set(-w / 2, 3, -d); g.add(up);
+      { // PASS 1: the timber frame, window frames and shutters are real geometry standing proud of the plaster
+        const jr = rng(hs * 211 + 3), tg: THREE.BufferGeometry[] = [], sg: THREE.BufferGeometry[] = [];
+        const box = (list: THREE.BufferGeometry[], cx: number, cy: number, bw: number, bh: number, dep: number, rot = 0) => { const q = new THREE.BoxGeometry(bw, bh, dep); q.rotateZ(rot); q.translate(-w / 2 + cx, 3 + cy, jet + dep / 2 - 0.01); list.push(q); };
+        for (const [x, y, bw, bh] of F.P.beams) box(tg, x + bw / 2, y + bh / 2, bw * (0.92 + jr() * 0.2), bh * (0.92 + jr() * 0.2), 0.07 + jr() * 0.03, (jr() - 0.5) * 0.012);
+        for (const [x0, y0, x1, y1, t] of F.P.braces) box(tg, (x0 + x1) / 2, (y0 + y1) / 2, Math.hypot(x1 - x0, y1 - y0), t * (0.9 + jr() * 0.2), 0.06, Math.atan2(y1 - y0, x1 - x0));
+        for (const [x, y, ww, wh] of F.P.wins) { const f = 0.085;
+          box(tg, x + ww / 2, y + wh + f / 2, ww + 2 * f, f, 0.13); box(tg, x + ww / 2, y - f * 0.7, ww + 2.6 * f, f * 1.4, 0.2);   // head, sill
+          box(tg, x - f / 2, y + wh / 2, f, wh, 0.13); box(tg, x + ww + f / 2, y + wh / 2, f, wh, 0.13);                           // jambs
+          if (ww > 0.7) box(tg, x + ww / 2, y + wh / 2, f * 0.7, wh, 0.1); box(tg, x + ww / 2, y + wh * 0.56, ww, f * 0.6, 0.1); }      // mullion, transom
+        for (const [x, y, sw, shh] of F.P.shut) { box(sg, x + sw / 2, y + shh / 2, sw * 0.96, shh, 0.05, (jr() - 0.5) * 0.03);
+          for (const k of [0.2, 0.8]) box(sg, x + sw / 2, y + shh * k, sw * 0.96, 0.07, 0.075); }
+        if (tg.length) g.add(new THREE.Mesh(mergeGeometries(tg)!, timberM));
+        if (sg.length) g.add(new THREE.Mesh(mergeGeometries(sg)!, shutterM[hs % shutterM.length]));
+        const pl = new THREE.Mesh(new THREE.BoxGeometry(w + 0.12, 0.78, 0.14), plinthM); pl.position.set(0, 0.39, 0.05); g.add(pl);
+        const st = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.16, 0.5), plinthM); st.position.set((rng(hs * 13)() < 0 ? 0 : 0), 0.08, 0.3); st.visible = false; g.add(st);
+      }
       for (let i = 0; i < Math.round(w / 0.7); i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.24, jet + 0.25), woodM); b.position.set(-w / 2 + 0.3 + i * ((w - 0.6) / Math.max(1, Math.round(w / 0.7) - 1)), 2.88, jet / 2 - 0.05); g.add(b); } // joist ends under the jetty
       const rm = roofM[hs % 3];
       if (gableFront) { const sl = Math.hypot(w / 2, gable) + 0.5, a = Math.atan2(gable, w / 2);
@@ -335,6 +359,20 @@ export class Stras {
     const oct = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 5, 9, 8), stoneM); oct.position.set(-10, 68, cz + 1); oct.rotation.y = Math.PI / 8; CG.add(oct);
     for (let i = 0; i < 4; i++) { const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 22, 8), stoneM); tr.position.set(-10 + (i & 1 ? 4.6 : -4.6), 62, cz + 1 + (i & 2 ? 4.6 : -4.6)); CG.add(tr); }
     for (let i = 0; i < 7; i++) { const pn = new THREE.Mesh(new THREE.ConeGeometry(0.7, 6, 6), stoneM); pn.position.set(-13.5 + i * 4.6, 45, cz + 5.6); CG.add(pn); }
+    { // PASS 1: Gothic relief on the west front (buttresses, cornices, rose ring, gallery colonnade, mullions)
+      const cg: THREE.BufferGeometry[] = [], bx = (x: number, y: number, z: number, a: number, b: number, c: number) => { const q = new THREE.BoxGeometry(a, b, c); q.translate(x, y, z); cg.push(q); };
+      for (const x of [-15, -5, 5, 15]) { bx(x, 8, cz + 7.3, 2.3, 16, 2.6); bx(x, 23, cz + 6.95, 1.9, 14, 1.9); bx(x, 36, cz + 6.65, 1.5, 12, 1.3);
+        const pn = new THREE.ConeGeometry(0.95, 6, 6); pn.translate(x, 45, cz + 6.6); cg.push(pn.toNonIndexed()); }
+      for (const y of [10.3, 19.4, 28.1, 37.4, 41.8]) bx(0, y, cz + 6.35, 30.8, 0.55, 0.9);
+      for (let x = -13.75; x < 14; x += 1.25) if (Math.abs(Math.abs(x) - 5) > 1.3) { bx(x, 33, cz + 6.15, 0.16, 9, 0.3); const c = new THREE.CylinderGeometry(0.13, 0.13, 5.2, 6); c.translate(x + 0.62, 31.7, cz + 6.5); cg.push(c.toNonIndexed()); }
+      const ring = new THREE.TorusGeometry(5.25, 0.42, 8, 36); ring.translate(0, 23.75, cz + 6.25); cg.push(ring.toNonIndexed());
+      const ring2 = new THREE.TorusGeometry(1.2, 0.2, 6, 20); ring2.translate(0, 23.75, cz + 6.2); cg.push(ring2.toNonIndexed());
+      for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2, sp = new THREE.BoxGeometry(3.7, 0.16, 0.22); sp.translate(3.1, 0, 0); sp.rotateZ(a); sp.translate(0, 23.75, cz + 6.12); cg.push(sp); }
+      for (const [px, pw, ph] of [[-9.7, 6.4, 9.1], [0, 8.2, 10.2], [9.7, 6.4, 9.1]]) { const sh = new THREE.Shape(); sh.moveTo(-pw * 0.62, ph * 0.98); sh.lineTo(0, ph * 1.62); sh.lineTo(pw * 0.62, ph * 0.98); sh.lineTo(pw * 0.5, ph * 0.98); sh.lineTo(0, ph * 1.48); sh.lineTo(-pw * 0.5, ph * 0.98); sh.closePath();
+        const e = new THREE.ExtrudeGeometry(sh, { depth: 0.7, bevelEnabled: false }); e.translate(px, 0, cz + 6); cg.push(e.toNonIndexed()); }
+      for (const [tx, tzz] of [[-15, 6], [-5, 6], [-15, -4], [-5, -4]]) bx(tx, 54, cz + 1 + tzz - 1, 1.3, 24, 1.3);
+      const keep = cg.map((q) => { const o = q.index ? q.toNonIndexed() : q; for (const k of Object.keys(o.attributes)) if (k !== "position" && k !== "normal" && k !== "uv") o.deleteAttribute(k); return o; });
+      CG.add(new THREE.Mesh(mergeGeometries(keep)!, stoneM)); }
     const nave = new THREE.Mesh(new THREE.BoxGeometry(22, 30, 60), stoneM); nave.position.set(0, 15, cz - 36); CG.add(nave);
     for (const o of [CG, stage, cart]) o.traverse((m) => { if (m instanceof THREE.Mesh) { m.castShadow = true; m.receiveShadow = true; } });
     // ---- hanging lanterns (night): glow + warm pool + short-range light ----

@@ -39,3 +39,7 @@ Render hanya di laptop: tugas lewat AGEN (`jobs/antrian.json`, proyek `sz-look`,
   Troffea di sudut rendah digeser; udara: kabut biru di siang, hangat di senja, biru gelap di malam (katedral tenggelam ke langit).
 - R13: sudut rendah (Troffea ukuran sedang di kanan), framing penonton dibuat berlapis (dekat-tengah-jauh), sumur terlihat di sudut pasar,
   kabut siang dikurangi. Berikutnya: penilaian luar (ChatGPT, lihat ../gaya-final/KARTU_NILAI.md) pada 3 frame terbaik.
+
+## Penilaian luar (ChatGPT, 6 Des): 4,4/10. Mulai sekarang ikut urutan PASS, satu hero shot dulu (jalan ke katedral).
+- PASS 1a (lingkungan): rangka kayu, kusen, ambang dan daun jendela jadi geometri timbul; katedral dapat penopang, cornice, cincin
+  jendela mawar, deretan kolom; di Blender semua mesh di-bevel + material lapuk (AO kotoran, variasi warna/roughness, bump dari tekstur).
