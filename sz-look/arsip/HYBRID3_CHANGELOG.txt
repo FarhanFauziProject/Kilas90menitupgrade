@@ -16,7 +16,7 @@ RENDER TIME AND VRAM (measured on the laptop, job sz-look-hy3raw / hy3b)
 - GPU memory: peak 4701 MiB of 6141 MiB (512 MiB in use before the render started), sampled with nvidia-smi every 1.5 s.
 
 TECHNICAL CHANGE LOG
-Phase 0  Hybrid 2 preserved: git tag sz-look-hybrid2, branch sz-look-hybrid2-arsip, renders and settings in sz-look/arsip/hybrid2.
+Phase 0  Hybrid 2 preserved: branch sz-look-hybrid2-arsip (Hybrid 3 snapshot: branch sz-look-hybrid3-arsip), renders and settings in sz-look/arsip/hybrid2.
          Hybrid 3 was developed on main, not on its own branch, because the laptop render agent only builds main.
          Old cameras 1-7 are unchanged; new cameras were added after them.
 Phase 1  Cathedral rebuilt as modular Gothic geometry (src/cathedral.ts). The stacked-cone spire, the painted facade texture and the
