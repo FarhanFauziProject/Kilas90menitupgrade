@@ -1,8 +1,8 @@
 {
- "id": "ep-mu-sb2",
+ "id": "ep-mu-sb3",
  "job": "gm",
  "proyek": "gaya-final",
- "dir": "ep-mu-sb2",
+ "dir": "ep-mu-sb3",
  "shotfile": "mu",
  "stills": [
   "01a-cover=0",
@@ -13,7 +13,8 @@
   "04=4.3",
   "05a=5.0",
   "05b=5.7",
-  "06=6.9",
+  "06a=6.4",
+  "06b=7.1",
   "07a=7.6",
   "07b=8.3"
  ]
