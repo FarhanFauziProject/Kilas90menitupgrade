@@ -306,7 +306,7 @@ function motionBlur(sh, t, st) {
   const dt = 1 / FPS; if (t - dt < sh.t0 - 1e-6 || st.mb === 0) return null; const prev = stAt(sh, t - dt);
   const fwd = new THREE.Vector3(...st.cam.look).sub(new THREE.Vector3(...st.cam.pos)).normalize(), pts = [6, 14].map((d) => new THREE.Vector3(...st.cam.pos).addScaledVector(fwd, d));
   let du = 0, dv = 0; for (const p of pts) { const a = screenUV(st.cam, p), b = screenUV(prev.cam, p); du += (b[0] - a[0]) / pts.length; dv += (b[1] - a[1]) / pts.length; }
-  const shutter = st.mb ?? 0.6, px = Math.hypot(du * W, dv * H); return px > 6 ? [du * shutter, dv * shutter] : null;
+  const px = Math.hypot(du * W, dv * H), shutter = (st.mb ?? 0.6) * Math.min(1, Math.max(0, (px - 2) / 6)); return shutter > 0.001 ? [du * shutter, dv * shutter] : null;   // R7b: fades in, no on/off judder
 }
 const CAMO = Q.get('cam') ? Q.get('cam').split(',').map(Number) : null;   // debug: fixed camera x,y,z,lx,ly,lz,fov for every frame
 window.renderAt = (t) => { const sh = shotAt(t), st = stAt(sh, t); if (CAMO) { st.cam = { pos: CAMO.slice(0, 3), look: CAMO.slice(3, 6), fov: CAMO[6] || 50 }; st.mb = 0; } const mb = motionBlur(sh, t, st); renderState(st, Math.round(t * 30), mb); drawOverlay(st, t); return sh.id; };

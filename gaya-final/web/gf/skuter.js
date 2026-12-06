@@ -68,24 +68,29 @@ function wheel(R, w, front) {
 import { loft, tube } from './loft.js';
 const PAINT = { base: '#2b3446', blue: '#1f5fe0', dark: '#1b1e25', grey: '#4b5059' };
 const sm01 = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+// R7b: paint colours as linear RGB and a soft mix, so a colour boundary is a clean anti-aliased edge on a dense mesh
+// (r7's hard per-vertex switch on coarse rings gave stair-stepped flashes)
+const LIN = Object.fromEntries(Object.entries(PAINT).map(([k, v]) => [k, new THREE.Color(v).toArray()]));
+const cmix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+const band = (v, lo, hi, e = 0.006) => sm01(lo - e, lo + e, v) * (1 - sm01(hi - e, hi + e, v));
 function bodyParts() {
   const P = [];
   // front fairing: tall over the leg shield, a long tapering nose; a blue flash along its flank under the headlight line,
   // the lower apron dark
   const cowlCol = (x, y, z) => { const line = 0.69 + 0.28 * sm01(0.82, 0.25, x), az = Math.abs(z);
-    if (y < 0.5 + 0.12 * sm01(0.3, 0.75, x)) return PAINT.dark;
-    if (az > 0.07 && y > line - 0.075 && y < line - 0.005 && x > 0.22) return PAINT.blue; return PAINT.base; };
+    let c = cmix(LIN.base, LIN.blue, band(y, line - 0.075, line - 0.005) * sm01(0.05, 0.09, az) * sm01(0.2, 0.26, x));
+    return cmix(c, LIN.dark, 1 - sm01(0.49 + 0.12 * sm01(0.3, 0.75, x), 0.515 + 0.12 * sm01(0.3, 0.75, x), y)); };
   P.push([loft([
-    { x: 0.10, yb: 0.36, yt: 0.96, w: 0.235, n: 3.2, top: 0.35 }, { x: 0.22, yb: 0.42, yt: 1.02, w: 0.265, n: 3.0, top: 0.35 },
-    { x: 0.38, yb: 0.49, yt: 1.0, w: 0.26, n: 2.8, top: 0.4 }, { x: 0.53, yb: 0.55, yt: 0.93, w: 0.225, n: 2.6, top: 0.45 },
-    { x: 0.66, yb: 0.6, yt: 0.86, w: 0.165, n: 2.4, top: 0.5 }, { x: 0.76, yb: 0.66, yt: 0.81, w: 0.095, n: 2.2, top: 0.5 },
-    { x: 0.835, yb: 0.715, yt: 0.765, w: 0.03, n: 2, top: 0.3 }], { seg: 48, steps: 10, color: cowlCol }), 'paint']);
+    { x: 0.10, yb: 0.36, yt: 0.96, w: 0.215, n: 3.4, top: 0.4 }, { x: 0.22, yb: 0.42, yt: 1.01, w: 0.24, n: 3.2, top: 0.42 },
+    { x: 0.38, yb: 0.49, yt: 0.98, w: 0.235, n: 3.0, top: 0.48 }, { x: 0.53, yb: 0.55, yt: 0.915, w: 0.2, n: 2.8, top: 0.52 },
+    { x: 0.66, yb: 0.6, yt: 0.85, w: 0.145, n: 2.6, top: 0.55 }, { x: 0.76, yb: 0.66, yt: 0.805, w: 0.085, n: 2.4, top: 0.5 },
+    { x: 0.835, yb: 0.715, yt: 0.765, w: 0.028, n: 2.2, top: 0.3 }], { seg: 96, steps: 18, color: cowlCol, capBulge: 0.04 }), 'paint']);
   // the V: two LED blades from the nose tip up the fairing's top edges, a dark brow over each, twin projectors in the apron
   for (const zs of [-1, 1]) {
     P.push([tube([[0.815, 0.762, zs * 0.03], [0.74, 0.805, zs * 0.085], [0.64, 0.86, zs * 0.15], [0.56, 0.9, zs * 0.19]], 0.011, { seg: 24 }), 'lamp']);
     P.push([tube([[0.8, 0.779, zs * 0.03], [0.73, 0.823, zs * 0.088], [0.63, 0.878, zs * 0.153], [0.555, 0.915, zs * 0.19]], 0.008, { seg: 24 }), 'dark']);
-    const rec = new THREE.SphereGeometry(0.05, 24, 16); rec.scale(0.5, 0.75, 1); rec.translate(0.72, 0.64, zs * 0.075); P.push([rec, 'dark']);
-    const prj = new THREE.SphereGeometry(0.03, 24, 16); prj.scale(0.55, 1, 1); prj.translate(0.735, 0.645, zs * 0.075); P.push([prj, 'lamp']);
+    const rec = new THREE.SphereGeometry(0.05, 32, 16); rec.scale(0.45, 0.42, 1.05); rec.translate(0.715, 0.645, zs * 0.07); P.push([rec, 'dark']);
+    const prj = new THREE.SphereGeometry(0.04, 32, 16); prj.scale(0.4, 0.22, 0.95); prj.translate(0.728, 0.648, zs * 0.07); P.push([prj, 'lamp']);
     const ind = new THREE.SphereGeometry(0.022, 16, 12); ind.scale(1.6, 0.6, 0.8); ind.translate(0.6, 0.58, zs * 0.175); P.push([ind, 'amber']); }
   // windscreen: a short smoked visor over the dash; handlebar cover with the dash in it
   P.push([loft([{ x: 0.33, yb: 1.0, yt: 1.03, w: 0.14, n: 4 }, { x: 0.4, yb: 1.02, yt: 1.13, w: 0.13, n: 4, top: 0.2 }, { x: 0.45, yb: 1.0, yt: 1.18, w: 0.1, n: 4, top: 0.3 }, { x: 0.48, yb: 1.0, yt: 1.02, w: 0.05, n: 4 }], { seg: 32, steps: 6 }), 'smoke']);
@@ -96,11 +101,13 @@ function bodyParts() {
   P.push([loft([{ x: -0.34, yb: 0.3, yt: 0.35, w: 0.22, n: 8 }, { x: -0.25, yb: 0.3, yt: 0.355, w: 0.275, n: 8 }, { x: 0.24, yb: 0.31, yt: 0.36, w: 0.275, n: 8 }, { x: 0.32, yb: 0.32, yt: 0.37, w: 0.23, n: 8 }], { seg: 40, steps: 6 }), 'black']);
   P.push([loft([{ x: -0.36, yb: 0.2, yt: 0.31, w: 0.17, n: 4 }, { x: 0.0, yb: 0.19, yt: 0.31, w: 0.2, n: 4 }, { x: 0.34, yb: 0.24, yt: 0.33, w: 0.18, n: 4 }], { seg: 32, steps: 6 }), 'grey']);
   // rear body: rises from the tunnel into the sharp tail; a long blue flash sweeps up its side
-  const rearCol = (x, y, z) => { const c = 0.58 + 0.42 * sm01(-0.05, -0.85, x); if (Math.abs(z) > 0.08 && y > c - 0.035 && y < c + 0.03 && x < -0.08 && x > -0.82) return PAINT.blue; if (y < 0.5 + 0.3 * sm01(-0.3, -0.9, x)) return PAINT.dark; return PAINT.base; };
+  const rearCol = (x, y, z) => { const c0 = 0.58 + 0.42 * sm01(-0.05, -0.85, x);
+    let c = cmix(LIN.base, LIN.blue, band(y, c0 - 0.035, c0 + 0.03) * sm01(0.06, 0.1, Math.abs(z)) * sm01(-0.06, -0.1, x) * sm01(-0.84, -0.78, x));
+    const lo = 0.5 + 0.3 * sm01(-0.3, -0.9, x); return cmix(c, LIN.dark, 1 - sm01(lo - 0.012, lo + 0.012, y)); };
   P.push([loft([
     { x: 0.02, yb: 0.36, yt: 0.78, w: 0.17, n: 3, top: 0.3 }, { x: -0.2, yb: 0.4, yt: 0.8, w: 0.2, n: 3, top: 0.3 }, { x: -0.45, yb: 0.48, yt: 0.86, w: 0.19, n: 2.8, top: 0.35 },
     { x: -0.66, yb: 0.6, yt: 0.92, w: 0.15, n: 2.6, top: 0.4 }, { x: -0.83, yb: 0.75, yt: 0.95, w: 0.085, n: 2.4, top: 0.4 }, { x: -0.93, yb: 0.85, yt: 0.935, w: 0.03, n: 2, top: 0.3 }],
-    { seg: 48, steps: 10, color: rearCol }), 'paint']);
+    { seg: 96, steps: 18, color: rearCol, capBulge: 0.03 }), 'paint']);
   // the seat: long, rider part low, the passenger part stepped up behind
   P.push([loft([{ x: 0.1, yb: 0.79, yt: 0.83, w: 0.11, n: 4, top: 0.4 }, { x: 0.02, yb: 0.785, yt: 0.87, w: 0.16, n: 4, top: 0.45 }, { x: -0.22, yb: 0.795, yt: 0.875, w: 0.17, n: 4.5, top: 0.45 },
     { x: -0.42, yb: 0.83, yt: 0.9, w: 0.16, n: 4.5, top: 0.45 }, { x: -0.5, yb: 0.86, yt: 0.955, w: 0.15, n: 4.5, top: 0.45 }, { x: -0.68, yb: 0.895, yt: 0.985, w: 0.115, n: 4, top: 0.45 },

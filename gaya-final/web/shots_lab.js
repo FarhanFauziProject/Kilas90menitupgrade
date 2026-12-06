@@ -35,12 +35,13 @@ function L3(t) {   // Bos: surprise. A sink (anticipation), the jolt up on a str
 }
 function L4(t) {   // comic fall: walking, slips on the oil, legs fly up, the stiff body topples, hits the ground, bounces, a dazed face
   const r = t - T0.L4, slip = 0.55, tip = clamp((r - slip - 0.08) / 0.34), fall = tip * tip, land = r - (slip + 0.42), bounce = land > 0 ? 7 * Math.exp(-land * 8) * Math.abs(Math.sin(land * 20)) : 0;
-  const d = Math.min(r, slip + 0.2) * 1.0, w = walk3(d, UJANG, { stride: 0.42 });
+  const d = Math.min(r, slip + 0.2) * 1.0, w = walk3(d, UJANG, { stride: 0.42 }), X0 = 9.6;
   const P = perform(r, [{ t: 0, pose: { ex: 'happy' } }, { t: slip, pose: { ...POSES.fall, ex: 'scared' }, antic: 0, speed: 1.4 }, { t: slip + 0.45, pose: { ex: 'dumbfounded', hands: { L: [-160, 420, 30], R: [170, 400, 30] }, feet: { L: [-20, 0, 0, 0], R: [20, 0, 0, 0] } } }], {});
-  const a = { id: 'ujangR', x: 5.4 + d, z: 4.75, y: PY, gy: PY, face: 90, cheatB: lerp(0.15, 1, clamp((r - slip) / 0.2)), cheat: lerp(0.45, 1, clamp((r - slip) / 0.2)), ...base(t, 4),
-    ...(r < slip ? { feet: w.feet, crouch: w.crouch, hands: w.hands } : {}), ...P, roll: -(90 * fall - bounce), sq: land > 0 ? 1 - 0.12 * Math.exp(-land * 10) : 1, hand: { L: 'open', R: 'open' } };
-  return scene({ light: 'comedy', actors: [a], cam: cam([6.4, 0.78, 7.9], [6.0, 0.55, 4.75], 40), dof: { cinf: 3 }, shadow: { ext: 6, c: [6, 4.75] }, mb: 0.3, kick: { f: Math.round((T0.L4 + slip + 0.42) * 30), amp: 0.02 },
-    fx: land > 0 ? [{ key: 'labdust', kind: 'softdust', p: [5.4 + d - 0.75, 0.2, 4.85], size: 1.4, aspect: 0.5, k: clamp(land / 0.55), s: 1 }] : [] });
+  const daze = land > 0.3 ? { head: 7 * Math.sin((land - 0.3) * 7), headY: -3 * Math.abs(Math.sin((land - 0.3) * 3.5)), feet: { L: [-20, 0, 0, 0], R: [20, 34 * Math.max(0, Math.sin((land - 0.6) * 9)) * Math.exp(-Math.max(0, land - 0.6) * 2), 0, 0] } } : {};   // a moving hold: the dazed head lolls, a foot twitches
+  const a = { id: 'ujangR', x: X0 + d, z: 4.75, y: PY, gy: PY, face: 90, cheatB: lerp(0.15, 1, clamp((r - slip) / 0.2)), cheat: lerp(0.45, 1, clamp((r - slip) / 0.2)), ...base(t, 4),
+    ...(r < slip ? { feet: w.feet, crouch: w.crouch, hands: w.hands } : {}), ...P, ...daze, roll: -(90 * fall - bounce), sq: land > 0 ? 1 - 0.12 * Math.exp(-land * 10) : 1, hand: { L: 'open', R: 'open' } };
+  return scene({ light: 'comedy', actors: [a], cam: cam([X0 - 0.15, 0.85, 8.4], [X0 - 0.2, 0.5, 4.75], 42), dof: { cinf: 3 }, shadow: { ext: 6, c: [X0, 4.75] }, mb: 0.3, kick: { f: Math.round((T0.L4 + slip + 0.42) * 30), amp: 0.02 },
+    fx: land > 0 ? [{ key: 'labdust', kind: 'softdust', p: [X0 + d - 0.75, 0.2, 4.85], size: 1.4, aspect: 0.5, k: clamp(land / 0.55), s: 1 }] : [] });
 }
 function L5(t) {   // a low dolly along the full row (the scale of 120 bikes), slight parallax with the pavement flags
   const r = t - T0.L5, k = E.io(r / D.L5), x = lerp(8.5, 19.5, k);
@@ -54,11 +55,11 @@ function L6(t) {   // walks two steps to the hero bike, pats the seat twice (the
   const hL = P.hands?.L ? [P.hands.L[0], P.hands.L[1] - 24 * pats, P.hands.L[2]] : undefined;   // the pats: the hand drops onto the seat
   const a = { id: 'ujangR', x: 1.25 - d * 0.6, z: 2.15, y: GY, face: d < 0.74 ? -90 : -20, cheat: 0.6, cheatB: 0.4, ...base(t, 6), ...(r < 0.8 ? { feet: w.feet, crouch: w.crouch, hands: w.hands } : {}), ...P,
     ...(hL ? { hands: { ...P.hands, L: hL } } : {}) };
-  return scene({ light: 'workshop', actors: [a], cam: cam([1.55, 1.2, 4.9], [0.05, 0.85, 2.35], 38), dof: { cinf: 3 }, shadow: { ext: 5 }, mb: 0.3 });
+  return scene({ light: 'workshop', actors: [a], cam: cam([-1.35, 1.2, 4.85], [0.3, 0.85, 2.3], 38), dof: { cinf: 3 }, shadow: { ext: 5 }, mb: 0.3 });
 }
 // turntable stills of the remodelled bike (hero), no actors, product light
 const HC = [HERO.x, 0.62, HERO.z];
-const TT = { T1: cam([1.15, 0.95, 4.45], HC, 36), T2: cam([2.55, 0.72, 2.45], HC, 34), T3: cam([-1.75, 1.05, 0.55], HC, 36), T4: cam([0.05, 0.86, 3.75], [-0.35, 0.68, 3.2], 30) };
+const TT = { T1: cam([-1.75, 0.95, 4.55], HC, 36), T2: cam([2.55, 0.72, 2.45], HC, 34), T3: cam([-1.75, 1.05, 0.55], HC, 36), T4: cam([0.05, 0.86, 3.75], [-0.35, 0.68, 3.2], 30) };
 
 export function buildShots() {
   const F = { L1, L2, L3, L4, L5, L6 };

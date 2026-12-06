@@ -23,7 +23,7 @@ export function loft(S, o = {}) {
       const sy = Math.sign(s) * Math.pow(Math.abs(s), e), sz = Math.sign(c) * Math.pow(Math.abs(c), e);
       const narrow = sy > 0 ? 1 - r.top * sy * sy : 1;   // the top of the section is narrower than the waist (a cowl, a seat)
       pts.push([r.x, yc + h * sy, r.dz + r.w * sz * narrow]); } return pts; };
-  const push = (p) => { pos.push(...p); if (o.color) { C.set(o.color(...p) || '#ffffff'); col.push(C.r, C.g, C.b); } return pos.length / 3 - 1; };
+  const push = (p) => { pos.push(...p); if (o.color) { const v = o.color(...p) || '#ffffff'; if (Array.isArray(v)) C.setRGB(v[0], v[1], v[2]); else C.set(v); col.push(C.r, C.g, C.b); } return pos.length / 3 - 1; };
   const R = rows.map((r) => ring(r).map(push));
   for (let i = 0; i < R.length - 1; i++) for (let j = 0; j < seg; j++) { const a = R[i][j], b = R[i][(j + 1) % seg], c = R[i + 1][j], d = R[i + 1][(j + 1) % seg]; idx.push(a, c, b, b, c, d); }
   // caps: a centre point pushed out a little along x so the ends are domed, not flat

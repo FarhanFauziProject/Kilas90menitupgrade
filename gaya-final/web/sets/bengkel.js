@@ -323,8 +323,8 @@ export function bengkel() {
   // forecourt: the hero bike, the chalkboard stand, the sandwich board, chairs, plants, a drum
   const hero = skuter(); hero.name = 'hero'; S.add(hero); S.userData.hero = hero; hero.position.set(-0.35, 0.125, 2.5); hero.rotation.y = -2.04;
   const board = boardStand(S, -3.0, 1.2, 0.28); S.userData.board = board;
-  const af = aframe(S, 0.72, 4.3, 0.1); af.scale.setScalar(1.18); S.userData.aframe = af;   // R7: the hook board bigger and nearer the cover lens (readable on a phone)
-  { const fb = skuter(); fb.position.set(15.2, 0.12, 5.62); fb.rotation.y = Math.PI + 0.12; S.add(fb); S.userData.fgBike = fb; }   // R7: a bike parked on the pavement (foreground depth for the yard shots)
+  const af = aframe(S, 0.98, 4.05, 0.05); af.scale.setScalar(1.14); S.userData.aframe = af;   // R7: the hook board bigger and nearer the cover lens (readable on a phone)
+  { const fb = skuter(); fb.position.set(16.75, 0.12, 5.7); fb.rotation.y = Math.PI - 0.55; S.add(fb); S.userData.fgBike = fb; }   // R7: a bike parked on the pavement (foreground depth for the yard shots)
   place(S, 'plastic_monobloc_chair_01', 3.4, 0.125, 1.0, -0.6); place(S, 'plastic_monobloc_chair_01', 2.7, 0.125, 0.6, 0.2, { tint: '#7fb1e8' });
   place(S, 'potted_plant_02', -4.6, 0.125, 3.5, 0.3); place(S, 'potted_plant_01', 4.6, 0.125, -0.6, 0); place(S, 'Barrel_01', 4.5, 0.125, 2.6, 0.4, { tint: '#2d62b6' });
   place(S, 'plastic_crate_02', -4.5, 0.125, 0.4, 0.2); place(S, 'cardboard_box_01', 4.4, 0.125, 1.6, 0.3);

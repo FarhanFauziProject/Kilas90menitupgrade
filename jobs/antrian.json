@@ -1,10 +1,36 @@
 {
-  "id": "gf-r7a",
+  "id": "gf-r7b",
   "job": "batch",
   "proyek": "gaya-final",
   "jobs": [
-    { "job": "gm", "dir": "gaya-final-gm", "stills": ["after-A-r7=0", "after-B-r7=27.75", "after-C-r7=28.6"] },
-    { "job": "gm", "dir": "gaya-final-lab", "shotfile": "lab", "stills": ["bike-T1-r7=17.25", "bike-T2-r7=17.75", "bike-T3-r7=18.25", "bike-T4-r7=18.75", "L2-point-r7=4.3", "L3-shock-r7=7.0", "L4-fall-r7=9.6", "L6-lean-r7=16.0"] },
-    { "job": "gmclip", "dir": "gaya-final-lab", "shotfile": "lab", "only": "L1,L2,L3,L4,L5,L6", "nama": "lab-r7" }
+    {
+      "job": "gm",
+      "dir": "gaya-final-gm",
+      "stills": [
+        "after-A-r7b=0",
+        "after-B-r7b=27.75",
+        "after-C-r7b=28.6"
+      ]
+    },
+    {
+      "job": "gm",
+      "dir": "gaya-final-lab",
+      "shotfile": "lab",
+      "stills": [
+        "bike-T1-r7b=17.25",
+        "bike-T2-r7b=17.75",
+        "bike-T3-r7b=18.25",
+        "bike-T4-r7b=18.75",
+        "L4-fall-r7b=9.6",
+        "L6-lean-r7b=16.0"
+      ]
+    },
+    {
+      "job": "gmclip",
+      "dir": "gaya-final-lab",
+      "shotfile": "lab",
+      "only": "L1,L2,L3,L4,L5,L6",
+      "nama": "lab-r7b"
+    }
   ]
 }
