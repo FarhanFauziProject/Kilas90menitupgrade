@@ -7,10 +7,28 @@ import { GLTFLoader } from '../lib/GLTFLoader.js';
 import { mat, mesh, canvasTex, textPlane, redraw, sun, BOX } from '../sets/util.js';
 
 const L = new GLTFLoader(), LIB = {};
-const SF = ['loker', 'laptop', 'globe_kantor', 'pesawat', 'trofi', 'koper_troli', 'konfeti', 'pohon_pisang', 'lampu_stadion', 'bangku_cadangan'];
+const SF = ['loker', 'laptop', 'globe_kantor', 'pesawat', 'koper_troli', 'pohon_pisang', 'lampu_stadion', 'bangku_cadangan'];
 const PH = ['metal_office_desk', 'modern_arm_chair_01', 'mounted_fluorescent_lights', 'potted_plant_01'];
 const img = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
 export const IMG = {};
+// a gold cup trophy (code): lathe body on a two-step base, two loop handles; height 1 (scaled by the caller)
+export function piala(h = 0.6) {
+  const G = new THREE.Group(), gold = new THREE.MeshStandardMaterial({ color: '#ffcf4a', metalness: 0.95, roughness: 0.22 }), dark = new THREE.MeshStandardMaterial({ color: '#2a2018', roughness: 0.5 });
+  const P = [[0, 0], [0.3, 0], [0.3, 0.08], [0.22, 0.1], [0.22, 0.16], [0.1, 0.2], [0.06, 0.34], [0.08, 0.42], [0.2, 0.5], [0.3, 0.64], [0.34, 0.8], [0.35, 0.92], [0.33, 0.93], [0.3, 0.8], [0.0, 0.62]].map(([x, y]) => new THREE.Vector2(x, y));
+  const body = new THREE.Mesh(new THREE.LatheGeometry(P, 48), gold); body.castShadow = true; G.add(body);
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.36, 0.12, 40), dark); base.position.y = -0.06; G.add(base);
+  for (const sd of [-1, 1]) { const hd = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.025, 10, 24, Math.PI * 1.2), gold); hd.position.set(sd * 0.36, 0.72, 0); hd.rotation.z = sd > 0 ? -Math.PI * 0.6 : Math.PI * 1.6; G.add(hd); }
+  G.scale.setScalar(h / 1.0); return G;
+}
+// falling confetti (code): many small coloured squares, positions from a seeded random, fall + flutter with st.t
+function konfeti(n = 600, w = 8, top = 6) {
+  const geo = new THREE.PlaneGeometry(0.06, 0.035), M = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, vertexColors: false }), I = new THREE.InstancedMesh(geo, M, n), cols = ['#ffd84a', '#d61f26', '#ffffff', '#3fb0ff', '#ff7ab6'];
+  const r = (() => { let s = 11; return () => (s = (s * 16807) % 2147483647) / 2147483647; })(), D = []; for (let i = 0; i < n; i++) { D.push([(r() - 0.5) * w, top * r(), (r() - 0.5) * w * 0.6, r() * 6, 0.5 + r()]); I.setColorAt(i, new THREE.Color(cols[i % cols.length])); }
+  I.userData.ndSkip = true; I.castShadow = false; const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), sc = new THREE.Vector3(1, 1, 1);
+  I.userData.at = (t, k) => { for (let i = 0; i < n; i++) { const [x, y, z, ph, sp] = D[i], yy = top + 1 - ((top + 1 - y + t * sp * 1.2) % (top + 1)); e.set(t * 3 + ph, t * 2 + ph, 0); q.setFromEuler(e);
+    m.compose(new THREE.Vector3(x + 0.2 * Math.sin(t * 2 + ph), k > 0 ? yy : -10, z), q, sc); I.setMatrixAt(i, m); } I.instanceMatrix.needsUpdate = true; };
+  return I;
+}
 export async function loadEp() {
   await Promise.all([...SF.map((k) => [k, `models/sf/${k}/${k}.glb`]), ...PH.map((k) => [k, `models/ph/${k}/${k}_1k.gltf`])].map(async ([k, url]) => {
     const g = await L.loadAsync(url); g.scene.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); LIB[k] = g.scene; }));
@@ -181,7 +199,7 @@ export function bandara() {
   sun(S, [30, 45, 40], 30, { color: '#ffe2b0', i: 3.3, map: 4096 });
   S.userData.look = { ...WARM, sky: true, skyCols: [[0.98, 0.9, 0.78], [0.3, 0.58, 0.95]], clouds: 0.62, env: true, fog: ['#f3e3c8', 60, 420] };
   const bags = []; for (let i = 0; i < 3; i++) { const b = fit('koper_troli', 0.95, 'y'); S.add(b); bags.push(b); }
-  const trophy = fit('trofi', 0.55, 'y'); trophy.traverse((c) => { if (c.isMesh) { c.material = c.material.clone(); c.material.color.set('#ffd25a'); c.material.metalness = 0.9; c.material.roughness = 0.25; } }); S.add(trophy);
+  const trophy = piala(0.55); S.add(trophy);
   S.userData.update = (st) => { const T = st.trophy; trophy.visible = !!T; if (T) { trophy.position.set(...T.p); trophy.rotation.set(T.rx || 0, T.ry || 0, T.rz || 0); } (st.bags || []).forEach((p, i) => { if (!bags[i]) return; bags[i].visible = !!p; if (p) { bags[i].position.set(p[0], 0, p[1]); bags[i].rotation.y = p[2] || 0; } }); for (let i = (st.bags || []).length; i < 3; i++) bags[i].visible = false; };
   return S;
 }
@@ -203,13 +221,13 @@ export function fantasi() {
   back.material.emissiveMap = back.material.map; back.material.emissiveIntensity = 0.8; back.position.set(0, 4.5, -6); S.add(back);
   const table = textPlane(3.2, 3.6, (g, w, h) => drawTable(g, w, h, [['Man United', 'mu', 102], ['Persib', 'persib', 58], ['Persija', 'persija', 55], ['Persebaya', 'persebaya', 51], ['Bali United', 'baliutd', 49]], 0, 'KLASEMEN (BAYANGAN)'), { pw: 1024, emissive: '#ffffff' });
   table.material.emissiveMap = table.material.map; table.material.emissiveIntensity = 0.85; table.position.set(3.6, 2.4, -2.5); table.rotation.y = -0.35; S.add(table); S.userData.table = table;
-  const trophy = fit('trofi', 0.62, 'y'); trophy.traverse((c) => { if (c.isMesh) { c.material = c.material.clone(); c.material.color.set('#ffd25a'); c.material.metalness = 0.9; c.material.roughness = 0.25; } }); S.add(trophy);
-  const conf = fit('konfeti', 6, 'y', { y: 0.5 }); S.add(conf);
+  const trophy = piala(0.62); S.add(trophy);
+  const conf = konfeti(700, 9, 6); S.add(conf);
   for (const [x, c] of [[-3, '#ffd28a'], [3, '#ffb070']]) { const L = new THREE.SpotLight(c, 60, 30, 0.45, 0.5, 1.2); L.position.set(x, 9, 3); L.target.position.set(0, 1, 0); S.add(L, L.target); }
   sun(S, [-10, 25, 18], 10, { color: '#ffd9a0', i: 2.4, map: 2048 });
   S.userData.look = { ...WARM, sky: false, env: true, envCols: [[0.9, 0.6, 0.4], [0.3, 0.15, 0.2]], fog: ['#1a0d14', 30, 80], bloom: 0.35, glow: 0.2 };
   S.userData.update = (st) => { const T = st.trophy; trophy.visible = !!T; if (T) { trophy.position.set(...T.p); trophy.rotation.set(T.rx || 0, T.ry || 0, T.rz || 0); }
-    conf.visible = (st.confetti ?? 0) > 0; conf.position.y = 0.5 + 3 * (1 - (st.confetti ?? 0)); conf.rotation.y = (st.t || 0) * 0.6; table.visible = st.table !== false; };
+    conf.userData.at(st.t || 0, st.confetti ?? 0); table.visible = st.table !== false; };
   return S;
 }
 // ---------- the tactics room: a whiteboard (its words change through the story), a projector ----------
@@ -269,25 +287,26 @@ export function stadion(o = {}) {
   // the ball
   const ball = mesh(new THREE.SphereGeometry(0.11, 24, 16), new THREE.MeshStandardMaterial({ map: ballTex(), roughness: 0.5 }), 0, 0.11, 0); S.add(ball);
   sun(S, [-40, 70, 30], 70, { color: '#fff0d8', i: 3.0, map: 4096 });
-  S.userData.look = { ...WARM, warm: 0.6, sky: true, skyCols: [[0.95, 0.9, 0.82], [0.32, 0.55, 0.92]], clouds: 0.6, env: true, fog: ['#e8dfd0', 120, 700] };
+  S.userData.look = { ...WARM, warm: 0.6, sky: true, skyCols: [[0.95, 0.9, 0.82], [0.32, 0.55, 0.92]], clouds: 0.6, env: true, fog: ['#e8dfd0', 300, 1600] };
   S.userData.update = (st) => { const B = st.ball; ball.visible = !!B; if (B) { ball.position.set(...B); ball.rotation.x = (st.t || 0) * 12; }
     const gN = S.userData.goals[1]; gN.children.forEach((c) => { if (c.geometry && c.geometry.type === 'PlaneGeometry' && c.position.z === 2) c.position.z = 2 + (st.netBulge || 0); }); };
   return S;
 }
 // ---------- the scoreboard: an LED board in the dark (re-used for every result) ----------
-export function drawSkor(g, w, h, S0) {
-  g.fillStyle = '#05060a'; g.fillRect(0, 0, w, h); g.fillStyle = '#0d1020'; g.fillRect(w * 0.03, h * 0.06, w * 0.94, h * 0.88);
-  const [a, b, sa, sb] = [S0.home, S0.away, S0.hs, S0.as]; const logo = (k, x) => { if (IMG[k]) g.drawImage(IMG[k], x - h * 0.2, h * 0.14, h * 0.4, h * 0.4); };
-  logo(S0.hl, w * 0.2); logo(S0.al, w * 0.8);
-  g.fillStyle = '#ffffff'; g.font = `900 ${h * 0.1}px Manrope`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(a, w * 0.2, h * 0.68); g.fillText(b, w * 0.8, h * 0.68);
-  g.fillStyle = '#ffd84a'; g.font = `400 ${h * 0.42}px Anton`; g.fillText(`${sa}–${sb}`, w / 2, h * 0.42);
-  g.fillStyle = '#9aa3b8'; g.font = `800 ${h * 0.07}px Manrope`; g.fillText(S0.note || 'FULL TIME', w / 2, h * 0.84);
+export function drawSkor(g, w, h, S0) {   // a portrait LED board for 9:16: home on top, the score, away below
+  g.fillStyle = '#05060a'; g.fillRect(0, 0, w, h); g.fillStyle = '#0d1020'; g.fillRect(w * 0.04, h * 0.03, w * 0.92, h * 0.94);
+  const logo = (k, y) => { if (IMG[k]) g.drawImage(IMG[k], w / 2 - w * 0.17, y - w * 0.17, w * 0.34, w * 0.34); };
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  logo(S0.hl, h * 0.15); g.fillStyle = '#ffffff'; g.font = `900 ${w * 0.1}px Manrope`; g.fillText(S0.home, w / 2, h * 0.29);
+  g.fillStyle = '#ffd84a'; g.font = `400 ${w * 0.36}px Anton`; g.fillText(`${S0.hs}–${S0.as}`, w / 2, h * 0.5);
+  logo(S0.al, h * 0.7); g.fillStyle = '#ffffff'; g.font = `900 ${w * 0.1}px Manrope`; g.fillText(S0.away, w / 2, h * 0.84);
+  g.fillStyle = '#9aa3b8'; g.font = `800 ${w * 0.06}px Manrope`; g.fillText(S0.note || 'FULL TIME', w / 2, h * 0.93);
 }
 export function skor() {
   const S = new THREE.Group(); S.name = 'skor';
-  const brd = textPlane(4.8, 2.7, (g, w, h) => drawSkor(g, w, h, { home: 'PERSIB', away: 'MAN UNITED', hs: 3, as: 0, hl: 'persib', al: 'mu' }), { pw: 1600, emissive: '#ffffff' });
-  brd.material.emissiveMap = brd.material.map; brd.material.emissiveIntensity = 1.0; brd.position.set(0, 2.2, 0); S.add(brd);
-  S.add(box(5.2, 3.1, 0.3, mat('#14161c', { metalness: 0.4, roughness: 0.5 }), 0, 2.2, -0.2)); S.add(box(0.3, 1.2, 0.3, mat('#14161c'), 0, 0.6, -0.2));
+  const brd = textPlane(2.7, 4.6, (g, w, h) => drawSkor(g, w, h, { home: 'PERSIB', away: 'MAN UNITED', hs: 3, as: 0, hl: 'persib', al: 'mu' }), { pw: 1600, emissive: '#ffffff' });
+  brd.material.emissiveMap = brd.material.map; brd.material.emissiveIntensity = 1.0; brd.position.set(0, 2.6, 0); S.add(brd);
+  S.add(box(3.0, 4.9, 0.3, mat('#14161c', { metalness: 0.4, roughness: 0.5 }), 0, 2.6, -0.2));
   S.add(box(60, 0.1, 60, mat('#0b0c10'), 0, -0.05, 0));
   sun(S, [5, 10, 10], 6, { color: '#ffffff', i: 0.6, map: 1024 });
   S.userData.look = { sky: false, env: false, hemi: ['#606a80', '#0a0a0c', 0.5], fog: ['#030306', 20, 60], sat: 1.05, expo: 1.0, bloom: 0.35, ink: 1.4, inkMix: 0.2, ao: 0.1, tone: 1, gain: '#ffffff', curve: 0.06, glow: 0.25, lift: 0.0, warm: 0.3, vig: 0.4 };
