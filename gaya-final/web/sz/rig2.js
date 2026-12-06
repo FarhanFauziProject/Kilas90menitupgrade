@@ -247,13 +247,26 @@ export function drawRig(g, D, s) {
   // R8 layered rendering (2.5D): s._layer = 'back' (legs, far arm) | 'mid' (torso, neck, head) | 'front' (near arm); unset = all
   const LY = (k) => !s._layer || s._layer === k;
   // R8: sitting / squatting low (hips near the ground): the knees must bend UP, never through the floor
-  if (LY('back')) for (const L of legs) { const pref = c > 120 ? [(fwd || L.sd) * 0.5, -1] : fwd ? [fwd, 0] : [L.sd, 0.15], kn = bend(L.hip, L.ank, D.legL, pref);
-    D.drawLeg(g, L.hip, kn, L.ank, L, s); shoe(g, L.ank[0], L.ank[1] + D.shoeDrop, fwd || L.sd * 0.35, D.shoeCol, L.roll); }
+  const RC = s.rig === 'C';   // R9 rig C: segmented, deformable torso + correct leg occlusion + world-space hand targets
+  const drawLegL = (L) => { const pref = c > 120 ? [(fwd || L.sd) * 0.5, -1] : fwd ? [fwd, 0] : [L.sd, 0.15], kn = bend(L.hip, L.ank, D.legL, pref);
+    D.drawLeg(g, L.hip, kn, L.ank, L, s); shoe(g, L.ank[0], L.ank[1] + D.shoeDrop, fwd || L.sd * 0.35, D.shoeCol, L.roll); };
+  // a leg whose foot comes toward the camera (sitting facing us, a kick at the lens) is in FRONT of the body
+  const legFront = (L) => RC && L.ank[2] - L.hip[2] > 60;
+  if (LY('back')) for (const L of legs) if (!legFront(L)) drawLegL(L);
   // ----- upper body: tilts about the hips, sinks with the crouch -----
   // R7: the upper body turns about the hips by torso + the counter-tilt of the shoulders against the hips (weight shift)
-  const px = 300 + (s.hipShift || 0), py = 975 - (D.hipY - c); g.save(); g.translate(px, py); g.rotate(((s.torso || 0) - (s.shoulders ?? -(s.hips || 0) * 0.6)) * D2R); g.translate(-px, -py);
+  const px = 300 + (s.hipShift || 0), py = 975 - (D.hipY - c), aC = ((s.torso || 0) - (s.shoulders ?? -(s.hips || 0) * 0.6)) * D2R;
+  const chestFrame = () => { g.translate(px, py); g.rotate(aC); g.translate(-px, -py); };
+  g.save(); chestFrame();
+  // world-space hand targets (R9): s.handsAbs[k] = [x, y, depth] in card design units, already solved from a world point by
+  // main.js; here it is brought into the current (lean, squash, chest) frame, so the hand lands exactly on the object
+  const absToLocal = (p) => { const m = g.getTransform().inverse(), q = m.transformPoint(new DOMPoint((p[0] + 350) * 1.6, p[1] * 1.6)); return [q.x, q.y]; };
   const arms = ['L', 'R'].map((k) => { const sd = k === 'L' ? -1 : 1, t = (s.hands && s.hands[k]) || [sd * D.handX, D.handY, 8];
-    const sh = pj(V, [sd * D.shoulderX, D.shoulderY - c + (s.shrug || 0) * (1 + sd * (s.shrugTilt || 0)), -6]), hd = pj(V, [t[0], t[1] - c, t[2]]);
+    const sh = pj(V, [sd * D.shoulderX, D.shoulderY - c + (s.shrug || 0) * (1 + sd * (s.shrugTilt || 0)), -6]);
+    let hd = pj(V, [t[0], t[1] - c, t[2]]); const ab = s.handsAbs && s.handsAbs[k];
+    if (ab) { const q = absToLocal(ab), w = s.handsAbsW?.[k] ?? 1; hd = [hd[0] + (q[0] - hd[0]) * w, hd[1] + (q[1] - hd[1]) * w, hd[2] + ((ab[2] ?? hd[2]) - hd[2]) * w];
+      // an arm cannot stretch: if the target is out of reach the hand stops at full reach on the line to it
+      const dx = hd[0] - sh[0], dy = hd[1] - sh[1], dd = Math.hypot(dx, dy), mx = D.armL * 0.98; if (dd > mx) { hd = [sh[0] + dx / dd * mx, sh[1] + dy / dd * mx, hd[2]]; } }
     return { k, sd, sh, hd, depth: Math.max(sh[2], hd[2]), pose: (s.hand && s.hand[k]) || 'mitten', rot: ((s.handRot && s.handRot[k]) || 0) * D2R }; });
   // elbows: hanging or forward arms bend back and down (or out, seen from the front); a hand raised above the shoulder lifts the elbow out to the side
   const elbowPref = (A) => (A.hd[1] < A.sh[1] - 40 ? [Math.sign(A.sh[0] - 300) || A.sd, 0.15] : fwd ? [-fwd * 0.6, 0.4] : [A.sd, 0.1]);
@@ -267,7 +280,9 @@ export function drawRig(g, D, s) {
   const back = arms.filter((A) => A.depth <= 14).sort((a, b) => a.depth - b.depth), front = arms.filter((A) => A.depth > 14).sort((a, b) => a.depth - b.depth);
   if (LY('back')) for (const A of back) { drawArm(A); if (A.hd[2] < -10) drawHand(A); }
   if (LY('mid')) { if (D.drawNeck) D.drawNeck(g, V, c);
-  drawTorso(g, D, V, s, c); }
+    if (!RC) drawTorso(g, D, V, s, c);
+    else { g.restore(); drawTorsoC(g, D, V, s, c, px, py, aC); g.save(); chestFrame(); } }
+  if (RC && LY('back')) { g.restore(); for (const L of legs) if (legFront(L)) drawLegL(L); g.save(); chestFrame(); }
   // ----- head: tilts about the neck; turns by yaw + headYaw -----
   const hy = wrap(yaw + (s.headYaw || 0)), HV = view(hy), hx = 300 + (s.headX || 0), hyy = 975 - (D.headY - c) + (s.headY || 0) + (s.shrug || 0) * 0.35;
   const H = { x: hx, y: hyy, R: D.R, c: HV.c, s: HV.s, n: (s.headNod || 0) * D2R, yaw: hy };
@@ -283,7 +298,44 @@ export function drawRig(g, D, s) {
   if (LY('front')) for (const A of front) { drawArm(A); drawHand(A); }
   g.restore(); g.restore();
 }
-function drawTorso(g, D, V, s, c) {
+// ---------- R9 rig C: the torso as pelvis + abdomen + chest on a bending spine ----------
+// The standing torso outline is sampled to a polygon and every vertex is moved by a bend deformer: below the hips it turns
+// with the pelvis (aP, from the hip hike), above the abdomen with the chest (aC, the same frame the arms and head hang in),
+// and in between the angle blends smoothly, plus an optional sideways bow of the spine (s.spine, design units) for a strong
+// line of action. The jacket details are drawn in three bands (pelvis / abdomen / chest), each in its own segment frame,
+// clipped to the bent outline, so belt, pockets and collar ride their own body part.
+function torsoOutline(D, V, c) {
+  const T = D.torso, Wp = T.W * Math.abs(V.c) + T.Dp * Math.abs(V.s), top = 975 - (T.y1 - c), bot = 975 - (T.y0 - c), tw = T.taper || 6;
+  const w = Wp / 2, rS = Math.min(52, Wp * 0.27), hh = bot - top, wst = T.waist ?? 8, hem = w + tw, P = [];
+  const q = (a, b, k, n) => { for (let i = 1; i <= n; i++) { const t = i / n, u = 1 - t; P.push([u * u * a[0] + 2 * u * t * b[0] + t * t * k[0], u * u * a[1] + 2 * u * t * b[1] + t * t * k[1]]); } };
+  const cb = (a, b, e, k, n) => { for (let i = 1; i <= n; i++) { const t = i / n, u = 1 - t; P.push([u * u * u * a[0] + 3 * u * u * t * b[0] + 3 * u * t * t * e[0] + t * t * t * k[0], u * u * u * a[1] + 3 * u * u * t * b[1] + 3 * u * t * t * e[1] + t * t * t * k[1]]); } };
+  let p0 = [300 - w + rS, top]; P.push(p0);
+  q(p0, [300, top - 6], [300 + w - rS, top], 8); q([300 + w - rS, top], [300 + w + 2, top + 2], [300 + w + 3, top + rS], 6);
+  cb([300 + w + 3, top + rS], [300 + w + 7, top + hh * 0.42], [300 + w - wst, top + hh * 0.62], [300 + hem, bot - 26], 24);
+  q([300 + hem, bot - 26], [300 + hem + 1, bot + 2], [300 + hem - 30, bot + 1], 6); q([300 + hem - 30, bot + 1], [300, bot + 9], [300 - hem + 30, bot + 1], 10);
+  q([300 - hem + 30, bot + 1], [300 - hem - 1, bot + 2], [300 - hem, bot - 26], 6);
+  cb([300 - hem, bot - 26], [300 - w + wst, top + hh * 0.62], [300 - w - 7, top + hh * 0.42], [300 - w - 3, top + rS], 24);
+  q([300 - w - 3, top + rS], [300 - w - 2, top + 2], p0, 6);
+  return { P, top, bot };
+}
+function drawTorsoC(g, D, V, s, c, px, py, aC) {
+  const aP = -Math.atan2((s.hips || 0) * 1.6, D.hipX) * 0.55 + (s.pelvis || 0) * D2R, bow = s.spine || 0;
+  const { P, top } = torsoOutline(D, V, c), Ls = Math.max(60, py - top);
+  const wt = (y) => { const h = (py - y) / Ls; const k = Math.min(1, Math.max(0, (h + 0.05) / 0.75)); return k * k * (3 - 2 * k); };
+  const bowAt = (y) => { const h = Math.min(1, Math.max(0, (py - y) / Ls)); return bow * Math.sin(Math.PI * h); };
+  const M = (x, y) => { const a = aP + (aC - aP) * wt(y), dx = x - px, dy = y - py, cs = Math.cos(a), sn = Math.sin(a); return [px + dx * cs - dy * sn + bowAt(y), py + dx * sn + dy * cs]; };
+  const poly = P.map(([x, y]) => M(x, y)), path = () => { g.beginPath(); poly.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); };
+  inked(g, D.torso.col, 8, path);
+  // bands in standing coordinates: [y from, y to, segment angle, bow at the band centre]
+  const yP = py - Ls * 0.18, yA = py - Ls * 0.62, bands = [[yP, 2000, aP, 0], [yA, yP, (aP + aC) / 2, bowAt((yA + yP) / 2)], [-2000, yA, aC, 0]];
+  for (const [y0, y1, a, bx] of bands) { g.save(); path(); g.clip(); g.translate(px + bx, py); g.rotate(a); g.translate(-px, -py);
+    g.beginPath(); g.rect(-500, y0 - 3, 1600, y1 - y0 + 6); g.clip(); drawTorso(g, D, V, s, c, true); g.restore(); }
+  // the outline once more on top (the band seams sit under it)
+  g.save(); g.lineWidth = 8 * 0.9; g.strokeStyle = INK; g.lineJoin = 'round'; path(); g.stroke(); g.restore();
+  // the collar rides the chest
+  if (D.torso.over) { g.save(); g.translate(px, py); g.rotate(aC); g.translate(-px, -py); g.translate(300 + (D.torso.Dp / 2) * V.s, c); g.scale(Math.max(0.01, V.c), 1); if (V.c > 0.06) D.torso.over(g, s); g.restore(); }
+}
+function drawTorso(g, D, V, s, c, innerOnly = false) {
   const T = D.torso, Wp = T.W * Math.abs(V.c) + T.Dp * Math.abs(V.s), top = 975 - (T.y1 - c), bot = 975 - (T.y0 - c), tw = T.taper || 6;
   // overhaul: a soft bean, not a board: rounded shoulders, sides that swell a little and come in at the waist, a curved hem
   const w = Wp / 2, rS = Math.min(52, Wp * 0.27), hh = bot - top, wst = T.waist ?? 8, hem = w + tw;
@@ -294,7 +346,7 @@ function drawTorso(g, D, V, s, c) {
     g.quadraticCurveTo(300 - hem - 1, bot + 2, 300 - hem, bot - 26);
     g.bezierCurveTo(300 - w + wst, top + hh * 0.62, 300 - w - 7, top + hh * 0.42, 300 - w - 3, top + rS);
     g.quadraticCurveTo(300 - w - 2, top + 2, 300 - w + rS, top); g.closePath(); };
-  inked(g, T.col, 8, body);
+  if (!innerOnly) inked(g, T.col, 8, body); else { g.fillStyle = T.col; body(); g.fill(); }
   g.save(); body(); g.clip();
   const sh = g.createLinearGradient(300 - Wp / 2, 0, 300 + Wp / 2, 0); sh.addColorStop(0, 'rgba(255,255,255,.04)'); sh.addColorStop(1, T.shadeLite || 'rgba(0,0,30,.07)'); g.fillStyle = sh; g.fillRect(300 - Wp / 2 - 10, top - 10, Wp + 20, bot - top + 20);
   const visSide = -Math.sign(V.s);   // the body side (+-x) facing the camera
@@ -304,7 +356,7 @@ function drawTorso(g, D, V, s, c) {
   if (V.c > 0.06) { g.save(); g.translate(300 + (T.Dp / 2) * V.s, c); g.scale(V.c, 1); T.front(g, s); g.restore(); }
   if (V.c < -0.06 && T.back) { g.save(); g.translate(300 - (T.Dp / 2) * V.s, c); g.scale(V.c, 1); T.back(g, s); g.restore(); }
   g.restore();
-  if (T.over) { g.save(); g.translate(300 + (T.Dp / 2) * V.s, c); g.scale(Math.max(0.01, V.c), 1); if (V.c > 0.06) T.over(g, s); g.restore(); }
+  if (T.over && !innerOnly) { g.save(); g.translate(300 + (T.Dp / 2) * V.s, c); g.scale(Math.max(0.01, V.c), 1); if (V.c > 0.06) T.over(g, s); g.restore(); }
 }
 
 // ---------- characters ----------

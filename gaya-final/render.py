@@ -101,7 +101,8 @@ def main():
             t0 = time.time(); n = 0
             for s in shots:
                 if ONLY and s['id'] not in ONLY: continue
-                for f in range(round(s['t0'] * FPS), round(s['t1'] * FPS)): _, jpg = grab(page, f / FPS); ff.stdin.write(jpg); n += 1
+                SLOW = float(os.environ.get('SLOW') or 1)   # R9: slow motion (SLOW=4 -> 4x as many frames over the same cut)
+                for f in range(round(s['t0'] * FPS * SLOW), round(s['t1'] * FPS * SLOW)): _, jpg = grab(page, f / (FPS * SLOW)); ff.stdin.write(jpg); n += 1
             ff.stdin.close(); ff.wait(); print(f'clip: {n} frames in {time.time() - t0:.0f}s ({n / max(1e-3, time.time() - t0):.1f} fps)', flush=True)
             open(os.path.join(OUT, 'clip-log.txt'), 'w').write(f'{n} frames in {time.time() - t0:.0f}s\n')
         elif MODE in ('sheet', 'contact'):

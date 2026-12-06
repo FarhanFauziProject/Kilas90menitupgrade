@@ -9,7 +9,7 @@
 import { spring, clamp } from './act.js';
 
 // how late each part follows the body (seconds) and how springy it is (freq Hz, damping)
-export const LAG = { hips: 0, hipShift: 0, crouch: 0, sq: 0.0, lean: 0.01, torso: 0.03, shoulders: 0.05, head: 0.07, headNod: 0.07, headYaw: 0.06,
+export const LAG = { hips: 0, hipShift: 0, pelvis: 0, spine: 0.025, crouch: 0, sq: 0.0, lean: 0.01, torso: 0.03, shoulders: 0.05, head: 0.07, headNod: 0.07, headYaw: 0.06,
   'hands.L': 0.07, 'hands.R': 0.09, capLag: 0.12, look: 0.02, face: 0.02, yaw: 0.02, shrug: 0.03, feet: 0.0,
   // R8: a face changes in order, not all at once: eyes, then brows, then the mouth
   'fx.open': 0, 'fx.pupil': 0, 'fx.squint': 0.01, 'fx.browRaise': 0.05, 'fx.browTilt': 0.05, 'fx.browOne': 0.06, 'fx.smile': 0.08, 'fx.mouthOpen': 0.11, 'fx.mouthWide': 0.11 };

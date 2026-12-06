@@ -224,7 +224,11 @@ function poseState(st, f) {
   // cheat (0..1): the head's drawn angle swings that much toward the camera (staging: a face stays readable while it looks past us);
   // cheatB: the same for the body
   for (const a0 of acts) { const a = a0.face === undefined ? a0 : faceYaw(a0, camera);
-    const t = toon(a.id); t.root.visible = true; t.draw(a); t.place(a.x, a.z, camera, a.y || 0); const k = a.scale || 1; t.root.scale.set(k * (a.sx || 1), k * (a.sy || 1), 1); if (a.contact !== false) t.ground(a, k); t.syncLayers(camera);
+    const t = toon(a.id); t.root.visible = true; t.place(a.x, a.z, camera, a.y || 0); const k = a.scale || 1; t.root.scale.set(k * (a.sx || 1), k * (a.sy || 1), 1);
+    // R9: hands pinned to world points (a.handsW = {L:[x,y,z], R:[x,y,z]}) are solved into card design units after the card is placed
+    if (a.handsW) { t.me.updateMatrixWorld(); a.handsAbs = {}; for (const kk in a.handsW) { const w = a.handsW[kk]; if (!w) continue; const l = t.me.worldToLocal(new THREE.Vector3(w[0], w[1], w[2]));
+      a.handsAbs[kk] = [(l.x / t.wM + 0.5) * 1300 - 350, (1 - l.y / t.h) * 1000, l.z * 1000 / t.h]; } }
+    t.draw(a); if (a.contact !== false) t.ground(a, k); t.syncLayers(camera);
     // roll (deg, + = topples to the screen-right like a plank, pivoting on the right edge of the feet): the whole card turns in its own
     // plane, so nothing is clipped at the drawing's edge (a 2D lean past ~30 deg cuts the head off) and the body comes to rest on its side
     if (a.roll) { const th = a.roll * Math.PI / 180, hw = a.rollW ?? 0.24, m = t.me, right = new THREE.Vector3(1, 0, 0).applyQuaternion(m.quaternion), up = new THREE.Vector3(0, 1, 0).applyQuaternion(m.quaternion);

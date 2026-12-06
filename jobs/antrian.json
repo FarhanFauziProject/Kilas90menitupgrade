@@ -1,42 +1,93 @@
 {
-  "id": "gf-r9-bench-r8",
+  "id": "gf-r9-lab9-a",
   "job": "batch",
   "proyek": "gaya-final",
   "jobs": [
     {
-      "job": "bench",
-      "dir": "gaya-final-perf",
-      "nama": "R8-episode",
-      "t0": 0,
-      "t1": 58,
-      "n": 120
+      "job": "gm",
+      "dir": "gaya-final-lab9",
+      "shotfile": "lab9",
+      "stills": [
+        "rig-RA-point=0.95",
+        "rig-RA-chop=2.25",
+        "rig-RB-point=3.95",
+        "rig-RB-chop=5.25",
+        "rig-RC-point=6.95",
+        "rig-RC-chop=8.25",
+        "walk-WS-a=10.30",
+        "walk-WS-b=10.55",
+        "walk-WF-a=13.50",
+        "walk-WF-b=13.75",
+        "walk-W3-a=16.70",
+        "walk-W3-b=16.95",
+        "walk-WC-a=19.90",
+        "walk-WC-b=20.15",
+        "walk-WK-a=23.10",
+        "walk-WK-b=23.35",
+        "fall-F5-00-r0.9=25.90",
+        "fall-F5-01-r1.15=26.15",
+        "fall-F5-02-r1.3=26.30",
+        "fall-F5-03-r1.5=26.50",
+        "fall-F5-04-r1.9=26.90",
+        "fall-F5-05-r2.25=27.25",
+        "fall-F5-06-r2.45=27.45",
+        "fall-F5-07-r2.5=27.50",
+        "fall-F5-08-r2.55=27.55",
+        "fall-F5-09-r2.7=27.70",
+        "fall-F5-10-r3.3=28.30",
+        "fall-F5-11-r4.3=29.30",
+        "fall-F5-12-r5.3=30.30",
+        "inter-I6-0-r0.0=30.60",
+        "inter-I6-1-r0.6=31.20",
+        "inter-I6-2-r1.3=31.90",
+        "inter-I6-3-r1.95=32.55",
+        "inter-I6-4-r2.35=32.95",
+        "inter-I6-5-r2.8=33.40",
+        "inter-I6-6-r3.42=34.02",
+        "inter-I6-7-r4.4=35.00"
+      ]
+    },
+    {
+      "job": "gmclip",
+      "dir": "gaya-final-lab9",
+      "shotfile": "lab9",
+      "only": "RA,RB,RC,WS,WF,W3,WC,WK,F5,I6",
+      "nama": "lab9-r9a"
+    },
+    {
+      "job": "gmclip",
+      "dir": "gaya-final-lab9",
+      "shotfile": "lab9",
+      "only": "F5",
+      "slow": "4",
+      "nama": "F5-slow4-r9a"
     },
     {
       "job": "bench",
       "dir": "gaya-final-perf",
-      "nama": "R8-lab8-all",
-      "shotfile": "lab8",
-      "t0": 0,
-      "t1": 30.4,
-      "n": 120
+      "nama": "R9a-lab9-RA-card",
+      "shotfile": "lab9",
+      "t0": 0.1,
+      "t1": 2.9,
+      "n": 30
     },
     {
       "job": "bench",
       "dir": "gaya-final-perf",
-      "nama": "R8-lab8-M6-single",
-      "shotfile": "lab8",
-      "t0": 21.6,
-      "t1": 25.9,
-      "n": 40
+      "nama": "R9a-lab9-RB-layered",
+      "shotfile": "lab9",
+      "t0": 3.1,
+      "t1": 5.9,
+      "n": 30
     },
     {
       "job": "bench",
       "dir": "gaya-final-perf",
-      "nama": "R8-lab8-M6B-layered",
-      "shotfile": "lab8",
-      "t0": 26.1,
-      "t1": 30.4,
-      "n": 40
+      "nama": "R9a-lab9-RC-segmented",
+      "shotfile": "lab9",
+      "t0": 6.1,
+      "t1": 8.9,
+      "n": 30
     }
   ]
 }
