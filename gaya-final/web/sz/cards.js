@@ -313,9 +313,10 @@ export class Toon {
     const ry = this.me.rotation.y, sd = Math.sign(a.roll || 1) * 0.8 * lie * k;   // a body lying down: the pool slides under it
     this.cs.visible = true; this.cs.position.set(a.x + Math.cos(ry) * sd, gy + 0.006, a.z - Math.sin(ry) * sd); this.cs.rotation.set(0, ry, 0);
     this.cs.scale.set(k * (0.78 + 1.0 * lie) * (0.7 + 0.3 * f), 1, k * (0.42 + 0.12 * lie) * (0.7 + 0.3 * f)); this.cs.material.opacity = 0.35 + 0.65 * f; }
-  draw(s) { this.layered = !!s.layers;
+  draw(s) { const _t0 = performance.now(); this.layered = !!s.layers;
     const paint = (C, layer) => { const g = C.g; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, C.c.width, C.c.height); g.setTransform(RES, 0, 0, RES, OFF * RES, 0); CHARS[this.kind](g, layer ? { ...s, _layer: layer } : s); C.tex.needsUpdate = true; };
-    paint(this, this.layered ? 'mid' : null); if (this.layered) { paint(this.lay.back, 'back'); paint(this.lay.front, 'front'); } }
+    paint(this, this.layered ? 'mid' : null); if (this.layered) { paint(this.lay.back, 'back'); paint(this.lay.front, 'front'); }
+    if (typeof window !== 'undefined') { window.__CANVAS_MS = (window.__CANVAS_MS || 0) + performance.now() - _t0; window.__CANVAS_PX = (window.__CANVAS_PX || 0) + this.c.width * this.c.height * (this.layered ? 3 : 1); } }
   // world point of a spot on the drawing (design units), a little in front of the card
   spot(x, y, cam) { const v = new THREE.Vector3(((x + OFF) / DW - 0.5) * this.wM, (1 - y / DH) * this.h, 0.04); this.me.updateMatrixWorld(); return this.me.localToWorld(v); }
   place(x, z, cam, y = 0) { this.me.position.set(x, y, z); faceCam(this.me, cam); }

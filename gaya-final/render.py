@@ -28,7 +28,7 @@ handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=ROOT
 handler.log_message = lambda *a: None
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler)
 threading.Thread(target=srv.serve_forever, daemon=True).start()
-URL = f'http://127.0.0.1:{srv.server_address[1]}/web/index.html?fps={FPS}' + (f"&layer={os.environ['LAYER']}" if os.environ.get('LAYER') else '') + (f"&ss={os.environ['SS']}" if os.environ.get('SS') else '') + (f"&cam={os.environ['CAM']}" if os.environ.get('CAM') else '') + ('&model=1' if os.environ.get('MODEL') else '') + ('&sprites=1' if os.environ.get('SPRITES') else '') + (f"&boneka={os.environ['BONEKA']}" if os.environ.get('BONEKA') else '') + (f"&shots={os.environ['SHOTS']}" if os.environ.get('SHOTS') else '') + (f"&shotfile={os.environ['SHOTFILE']}" if os.environ.get('SHOTFILE') else '') + ('&nostyle=1' if os.environ.get('NOSTYLE') else '')
+URL = f'http://127.0.0.1:{srv.server_address[1]}/web/index.html?fps={FPS}' + (f"&layer={os.environ['LAYER']}" if os.environ.get('LAYER') else '') + (f"&ss={os.environ['SS']}" if os.environ.get('SS') else '') + (f"&cam={os.environ['CAM']}" if os.environ.get('CAM') else '') + ('&model=1' if os.environ.get('MODEL') else '') + ('&sprites=1' if os.environ.get('SPRITES') else '') + (f"&boneka={os.environ['BONEKA']}" if os.environ.get('BONEKA') else '') + (f"&shots={os.environ['SHOTS']}" if os.environ.get('SHOTS') else '') + (f"&shotfile={os.environ['SHOTFILE']}" if os.environ.get('SHOTFILE') else '') + ('&bench=1' if os.environ.get('BENCH') else '') + ('&nostyle=1' if os.environ.get('NOSTYLE') else '')
 GRAB = "(t)=>{const id=window.renderAt(t);return [id, document.getElementById('c').toDataURL('image/jpeg',0.93)]}"
 
 
@@ -81,6 +81,21 @@ def main():
                 nm, t = a.split('='); t0 = time.time(); grab(page, float(t)); log.append(f'warm {nm} {time.time() - t0:.2f}s')
             info = page.evaluate("(() => { const d = document.createElement('canvas').getContext('webgl2'); const e = d && d.getExtension('WEBGL_debug_renderer_info'); return e ? d.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'unknown'; })()")
             open(os.path.join(od, 'render-log.txt'), 'w').write(f'GPU: {info}\n' + '\n'.join(log) + '\n')
+        elif MODE == 'bench':   # R9 profiling: python render.py bench <out.json> <t0> <t1> <n>  (needs BENCH=1 so the page measures)
+            out, t0, t1, n = ARGS[1], float(ARGS[2]), float(ARGS[3]), int(ARGS[4]); ts = [t0 + (t1 - t0) * i / max(1, n - 1) for i in range(n)]
+            for t in ts[:3]: grab(page, t)   # warm-up (shader compiles), not measured
+            page.evaluate("(() => { const P = window.__PERF; for (const k in P) P[k] = 0; window.__CANVAS_PX = 0; window.__CANVAS_MS = 0; })()")
+            wall_render, wall_grab = [], []
+            for t in ts:
+                a = time.time(); page.evaluate('(t) => window.renderAt(t)', t); b = time.time(); grab(page, t); c = time.time()
+                wall_render.append(b - a); wall_grab.append(c - b)
+            rep = page.evaluate('window.perfReport()')
+            info = page.evaluate("(() => { const d = document.createElement('canvas').getContext('webgl2'); const e = d && d.getExtension('WEBGL_debug_renderer_info'); return e ? d.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'unknown'; })()")
+            import statistics as stt
+            res = {'gpu': info, 'range_s': [t0, t1], 'frames': n, 'ss': os.environ.get('SS', '2'), 'shotfile': os.environ.get('SHOTFILE', 'ujang'),
+                   'ms_renderAt_wall_mean': 1000 * stt.mean(wall_render), 'ms_renderAt_wall_p95': 1000 * sorted(wall_render)[int(0.95 * n) - 1],
+                   'ms_grab_full_mean (renderAt + JPEG encode + transfer)': 1000 * stt.mean(wall_grab), 'fps_grab': 1 / stt.mean(wall_grab), **rep}
+            os.makedirs(os.path.dirname(out) or '.', exist_ok=True); json.dump(res, open(out, 'w'), indent=1); print(json.dumps(res, indent=1), flush=True)
         elif MODE == 'clip':   # a preview of a few cuts only: python render.py clip --only S01,S15,S16 -> out/clip.mp4 (silent)
             ff = subprocess.Popen([ffmpeg(), '-v', 'error', '-y', '-f', 'image2pipe', '-framerate', str(FPS), '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-crf', '18', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', os.path.join(OUT, 'clip.mp4')], stdin=subprocess.PIPE)
             t0 = time.time(); n = 0

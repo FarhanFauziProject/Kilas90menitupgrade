@@ -1,7 +1,42 @@
 {
-  "id": "gf-r8c",
-  "job": "gm",
+  "id": "gf-r9-bench-r8",
+  "job": "batch",
   "proyek": "gaya-final",
-  "dir": "gaya-final-gm",
-  "stills": ["after-C-r8c=28.6"]
+  "jobs": [
+    {
+      "job": "bench",
+      "dir": "gaya-final-perf",
+      "nama": "R8-episode",
+      "t0": 0,
+      "t1": 58,
+      "n": 120
+    },
+    {
+      "job": "bench",
+      "dir": "gaya-final-perf",
+      "nama": "R8-lab8-all",
+      "shotfile": "lab8",
+      "t0": 0,
+      "t1": 30.4,
+      "n": 120
+    },
+    {
+      "job": "bench",
+      "dir": "gaya-final-perf",
+      "nama": "R8-lab8-M6-single",
+      "shotfile": "lab8",
+      "t0": 21.6,
+      "t1": 25.9,
+      "n": 40
+    },
+    {
+      "job": "bench",
+      "dir": "gaya-final-perf",
+      "nama": "R8-lab8-M6B-layered",
+      "shotfile": "lab8",
+      "t0": 26.1,
+      "t1": 30.4,
+      "n": 40
+    }
+  ]
 }
