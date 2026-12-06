@@ -16,7 +16,7 @@ export const LIGHTS = {
     look: { ...BASE, hemi: ['#cddcf6', '#857a71', 0.9], expo: 1.0, sat: 1.03, warm: 0.75, ao: 0.45, vig: 0.2 } },
   // the dealer yard and the street, wide: bright, airy, a blue haze that pushes the far end of the row back (depth), soft fill
   dealer: { sunI: 2.9, fill: ['#b8cbff', 0.6, -40, 20], rim: ['#ffe0b8', 0.9, 165, 25], rimCard: 0.5,
-    look: { ...BASE, hemi: ['#d0e0fb', '#8f8a80', 1.15], fog: ['#d6e0ea', 12, 160], expo: 1.0, sat: 1.04, warm: 0.4, gain: '#f9fbff', ao: 0.42, vig: 0.16 } },
+    look: { ...BASE, hemi: ['#d0e0fb', '#8f8a80', 1.15], fog: ['#e2e0da', 12, 160], expo: 1.0, sat: 1.04, warm: 0.4, gain: '#f9fbff', ao: 0.42, vig: 0.16 } },
   // product inserts: lower key, a strong rim that draws the paint's highlight lines, little fill so the forms model
   product: { sunI: 2.0, fill: ['#9fb6ff', 0.4, -70, 8], rim: ['#fff0dc', 2.3, 150, 35], rimCard: 0.6,
     look: { ...BASE, hemi: ['#c4d2ee', '#6f6863', 0.7], expo: 1.0, sat: 1.07, warm: 0.6, ao: 0.5, vig: 0.28 } },

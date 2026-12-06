@@ -185,8 +185,35 @@ function mouth(g, shape, m) {
     default: g.beginPath(); g.moveTo(-m * 0.52, 0); g.quadraticCurveTo(0, m * 0.24, m * 0.52, 0); line(6);   // 'X' rest
   }
 }
+// R8: a parametric face. s.fx = { open (eye opening 0 shut .. 0.5 dot .. 1 wide white eye .. 1.3 saucer), pupil (0.4..1.2),
+// browRaise (-0.5..1.6), browTilt (-1..1), mouthOpen (0..1.2), mouthWide (0..1), smile (-1..1), squint (0..1) }.
+// Every value is continuous, so a surprise grows: eyes first, brows, then the jaw drops (sz/motion.js times the parts).
+function eyeP(g, d, side, look, F, blink) {
+  const o = Math.max(0, (F.open ?? 0.5) * (1 - (blink || 0))), lx = (look[0] || 0) * d * 0.9, ly = (look[1] || 0) * d * 0.7, sq = F.squint || 0;
+  g.fillStyle = INK; g.strokeStyle = INK; g.lineCap = 'round';
+  if (o < 0.12) { g.lineWidth = 6; g.beginPath(); g.arc(0, -4 + sq * 6, d * 1.3, 0.15 * Math.PI, 0.85 * Math.PI, sq > 0.5); g.stroke(); return; }
+  const w = Math.max(0, (o - 0.45) / 0.55);   // 0 = a plain dot eye, 1 = a wide white eye
+  if (w > 0.02) { const rx = d * (1.0 + 1.25 * w), ry = d * (1.15 + 1.45 * w) * (1 - 0.45 * sq);
+    inked(g, '#ffffff', 5 * Math.min(1, w * 3), () => { g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, 7); }); }
+  const pr = d * (w > 0.02 ? 0.62 * (F.pupil ?? 1) : Math.min(1, o / 0.45)) * (1 + 0.15 * (1 - w)), squash = Math.min(1, o / 0.3);
+  g.fillStyle = INK; g.beginPath(); g.ellipse(lx * (1 + 0.3 * w), ly * (1 + 0.5 * w), pr, pr * squash, 0, 0, 7); g.fill(); }
+function mouthP(g, m, F) {
+  const op = Math.max(0, F.mouthOpen || 0), wd = 0.35 + 0.65 * (F.mouthWide ?? 0.5), sm = F.smile || 0, x = m * wd, cy = -sm * m * 0.22;
+  const top = () => { g.moveTo(-x, cy); g.quadraticCurveTo(0, -op * m * 0.25 + sm * m * 0.12, x, cy); }, bot = (k) => g.quadraticCurveTo(0, op * m * 1.35 * k + sm * m * 0.55 + m * 0.06, -x, cy);
+  if (op < 0.05) { g.beginPath(); g.moveTo(-x, cy); g.quadraticCurveTo(0, sm * m * 0.5 + m * 0.06, x, cy); g.lineWidth = 6; g.strokeStyle = INK; g.lineCap = 'round'; g.stroke(); return; }
+  const shape = () => { g.beginPath(); top(); bot(1); g.closePath(); };
+  inked(g, '#3a1416', 5, shape); g.save(); shape(); g.clip();
+  g.fillStyle = '#e36a6a'; g.beginPath(); g.ellipse(0, op * m * 0.95 + sm * m * 0.3, x * 0.55, m * 0.32 * Math.min(1, op * 1.6), 0, 0, 7); g.fill();
+  if (sm > 0.2) { g.fillStyle = '#ffffff'; g.fillRect(-x, cy - m * 0.4, x * 2, m * 0.4 + op * m * 0.12); }
+  g.restore(); }
 function face(g, H, D, s) {
   ear(g, H);
+  if (s.fx) { const F = s.fx, d = H.R * 0.085, m = H.R * 0.34, E = D.face || {}, eAz = E.eyeAz ?? 20, eEl = E.eyeEl ?? 0, mEl = E.mouthEl ?? -24, look = s.look || [0, 0];
+    const br = { tilt: F.browTilt || 0, raise: F.browRaise || 0 };
+    for (const side of [-1, 1]) { decal(g, H, side * eAz, eEl, (gg) => eyeP(gg, d, side, look, F, s.blink || 0)); decal(g, H, side * eAz, eEl, (gg) => brow(gg, d, side, br, side === 1 ? (F.browOne || 0) : 0)); }
+    if (E.mustache) decal(g, H, 0, mEl + 11, (gg) => E.mustache(gg, H.R, s));
+    decal(g, H, 0, mEl - (F.mouthOpen || 0) * 4, (gg) => mouthP(gg, m, F));
+    if (s.sweat) { const q = sph(H, 62, 32); if (q[2] > 0) drop(g, q[0], q[1], 16); } return; }
   const p = EX[s.ex || D.ex || 'neutral'] || EX.neutral, eyes = s.eyes || p.eyes, br = s.brows || p.brows, look = s.look || [0, 0];
   const d = H.R * 0.085, m = H.R * (s.talk ? 0.44 : 0.3), E = D.face || {}, eAz = E.eyeAz ?? 20, eEl = E.eyeEl ?? 0, mEl = E.mouthEl ?? -24;
   for (const side of [-1, 1]) {
@@ -217,13 +244,15 @@ export function drawRig(g, D, s) {
   const legs = ['L', 'R'].map((k) => { const sd = k === 'L' ? -1 : 1, f = (s.feet && s.feet[k]) || (D.stance && D.stance[k]) || [0, 0, 0, 0];
     const hip = pj(V, [sd * D.hipX, D.hipY - c + sd * (s.hips || 0) * 1.6, 0]), ank = pj(V, [sd * D.hipX + f[0], D.ankleY + f[1], f[2]]);
     return { k, sd, hip, ank, roll: f[3] || 0, depth: (hip[2] + ank[2]) / 2 }; }).sort((a, b) => a.depth - b.depth);
-  for (const L of legs) { const pref = fwd ? [fwd, 0] : [L.sd, 0.15], kn = bend(L.hip, L.ank, D.legL, pref);
+  // R8 layered rendering (2.5D): s._layer = 'back' (legs, far arm) | 'mid' (torso, neck, head) | 'front' (near arm); unset = all
+  const LY = (k) => !s._layer || s._layer === k;
+  if (LY('back')) for (const L of legs) { const pref = fwd ? [fwd, 0] : [L.sd, 0.15], kn = bend(L.hip, L.ank, D.legL, pref);
     D.drawLeg(g, L.hip, kn, L.ank, L, s); shoe(g, L.ank[0], L.ank[1] + D.shoeDrop, fwd || L.sd * 0.35, D.shoeCol, L.roll); }
   // ----- upper body: tilts about the hips, sinks with the crouch -----
   // R7: the upper body turns about the hips by torso + the counter-tilt of the shoulders against the hips (weight shift)
   const px = 300 + (s.hipShift || 0), py = 975 - (D.hipY - c); g.save(); g.translate(px, py); g.rotate(((s.torso || 0) - (s.shoulders ?? -(s.hips || 0) * 0.6)) * D2R); g.translate(-px, -py);
   const arms = ['L', 'R'].map((k) => { const sd = k === 'L' ? -1 : 1, t = (s.hands && s.hands[k]) || [sd * D.handX, D.handY, 8];
-    const sh = pj(V, [sd * D.shoulderX, D.shoulderY - c, -6]), hd = pj(V, [t[0], t[1] - c, t[2]]);
+    const sh = pj(V, [sd * D.shoulderX, D.shoulderY - c + (s.shrug || 0) * (1 + sd * (s.shrugTilt || 0)), -6]), hd = pj(V, [t[0], t[1] - c, t[2]]);
     return { k, sd, sh, hd, depth: Math.max(sh[2], hd[2]), pose: (s.hand && s.hand[k]) || 'mitten', rot: ((s.handRot && s.handRot[k]) || 0) * D2R }; });
   // elbows: hanging or forward arms bend back and down (or out, seen from the front); a hand raised above the shoulder lifts the elbow out to the side
   const elbowPref = (A) => (A.hd[1] < A.sh[1] - 40 ? [Math.sign(A.sh[0] - 300) || A.sd, 0.15] : fwd ? [-fwd * 0.6, 0.4] : [A.sd, 0.1]);
@@ -235,20 +264,22 @@ export function drawRig(g, D, s) {
     let kind = A.pose; if (kind === 'point' && !(s.handDir && s.handDir[A.k] !== undefined)) { const fl = Math.hypot(A.hd[0] - A.sh[0], A.hd[1] - A.sh[1]), dz = A.hd[2] - A.sh[2]; if (dz > 1.25 * fl) kind = 'poke'; else if (-dz > 1.25 * fl) kind = 'fist'; }
     hand(g, kind, A.hd[0], A.hd[1], hang, A.sd < 0 ? Math.cos(hang) > 0 : Math.cos(hang) < 0, D.handR, A.sd); if (D.drawWrist) D.drawWrist(g, A, hang); };
   const back = arms.filter((A) => A.depth <= 14).sort((a, b) => a.depth - b.depth), front = arms.filter((A) => A.depth > 14).sort((a, b) => a.depth - b.depth);
-  for (const A of back) { drawArm(A); if (A.hd[2] < -10) drawHand(A); }
-  if (D.drawNeck) D.drawNeck(g, V, c);
-  drawTorso(g, D, V, s, c);
+  if (LY('back')) for (const A of back) { drawArm(A); if (A.hd[2] < -10) drawHand(A); }
+  if (LY('mid')) { if (D.drawNeck) D.drawNeck(g, V, c);
+  drawTorso(g, D, V, s, c); }
   // ----- head: tilts about the neck; turns by yaw + headYaw -----
-  const hy = wrap(yaw + (s.headYaw || 0)), HV = view(hy), hx = 300 + (s.headX || 0), hyy = 975 - (D.headY - c) + (s.headY || 0);
+  const hy = wrap(yaw + (s.headYaw || 0)), HV = view(hy), hx = 300 + (s.headX || 0), hyy = 975 - (D.headY - c) + (s.headY || 0) + (s.shrug || 0) * 0.35;
   const H = { x: hx, y: hyy, R: D.R, c: HV.c, s: HV.s, n: (s.headNod || 0) * D2R, yaw: hy };
   g.save(); const ny = hyy + D.R; g.translate(hx, ny); g.rotate((s.head || 0) * D2R); g.translate(-hx, -ny);
+  if (LY('mid')) {
   if (D.drawHeadBack) D.drawHeadBack(g, H, s);
   ball(g, H);
   if (Math.abs(hy) < 100) { g.save(); g.beginPath(); g.ellipse(H.x, H.y, H.R - 2, H.R * 0.97 - 2, 0, 0, 7); g.clip(); face(g, H, D, s); g.restore(); if (D.nose) nose(g, H); }
   if (D.drawHeadFront) D.drawHeadFront(g, H, s);
+  }
   g.restore();
-  for (const A of back) if (A.hd[2] >= -10) drawHand(A);
-  for (const A of front) { drawArm(A); drawHand(A); }
+  if (LY('mid')) for (const A of back) if (A.hd[2] >= -10) drawHand(A);
+  if (LY('front')) for (const A of front) { drawArm(A); drawHand(A); }
   g.restore(); g.restore();
 }
 function drawTorso(g, D, V, s, c) {

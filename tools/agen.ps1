@@ -66,7 +66,7 @@ while ($true) {
                    if ($ok) { python "$ROOT\kecilkan.py" out\video.mp4 "$ROOT\qa\$tag-video_kecil.mp4"; $ok = $?; $files += "qa/$tag-video_kecil.mp4" } }
         # golden masters (overhaul): named stills at given seconds -> qa/<dir>/<name>.jpg + render-log.txt (GPU, seconds per frame)
         #   {"job": "gm", "proyek": "gaya-final", "dir": "gaya-final-gm", "stills": ["after-A=0", "after-B=27.75"]}
-        'gm'    { $d = if ($j.dir) { $j.dir } else { "$tag-gm" }; $env:SHOTFILE = $j.shotfile; python render.py gm "$ROOT\qa\$d" @($j.stills) --gpu; $ok = $?; $env:SHOTFILE = $null
+        'gm'    { $d = if ($j.dir) { $j.dir } else { "$tag-gm" }; $env:SHOTFILE = $j.shotfile; $env:NOSTYLE = $j.nostyle; python render.py gm "$ROOT\qa\$d" @($j.stills) --gpu; $ok = $?; $env:SHOTFILE = $null; $env:NOSTYLE = $null
                   $files = @("qa/$d/render-log.txt"); foreach ($s in $j.stills) { $files += "qa/$d/$(($s -split '=')[0]).jpg" } }
         # a silent preview of a few cuts (motion check): {"job": "gmclip", "proyek": "gaya-final", "dir": "...", "only": "S01,S15,S16", "nama": "clip-r1"}
         'gmclip' { $d = if ($j.dir) { $j.dir } else { "$tag-gm" }; $n = if ($j.nama) { $j.nama } else { 'clip' }; $env:SHOTFILE = $j.shotfile; python render.py clip --gpu --fps 30 --only $j.only; $ok = $?; $env:SHOTFILE = $null

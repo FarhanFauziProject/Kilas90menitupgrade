@@ -7,7 +7,7 @@ import { loadModels } from './sets/models.js';
 import { Toon, Fx, CARD_U } from './sz/cards.js';
 import { LIGHTS } from './gf/lights.js';
 import { heldProps } from './gf/held.js';
-const SHOTMOD = await import(new URLSearchParams(location.search).get('shotfile') === 'lab' ? './shots_lab.js' : './shots_ujang.js');   // R7: the validation lab
+const SHOTF = new URLSearchParams(location.search).get('shotfile'), SHOTMOD = await import(SHOTF && /^[a-z0-9]+$/.test(SHOTF) ? `./shots_${SHOTF}.js` : './shots_ujang.js');   // R7/R8: validation labs
 const { buildShots } = SHOTMOD, SUBS = [], END = {};
 const SUBC = SHOTMOD.SUBC;
 
@@ -153,7 +153,7 @@ function presetLights(st) {
 
 // ---------- cast: 2D cards + effects ----------
 const TOONS = {}, FXS = {};   // TOONS: the cards in play (ujangR, bosR: the rig characters), by actor id
-const toon = (id) => TOONS[id] || (TOONS[id] = (() => { const t = new Toon(id.replace(/\d+$/, ''), 1.72); scene.add(t.root); scene.add(t.cs); return t; })());
+const toon = (id) => TOONS[id] || (TOONS[id] = (() => { const t = new Toon(id.replace(/\d+$/, ''), 1.72); scene.add(t.root); scene.add(t.cs); for (const e of t.extra) scene.add(e); return t; })());
 const fxo = (key, kind, size, aspect) => FXS[key] || (FXS[key] = (() => { const f = new Fx(kind, size, aspect); scene.add(f.root); return f; })());
 
 function autoFocus(st, acts) {
@@ -215,7 +215,7 @@ function poseState(st, f) {
     sl.target.position.copy(P); sl.position.copy(P.clone().addScaledVector(d, 300)); Object.assign(sl.shadow.camera, { left: -wide, right: wide, top: wide, bottom: -wide, near: 1, far: 800 });
     sl.shadow.camera.updateProjectionMatrix(); sl.target.updateMatrixWorld(); }
   sky.position.copy(camera.position);
-  for (const k in TOONS) { TOONS[k].root.visible = false; TOONS[k].cs.visible = false; } for (const k in FXS) FXS[k].root.visible = false;
+  for (const k in TOONS) { TOONS[k].root.visible = false; TOONS[k].cs.visible = false; for (const e of TOONS[k].extra) e.visible = false; } for (const k in FXS) FXS[k].root.visible = false;
   presetLights(st);
   // rig characters may give a world heading (face, deg: 0 = toward +z, 90 = toward +x): the drawn yaw is that heading seen from the camera
   // cheat (0..1): the head's drawn angle swings that much toward the camera (staging: a face stays readable while it looks past us);
@@ -224,7 +224,7 @@ function poseState(st, f) {
   // cheat (0..1): the head's drawn angle swings that much toward the camera (staging: a face stays readable while it looks past us);
   // cheatB: the same for the body
   for (const a0 of acts) { const a = a0.face === undefined ? a0 : faceYaw(a0, camera);
-    const t = toon(a.id); t.root.visible = true; t.draw(a); t.place(a.x, a.z, camera, a.y || 0); const k = a.scale || 1; t.root.scale.set(k * (a.sx || 1), k * (a.sy || 1), 1); if (a.contact !== false) t.ground(a, k);
+    const t = toon(a.id); t.root.visible = true; t.draw(a); t.place(a.x, a.z, camera, a.y || 0); const k = a.scale || 1; t.root.scale.set(k * (a.sx || 1), k * (a.sy || 1), 1); if (a.contact !== false) t.ground(a, k); t.syncLayers(camera);
     // roll (deg, + = topples to the screen-right like a plank, pivoting on the right edge of the feet): the whole card turns in its own
     // plane, so nothing is clipped at the drawing's edge (a 2D lean past ~30 deg cuts the head off) and the body comes to rest on its side
     if (a.roll) { const th = a.roll * Math.PI / 180, hw = a.rollW ?? 0.24, m = t.me, right = new THREE.Vector3(1, 0, 0).applyQuaternion(m.quaternion), up = new THREE.Vector3(0, 1, 0).applyQuaternion(m.quaternion);
@@ -263,19 +263,20 @@ const ovT = new THREE.CanvasTexture(ov); ovT.colorSpace = THREE.SRGBColorSpace;
 const ovScene = fs(new THREE.MeshBasicMaterial({ map: ovT, transparent: true, depthTest: false, toneMapped: false }));
 // Kilas90Menit subtitles: big heavy capitals (like the "offside" videos), thick black outline and drop shadow, 1-2 words at a time,
 // the word being spoken in yellow; y ~1372 (text 1307-1437, above the bottom 25 %), below faces and hands (a shot may move it with subY)
-function subtitleK(t, y = 1372) {
+// R8 adaptive subtitle: a shot may place the words where its composition has room: sub = { y, x, k (scale) }
+function subtitleK(t, y = 1372, x0 = W / 2, kk = 1) {
   const i = SUBC.findIndex((c, k) => t >= c[0][1] - 0.06 && t < Math.min(c[c.length - 1][2] + 0.3, k + 1 < SUBC.length ? SUBC[k + 1][0][1] - 0.06 : 1e9)); if (i < 0) return;
-  const c = SUBC[i], k0 = Math.min(1, (t - (c[0][1] - 0.06)) / 0.08), FS = 136;
+  const c = SUBC[i], k0 = Math.min(1, (t - (c[0][1] - 0.06)) / 0.08), FS = 136 * kk;
   g.save(); g.font = `800 ${FS}px Manrope`; g.textBaseline = 'middle'; g.lineJoin = 'round';
-  const gap = 30, ws = c.map((w) => g.measureText(w[0]).width), tot = ws.reduce((a, b) => a + b, 0) + gap * (c.length - 1), fit = Math.min(1, 960 / tot), sc = (0.88 + 0.12 * k0) * fit;
-  g.translate(W / 2, y); g.scale(sc, sc); let x = -tot / 2;
+  const gap = 30, ws = c.map((w) => g.measureText(w[0]).width), tot = ws.reduce((a, b) => a + b, 0) + gap * (c.length - 1), fit = Math.min(1, (Math.min(x0, W - x0) * 2 - 120) / tot), sc = (0.88 + 0.12 * k0) * fit;
+  g.translate(x0, y); g.scale(sc, sc); let x = -tot / 2;
   c.forEach((w, j) => { const on = t >= w[1] - 0.04 && t < (j + 1 < c.length ? c[j + 1][1] - 0.04 : w[2] + 0.3);
     g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 16; g.shadowOffsetY = 10; g.lineWidth = 30; g.strokeStyle = '#0d0b0c'; g.strokeText(w[0], x, 0);
     g.shadowColor = 'transparent'; g.lineWidth = 12; g.strokeText(w[0], x, 0); g.fillStyle = on ? '#FFD84A' : '#ffffff'; g.fillText(w[0], x, 0); x += ws[j] + gap; });
   g.restore();
 }
-function subtitle(t, subY) {
-  if (SUBC) return subtitleK(t, subY);
+function subtitle(t, subY, sub) {
+  if (SUBC) return sub ? subtitleK(t, sub.y ?? 1372, sub.x ?? W / 2, sub.k ?? 1) : subtitleK(t, subY);
   const s = SUBS.find((x) => t >= x[0] && t < x[1]); if (!s) return;
   g.save(); g.font = '800 78px Montserrat'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
   const y = 1300; g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 14; g.shadowOffsetY = 4; g.lineWidth = 7; g.strokeStyle = '#141014'; g.strokeText(s[2], W / 2, y);
@@ -294,7 +295,7 @@ function paintOverlay(st, t, forBl) {
   g.clearRect(0, 0, W, H);
   if (LAYER !== 'full') { g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, 0, 360, 70); g.fillStyle = '#ffd84a'; g.font = '700 40px Manrope'; g.textBaseline = 'alphabetic'; g.fillText('LAYER: ' + LAYER.toUpperCase(), 18, 50); }
   else { if (forBl && st.flash) { g.fillStyle = `rgba(255,255,255,${Math.min(1, st.flash)})`; g.fillRect(0, 0, W, H); }   // impact flash (the web render flashes in the ink pass; Blender gets it from the overlay)
-    if (!(st.ov || {}).noSub) subtitle(t, st.subY); if ((st.ov || {}).end !== undefined) endCard(st.ov.end);
+    if (!(st.ov || {}).noSub) subtitle(t, st.subY, st.sub); if ((st.ov || {}).end !== undefined) endCard(st.ov.end);
     if (LOGO && st.logo !== false) { g.save(); g.globalAlpha = 0.9; const s = 128; g.drawImage(LOGO, 40, 240, s, s * LOGO.height / LOGO.width); g.restore(); } }
 }
 

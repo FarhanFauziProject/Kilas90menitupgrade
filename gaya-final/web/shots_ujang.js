@@ -3,6 +3,7 @@
 // calculator, the price tag, the chalkboard, the bikes that actually arrive, the pitches, the toll sign). Ronaldo is only a shirt
 // (mural, poster, newspaper photo). Voices: one take per line (tools/dialog.py -> gf/dialog.json). 30 cuts, every shot moves.
 import { K, E, clamp, lerp, idle, blinkAt, hop } from './sz/act.js';
+import { perform } from './sz/motion.js';
 import { lipsync, walk3, UJANG, BOS } from './sz/rig2.js';
 import { K as WK } from './sets/bengkel.js';
 
@@ -179,9 +180,15 @@ function bos(t) {
     return { ...base, face: lerp(20, 140, turn), cheat: 0.75, cheatB: 0.35, hands: { L: lerp([10, 600, 170], [-100, 560, 60], turn), R: lerp([-110, 420, 20], [260, 720, 60], pt) }, hand: { L: 'open', R: 'point' },
       ex: 'shock', sweat: true, sq: id.sq + 0.06 * jolt, crouch: 18 * jolt, headNod: -8 }; }
   // S16 "Sehari?!": at the yard gate, eyes wide, hands to his cheeks
-  if (t < SH.S17) { const k = sm(28.15, 28.35, t);
-    return { ...base, x: B2.x, z: B2.z, y: PY, face: -20, cheatB: 0.6, cheat: 0.8, hands: { L: lerp(REST.L, [-128, 690, 120], k), R: lerp(REST.R, [168, 715, 120], k) }, hand: { L: 'open', R: 'open' }, handDir: { L: -64, R: -112 }, ex: 'shock', sweat: true, sq: id.sq + 0.05 * k,
-      hips: 6 * k, head: 7 * k, headNod: -5 * k, lean: -2 * k };   // R7: asymmetric (one hand higher, head cocked, hips out), not a mirror pose
+  if (t < SH.S17) {   // R8: the surprise grows in stages on the parametric face: eyes first, brows, then the jaw; shoulders up, one higher
+    const r = t - 28.1, P = perform(r, [
+      { t: 0, pose: { fx: { open: 0.75, pupil: 0.8, browRaise: 0.6, browTilt: -0.2, mouthOpen: 0.3, mouthWide: 0.4, smile: 0 }, hands: { L: REST.L, R: REST.R }, shrug: 0, crouch: 8 } },
+      { t: 0.1, pose: { fx: { open: 1.32, pupil: 0.42 }, crouch: -10, shrug: 40, shrugTilt: 0.35 }, speed: 1.6, antic: 0 },
+      { t: 0.17, pose: { fx: { browRaise: 1.6, browTilt: -0.5, mouthOpen: 0.6 } }, speed: 1.6 },
+      { t: 0.24, pose: { hands: { L: [-128, 690, 120], R: [175, 742, 115] }, fx: { mouthOpen: 1.15, mouthWide: 0.55 } }, speed: 1.4 },
+    ], {});
+    return { ...base, x: B2.x, z: B2.z, y: PY, face: -20, cheatB: 0.6, cheat: 0.8, ...P, hand: { L: 'open', R: 'open' }, handDir: { L: -64, R: -116 }, sweat: true, sq: id.sq + 0.04 * sm(28.2, 28.35, t),
+      hips: 7, hipShift: 10, head: 9, headNod: -5, lean: -2, torso: -2 };
     }
   // S17-S18 panic: runs on the spot among the bikes, hands on his head, turning left and right: "Parkirnya di mana iniii?!"
   if (t < SH.S19) { const run = walk3((t - 29.0) * 2.2, BOS, { stride: 0.3, lift: 55 }), look = Math.sin(2 * Math.PI * 1.1 * (t - 31.2));
@@ -267,11 +274,12 @@ export function buildShots() {
     // S15 the yard: fifteen bikes appear one by one along the front row while Ujang counts them
     //     overhaul (golden master B): low (0.95 m) and close at a 3/4 down the row, ~37 mm: the row recedes in strong perspective
     //     to the left, Ujang large on the right third with his whole body above the subtitle band, a slow dolly in
-    S('S15', (u, lf, t) => { const k = E.io(u); return { ...scene(t), mb: 0.4, cam: cam(lerp([18.6, 0.82, 6.4], [18.2, 0.84, 6.15], k), [12.5, 0.42, 2.9], 52), dof: { cinf: 3 }, shadow: { ext: 14, c: [14, 2] } }; }),
+    S('S15', (u, lf, t) => { const k = E.io(u); return { ...scene(t), mb: 0.4, cam: cam(lerp([17.9, 0.86, 5.88], [17.68, 0.86, 5.7], k), [12.77, 0.8, 2.38], 52), dof: { cinf: 3.5 }, shadow: { ext: 14, c: [14, 2] },
+      sub: { y: 560, x: 370, k: 0.92 } }; }),   // R8: Ujang near and large on the right, the row runs away on the left; the words sit in the sky (adaptive subtitle)
     // S16 Bos at the gate: "Sehari?!" close
     //     overhaul (golden master C): a longer lens (~78 mm) from further back: flatter, more flattering on the face, the background
     //     compressed behind him; Bos a little right of centre; less blur (the background stays readable)
-    S('S16', (u, lf, t) => { const k = E.io(u); return { ...scene(t), mb: 0.3, cam: cam(lerp([9.2, 1.39, 7.68], [9.16, 1.41, 7.22], k), [8.93, 1.25, 4.7], 26), dof: { cinf: 7, cmax: 34 }, shadow: { ext: 5, c: [9, 4] } }; }),
+    S('S16', (u, lf, t) => { const k = E.io(u); return { ...scene(t), mb: 0.3, cam: cam(lerp([9.22, 1.08, 7.66], [9.18, 1.1, 7.22], k), [8.93, 1.36, 4.7], 26), dof: { cinf: 7, cmax: 34 }, shadow: { ext: 5, c: [9, 4] } }; }),
     // S17 the yard fills to 372: a crane up and back over it
     S('S17', (u, lf, t) => { const k = E.io(u); return { ...scene(t), mb: 0.2, cam: cam(lerp([33.5, 9.0, 11.0], [35.0, 16.0, 14.0], k), lerp([16.0, 0.5, -7.0], [15.0, 0.0, -9.0], k), 46), dof: { cinf: 0 }, shadow: { ext: 30, c: [16, -8] } }; }),
     // S18 Bos panics among the bikes on the pavement: handheld

@@ -10,15 +10,17 @@ export const SK = { len: 1.98, wid: 0.7, wb: WB, rf: RF, rr: RR, xf: XF, xr: XR 
 // body under clear coat (the sky and the rim light run along its curves), satin black trim plastic, matte textured plastic,
 // grained seat, rubber, brushed alloy, chrome. Values stay dark enough to read as "black Aerox" but never clip to black.
 const C = { blue: '#2463d8', blueD: '#183f95', black: '#30343c', matte: '#2d394f', grey: '#5d626b', alloy: '#a3aab3', chrome: '#d9dde3', rubber: '#1d1d20',
-  seat: '#26252a', lens: '#cfe3ff', paint: '#ffffff', dark: '#1d2027', gold: '#c99a2e', red: '#d01f2b', amber: '#f1a531', lamp: '#fffaf0', smoke: '#38404a' };
+  seat: '#26252a', tyre: '#232326', trim: '#2a2c31', lens: '#cfe3ff', paint: '#ffffff', dark: '#1d2027', gold: '#c99a2e', red: '#d01f2b', amber: '#f1a531', lamp: '#fffaf0', smoke: '#38404a' };
 const MATS = {};
 function M(key) {
   if (MATS[key]) return MATS[key];
   const o = { blue: { rough: 0.3, metal: 0.25, cc: 1, ccr: 0.08 }, blueD: { rough: 0.4, metal: 0.2, cc: 0.6, ccr: 0.15 }, black: { rough: 0.5, metal: 0.05, cc: 0.35, ccr: 0.3 },
     matte: { rough: 0.38, metal: 0.18, cc: 1, ccr: 0.1 }, paint: { rough: 0.34, metal: 0.22, cc: 1, ccr: 0.07, vc: true }, dark: { rough: 0.55, metal: 0.05, cc: 0.4, ccr: 0.3 }, grey: { rough: 0.62, metal: 0.15 }, alloy: { rough: 0.32, metal: 0.85 }, chrome: { rough: 0.12, metal: 1 },
-    rubber: { rough: 0.9, metal: 0 }, seat: { rough: 0.72, metal: 0, sheen: 0.5 }, gold: { rough: 0.3, metal: 0.85 },
+    rubber: { rough: 0.9, metal: 0 }, tyre: { rough: 0.82, metal: 0, tread: true }, trim: { rough: 0.62, metal: 0.05 }, seat: { rough: 0.72, metal: 0, sheen: 0.5 }, gold: { rough: 0.3, metal: 0.85 },
     red: { rough: 0.25, metal: 0, em: 0.55, cc: 1 }, amber: { rough: 0.25, metal: 0, em: 0.35, cc: 1 }, lamp: { rough: 0.15, metal: 0, em: 1.1 }, lens: { rough: 0.05, metal: 0.1, em: 0.45, cc: 1, ccr: 0.02 }, smoke: { rough: 0.06, metal: 0.1, cc: 1, ccr: 0.03 } }[key];
-  return (MATS[key] = new THREE.MeshPhysicalMaterial({ color: C[key], roughness: o.rough, metalness: o.metal, clearcoat: o.cc || 0, clearcoatRoughness: o.ccr ?? 0.1,
+  let bump = null; if (o.tread && typeof document !== 'undefined') { const c = document.createElement('canvas'); c.width = 512; c.height = 64; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 512, 64); g.strokeStyle = '#000'; g.lineWidth = 5;
+    for (let x = -32; x < 544; x += 16) { g.beginPath(); g.moveTo(x, 18); g.lineTo(x + 10, 32); g.lineTo(x, 46); g.stroke(); } bump = new THREE.CanvasTexture(c); bump.wrapS = bump.wrapT = THREE.RepeatWrapping; bump.repeat.set(3, 1); }
+  return (MATS[key] = new THREE.MeshPhysicalMaterial({ bumpMap: bump, bumpScale: bump ? 2.2 : 1, color: C[key], roughness: o.rough, metalness: o.metal, clearcoat: o.cc || 0, clearcoatRoughness: o.ccr ?? 0.1,
     sheen: o.sheen || 0, sheenRoughness: 0.6, sheenColor: '#7c7a84', emissive: o.em ? C[key] : '#000000', emissiveIntensity: o.em || 0, envMapIntensity: 1.45, vertexColors: !!o.vc }));
 }
 
@@ -43,7 +45,7 @@ function wheel(R, w, front) {
   const parts = [];
   const sec = []; for (let i = 0; i <= 16; i++) { const a = -Math.PI / 2 + Math.PI * i / 16; sec.push(new THREE.Vector2(R - w * 0.5 + w * 0.5 * Math.cos(a) * 0.9 + 0.0, w * 0.5 * Math.sin(a))); }
   const tyre = new THREE.LatheGeometry([new THREE.Vector2(R - w * 0.62, -w * 0.42), ...sec.map((v) => new THREE.Vector2(v.x + 0.0, v.y)), new THREE.Vector2(R - w * 0.62, w * 0.42)], 64);
-  tyre.rotateX(Math.PI / 2); parts.push([tyre, 'rubber']);
+  tyre.rotateX(Math.PI / 2); parts.push([tyre, 'tyre']);   // R8: own material with a tread pattern
   const rimR = R - w * 0.62;   // rim lip + spokes as one extruded star
   const s = new THREE.Shape(); s.absarc(0, 0, rimR, 0, Math.PI * 2, false);
   const hole = (a0, a1, r0, r1) => { const h = new THREE.Path(); h.absarc(0, 0, r1, a0, a1, false); h.absarc(0, 0, r0, a1, a0, true); h.closePath(); return h; };
@@ -52,8 +54,12 @@ function wheel(R, w, front) {
   const rim = new THREE.ExtrudeGeometry(s, { depth: 0.05, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.006, bevelSegments: 3, curveSegments: 32 }); rim.translate(0, 0, -0.025);
   parts.push([rim, 'blue']);
   const hub = cyl(0.05, 0.05, w * 0.9, 24); hub.rotateX(Math.PI / 2); parts.push([hub, 'alloy']);
-  if (front) { const disc = cyl(0.12, 0.12, 0.006, 28); disc.rotateX(Math.PI / 2); disc.translate(0, 0, -0.045); parts.push([disc, 'chrome']);
-    const cal = new THREE.BoxGeometry(0.07, 0.05, 0.03); cal.translate(-0.1, 0.06, -0.06); parts.push([cal, 'gold']); }
+  if (front) {   // R8: a wave-cut disc on its carrier and a two-piston caliper hugging it
+    const ds = new THREE.Shape(); for (let i = 0; i <= 72; i++) { const a = i / 72 * Math.PI * 2, rr = 0.125 + 0.007 * Math.sin(a * 12); ds[i ? 'lineTo' : 'moveTo'](Math.cos(a) * rr, Math.sin(a) * rr); }
+    const dh = new THREE.Path(); dh.absarc(0, 0, 0.085, 0, Math.PI * 2, true); ds.holes.push(dh); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2, h = new THREE.Path(); h.absarc(Math.cos(a) * 0.106, Math.sin(a) * 0.106, 0.006, 0, Math.PI * 2, true); ds.holes.push(h); }
+    const disc = new THREE.ExtrudeGeometry(ds, { depth: 0.005, bevelEnabled: false, curveSegments: 8 }); disc.translate(0, 0, -0.05); parts.push([disc, 'chrome']);
+    const car = new THREE.TorusGeometry(0.07, 0.012, 8, 24); car.translate(0, 0, -0.047); parts.push([car, 'black']);
+    const cal = new THREE.CapsuleGeometry(0.026, 0.06, 6, 12); cal.rotateZ(Math.PI / 2 - 0.9); cal.translate(-0.075, 0.085, -0.05); cal.scale(1, 1, 1.4); parts.push([cal, 'gold']); }
   return parts;
 }
 
@@ -81,8 +87,8 @@ function bodyParts() {
     let c = cmix(LIN.base, LIN.blue, band(y, line - 0.075, line - 0.005) * sm01(0.05, 0.09, az) * sm01(0.2, 0.26, x));
     return cmix(c, LIN.dark, 1 - sm01(0.49 + 0.12 * sm01(0.3, 0.75, x), 0.515 + 0.12 * sm01(0.3, 0.75, x), y)); };
   P.push([loft([
-    { x: 0.10, yb: 0.36, yt: 0.96, w: 0.215, n: 3.4, top: 0.4 }, { x: 0.22, yb: 0.42, yt: 1.01, w: 0.24, n: 3.2, top: 0.42 },
-    { x: 0.38, yb: 0.49, yt: 0.98, w: 0.235, n: 3.0, top: 0.48 }, { x: 0.53, yb: 0.55, yt: 0.915, w: 0.2, n: 2.8, top: 0.52 },
+    { x: 0.10, yb: 0.36, yt: 0.96, w: 0.215, n: 4.2, top: 0.42 }, { x: 0.22, yb: 0.42, yt: 1.01, w: 0.24, n: 4.0, top: 0.45 },
+    { x: 0.38, yb: 0.49, yt: 0.98, w: 0.232, n: 3.7, top: 0.5 }, { x: 0.53, yb: 0.55, yt: 0.915, w: 0.195, n: 3.3, top: 0.54 },
     { x: 0.66, yb: 0.6, yt: 0.85, w: 0.145, n: 2.6, top: 0.55 }, { x: 0.76, yb: 0.66, yt: 0.805, w: 0.085, n: 2.4, top: 0.5 },
     { x: 0.835, yb: 0.715, yt: 0.765, w: 0.028, n: 2.2, top: 0.3 }], { seg: 96, steps: 18, color: cowlCol, capBulge: 0.04 }), 'paint']);
   // the V: two LED blades from the nose tip up the fairing's top edges, a dark brow over each, twin projectors in the apron
@@ -93,6 +99,9 @@ function bodyParts() {
     const ring = new THREE.TorusGeometry(0.03, 0.006, 10, 32); ring.scale(1, 0.5, 1.35); ring.rotateY(Math.PI / 2); ring.translate(0.73, 0.648, zs * 0.07); P.push([ring, 'chrome']);
     const prj = new THREE.SphereGeometry(0.03, 32, 16); prj.scale(0.3, 0.42, 1.2); prj.translate(0.728, 0.648, zs * 0.07); P.push([prj, 'lens']);
     const ind = new THREE.SphereGeometry(0.022, 16, 12); ind.scale(1.6, 0.6, 0.8); ind.translate(0.6, 0.58, zs * 0.175); P.push([ind, 'amber']); }
+  // R8: three ram-air vent slots on each flank of the fairing (dark satin), angled with the V
+  for (const zs of [-1, 1]) for (let i = 0; i < 3; i++) { const v = new THREE.CapsuleGeometry(0.009, 0.1 - i * 0.02, 4, 8); v.rotateZ(Math.PI / 2 + 0.42); v.scale(1, 1, 0.6);
+    v.translate(0.43 + i * 0.045, 0.64 + i * 0.02, zs * (0.218 - i * 0.012)); P.push([v, 'trim']); }
   // windscreen: a short smoked visor over the dash; handlebar cover with the dash in it
   P.push([loft([{ x: 0.33, yb: 1.0, yt: 1.03, w: 0.14, n: 4 }, { x: 0.4, yb: 1.02, yt: 1.13, w: 0.13, n: 4, top: 0.2 }, { x: 0.45, yb: 1.0, yt: 1.18, w: 0.1, n: 4, top: 0.3 }, { x: 0.48, yb: 1.0, yt: 1.02, w: 0.05, n: 4 }], { seg: 32, steps: 6 }), 'smoke']);
   P.push([loft([{ x: 0.17, yb: 0.97, yt: 1.03, w: 0.12, n: 3 }, { x: 0.26, yb: 0.97, yt: 1.09, w: 0.18, n: 3, top: 0.4 }, { x: 0.4, yb: 0.98, yt: 1.07, w: 0.17, n: 3, top: 0.4 }, { x: 0.46, yb: 0.98, yt: 1.0, w: 0.08, n: 3 }], { seg: 40, steps: 6, color: () => PAINT.dark }), 'paint']);

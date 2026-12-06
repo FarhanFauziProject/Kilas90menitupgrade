@@ -1,5 +1,73 @@
 {
-  "id": "sz-look-hy2b",
-  "job": "blcek",
-  "proyek": "sz-look"
+  "id": "gf-r8a",
+  "job": "batch",
+  "proyek": "gaya-final",
+  "jobs": [
+    {
+      "job": "gm",
+      "dir": "gaya-final-gm",
+      "stills": [
+        "after-A-r8a=0",
+        "after-B-r8a=27.75",
+        "after-C-r8a=28.6"
+      ]
+    },
+    {
+      "job": "gm",
+      "dir": "gaya-final-lab8",
+      "shotfile": "lab8",
+      "stills": [
+        "M1-walk-r8a=2.0",
+        "M2-confident-r8a=6.0",
+        "M3-point-r8a=8.9",
+        "M3-explain-r8a=11.3",
+        "M4-surprise-r8a=14.0",
+        "M5-hang-r8a=18.3",
+        "M5-impact-r8a=18.67",
+        "M6-push-r8a=23.25",
+        "M6B-push-layered-r8a=27.75"
+      ]
+    },
+    {
+      "job": "gm",
+      "dir": "gaya-final-env",
+      "stills": [
+        "env-S03-r8a=3.5",
+        "env-S09-r8a=16.0",
+        "env-S13-r8a=24.4",
+        "env-S17-r8a=30.0",
+        "env-S22-r8a=40.0"
+      ]
+    },
+    {
+      "job": "gm",
+      "dir": "gaya-final-env",
+      "nostyle": "1",
+      "stills": [
+        "env-S03-r7style=3.5",
+        "env-S09-r7style=16.0",
+        "env-S13-r7style=24.4",
+        "env-S17-r7style=30.0",
+        "env-S22-r7style=40.0"
+      ]
+    },
+    {
+      "job": "gm",
+      "dir": "gaya-final-lab",
+      "shotfile": "lab",
+      "stills": [
+        "bike-T1-r8a=17.25",
+        "bike-T2-r8a=17.75",
+        "bike-T3-r8a=18.25",
+        "bike-T4-r8a=18.75"
+      ]
+    },
+    {
+      "job": "gmclip",
+      "dir": "gaya-final-lab8",
+      "shotfile": "lab8",
+      "only": "M1,M2,M3,M4,M5,M6,M6B",
+      "nama": "lab8-r8a"
+    }
+  ]
 }

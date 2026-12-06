@@ -28,7 +28,8 @@ export class Merger {
     const g = (geo.index ? geo.toNonIndexed() : geo.clone()); g.applyMatrix4(matrix); if (!g.attributes.normal) g.computeVertexNormals();
     const P = g.attributes.position.array, N = g.attributes.normal.array; for (let i = 0; i < P.length; i++) { this.p.push(P[i]); this.n.push(N[i]); }
     const col = color ? new THREE.Color(color) : null; if (col) this.useColor = true;
-    for (let i = 0; i < P.length / 3; i++) { const cc = col || new THREE.Color(1, 1, 1); this.c.push(cc.r, cc.g, cc.b); }
+    const VC = !col && g.attributes.color ? g.attributes.color.array : null; if (VC) this.useColor = true;   // R8: keep a part's own vertex colours
+    for (let i = 0; i < P.length / 3; i++) { if (VC) { this.c.push(VC[i * 3], VC[i * 3 + 1], VC[i * 3 + 2]); continue; } const cc = col || new THREE.Color(1, 1, 1); this.c.push(cc.r, cc.g, cc.b); }
     const UV = g.attributes.uv ? g.attributes.uv.array : null; if (UV) this.useUv = true; for (let i = 0; i < P.length / 3; i++) this.uv.push(UV ? UV[i * 2] : 0, UV ? UV[i * 2 + 1] : 0);
     g.dispose(); return this;
   }

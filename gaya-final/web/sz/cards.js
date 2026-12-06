@@ -298,14 +298,24 @@ export function tool(g, kind, at, ang, ghost) {
 }
 
 export class Toon {
-  constructor(kind, heightM = 1.72) { this.kind = kind; Object.assign(this, makeCard(DW, DH, heightM, true)); this.root = this.me; this.h = heightM; this.cs = contactShadow(); this.cs.visible = false; }
+  constructor(kind, heightM = 1.72) { this.kind = kind; Object.assign(this, makeCard(DW, DH, heightM, true)); this.root = this.me; this.h = heightM; this.cs = contactShadow(); this.cs.visible = false;
+    // R8 2.5D layers: a back card (legs, far arm) and a front card (near arm) at real depths around the body card
+    this.lay = { back: makeCard(DW, DH, heightM, true), front: makeCard(DW, DH, heightM, true) }; this.extra = [this.lay.back.me, this.lay.front.me]; for (const e of this.extra) e.visible = false; this.layered = false; }
+  // depth of each layer toward the camera (m) and the per-frame fit: each layer moves along the ray from the camera to the
+  // card's foot point and shrinks by (d - off) / d, so in the picture every joint lines up exactly with the body card
+  syncLayers(cam) { if (!this.layered) { for (const e of this.extra) e.visible = false; return; }
+    const o = this.me.position, dir = new THREE.Vector3().subVectors(cam.position, o), d = dir.length(); dir.normalize();
+    for (const [k, off] of [['back', -0.09], ['front', 0.16]]) { const m = this.lay[k].me; m.visible = this.me.visible; m.position.copy(o).addScaledVector(dir, off); m.quaternion.copy(this.me.quaternion);
+      m.scale.copy(this.me.scale).multiplyScalar((d - off) / d); } }
   // the contact pool under the feet: on the ground (gy, default the actor's y), turned with the card, wider when lying down,
   // smaller and fainter the higher the feet are above the ground
   ground(a, k = 1) { const gy = a.gy ?? (a.y || 0), up = Math.max(0, (a.y || 0) - gy), f = Math.exp(-up * 2.2), lie = Math.min(1, Math.abs(a.roll || 0) / 80);
     const ry = this.me.rotation.y, sd = Math.sign(a.roll || 1) * 0.8 * lie * k;   // a body lying down: the pool slides under it
     this.cs.visible = true; this.cs.position.set(a.x + Math.cos(ry) * sd, gy + 0.006, a.z - Math.sin(ry) * sd); this.cs.rotation.set(0, ry, 0);
     this.cs.scale.set(k * (0.78 + 1.0 * lie) * (0.7 + 0.3 * f), 1, k * (0.42 + 0.12 * lie) * (0.7 + 0.3 * f)); this.cs.material.opacity = 0.35 + 0.65 * f; }
-  draw(s) { const g = this.g; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, this.c.width, this.c.height); g.setTransform(RES, 0, 0, RES, OFF * RES, 0); CHARS[this.kind](g, s); this.tex.needsUpdate = true; }
+  draw(s) { this.layered = !!s.layers;
+    const paint = (C, layer) => { const g = C.g; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, C.c.width, C.c.height); g.setTransform(RES, 0, 0, RES, OFF * RES, 0); CHARS[this.kind](g, layer ? { ...s, _layer: layer } : s); C.tex.needsUpdate = true; };
+    paint(this, this.layered ? 'mid' : null); if (this.layered) { paint(this.lay.back, 'back'); paint(this.lay.front, 'front'); } }
   // world point of a spot on the drawing (design units), a little in front of the card
   spot(x, y, cam) { const v = new THREE.Vector3(((x + OFF) / DW - 0.5) * this.wM, (1 - y / DH) * this.h, 0.04); this.me.updateMatrixWorld(); return this.me.localToWorld(v); }
   place(x, z, cam, y = 0) { this.me.position.set(x, y, z); faceCam(this.me, cam); }

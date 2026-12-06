@@ -4,6 +4,7 @@
 // far away a grid of 30 football pitches (the "28 lapangan" aerial) and a toll road with the queue of bikes (Tol Cipali).
 // Poly Haven CC0 models and textures; the bikes (gf/skuter.js), the truck, buildings and boards are built here.
 // Zones: K workshop (0,0,0): street along x at z 6..13, workshop x -5..5 z -8..0, yard x 6..32 z -22..4 · G pitch grid (2000,0,-2000) · R toll road z = 3000
+import { stylTex, STYL_ROUGH } from '../gf/stylize.js';
 import * as THREE from '../lib/three.module.js';
 import { V, mat, mesh, canvasTex, rng, sun, Merger } from './util.js';
 import { place, size } from './models.js';
@@ -20,8 +21,16 @@ export async function preloadTex() {
   for (const id of ['asphalt', 'grass', 'grass2']) jobs.push(L.loadAsync(`tex/${id}_diff.jpg`).then((t) => set(id + ':diff', t, true)));
   await Promise.all(jobs);
 }
+// R8: surfaces use the stylized painted textures (gf/stylize.js) instead of the photo scans; the scan's normal map stays
+// at a fraction of its strength for a little relief, its roughness map is dropped (even, art-directed sheen). The old
+// colour tints were made for the scans: with the stylized maps the palette lives in stylize.js, so tints are ignored.
+const STYLIZE = !new URLSearchParams(location.search).has('nostyle');   // &nostyle=1: the old scans (for A/B environment comparison)
 function pbr(id, rep = [1, 1], o = {}) {
   const c = (k) => { const t = TEX[id + ':' + k]; if (!t) return null; const n = t.clone(); n.needsUpdate = true; n.repeat.set(...rep); if (o.rot) { n.center.set(0.5, 0.5); n.rotation = o.rot; } return n; };
+  const st = STYLIZE && stylTex(id);
+  if (st) { const m = st.clone(); m.needsUpdate = true; m.repeat.set(...rep); if (o.rot) { m.center.set(0.5, 0.5); m.rotation = o.rot; }
+    return new THREE.MeshStandardMaterial({ map: m, normalMap: c('nor'), color: o.styColor || '#ffffff', roughness: STYL_ROUGH[id] ?? 0.9, metalness: o.metal ?? 0,
+      normalScale: new THREE.Vector2(0.22 * (o.ns ?? 1), 0.22 * (o.ns ?? 1)), side: o.side || THREE.FrontSide }); }
   return new THREE.MeshStandardMaterial({ map: c('diff'), normalMap: c('nor'), roughnessMap: c('rough'), color: o.color || '#ffffff', roughness: o.rough ?? 0.95, metalness: o.metal ?? 0,
     normalScale: new THREE.Vector2(o.ns ?? 1, o.ns ?? 1), side: o.side || THREE.FrontSide });
 }
@@ -239,14 +248,27 @@ function leafTex(pal) { return canvasTex(256, 256, (g, w, h) => { g.clearRect(0,
   for (let i = 0; i < 46; i++) { const x = w * (0.1 + r() * 0.8), y = h * (0.1 + r() * 0.8), a = r() * 6.28, s = 16 + r() * 22; g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = pal[Math.floor(r() * pal.length)];
     g.beginPath(); g.ellipse(0, 0, s, s * 0.45, 0, 0, 7); g.fill(); g.restore(); } }); }
 const LEAF = {};
+// R8: a stylized tree: a slightly bent trunk and a canopy of clumped, softly lumpy blobs with a painted gradient
+// (dark and cool underneath, warm light green on the crown) instead of photo leaf cards; reads clean at any distance
+const CANOPY = {};
 function tree(par, x, z, h = 7, s = 2.6, seed = 1) {
   const G = new THREE.Group(); G.position.set(x, 0, z); par.add(G); const r = rng(seed);
-  cyl(G, 0.16, 0.24, h * 0.6, mat('#6a4f36', { roughness: 0.95 }), 0, h * 0.3, 0, 8);
-  const pal = ['#4f8f3a', '#3f7d33', '#68a447', '#2f6a2a', '#7fb24f']; LEAF[seed % 3] ??= new THREE.MeshStandardMaterial({ map: leafTex(pal.slice(seed % 3)), alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.85 });
-  const M = new Merger(), q = new THREE.PlaneGeometry(1, 1);
-  for (let i = 0; i < 38; i++) { const a = r() * 6.28, rad = s * Math.sqrt(r()) * 0.85, y = h * 0.62 + (r() - 0.3) * s * 0.9, sz = 1.2 + r() * 1.1;
-    M.add(q, new THREE.Matrix4().compose(V(Math.cos(a) * rad, y, Math.sin(a) * rad), new THREE.Quaternion().setFromEuler(new THREE.Euler(r() * 3, r() * 3, r() * 3)), V(sz, sz, sz))); }
-  const c = mesh(M.build(), LEAF[seed % 3]); G.add(c); return G;
+  const trunk = new THREE.CylinderGeometry(0.13, 0.24, h * 0.62, 10, 6); const tp = trunk.attributes.position;
+  for (let i = 0; i < tp.count; i++) { const yy = tp.getY(i) / (h * 0.62) + 0.5; tp.setX(i, tp.getX(i) + 0.25 * yy * yy); } trunk.computeVertexNormals();
+  const tr = mesh(trunk, mat('#6e5038', { roughness: 0.9 }), 0, h * 0.31, 0); G.add(tr);
+  const pal = [['#2f6b3a', '#5f9e45', '#a7cf6a'], ['#2d6440', '#4f9150', '#93c46c'], ['#3a6e33', '#6aa64a', '#b5d46e']][seed % 3];
+  CANOPY[seed % 3] ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 });
+  const M = new Merger(), C0 = new THREE.Color(pal[0]), C1 = new THREE.Color(pal[1]), C2 = new THREE.Color(pal[2]);
+  const n = 6 + Math.floor(r() * 3), top = h * 0.62 + s * 0.85;
+  for (let i = 0; i < n; i++) { const a = r() * 6.28, rad = s * 0.55 * Math.sqrt(r()), y = h * 0.62 + s * (0.2 + r() * 0.75), R = s * (0.42 + r() * 0.3);
+    const g = new THREE.IcosahedronGeometry(1, 4), P = g.attributes.position, col = [];
+    for (let k = 0; k < P.count; k++) { const vx = P.getX(k), vy = P.getY(k), vz = P.getZ(k), bump = 1 + 0.07 * Math.sin(vx * 5 + seed) * Math.sin(vy * 4 + i) * Math.sin(vz * 6);
+      P.setXYZ(k, vx * bump, vy * bump * 0.85, vz * bump);
+      const wy = (y + vy * R * 0.85 - h * 0.55) / (top - h * 0.55 + 0.01), c = wy < 0.5 ? C0.clone().lerp(C1, Math.max(0, wy) * 2) : C1.clone().lerp(C2, Math.min(1, (wy - 0.5) * 2) * (0.6 + 0.4 * Math.max(0, vy)));
+      col.push(c.r, c.g, c.b); }
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals();
+    M.add(g, new THREE.Matrix4().compose(V(Math.cos(a) * rad + 0.25, y, Math.sin(a) * rad), new THREE.Quaternion(), V(R, R, R))); }
+  const c = mesh(M.build(), CANOPY[seed % 3]); c.castShadow = true; G.add(c); return G;
 }
 // overhaul: a dealer feather flag (umbul-umbul) on the kerb: a pole, a tall cloth curved in the wind, our own words only (no brand)
 const FLAGTX = {};
@@ -310,6 +332,16 @@ export function bengkel() {
   place(S, 'worn_metal_rack', 3.7, 0.13, -7.5, 0); place(S, 'worn_metal_rack', 2.7, 0.13, -7.5, 0);
   for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) place(S, j === 1 ? 'small_oil_can_01' : 'oil_tin', 2.4 + i * 0.22 + (j === 2 ? 1.0 : 0), 0.13 + [0.42, 0.98, 1.52][j], -7.45, R());
   place(S, 'wall_clock', 0.6, 3.05, -7.86, 0, { name: 'clock', s: 1.5 });
+  // R8 wall dressing: the shop's painted colour band (blue with a yellow pinstripe) right round the walls at 3 m, a hand-painted
+  // service price board, a shelf of helmets on the left wall: the walls carry the shop's identity instead of bare plaster
+  { const band = mat('#2f5fbf', { roughness: 0.7 }), pin = mat('#f2c230', { roughness: 0.6 });
+    for (const [w, x, z, ry] of [[10, 0, -7.86, 0], [8, -4.86, -4, Math.PI / 2], [8, 4.86, -4, -Math.PI / 2]]) { const b = box(S, w, 0.34, 0.02, band, x, 3.42, z, ry); const p2 = box(S, w, 0.05, 0.022, pin, x, 3.2, z, ry); }
+    panel(S, 1.5, 0.95, canvasTex(600, 380, (g, w, h) => { g.fillStyle = '#1f3a2c'; g.fillRect(0, 0, w, h); g.strokeStyle = '#c89b5a'; g.lineWidth = 14; g.strokeRect(7, 7, w - 14, h - 14);
+      g.fillStyle = '#f5e7b8'; g.font = '800 40px Manrope'; g.textAlign = 'center'; g.fillText('HARGA SERVIS', w / 2, 62); g.font = '700 30px Manrope'; g.textAlign = 'left';
+      [['Ganti oli', '45rb'], ['Servis CVT', '75rb'], ['Rem depan', '35rb'], ['Tune up', '90rb']].forEach(([a, b], i) => { g.fillText(a, 40, 120 + i * 62); g.textAlign = 'right'; g.fillText(b, w - 40, 120 + i * 62); g.textAlign = 'left'; }); }), 3.2, 2.45, -7.86, 0);
+    box(S, 1.8, 0.05, 0.32, mat('#7a5a3c'), -4.7, 2.15, -2.6, Math.PI / 2);
+    for (let i = 0; i < 4; i++) { const hm = new THREE.Mesh(new THREE.SphereGeometry(0.14, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.62), mat(['#d63a2e', '#2f5fbf', '#f2c230', '#2b2b2f'][i], { roughness: 0.3, metalness: 0.1 }));
+      hm.position.set(-4.68, 2.2, -3.2 + i * 0.4); hm.rotation.z = 0.3; hm.castShadow = true; S.add(hm); } }
   panel(S, 0.8, 1.12, posterTex(), 1.45, 2.35, -7.86, 0);
   panel(S, 0.5, 0.7, canvasTex(256, 360, (g, w, h) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); g.fillStyle = '#c0392b'; g.fillRect(0, 0, w, 70); g.fillStyle = '#fff'; g.font = '800 40px Manrope'; g.textAlign = 'center'; g.fillText('DESEMBER', w / 2, 48);
     g.fillStyle = '#333'; g.font = '700 22px Manrope'; for (let i = 0; i < 31; i++) g.fillText(String(i + 1), 28 + (i % 7) * 33, 110 + Math.floor(i / 7) * 48); }), -4.0, 2.4, -7.86);
@@ -423,7 +455,8 @@ export function bengkel() {
 
   // sun: afternoon, from the south-west (lights the workshop front and the yard), warm
   sun(S, [-45, 55, 52], 40, { color: '#ffd9a8', i: 3.1, map: 4096 }); S.userData.sun.shadow.radius = 3.5; S.userData.sunCol0 = '#ffd9a8'; S.userData.sunI0 = 3.1;
-  S.userData.look = { sky: true, skyCols: [[0.72, 0.84, 0.97], [0.33, 0.57, 0.92]], clouds: 0.6, env: true, hemi: ['#d6e4ff', '#b09478', 1.3], fog: ['#e9e4dc', 60, 520],
+  S.userData.look = { sky: true, skyCols: [[0.93, 0.89, 0.82], [0.34, 0.58, 0.91]],   // R8: a warm, painterly horizon into clean azure
+     clouds: 0.6, env: true, hemi: ['#d6e4ff', '#b09478', 1.3], fog: ['#e9e4dc', 60, 520],
     sat: 1.0, expo: 1.1, bloom: 0.45, ink: 1.8, inkMix: 0.3, ao: 0.4, tone: 1, gain: '#fff4e8', inkFar: 90, curve: 0.06, glow: 0.1, lift: 0.045, liftCol: '#6a5a52' };
   // per-shot state: bikes in the yard / on the pavement, the truck, the board, the clock, the pitch carpets, the queue
   let boardKey = '';
@@ -432,7 +465,7 @@ export function bengkel() {
     const T = st.truck || null; TR.visible = !!T; if (T) { TR.position.set(T.x, 0, T.z ?? 9.3); TR.rotation.y = T.ry ?? 0; TR.userData.ramp(T.ramp ?? 0); TR.userData.load(T.load ?? 6); }
     const T2 = st.truck2 || null; TR2.visible = !!T2; if (T2) { TR2.position.set(T2.x, 0, T2.z ?? 9.3); TR2.rotation.y = T2.ry ?? 0; TR2.userData.ramp(T2.ramp ?? 0); TR2.userData.load(T2.load ?? 6); }
     const RB = st.rollBike || null; rollBike.visible = !!RB; if (RB) { rollBike.position.set(RB.x, RB.y ?? 0, RB.z); rollBike.rotation.set(0, RB.ry ?? 0, RB.pitch ?? 0, 'YXZ'); rollBike.userData.roll(RB.roll || 0); }
-    const H = st.hero || {}; hero.visible = H.hide !== true; if (H.x !== undefined) { hero.position.set(H.x, 0.125, H.z); hero.rotation.y = H.ry ?? hero.rotation.y; }
+    const H = st.hero || {}; hero.visible = H.hide !== true; if (H.x !== undefined) { hero.rotation.order = 'YXZ'; hero.position.set(H.x, 0.125 + (H.dy || 0), H.z); hero.rotation.y = H.ry ?? hero.rotation.y; hero.rotation.x = H.roll || 0; hero.rotation.z = H.pitch || 0; }   // R8: the bike can sink on its springs and rock (a person leaning on it)
     const B = st.board || { page: 'hook', k: 1 }, key = JSON.stringify(B); if (key !== boardKey) { boardKey = key; const t = board.userData.tex; drawBoard(t.userData.g, t.image.width, t.image.height, B); t.needsUpdate = true; }
     const clock = S.getObjectByName('clock'); if (clock) { const m = st.clock ?? 16 * 60 + 20; clock.traverse((c) => { if (c.name === 'wall_clock_minute_hand') c.rotation.z = -((m % 60) / 60) * Math.PI * 2; if (c.name === 'wall_clock_hours_hand') c.rotation.z = -((m / 60) % 12 / 12) * Math.PI * 2; }); }
     for (const [k, p] of S.userData.grid.entries()) { const f = Math.max(0, Math.min(1, (st.grid ?? 0) - k)); p.carpet.visible = f > 0.001;
