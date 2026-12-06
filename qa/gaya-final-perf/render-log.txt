@@ -1,7 +1,5 @@
 GPU: ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028A1) Direct3D11 vs_5_0 ps_5_0, D3D11)
-q-S17-nolod t=30.00 S17 6.28s
-q-S22-nolod t=40.00 S22 0.96s
-q-B-nolod t=27.75 S15 3.99s
-warm q-S17-nolod 0.21s
-warm q-S22-nolod 0.17s
-warm q-B-nolod 0.17s
+q-RC-adaptres t=6.95 RC 6.03s
+q-I6-adaptres t=30.55 I6 0.23s
+warm q-RC-adaptres 0.16s
+warm q-I6-adaptres 0.16s

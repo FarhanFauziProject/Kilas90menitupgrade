@@ -1,0 +1,111 @@
+{
+ "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "range_s": [
+  0.0,
+  58.0
+ ],
+ "frames": 120,
+ "ss": 2,
+ "shotfile": "ujang",
+ "ms_renderAt_wall_mean": 375.99725325902307,
+ "ms_renderAt_wall_p95": 1469.8171615600586,
+ "ms_grab_full_mean (renderAt + JPEG encode + transfer)": 269.5893446604411,
+ "fps_grab": 3.709345416672685,
+ "ms_pose_cpu": 0.4916666672875484,
+ "ms_canvas": 0.844166666517655,
+ "ms_gpu_scene_passes": 260.0383333334078,
+ "ms_gpu_post": 27.63583333355685,
+ "draw_calls_last_frame": 528,
+ "triangles_last_frame": 49607032,
+ "textures": 191,
+ "geometries": 1800,
+ "programs": 88,
+ "js_heap_mb": 224.75756740570068,
+ "canvas_px_per_frame": 7910012.5,
+ "ms_gpu_card_upload": 132.87166666599612,
+ "ms_gpu_color_incl_shadow": 106.5075000004222,
+ "ms_gpu_nd": 5.660833333432675,
+ "msaa": 4,
+ "rt_px": 8294400,
+ "top_meshes_by_triangles": {
+  "total_visible_tris": 120534374,
+  "meshes": 1956,
+  "top": [
+   [
+    51132640,
+    "queue<toll<bengkel",
+    "shadow"
+   ],
+   [
+    36579504,
+    "yard<bengkel",
+    "shadow"
+   ],
+   [
+    11799840,
+    "overflow<bengkel",
+    "shadow"
+   ],
+   [
+    10521680,
+    "crowd-far<queue<toll",
+    "shadow"
+   ],
+   [
+    6596284,
+    "crowd-far<yard<bengkel",
+    "shadow"
+   ],
+   [
+    1719890,
+    "crowd-far<overflow<bengkel",
+    "shadow"
+   ],
+   [
+    106900,
+    "potted_plant_01_leaves<Scene<bengkel",
+    "shadow"
+   ],
+   [
+    78786,
+    "compressor_low002<old_military_compressor<Scene",
+    "shadow"
+   ],
+   [
+    56878,
+    "potted_plant_01_pebbles<Scene<bengkel",
+    "shadow"
+   ],
+   [
+    53930,
+    "potted_plant_02_dirt<Scene<bengkel",
+    "shadow"
+   ],
+   [
+    30050,
+    "street_lamp_01_post_mesh<street_lamp_01<Scene",
+    "shadow"
+   ],
+   [
+    29394,
+    "tool_cart<Scene<bengkel",
+    "shadow"
+   ],
+   [
+    20928,
+    "Mesh<Group<bengkel",
+    "shadow"
+   ],
+   [
+    20928,
+    "Mesh<Group<bengkel",
+    "shadow"
+   ],
+   [
+    20928,
+    "Mesh<hero<bengkel",
+    "shadow"
+   ]
+  ]
+ }
+}

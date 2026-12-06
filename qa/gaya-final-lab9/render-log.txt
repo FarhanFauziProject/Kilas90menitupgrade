@@ -1,37 +1,37 @@
 GPU: ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028A1) Direct3D11 vs_5_0 ps_5_0, D3D11)
-rig-RA-point-c t=0.95 RA 5.06s
-rig-RA-chop-c t=2.25 RA 0.19s
-rig-RA-idea-c t=0.40 RA 0.15s
-rig-RC-point-c t=6.95 RC 0.26s
-rig-RC-chop-c t=8.25 RC 0.14s
-rig-RC-idea-c t=6.40 RC 0.14s
-inter-I6-c-0-r0.6 t=28.80 I6 0.41s
-inter-I6-c-1-r1.3 t=29.50 I6 0.14s
-inter-I6-c-2-r1.95 t=30.15 I6 0.15s
-inter-I6-c-3-r2.35 t=30.55 I6 0.15s
-inter-I6-c-4-r2.8 t=31.00 I6 0.14s
-inter-I6-c-5-r3.42 t=31.62 I6 0.14s
-inter-I6-c-6-r4.4 t=32.60 I6 0.14s
-fall-F5-c-0-r1.5 t=24.10 F5 0.24s
-fall-F5-c-1-r2.25 t=24.85 F5 0.14s
-fall-F5-c-2-r2.55 t=25.15 F5 0.17s
-fall-F5-c-3-r3.3 t=25.90 F5 0.15s
-fall-F5-c-4-r5.3 t=27.90 F5 0.15s
-warm rig-RA-point-c 0.15s
-warm rig-RA-chop-c 0.14s
-warm rig-RA-idea-c 0.14s
-warm rig-RC-point-c 0.14s
-warm rig-RC-chop-c 0.14s
-warm rig-RC-idea-c 0.14s
-warm inter-I6-c-0-r0.6 0.14s
-warm inter-I6-c-1-r1.3 0.14s
-warm inter-I6-c-2-r1.95 0.14s
-warm inter-I6-c-3-r2.35 0.14s
-warm inter-I6-c-4-r2.8 0.14s
-warm inter-I6-c-5-r3.42 0.14s
-warm inter-I6-c-6-r4.4 0.13s
-warm fall-F5-c-0-r1.5 0.14s
-warm fall-F5-c-1-r2.25 0.14s
-warm fall-F5-c-2-r2.55 0.15s
-warm fall-F5-c-3-r3.3 0.15s
-warm fall-F5-c-4-r5.3 0.14s
+rig-RA-point-d t=0.95 RA 5.73s
+rig-RA-chop-d t=2.25 RA 0.21s
+rig-RA-turn-d t=1.70 RA 0.17s
+rig-RC-point-d t=6.95 RC 0.34s
+rig-RC-chop-d t=8.25 RC 0.19s
+rig-RC-turn-d t=7.70 RC 0.19s
+inter-I6-d-0-r0.6 t=28.80 I6 0.58s
+inter-I6-d-1-r1.3 t=29.50 I6 0.23s
+inter-I6-d-2-r1.95 t=30.15 I6 0.19s
+inter-I6-d-3-r2.35 t=30.55 I6 0.22s
+inter-I6-d-4-r2.8 t=31.00 I6 0.18s
+inter-I6-d-5-r3.42 t=31.62 I6 0.17s
+inter-I6-d-6-r4.4 t=32.60 I6 0.20s
+fall-F5-d-0-r1.5 t=24.10 F5 0.34s
+fall-F5-d-1-r2.25 t=24.85 F5 0.23s
+fall-F5-d-2-r2.55 t=25.15 F5 0.26s
+fall-F5-d-3-r3.3 t=25.90 F5 0.22s
+fall-F5-d-4-r5.3 t=27.90 F5 0.22s
+warm rig-RA-point-d 0.19s
+warm rig-RA-chop-d 0.16s
+warm rig-RA-turn-d 0.16s
+warm rig-RC-point-d 0.17s
+warm rig-RC-chop-d 0.17s
+warm rig-RC-turn-d 0.17s
+warm inter-I6-d-0-r0.6 0.21s
+warm inter-I6-d-1-r1.3 0.22s
+warm inter-I6-d-2-r1.95 0.21s
+warm inter-I6-d-3-r2.35 0.21s
+warm inter-I6-d-4-r2.8 0.16s
+warm inter-I6-d-5-r3.42 0.17s
+warm inter-I6-d-6-r4.4 0.15s
+warm fall-F5-d-0-r1.5 0.15s
+warm fall-F5-d-1-r2.25 0.13s
+warm fall-F5-d-2-r2.55 0.14s
+warm fall-F5-d-3-r3.3 0.17s
+warm fall-F5-d-4-r5.3 0.19s

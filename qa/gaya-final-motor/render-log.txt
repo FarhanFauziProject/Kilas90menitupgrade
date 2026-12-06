@@ -1,13 +1,13 @@
 GPU: ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028A1) Direct3D11 vs_5_0 ps_5_0, D3D11)
-turn-T1-r9b t=17.25 T1 6.44s
-turn-T2-r9b t=17.75 T2 0.74s
-turn-T3-r9b t=18.25 T3 0.21s
-turn-T4-r9b t=18.75 T4 0.52s
-turn-T5-r9b t=19.25 T5 0.31s
-turn-T6-r9b t=19.75 T6 0.66s
-warm turn-T1-r9b 0.09s
-warm turn-T2-r9b 0.08s
-warm turn-T3-r9b 0.08s
-warm turn-T4-r9b 0.11s
-warm turn-T5-r9b 0.15s
-warm turn-T6-r9b 0.09s
+turn-T1-r9d t=17.25 T1 7.40s
+turn-T2-r9d t=17.75 T2 0.70s
+turn-T3-r9d t=18.25 T3 0.26s
+turn-T4-r9d t=18.75 T4 0.51s
+turn-T5-r9d t=19.25 T5 0.34s
+turn-T6-r9d t=19.75 T6 0.88s
+warm turn-T1-r9d 0.24s
+warm turn-T2-r9d 0.08s
+warm turn-T3-r9d 0.09s
+warm turn-T4-r9d 0.10s
+warm turn-T5-r9d 0.09s
+warm turn-T6-r9d 0.10s
