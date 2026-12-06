@@ -12,7 +12,9 @@ import { spring, clamp } from './act.js';
 export const LAG = { hips: 0, hipShift: 0, pelvis: 0, spine: 0.025, crouch: 0, sq: 0.0, lean: 0.01, torso: 0.03, shoulders: 0.05, head: 0.07, headNod: 0.07, headYaw: 0.06,
   'hands.L': 0.07, 'hands.R': 0.09, capLag: 0.12, look: 0.02, face: 0.02, yaw: 0.02, shrug: 0.03, feet: 0.0,
   // R8: a face changes in order, not all at once: eyes, then brows, then the mouth
-  'fx.open': 0, 'fx.pupil': 0, 'fx.squint': 0.01, 'fx.browRaise': 0.05, 'fx.browTilt': 0.05, 'fx.browOne': 0.06, 'fx.smile': 0.08, 'fx.mouthOpen': 0.11, 'fx.mouthWide': 0.11 };
+  'fx.open': 0, 'fx.pupil': 0, 'fx.squint': 0.01, 'fx.browRaise': 0.05, 'fx.browTilt': 0.05, 'fx.browOne': 0.06, 'fx.smile': 0.08, 'fx.mouthOpen': 0.11, 'fx.mouthWide': 0.11,
+  // R10: lids follow the eyes, the pupils snap first, a smirk and a blush come late
+  'fx.lid': 0.03, 'fx.lidTilt': 0.03, 'fx.skew': 0.13, 'fx.teeth': 0.1, 'fx.blush': 0.2 };
 const SPR = { 'fx.open': [4.2, 0.45], 'fx.pupil': [4, 0.5], 'fx.browRaise': [3.2, 0.32], 'fx.mouthOpen': [2.4, 0.38], default: [2.6, 0.42], head: [2.2, 0.36], 'hands.L': [2.4, 0.34], 'hands.R': [2.4, 0.34], capLag: [1.8, 0.25], sq: [3.4, 0.3], crouch: [3.0, 0.4] };
 
 const isNum = (v) => typeof v === 'number', isArr = (v) => Array.isArray(v) && v.every(isNum);

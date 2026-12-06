@@ -21,7 +21,10 @@ const INK = '#2b2125', SKIN = '#fbf7f0', SKIN2 = '#e6ded3';
 //  * a firmer outer outline: the silhouette is dilated a few pixels in ink, so the outer line is heavier than the inner details.
 // CARD_U is shared by every character card; main.js sets the rim light per frame (view space) and the strengths per preset.
 export const CARD_U = { uRimDir: { value: new THREE.Vector3(0, 0, -1) }, uRimCol: { value: new THREE.Color(0, 0, 0) }, uPillow: { value: 1.0 }, uOut: { value: 3.6 },
-  uInk: { value: new THREE.Color('#2b2125').convertSRGBToLinear() }, uEmis: { value: 0.12 } };
+  uInk: { value: new THREE.Color('#2b2125').convertSRGBToLinear() }, uEmis: { value: 0.12 },
+  // R10 integration A/B test (?look=): 0 A = R9 treatment, 1 B = soft directional shading + restrained rim,
+  // 2 C = art-directed 2-tone cel, the shadow side tinted by the environment (sky / ambient colour), ground bounce, deeper contact shadow
+  uLook: { value: 0 }, uShadeTint: { value: new THREE.Color(0.55, 0.6, 0.78) }, uBounce: { value: new THREE.Color(0, 0, 0) }, uRimK: { value: 1 }, uContactK: { value: 1 } };
 // R7: line weight varies with the light: heavier on the side away from the key / rim light, thinner on the lit side
 const OUTLINE_GLSL = `uniform vec3 uRimDir; float cardDilate(sampler2D m, vec2 uv, vec2 tx, float r){ float a = 0.; vec2 L2 = normalize(uRimDir.xy + 1e-4);
   for (int i = 0; i < 12; i++){ float an = float(i)*.5236; vec2 dir = vec2(cos(an), sin(an)); vec2 o = dir*r*(1. + .45*dot(dir, L2))*tx;
@@ -45,13 +48,15 @@ function litCardMaterial(tex, tx, lodB) {
       .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvTx = normalize(normalMatrix*vec3(1.,0.,0.)); vTy = normalize(normalMatrix*vec3(0.,1.,0.));');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
-        varying vec3 vTx; varying vec3 vTy; uniform vec3 uRimCol, uInk; uniform float uPillow, uOut, uEmis, uLodB; uniform vec2 uTx; ${OUTLINE_GLSL}`)
+        varying vec3 vTx; varying vec3 vTy; uniform vec3 uRimCol, uInk; uniform float uPillow, uOut, uEmis, uLodB, uLook, uRimK; uniform vec3 uShadeTint, uBounce; uniform vec2 uTx; ${OUTLINE_GLSL}`)
       // 3-tone cel bands (raw N.L, so the core shadow sits a little past the terminator)
       .replace('#include <lights_lambert_pars_fragment>', `varying vec3 vViewPosition;
         struct LambertMaterial { vec3 diffuseColor; float specularStrength; };
         void RE_Direct_Lambert( const in IncidentLight directLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in LambertMaterial material, inout ReflectedLight reflectedLight ) {
           float d = dot( geometryNormal, directLight.direction );
-          float band = .58 + .34*smoothstep(.02,.16,d) + .08*smoothstep(.62,.7,d);
+          vec3 band = vec3(.58 + .34*smoothstep(.02,.16,d) + .08*smoothstep(.62,.7,d));
+          if (uLook > .5 && uLook < 1.5) band = vec3(.7 + .3*smoothstep(-.2,.6,d));
+          if (uLook > 1.5) band = mix(uShadeTint*.62, vec3(1.03), smoothstep(.03,.09,d));
           reflectedLight.directDiffuse += band * directLight.color * BRDF_Lambert( material.diffuseColor ); }
         void RE_IndirectDiffuse_Lambert( const in vec3 irradiance, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in LambertMaterial material, inout ReflectedLight reflectedLight ) {
           reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseColor ); }
@@ -81,12 +86,13 @@ function litCardMaterial(tex, tx, lodB) {
           vec2 n2 = -gR; float edge = smoothstep(.2, .5, length(gR)) * fillK; vec3 L = normalize(uRimDir);
           float face = max(0., dot(normalize(n2 + 1e-5), normalize(L.xy + 1e-5)));
           float back = .35 + .65*smoothstep(-.2, .6, -L.z);
-          totalEmissiveRadiance += uRimCol * edge * smoothstep(.15, .7, face) * back * (1. - cardInk);
+          totalEmissiveRadiance += uRimCol * uRimK * edge * smoothstep(.15, .7, face) * back * (1. - cardInk);
+          totalEmissiveRadiance += diffuseColor.rgb * uBounce * smoothstep(.2, -.8, dot(normal, normalize(vTy))) * (1. - cardInk);   // C: light bounced up from the ground
           totalEmissiveRadiance += diffuseColor.rgb * uEmis * (1. - cardInk); }`)
       .replace('#include <opaque_fragment>', `#include <opaque_fragment>
         if (cardInk > .5) gl_FragColor = vec4(uInk, 1.);`);
   };
-  m.customProgramCacheKey = () => 'litCard2';
+  m.customProgramCacheKey = () => 'litCard3';
   return m;
 }
 
@@ -317,7 +323,7 @@ export class Toon {
   ground(a, k = 1) { const gy = a.gy ?? (a.y || 0), up = Math.max(0, (a.y || 0) - gy), f = Math.exp(-up * 2.2), lie = Math.min(1, Math.abs(a.roll || 0) / 80);
     const ry = this.me.rotation.y, sd = Math.sign(a.roll || 1) * 0.8 * lie * k;   // a body lying down: the pool slides under it
     this.cs.visible = true; this.cs.position.set(a.x + Math.cos(ry) * sd, gy + 0.006, a.z - Math.sin(ry) * sd); this.cs.rotation.set(0, ry, 0);
-    this.cs.scale.set(k * (0.78 + 1.0 * lie) * (0.7 + 0.3 * f), 1, k * (0.42 + 0.12 * lie) * (0.7 + 0.3 * f)); this.cs.material.opacity = 0.35 + 0.65 * f; }
+    this.cs.scale.set(k * (0.78 + 1.0 * lie) * (0.7 + 0.3 * f), 1, k * (0.42 + 0.12 * lie) * (0.7 + 0.3 * f)); this.cs.material.opacity = Math.min(1, (0.35 + 0.65 * f) * CARD_U.uContactK.value); }
   draw(s) { const _t0 = performance.now(); this.layered = !!s.layers;
     const paint = (C, layer) => { const g = C.g; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, C.c.width, C.c.height); const R = C.res; if (CARD_NOFLIP) g.setTransform(R, 0, 0, -R, OFF * R, C.c.height); else g.setTransform(R, 0, 0, R, OFF * R, 0); g.__base = g.getTransform(); CHARS[this.kind](g, layer ? { ...s, _layer: layer } : s); C.tex.needsUpdate = true; };
     paint(this, this.layered ? 'mid' : null); if (this.layered) { paint(this.lay.back, 'back'); paint(this.lay.front, 'front'); }

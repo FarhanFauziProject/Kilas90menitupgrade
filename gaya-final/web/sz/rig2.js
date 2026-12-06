@@ -196,8 +196,17 @@ function eyeP(g, d, side, look, F, blink) {
   if (w > 0.02) { const rx = d * (1.0 + 1.25 * w), ry = d * (1.15 + 1.45 * w) * (1 - 0.45 * sq);
     inked(g, '#ffffff', 5 * Math.min(1, w * 3), () => { g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, 7); }); }
   const pr = d * (w > 0.02 ? 0.62 * (F.pupil ?? 1) : Math.min(1, o / 0.45)) * (1 + 0.15 * (1 - w)), squash = Math.min(1, o / 0.3);
-  g.fillStyle = INK; g.beginPath(); g.ellipse(lx * (1 + 0.3 * w), ly * (1 + 0.5 * w), pr, pr * squash, 0, 0, 7); g.fill(); }
+  g.fillStyle = INK; g.beginPath(); g.ellipse(lx * (1 + 0.3 * w), ly * (1 + 0.5 * w), pr, pr * squash, 0, 0, 7); g.fill();
+  // R10: an upper lid (F.lid 0..1, F.lidTilt -1..1 = inner corner down/up): half-lidded = suspicious, smug, tired, embarrassed
+  const lid = Math.min(0.95, F.lid || 0); if (lid > 0.02) { const rx = w > 0.02 ? d * (1.0 + 1.25 * w) : d * 1.25, ry = w > 0.02 ? d * (1.15 + 1.45 * w) * (1 - 0.45 * sq) : d * 1.2, tl = (F.lidTilt || 0) * side;
+    const yl = -ry + 2 * ry * lid; g.save(); g.beginPath(); g.ellipse(0, 0, rx + 3, ry + 3, 0, 0, 7); g.clip();
+    g.fillStyle = SKIN; g.beginPath(); g.moveTo(-rx - 6, -ry - 8); g.lineTo(rx + 6, -ry - 8); g.lineTo(rx + 6, yl - tl * ry * 0.35); g.lineTo(-rx - 6, yl + tl * ry * 0.35); g.closePath(); g.fill(); g.restore();
+    g.lineWidth = 5.5; g.strokeStyle = INK; g.lineCap = 'round'; g.beginPath(); g.moveTo(-rx * 0.95, yl + tl * ry * 0.33); g.lineTo(rx * 0.95, yl - tl * ry * 0.33); g.stroke(); } }
 function mouthP(g, m, F) {
+  if (F.skew) { g.translate(F.skew * m * 0.18, 0); g.rotate(-F.skew * 0.22); }   // R10: a lopsided smirk / grimace
+  if (F.teeth > 0.05) { const x = m * (0.35 + 0.65 * (F.mouthWide ?? 0.7)), h = m * (0.22 + 0.25 * F.teeth), cy = -(F.smile || 0) * m * 0.15;   // R10: gritted teeth
+    inked(g, '#ffffff', 5, () => { g.beginPath(); g.roundRect(-x, cy - h / 2, 2 * x, h, h * 0.45); });
+    g.lineWidth = 3; g.strokeStyle = INK; g.beginPath(); g.moveTo(-x + 4, cy); g.lineTo(x - 4, cy); for (const k of [-0.5, 0, 0.5]) { g.moveTo(k * x, cy - h / 2 + 3); g.lineTo(k * x, cy + h / 2 - 3); } g.stroke(); return; }
   const op = Math.max(0, F.mouthOpen || 0), wd = 0.35 + 0.65 * (F.mouthWide ?? 0.5), sm = F.smile || 0, x = m * wd, cy = -sm * m * 0.22;
   const top = () => { g.moveTo(-x, cy); g.quadraticCurveTo(0, -op * m * 0.25 + sm * m * 0.12, x, cy); }, bot = (k) => g.quadraticCurveTo(0, op * m * 1.35 * k + sm * m * 0.55 + m * 0.06, -x, cy);
   if (op < 0.05) { g.beginPath(); g.moveTo(-x, cy); g.quadraticCurveTo(0, sm * m * 0.5 + m * 0.06, x, cy); g.lineWidth = 6; g.strokeStyle = INK; g.lineCap = 'round'; g.stroke(); return; }
@@ -211,6 +220,8 @@ function face(g, H, D, s) {
   if (s.fx) { const F = s.fx, d = H.R * 0.085, m = H.R * 0.34, E = D.face || {}, eAz = E.eyeAz ?? 20, eEl = E.eyeEl ?? 0, mEl = E.mouthEl ?? -24, look = s.look || [0, 0];
     const br = { tilt: F.browTilt || 0, raise: F.browRaise || 0 };
     for (const side of [-1, 1]) { decal(g, H, side * eAz, eEl, (gg) => eyeP(gg, d, side, look, F, s.blink || 0)); decal(g, H, side * eAz, eEl, (gg) => brow(gg, d, side, br, side === 1 ? (F.browOne || 0) : 0)); }
+    if (F.blush > 0.02) for (const side of [-1, 1]) decal(g, H, side * (eAz + 12), eEl - 17, (gg) => { gg.fillStyle = `rgba(236,110,110,${(0.5 * F.blush).toFixed(3)})`; gg.beginPath(); gg.ellipse(0, 0, d * 2.6, d * 1.3, 0, 0, 7); gg.fill();
+      gg.strokeStyle = `rgba(200,70,70,${(0.6 * F.blush).toFixed(3)})`; gg.lineWidth = 3; gg.beginPath(); for (const k of [-1, 0, 1]) { gg.moveTo(k * d * 1.1 - d * 0.4, d * 0.5); gg.lineTo(k * d * 1.1 + d * 0.4, -d * 0.5); } gg.stroke(); });
     if (E.mustache) decal(g, H, 0, mEl + 11, (gg) => E.mustache(gg, H.R, s));
     decal(g, H, 0, mEl - (F.mouthOpen || 0) * 4, (gg) => mouthP(gg, m, F));
     if (s.sweat) { const q = sph(H, 62, 32); if (q[2] > 0) drop(g, q[0], q[1], 16); } return; }
@@ -324,13 +335,16 @@ function torsoOutline(D, V, c) {
 // keeps its distance from that line (the width never swells, r9b read as a sack). Above the abdomen the mapping is exactly
 // the rigid chest transform the arms, neck and head use, so nothing detaches.
 function spineC(D, s, c, px, py, aC) {
-  const T = D.torso, top = 975 - (T.y1 - c), Ls = Math.max(60, py - top), dP = Ls * 0.18, dA = Ls * 0.62;
+  const T = D.torso, top = 975 - (T.y1 - c), Ls = Math.max(60, py - top), dP = Ls * 0.12, dA = Ls * 0.66;
   const aP = Math.max(-0.14, Math.min(0.14, -Math.atan2((s.hips || 0) * 1.6, D.hipX) * 0.3)) + (s.pelvis || 0) * D2R, bow = (s.spine || 0) * 0.6;
-  const th = (d) => { if (d <= dP) return aP; if (d >= dA) return aC; const k = (d - dP) / (dA - dP); return aP + (aC - aP) * k * k * (3 - 2 * k); };
+  // R10: cloth is not bone: the jacket below the belt only follows half the pelvis tilt and hangs (the r9 hem flared when
+  // pelvis and chest opposed), and the bend is spread over a longer abdomen so the outer side never balloons
+  const aH = aP * 0.45;
+  const th = (d) => { if (d <= 0) return aH; if (d <= dP) return aH + (aP - aH) * (d / dP); if (d >= dA) return aC; const k = (d - dP) / (dA - dP); return aP + (aC - aP) * k * k * (3 - 2 * k); };
   const bw = (d) => (d <= dP || d >= dA ? 0 : bow * Math.sin(Math.PI * (d - dP) / (dA - dP)));
   // integrate the centre line upward from the hips in 2-unit steps
   const st = 2, C = [[px, py]]; for (let d = 0; d < dA; d += st) { const a = th(d + st / 2), q = C[C.length - 1]; C.push([q[0] + Math.sin(a) * st, q[1] - Math.cos(a) * st]); }
-  const at = (d) => { if (d <= 0) return [px + Math.sin(aP) * d, py - Math.cos(aP) * d]; if (d >= dA) { const e = C[C.length - 1], k = d - (C.length - 1) * st; return [e[0] + Math.sin(aC) * k, e[1] - Math.cos(aC) * k]; }
+  const at = (d) => { if (d <= 0) return [px + Math.sin(aH) * d, py - Math.cos(aH) * d]; if (d >= dA) { const e = C[C.length - 1], k = d - (C.length - 1) * st; return [e[0] + Math.sin(aC) * k, e[1] - Math.cos(aC) * k]; }
     const i = Math.floor(d / st), f = d / st - i, a0 = C[i], a1 = C[Math.min(C.length - 1, i + 1)]; return [a0[0] + (a1[0] - a0[0]) * f, a0[1] + (a1[1] - a0[1]) * f]; };
   const chest = at(dA);
   const map = (x, y) => { const d = py - y, a = th(d), q = at(d), u = x - px + bw(d); return [q[0] + Math.cos(a) * u, q[1] + Math.sin(a) * u]; };
