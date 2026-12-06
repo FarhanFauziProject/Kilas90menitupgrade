@@ -10,7 +10,7 @@
 //                 (a.handsW -> main.js solves them into the card), the push drives a damped spring on the suspension,
 //                 the hands ride the seat, the rebound kicks back into his body, he reacts to it
 import { E, clamp, lerp, blinkAt, wobble } from './sz/act.js';
-import { UJANG } from './sz/rig2.js';
+import { UJANG, BOS } from './sz/rig2.js';
 import { walkR8 } from './sz/walk.js';
 import { perform, alive, addPose } from './sz/motion.js';
 
@@ -18,7 +18,7 @@ export const SUBC = [];
 const cam = (pos, look, fov = 40, o = {}) => ({ pos, look, fov, ...o });
 const GY = 0.125, PY = 0.12;
 const HERO = { x: -0.35, z: 2.5, ry: -1.55 };
-const D = { RA: 3.0, RB: 3.0, RC: 3.0, WS: 2.6, WF: 3.2, W3: 2.6, WC: 2.6, WK: 2.6, F5: 5.6, I6: 5.0 };
+const D = { RA: 3.0, RB: 3.0, RC: 3.0, WS: 2.6, WF: 3.2, W3: 2.6, WC: 2.6, WK: 2.6, F5: 5.6, I6: 5.0, B4: 4.2 };   // B4 (r9d): Bos, exaggerated reactive surprise on rig C
 const T0 = {}; { let t = 0; for (const k of Object.keys(D)) { T0[k] = t; t += D[k]; } }
 export const TOTAL = Object.values(D).reduce((a, b) => a + b, 0);
 const scene = (o) => ({ set: 'bengkel', sun: [-45, 55, 52], yard: 60, hero: { ...HERO }, board: { page: 'calc', k: 1 }, clock: 16 * 60 + 25, ...o });
@@ -174,9 +174,29 @@ function I6(t) {
     dof: { cinf: 2.5 }, shadow: { ext: 5 }, mb: 0.3 });
 }
 
+// ---------- B4: Bos hears the number. Reactive, exaggerated, grown in stages (eyes -> brows -> jaw -> hands), the spine
+// carries it: he sinks and curls in (anticipation), jolts up into a back-bowed stretch, then a forward hunch on the double take
+const REST_B = { hips: -3, spine: 0, pelvis: 0, hands: { L: [62, 522, 66], R: [-62, 538, 72] }, hand: { L: 'fist', R: 'fist' }, fx: { open: 0.45, pupil: 1, browRaise: 0, browTilt: 0.2, mouthOpen: 0, mouthWide: 0.4, smile: 0.25, browOne: 0.5 } };
+function B4(t) {
+  const r = t - T0.B4;
+  const P = perform(r, [
+    { t: 0, pose: REST_B },
+    { t: 0.5, pose: { crouch: 16, spine: 14, headNod: 8, fx: { open: 0.3, squint: 0.4, browTilt: 0.6, smile: 0 } }, speed: 1.4 },
+    { t: 0.85, pose: { crouch: -22, sq: 1.07, shrug: 46, spine: -30, pelvis: -4, headNod: -10, lean: -4, fx: { open: 1.3, pupil: 0.45, squint: 0, browRaise: 0.3, browTilt: 0 } }, antic: 0, speed: 1.6 },
+    { t: 0.95, pose: { fx: { browRaise: 1.6, browTilt: -0.5, mouthOpen: 0.45, mouthWide: 0.3 } }, speed: 1.5 },
+    { t: 1.03, pose: { hands: { L: [-150, 760, 120], R: [170, 800, 110] }, hand: { L: 'open', R: 'open' }, handDir: { L: 296, R: 248 }, sweat: true }, speed: 1.3 },
+    { t: 1.3, pose: { fx: { mouthOpen: 1.2, mouthWide: 0.55 }, headNod: -4, spine: -20 }, speed: 0.9 },
+    { t: 2.25, pose: { headYaw: -24, look: [-0.7, 0], spine: 6, fx: { open: 0.9, mouthOpen: 0.7 } }, speed: 1.6 },
+    { t: 2.7, pose: { headYaw: 6, look: [0.1, 0], shrug: 30, spine: 22, pelvis: 4, crouch: 10, lean: 4, hands: { L: [-120, 700, 130], R: [135, 720, 130] }, fx: { open: 1.35, pupil: 0.38, mouthOpen: 1.15 } }, antic: 0.3, speed: 1.8 },
+    { t: 3.5, pose: { spine: 8, crouch: 4, shrug: 18, fx: { open: 1.1, mouthOpen: 0.9 } } },
+  ], REST_B);
+  const tremble = r > 1.4 ? { torso: 0.9 * Math.sin(r * 47), head: 1.2 * Math.sin(r * 53 + 1) } : {};
+  const a = { id: 'bosR', rig: 'C', x: 9.0, z: 4.7, y: PY, face: -15, cheat: 0.8, cheatB: 0.6, ...addPose(breath(t, 3), P, tremble) };
+  return scene({ light: 'closeup', actors: [a], cam: cam(lerp([9.4, 1.36, 7.7], [9.35, 1.36, 7.45], E.io(r / D.B4)), [8.95, 1.22, 4.7], 30), dof: { cinf: 6 }, shadow: { ext: 5, c: [9, 4.7] }, mb: 0.3, yard: 120 });
+}
 export function buildShots() {
   const F = { RA: (t) => rigShot(t, 'RA', 'A'), RB: (t) => rigShot(t, 'RB', 'B'), RC: (t) => rigShot(t, 'RC', 'C'),
     WS: (t) => walkFixed(t, 'WS', 'casual', 'side'), WF: (t) => walkFixed(t, 'WF', 'casual', 'front'), W3: (t) => walkFixed(t, 'W3', 'casual', '3q'),
-    WC: (t) => walkFixed(t, 'WC', 'confident', '3q'), WK: (t) => walkFixed(t, 'WK', 'comedic', '3q'), F5, I6 };
+    WC: (t) => walkFixed(t, 'WC', 'confident', '3q'), WK: (t) => walkFixed(t, 'WK', 'comedic', '3q'), F5, I6, B4 };
   return Object.keys(D).map((id) => ({ id, dur: D[id], su: 0.5, fn: (u, lf, t) => F[id](t) }));
 }
