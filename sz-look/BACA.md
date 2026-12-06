@@ -43,3 +43,5 @@ Render hanya di laptop: tugas lewat AGEN (`jobs/antrian.json`, proyek `sz-look`,
 ## Penilaian luar (ChatGPT, 6 Des): 4,4/10. Mulai sekarang ikut urutan PASS, satu hero shot dulu (jalan ke katedral).
 - PASS 1a (lingkungan): rangka kayu, kusen, ambang dan daun jendela jadi geometri timbul; katedral dapat penopang, cornice, cincin
   jendela mawar, deretan kolom; di Blender semua mesh di-bevel + material lapuk (AO kotoran, variasi warna/roughness, bump dari tekstur).
+- PASS 1b: P1a gagal di tinta (garis dari pass normal menangkap bump batu dan semua relief -> lantai berbintik hitam, rangka jadi massa
+  hitam). Tinta sekarang hanya dari kedalaman (siluet), 1 px; bump dan kotoran AO dilemahkan.

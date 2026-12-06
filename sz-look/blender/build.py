@@ -59,8 +59,8 @@ def weather(m):
         mp = tx.inputs['Vector'].links[0].from_node
         try: big = mp.type == 'MAPPING' and max(mp.inputs['Scale'].default_value[:2]) > 20
         except Exception: big = False
-    ao = N.new('ShaderNodeAmbientOcclusion'); ao.inputs['Distance'].default_value = 0.7; ao.samples = 8
-    gr = N.new('ShaderNodeMath'); gr.operation = 'POWER'; gr.inputs[1].default_value = float(os.environ.get('BL_GRIME', '2.2')); LK.new(ao.outputs['AO'], gr.inputs[0])
+    ao = N.new('ShaderNodeAmbientOcclusion'); ao.inputs['Distance'].default_value = 0.5; ao.samples = 3
+    gr = N.new('ShaderNodeMath'); gr.operation = 'POWER'; gr.inputs[1].default_value = float(os.environ.get('BL_GRIME', '0.8')); LK.new(ao.outputs['AO'], gr.inputs[0])
     tc = N.new('ShaderNodeTexCoord'); nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 0.35; nz.inputs['Detail'].default_value = 6.0; LK.new(tc.outputs['Object'], nz.inputs['Vector'])
     nz2 = N.new('ShaderNodeTexNoise'); nz2.inputs['Scale'].default_value = 9.0; nz2.inputs['Detail'].default_value = 8.0; LK.new(tc.outputs['Object'], nz2.inputs['Vector'])
     var = N.new('ShaderNodeMapRange'); var.inputs[1].default_value = 0.3; var.inputs[2].default_value = 0.7; var.inputs[3].default_value = 0.86; var.inputs[4].default_value = 1.08; LK.new(nz.outputs['Fac'], var.inputs[0])
@@ -68,10 +68,10 @@ def weather(m):
     if src: LK.new(src, m1.inputs[6])
     else: m1.inputs[6].default_value = col0
     LK.new(var.outputs[0], m1.inputs[7])
-    m2 = N.new('ShaderNodeMix'); m2.data_type = 'RGBA'; m2.blend_type = 'MIX'; m2.inputs[6].default_value = (0.16, 0.12, 0.10, 1)
+    m2 = N.new('ShaderNodeMix'); m2.data_type = 'RGBA'; m2.blend_type = 'MIX'; m2.inputs[6].default_value = (0.34, 0.27, 0.23, 1)
     LK.new(gr.outputs[0], m2.inputs[0]); LK.new(m1.outputs[2], m2.inputs[7]); LK.new(m2.outputs[2], base)
     rr = N.new('ShaderNodeMapRange'); rr.inputs[3].default_value = 0.55; rr.inputs[4].default_value = 0.92; LK.new(nz2.outputs['Fac'], rr.inputs[0]); LK.new(rr.outputs[0], b.inputs['Roughness'])
-    bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 1.0 if big else 0.45; bp.inputs['Distance'].default_value = 0.05 if big else 0.012
+    bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.35 if big else 0.25; bp.inputs['Distance'].default_value = 0.018 if big else 0.008
     if tx is not None:
         hv = N.new('ShaderNodeRGBToBW'); LK.new(tx.outputs['Color'], hv.inputs[0])
         ad = N.new('ShaderNodeMath'); ad.operation = 'ADD'; LK.new(hv.outputs[0], ad.inputs[0])
