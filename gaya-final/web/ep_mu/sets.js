@@ -7,8 +7,8 @@ import { GLTFLoader } from '../lib/GLTFLoader.js';
 import { mat, mesh, canvasTex, textPlane, redraw, sun, BOX } from '../sets/util.js';
 
 const L = new GLTFLoader(), LIB = {};
-const SF = ['loker', 'laptop', 'globe_kantor', 'pesawat', 'koper_troli', 'pohon_pisang', 'bangku_cadangan'];
-const PH = ['metal_office_desk', 'modern_arm_chair_01', 'mounted_fluorescent_lights', 'potted_plant_01'];
+const SF = ['loker', 'laptop', 'globe_kantor', 'pesawat', 'koper_troli', 'pohon_pisang', 'bangku_cadangan', 'mikrofon'];
+const PH = ['metal_office_desk', 'modern_arm_chair_01', 'mounted_fluorescent_lights', 'potted_plant_01', 'projector_screen'];
 const img = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
 export const IMG = {};
 // a gold cup trophy (code): lathe body on a two-step base, two loop handles; height 1 (scaled by the caller)
@@ -316,5 +316,62 @@ export function skor() {
   sun(S, [5, 10, 10], 6, { color: '#ffffff', i: 0.6, map: 1024 });
   S.userData.look = { sky: false, env: false, hemi: ['#606a80', '#0a0a0c', 0.5], fog: ['#030306', 20, 60], sat: 1.05, expo: 1.0, bloom: 0.35, ink: 1.4, inkMix: 0.2, ao: 0.1, tone: 1, gain: '#ffffff', curve: 0.06, glow: 0.25, lift: 0.0, warm: 0.3, vig: 0.4 };
   let key = ''; S.userData.update = (st) => { const k = JSON.stringify(st.skor || {}); if (st.skor && k !== key) { key = k; redraw(brd, (g, w, h) => drawSkor(g, w, h, st.skor)); brd.material.emissiveMap = brd.material.map; } };
+  return S;
+}
+
+// ===================== act 3: the slide, the rebuild =====================
+// ---------- the league table on a portrait LED board: Man United's row slides down into the red zone ----------
+const LIGA = [['Persib', 'persib'], ['Persija', 'persija'], ['Persebaya', 'persebaya'], ['Bali United', 'baliutd'], ['Klub A', null], ['Klub B', null], ['Klub C', null], ['Klub D', null], ['Man United', 'mu']];
+export function drawLiga(g, w, h, pos) {   // pos: Man United's row position (0 = top .. 8 = bottom), fractional while it slides
+  g.fillStyle = '#070910'; g.fillRect(0, 0, w, h); g.fillStyle = '#f4c430'; g.font = `900 ${w * 0.085}px Manrope`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText('KLASEMEN', w * 0.07, h * 0.06);
+  const n = 9, rh = h * 0.86 / n, y0 = h * 0.12; g.fillStyle = 'rgba(214,31,38,.35)'; g.fillRect(w * 0.03, y0 + rh * 7, w * 0.94, rh * 2); g.fillStyle = '#ff6b6b'; g.font = `800 ${w * 0.04}px Manrope`; g.textAlign = 'right'; g.fillText('ZONA DEGRADASI', w * 0.95, y0 + rh * 7 - rh * 0.18);
+  const others = LIGA.slice(0, 8), rows = []; let oi = 0; for (let i = 0; i < n; i++) { if (Math.round(pos) === i) continue; rows.push([others[oi++], i]); }
+  const row = (it, yy, hi) => { g.fillStyle = hi ? '#d61f26' : '#151b2a'; g.fillRect(w * 0.05, yy, w * 0.9, rh * 0.86); g.fillStyle = '#fff'; g.font = `800 ${rh * 0.42}px Manrope`; g.textAlign = 'left';
+    if (it[1] && IMG[it[1]]) g.drawImage(IMG[it[1]], w * 0.08, yy + rh * 0.1, rh * 0.66, rh * 0.66); else { g.fillStyle = '#39415a'; g.beginPath(); g.arc(w * 0.08 + rh * 0.33, yy + rh * 0.43, rh * 0.28, 0, 7); g.fill(); g.fillStyle = '#fff'; }
+    g.fillText(it[0], w * 0.08 + rh * 0.85, yy + rh * 0.44); };
+  for (const [it, i] of rows) row(it, y0 + i * rh, false);
+  row(LIGA[8], y0 + pos * rh, true);
+}
+export function tabel() {
+  const S = new THREE.Group(); S.name = 'tabel';
+  const brd = textPlane(2.7, 4.6, (g, w, h) => drawLiga(g, w, h, 0), { pw: 1200, emissive: '#ffffff' }); brd.material.emissiveMap = brd.material.map; brd.material.emissiveIntensity = 1.0; brd.position.set(0, 2.6, 0); S.add(brd);
+  S.add(box(3.0, 4.9, 0.3, mat('#14161c', { metalness: 0.4, roughness: 0.5 }), 0, 2.6, -0.2)); S.add(box(60, 0.1, 60, mat('#0b0c10'), 0, -0.05, 0));
+  sun(S, [5, 10, 10], 6, { color: '#ffffff', i: 0.6, map: 1024 });
+  S.userData.look = { sky: false, env: false, hemi: ['#606a80', '#0a0a0c', 0.5], fog: ['#030306', 20, 60], sat: 0.95, expo: 1.0, bloom: 0.3, ink: 1.4, inkMix: 0.2, ao: 0.1, tone: 1, gain: '#ffffff', curve: 0.06, glow: 0.22, lift: 0.0, warm: 0.2, vig: 0.42 };
+  let key = -1; S.userData.update = (st) => { const p = Math.round((st.muPos ?? 0) * 40) / 40; if (p !== key) { key = p; redraw(brd, (g, w, h) => drawLiga(g, w, h, p)); brd.material.emissiveMap = brd.material.map; } };
+  return S;
+}
+// ---------- the press room: an MU-red backdrop, a top table with microphones, a projector screen for the slides ----------
+export function drawSlide(g, w, h, k) {
+  g.fillStyle = '#0d1220'; g.fillRect(0, 0, w, h); g.textAlign = 'center'; g.textBaseline = 'middle';
+  if (k === 'rebuild') { g.fillStyle = '#d61f26'; g.fillRect(0, h * 0.82, w, h * 0.18); g.fillStyle = '#ffffff'; g.font = `400 ${h * 0.26}px Anton`; g.fillText('THE REBUILD', w / 2, h * 0.42);
+    g.font = `700 ${h * 0.07}px Manrope`; g.fillStyle = '#c9d2e6'; g.fillText('Rencana kebangkitan · Liga 2', w / 2, h * 0.64); if (IMG.mu) g.drawImage(IMG.mu, w * 0.04, h * 0.06, h * 0.18, h * 0.18); }
+  else if (k === 'easy') { g.fillStyle = '#ffffff'; g.font = `800 ${h * 0.085}px Manrope`; g.fillText('COMPETITION DIFFICULTY:', w / 2, h * 0.34); g.fillStyle = '#3ddc84'; g.font = `400 ${h * 0.3}px Anton`; g.fillText('EASY', w / 2, h * 0.62);
+    g.strokeStyle = '#3ddc84'; g.lineWidth = h * 0.02; g.strokeRect(w * 0.2, h * 0.46, w * 0.6, h * 0.32); }
+  else if (k === 'jadwal') { g.fillStyle = '#c9d2e6'; g.font = `800 ${h * 0.08}px Manrope`; g.fillText('LAWAN BERIKUTNYA', w / 2, h * 0.18);
+    if (IMG.mu) g.drawImage(IMG.mu, w * 0.12, h * 0.3, h * 0.36, h * 0.36); g.fillStyle = '#ffffff'; g.font = `400 ${h * 0.16}px Anton`; g.fillText('VS', w / 2, h * 0.48);
+    g.fillStyle = '#1f2638'; g.beginPath(); g.arc(w * 0.88 - h * 0.18, h * 0.48, h * 0.18, 0, 7); g.fill(); g.fillStyle = '#7f8aa8'; g.font = `400 ${h * 0.2}px Anton`; g.fillText('?', w * 0.88 - h * 0.18, h * 0.5);
+    g.fillStyle = '#c9d2e6'; g.font = `800 ${h * 0.07}px Manrope`; g.fillText('??? · TANDANG', w / 2, h * 0.82); }
+}
+export function konpers() {
+  const S = new THREE.Group(); S.name = 'konpers';
+  S.add(box(14, 0.1, 10, mat('#2c2e34'), 0, -0.05, 0)); S.add(box(14, 4, 0.2, mat('#d9d4ca'), 0, 2, -4.2)); S.add(box(0.2, 4, 10, mat('#cfc8bb'), -7, 2, 0)); S.add(box(0.2, 4, 10, mat('#cfc8bb'), 7, 2, 0));
+  // backdrop: red with a repeated crest + wordmark (no sponsors)
+  const bd = textPlane(5.2, 2.8, (g, w, h) => { g.fillStyle = '#b5141b'; g.fillRect(0, 0, w, h); for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) { const x = w * (0.09 + c * 0.165) + (r % 2) * w * 0.08, y = h * (0.14 + r * 0.24);
+    if (IMG.mu) g.drawImage(IMG.mu, x - h * 0.07, y - h * 0.07, h * 0.14, h * 0.14); } }, { pw: 1600 }); bd.position.set(-2.2, 1.9, -4.08); S.add(bd);
+  // top table with microphones
+  S.add(box(3.4, 0.08, 0.9, mat('#1d1f25'), -2.2, 0.76, -3.0)); S.add(box(3.4, 0.72, 0.06, mat('#b5141b'), -2.2, 0.38, -2.56));
+  for (const x of [-3.0, -1.4]) S.add(fit('mikrofon', 0.28, 'y', { x, y: 0.8, z: -2.75, ry: Math.PI }));
+  // the projector screen with the slides (right of the backdrop)
+  const scr = fit('projector_screen', 2.6, 'x', { x: 3.2, z: -3.9 }); S.add(scr);
+  const sl = textPlane(2.3, 1.3, (g, w, h) => drawSlide(g, w, h, 'rebuild'), { pw: 1400, emissive: '#ffffff' }); sl.material.emissiveMap = sl.material.map; sl.material.emissiveIntensity = 0.9; sl.position.set(3.2, 1.9, -3.7); S.add(sl);
+  // the audience: rows of chairs
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 6; c++) S.add(box(0.5, 0.45, 0.5, mat('#3b3f4a'), -3.5 + c * 1.1, 0.22, 0.6 + r * 1.1));
+  const lamp = new THREE.PointLight('#fff4e6', 7, 12, 1.5); lamp.position.set(0, 3.6, -1); S.add(lamp);
+  sun(S, [8, 20, 18], 10, { color: '#fff4e6', i: 1.8, map: 2048 });
+  S.userData.look = { hemi: ['#f2ece2', '#5a5650', 1.1], sat: 0.98, expo: 1.03, bloom: 0.15, ink: 1.8, inkMix: 0.3, ao: 0.4, tone: 1, gain: '#fffaf2', curve: 0.06, glow: 0.08, lift: 0.02, liftCol: '#4a4440', warm: 0.45, vig: 0.22,
+    sky: false, env: true, envCols: [[0.78, 0.75, 0.7], [0.36, 0.34, 0.33]], fog: ['#4a4644', 40, 120] };
+  let key = ''; S.userData.update = (st) => { const k = st.slide || 'rebuild'; if (k !== key) { key = k; redraw(sl, (g, w, h) => drawSlide(g, w, h, k)); sl.material.emissiveMap = sl.material.map; } };
+  S.userData.spots = { slide: [3.2, 1.9, -3.7], table: [-2.2, 0.8, -3.0] };
   return S;
 }
