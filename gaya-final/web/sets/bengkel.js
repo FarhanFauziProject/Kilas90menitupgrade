@@ -438,9 +438,9 @@ export function bengkel() {
   // R11 kampung behind the yard, laid out on purpose: rows of houses facing narrow lanes (gang) that run toward the mosque,
   // one- and two-storey, hip and gable roofs in terracotta / brown / grey zinc / a few blue-glazed, water tanks (toren) on
   // stands, low front walls, banana plants and papaya in the gaps; brighter walls near the yard, the dome is the focal point
-  const roofCols = ['#c9714a', '#d48a5c', '#a85a3c', '#8a5a44', '#b9bec4', '#9aa3ab', '#4f7fa8'], wallM = {}, roofMs = {};
+  const roofCols = ['#c9714a', '#d48a5c', '#a85a3c', '#8a5a44', '#b9bec4', '#9aa3ab', '#4f7fa8'], kWallM = {}, roofMs = {};
   const RM = (c) => (roofMs[c] ??= pbr(c === '#b9bec4' || c === '#9aa3ab' ? 'grey_roof_01' : 'clay_roof_tiles', [3, 2], { color: c }));
-  const WM = (c) => (wallM[c] ??= pbr('white_plaster_02', [3, 2], { color: c }));
+  const WM = (c) => (kWallM[c] ??= pbr('white_plaster_02', [3, 2], { color: c }));
   const tankM = [mat('#f08a24', { roughness: 0.5 }), mat('#2f6fb3', { roughness: 0.5 }), mat('#e9e6df', { roughness: 0.5 })], legM = mat('#5d6268', { roughness: 0.7 });
   const banana = (par, x, z, sc) => { const G = new THREE.Group(); G.position.set(x, 0, z); G.scale.setScalar(sc); par.add(G); cyl(G, 0.09, 0.13, 1.7, mat('#8a9a52'), 0, 0.85, 0, 8);
     for (let k = 0; k < 6; k++) { const a = k * 1.05 + R(), lf = mesh(new THREE.PlaneGeometry(0.42, 1.5), mat('#5f9a3a', { roughness: 0.8, side: THREE.DoubleSide }), Math.cos(a) * 0.45, 1.85, Math.sin(a) * 0.45); lf.rotation.set(0.9, -a + Math.PI / 2, 0); G.add(lf); } };
