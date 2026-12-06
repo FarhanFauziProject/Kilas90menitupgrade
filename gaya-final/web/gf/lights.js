@@ -23,7 +23,7 @@ export const LIGHTS = {
   // emotional close-ups: the face first. A broad soft fill from the camera side, a rim to lift the head off the blurred
   // background, gentler contrast
   closeup: { sunI: 2.3, fill: ['#c3d2ff', 0.85, -30, 18], rim: ['#ffd9ad', 1.5, 170, 30], rimCard: 0.8,
-    look: { ...BASE, hemi: ['#d6e2f8', '#8e857c', 1.0], expo: 1.03, sat: 1.04, warm: 0.6, ao: 0.32, vig: 0.26, curve: 0.06 } },
+    look: { ...BASE, hemi: ['#d6e2f8', '#8e857c', 1.0], expo: 1.03, sat: 1.04, warm: 0.6, ao: 0.32, vig: 0.26, curve: 0.06, glow: 0, bloom: 0.1 } },
   // aerials: hard sun, no fill or rim (they would light the whole town), heavy aerial perspective
   aerial: { sunI: 3.2, fill: null, rim: null, rimCard: 0,
     look: { ...BASE, hemi: ['#d4e3ff', '#8f9088', 1.25], expo: 1.0, sat: 0.98, warm: 0.55, ao: 0.4, vig: 0.12, bloom: 0.08 } },

@@ -56,7 +56,7 @@ export const SH = { S01: 0, S02: 1.26, S03: 2.64, S04: 4.58, S05: 7.04, S06: 8.4
 const GY = 0.125, PY = 0.12;
 const U1 = { x: 0.55, z: 2.35 };                   // Ujang beside the hero bike on the forecourt
 const B1 = { x: -1.25, z: 3.7 };                  // where Bos stops (front of the forecourt)
-const HERO = { x: -0.35, z: 2.5, ry: -2.04 };     // the hero bike, its face (V headlights) to the street
+const HERO = { x: -0.35, z: 2.5, ry: -1.55 };     // the hero bike, its face (V headlights) to the street (overhaul: turned to the cover camera)
 const BOARD = { x: -3.0, z: 1.2, ry: 0.28 };      // the chalkboard stand (portrait, 1.5 x 1.9 m)
 const UB = { x: -1.95, z: 1.8 };                  // Ujang at the board (it is on his screen-left)
 const P2 = { x: 6.2, z: 4.75 }, B2 = { x: 9.0, z: 4.7 };   // later: Ujang and Bos on the pavement by the yard gate
@@ -226,7 +226,7 @@ export function buildShots() {
     //     overhaul (golden master A): the camera rises to 1.5 m and looks down a little, so the frame stacks in three layers:
     //     the hook board low in front, the hero bike (front three-quarter, V headlights) and Ujang above it, the workshop behind;
     //     less ceiling and dead floor, Ujang visible down past the waist
-    S('S01', (u, lf, t) => { const k = E.io(u); return { ...scene(t), mb: 0, ov: { noSub: t < 1.2 }, cam: cam(lerp([1.6, 1.5, 6.6], [1.45, 1.46, 6.35], k), lerp([0.1, 0.75, 2.5], [0.05, 0.75, 2.5], k), 44), dof: { cinf: 2, focus: 3.9 }, shadow: { ext: 6 } }; }),
+    S('S01', (u, lf, t) => { const k = E.io(u); return { ...scene(t), mb: 0, ov: { noSub: t < 1.2 }, cam: cam(lerp([1.6, 1.5, 6.6], [1.45, 1.46, 6.35], k), lerp([-0.1, 0.75, 2.5], [-0.15, 0.75, 2.5], k), 44), dof: { cinf: 2, focus: 3.9 }, shadow: { ext: 6 } }; }),
     // S02 lower and to the left, a little orbit: the bike's face, the pat on it, the thumbs-up
     S('S02', (u, lf, t) => { const k = E.io(u); return { ...scene(t), mb: 0.4, cam: cam(lerp([-1.6, 1.36, 6.15], [-1.2, 1.34, 5.85], k), [0.1, 0.63, 2.45], 48), dof: { cinf: 6 }, shadow: { ext: 6 } }; }),
     // S03 Bos walks in along the front: from the street, a pan with him to Ujang behind

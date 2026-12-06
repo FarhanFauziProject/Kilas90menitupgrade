@@ -67,7 +67,9 @@ function litCardMaterial(tex, tx) {
           normal = normalize(normal - (normalize(vTx)*cardG.x + normalize(vTy)*cardG.y)); }`)
       // rim on the silhouette edge facing the rim light; a little self light so the drawing never sinks into mud
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>
-        { vec2 n2 = -cardGf; float edge = smoothstep(.3, .62, length(cardGf * uPillow)); vec3 L = normalize(uRimDir);
+        { vec2 h = vec2(uTx.x*6., 0.), v = vec2(0., uTx.y*6.);   // the rim lives only in a thin band at the silhouette
+          vec2 gR = vec2(textureLod(map, vMapUv+h, 2.).a - textureLod(map, vMapUv-h, 2.).a, textureLod(map, vMapUv+v, 2.).a - textureLod(map, vMapUv-v, 2.).a);
+          vec2 n2 = -gR; float edge = smoothstep(.25, .6, length(gR)); vec3 L = normalize(uRimDir);
           float face = max(0., dot(normalize(n2 + 1e-5), normalize(L.xy + 1e-5)));
           float back = .35 + .65*smoothstep(-.2, .6, -L.z);
           totalEmissiveRadiance += uRimCol * edge * smoothstep(.15, .7, face) * back * (1. - cardInk);

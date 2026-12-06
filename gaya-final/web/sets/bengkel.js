@@ -248,6 +248,20 @@ function tree(par, x, z, h = 7, s = 2.6, seed = 1) {
     M.add(q, new THREE.Matrix4().compose(V(Math.cos(a) * rad, y, Math.sin(a) * rad), new THREE.Quaternion().setFromEuler(new THREE.Euler(r() * 3, r() * 3, r() * 3)), V(sz, sz, sz))); }
   const c = mesh(M.build(), LEAF[seed % 3]); G.add(c); return G;
 }
+// overhaul: a dealer feather flag (umbul-umbul) on the kerb: a pole, a tall cloth curved in the wind, our own words only (no brand)
+const FLAGTX = {};
+function featherFlag(par, x, z, ry, i) {
+  const words = ['DEALER UJANG', 'SERVIS KILAT', 'CICILAN RINGAN', 'BENGKEL UJANG'], cols = [['#1f4fd0', '#ffd23a'], ['#ffd23a', '#1f3fa8'], ['#1f4fd0', '#ffffff'], ['#d9342b', '#ffffff']];
+  const k = i % 4; FLAGTX[k] ??= canvasTex(160, 640, (g, w, h) => { g.fillStyle = cols[k][0]; g.beginPath(); g.moveTo(0, h); g.lineTo(0, 40); g.quadraticCurveTo(10, 0, w, 6); g.quadraticCurveTo(w - 6, h * 0.55, w * 0.62, h); g.closePath(); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(0, 0, 18, h); g.save(); g.translate(w * 0.46, h * 0.52); g.rotate(-Math.PI / 2); g.fillStyle = cols[k][1]; g.font = '900 64px Montserrat'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(words[k], 0, 0, h * 0.86); g.restore(); });
+  const G = new THREE.Group(); G.position.set(x, 0.12, z); G.rotation.y = ry; par.add(G);
+  cyl(G, 0.022, 0.026, 3.3, mat('#c9ccd1', { metalness: 0.6, roughness: 0.35 }), 0, 1.65, 0, 8); box(G, 0.34, 0.06, 0.34, mat('#3a3d42'), 0, 0.03, 0);
+  const geo = new THREE.PlaneGeometry(0.62, 2.55, 6, 14); const P = geo.attributes.position;
+  for (let j = 0; j < P.count; j++) { const u = (P.getX(j) + 0.31) / 0.62, v = (P.getY(j) + 1.275) / 2.55; P.setZ(j, 0.09 * Math.sin(u * 2.6 + v * 1.3 + i) * u); }   // the cloth bellies in the wind
+  geo.computeVertexNormals(); geo.translate(0.33, 1.95, 0);
+  const cloth = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: FLAGTX[k], alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.75 })); cloth.castShadow = true; cloth.receiveShadow = true; G.add(cloth); return G;
+}
 function wallRun(par, x0, z0, x1, z1, h, m, t = 0.2) { const L = Math.hypot(x1 - x0, z1 - z0), a = Math.atan2(z1 - z0, x1 - x0); const b = box(par, L, h, t, m, (x0 + x1) / 2, h / 2, (z0 + z1) / 2); b.rotation.y = -a; return b; }
 
 // ---------------- the world ----------------
@@ -264,7 +278,8 @@ export function bengkel() {
   flat(S, 900, 900, mat('#9a9a72', { roughness: 1 }), 20, -60, -0.03);
   flat(S, 220, 7, new THREE.MeshStandardMaterial({ map: streetTex(), roughness: 0.92 }), 20, 9.5, 0.0);
   for (const z of [5.9, 13.1]) box(S, 220, 0.16, 0.22, mat('#d8d4ca'), 20, 0.08, z);
-  flat(S, 220, 1.9, pbr('rectangular_paving', [70, 0.7], { color: '#b4b5b1' }), 20, 4.95, 0.12);   // overhaul: grey pavers (the warm tint read as brown)
+  flat(S, 220, 1.9, pbr('concrete', [55, 0.5], { color: '#cfcdc6' }), 20, 4.95, 0.12);   // overhaul: grey concrete slabs (the red-brown pavers made every street shot brown)
+  for (let i = 0, xs = [12.6, 16.1, 21.0, 25.5, 30.0]; i < xs.length; i++) featherFlag(S, xs[i], 5.72, 0.35 + 0.2 * Math.sin(i * 1.7), i);
   flat(S, 220, 2.2, pbr('rectangular_paving', [70, 0.8], { color: '#e3dccf' }), 20, 14.3, 0.12);
   { const g = new THREE.BoxGeometry(220, 0.112, 1.9); const b = mesh(g, mat('#bdb6a8'), 20, 0.056, 4.95, { cast: false }); S.add(b); const b2 = mesh(new THREE.BoxGeometry(220, 0.112, 2.2), mat('#bdb6a8'), 20, 0.056, 14.3, { cast: false }); S.add(b2); }
   flat(S, 10.2, 4.2, pbr('concrete', [3, 1.3], { color: '#d9d2c6' }), 0, 2.0, 0.125);   // forecourt
