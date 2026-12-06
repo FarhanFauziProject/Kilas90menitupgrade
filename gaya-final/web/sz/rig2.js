@@ -501,6 +501,11 @@ export function walk3(dist, D, o = {}) {
   return { feet, hands, crouch: 26 * cc * run, sq: 1 - 0.03 * cc * run, torso: 0, head: 3 * Math.sin(2 * Math.PI * (f - 0.3)) * run, capLag: -8 * Math.sin(2 * Math.PI * (f - 0.42)) * run, f, arm };
 }
 
+function shades(g, H) {   // sunglasses: two dark lenses on the eye line and a bridge (only when the face is toward us)
+  const P = [-1, 1].map((sd) => sph(H, sd * 20, 1, 1.03)); if (P[0][2] < 0.15 && P[1][2] < 0.15) return;
+  g.save(); g.lineWidth = 5; g.strokeStyle = INK; g.beginPath(); g.moveTo(P[0][0], P[0][1]); g.lineTo(P[1][0], P[1][1]); g.stroke();
+  for (const p of P) { if (p[2] < 0.15) continue; g.fillStyle = '#16181d'; g.beginPath(); g.ellipse(p[0], p[1], H.R * 0.2, H.R * 0.14, 0, 0, 7); g.fill(); g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.ellipse(p[0] - H.R * 0.07, p[1] - H.R * 0.04, H.R * 0.06, H.R * 0.03, -0.5, 0, 7); g.fill(); } g.restore(); }
 // ---------- ep-mu: a configurable cast on the same rig C (footballers in any kit, people in suits) ----------
 // skin: any tone (D.skin); hair: 'crop' | 'buzz' | 'curly' | 'side' | 'bald'; kit = { shirt, trim, shorts, socks, boots, num, crest }
 const midP = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
@@ -520,11 +525,13 @@ function hairDraw(g, H, style, col) {
 }
 export function pemain(o = {}) {
   const K = { shirt: '#d61f26', trim: '#ffffff', shorts: '#ffffff', socks: '#1b1b1f', boots: '#141416', num: 7, crest: '#f4c430', sleeve: null, ...o.kit };
-  const front = (g) => {
+  const front = (g, st = {}) => {
     inked(g, K.trim, 5, () => { g.beginPath(); g.moveTo(-46, 350); g.lineTo(0, 408); g.lineTo(46, 350); g.lineTo(30, 344); g.lineTo(0, 382); g.lineTo(-30, 344); g.closePath(); });
     inked(g, K.crest, 4, () => { g.beginPath(); g.moveTo(30, 418); g.lineTo(64, 418); g.lineTo(64, 444); g.quadraticCurveTo(47, 462, 30, 444); g.closePath(); });
     if (o.stripes) { g.save(); g.globalAlpha = 0.18; g.fillStyle = K.trim; for (const x of [-70, -30, 10, 50]) g.fillRect(x, 400, 16, 290); g.restore(); }
     stitch(g, () => { g.beginPath(); g.moveTo(-90, 688); g.lineTo(90, 688); }, 'rgba(0,0,0,.35)');
+    if (st.medal) { g.save(); g.globalAlpha = Math.min(1, st.medal); g.lineWidth = 16; g.strokeStyle = '#1f4fbf'; g.beginPath(); g.moveTo(-40, 352); g.lineTo(0, 470); g.lineTo(40, 352); g.stroke();
+      inked(g, '#f2c230', 5, () => { g.beginPath(); g.arc(0, 500, 34, 0, 7); }); inked(g, '#ffe27a', 3, () => { g.beginPath(); g.arc(0, 500, 20, 0, 7); }); g.restore(); }
   };
   const back = (g) => {
     g.save(); g.font = '400 150px Anton'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 10; g.strokeStyle = INK;
@@ -544,7 +551,7 @@ export function pemain(o = {}) {
     },
     drawArm(g, sh, el, hd) { limbT(g, sh, el, hd, 30, 22, SKIN, 9); const b = midP(sh, el, 0.62); limbT(g, midP(sh, el, -0.05), midP(sh, b, 0.5), b, 48, 42, K.sleeve || K.shirt, 9); },
     drawNeck(g, V, c) { inked(g, SKIN, 6, () => { g.beginPath(); g.roundRect(300 - 25, 975 - (650 - c), 50, 46, 10); }); },
-    drawHeadFront(g, H) { hairDraw(g, H, o.hair || 'crop', o.hairCol || '#2a1d18'); },
+    drawHeadFront(g, H, st = {}) { hairDraw(g, H, o.hair || 'crop', o.hairCol || '#2a1d18'); if (st.shades) shades(g, H); },
   };
 }
 export function jas(o = {}) {   // a person in a suit (manager, board), a coat over a tracksuit (coach), a reporter's shirt

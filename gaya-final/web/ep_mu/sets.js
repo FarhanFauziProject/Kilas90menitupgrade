@@ -7,7 +7,7 @@ import { GLTFLoader } from '../lib/GLTFLoader.js';
 import { mat, mesh, canvasTex, textPlane, redraw, sun, BOX } from '../sets/util.js';
 
 const L = new GLTFLoader(), LIB = {};
-const SF = ['loker', 'laptop', 'globe_kantor', 'pesawat', 'trofi', 'koper_troli', 'konfeti'];
+const SF = ['loker', 'laptop', 'globe_kantor', 'pesawat', 'trofi', 'koper_troli', 'konfeti', 'pohon_pisang', 'lampu_stadion', 'bangku_cadangan'];
 const PH = ['metal_office_desk', 'modern_arm_chair_01', 'mounted_fluorescent_lights', 'potted_plant_01'];
 const img = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
 export const IMG = {};
@@ -156,5 +156,141 @@ export function awan() {
   S.userData.look = { sky: true, skyCols: [[0.9, 0.93, 0.98], [0.32, 0.55, 0.92]], clouds: 0.75, env: true, hemi: ['#dfe9ff', '#b9c4d6', 1.3], fog: ['#dfe8f5', 500, 2200],
     sat: 1.05, expo: 1.05, bloom: 0.2, ink: 1.6, inkMix: 0.3, ao: 0.3, tone: 1, gain: '#fff8ee', curve: 0.06, glow: 0.08, lift: 0.02, warm: 0.5, vig: 0.16 };
   S.userData.update = (st) => { plane.position.z = st.planeZ ?? 0; plane.rotation.z = st.bank ?? 0; };
+  return S;
+}
+
+// ===================== act 2: Indonesia, the dream, Bandung =====================
+const WARM = { hemi: ['#ffe6c4', '#9a7a5c', 1.25], sat: 1.12, expo: 1.06, bloom: 0.22, ink: 1.8, inkMix: 0.32, ao: 0.4, tone: 1, gain: '#fff2e0', curve: 0.06, glow: 0.12, lift: 0.03, liftCol: '#6a5040', warm: 0.9, vig: 0.18 };
+// ---------- the arrival: an Indonesian terminal front in warm tropical sun, a covered walkway, palms, press waiting ----------
+export function bandara() {
+  const S = new THREE.Group(); S.name = 'bandara';
+  const paving = mat('#cdbfa6', { roughness: 0.85 }), glass = mat('#7fa6b8', { roughness: 0.15, metalness: 0.3 }), roofM = mat('#5a3b28', { roughness: 0.7 }), col = mat('#efe7d8');
+  S.add(box(120, 0.1, 80, paving, 0, -0.05, 0));
+  // the terminal: a long glass front under a deep tiered roof (pendopo-like), columns, a red-and-white kerb
+  S.add(box(60, 6, 0.4, glass, 0, 3, -14)); S.add(box(60, 0.5, 0.6, col, 0, 6.2, -14));
+  for (let x = -27; x <= 27; x += 6) S.add(box(0.6, 7.5, 0.6, col, x, 3.75, -10));
+  const r1 = box(64, 0.5, 12, roofM, 0, 7.8, -12); r1.rotation.x = -0.12; S.add(r1); const r2 = box(40, 0.5, 8, roofM, 0, 10.2, -14); r2.rotation.x = -0.18; S.add(r2);
+  const sign = textPlane(14, 1.6, (g, w, h) => { g.fillStyle = '#1f3a5a'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.font = `800 ${h * 0.5}px Manrope`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('KEDATANGAN INTERNASIONAL', w / 2, h * 0.52); }, { pw: 2048 });
+  sign.position.set(0, 7.2, -9.65); S.add(sign);
+  for (let x = -30; x <= 30; x += 1.2) S.add(box(1.2, 0.18, 0.4, mat(Math.round(x / 1.2) % 2 ? '#d61f26' : '#f4f4f4'), x, 0.09, -6));
+  // palms and banana trees along the kerb, flags of Indonesia
+  for (const [x, z, h] of [[-14, -7.5, 7], [14, -7.5, 7.5], [-22, -6.5, 6], [22, -7, 6.5], [-8, 6, 5], [9, 7, 5.5]]) S.add(fit('pohon_pisang', h, 'y', { x, z, ry: x }));
+  for (const x of [-18, -12, 12, 18]) { S.add(box(0.12, 9, 0.12, mat('#dcdcdc'), x, 4.5, -8.5)); const f = textPlane(2.4, 1.6, (g, w, h) => { g.fillStyle = '#e1191f'; g.fillRect(0, 0, w, h / 2); g.fillStyle = '#ffffff'; g.fillRect(0, h / 2, w, h / 2); }, { pw: 256, double: true }); f.position.set(x + 1.25, 8.1, -8.5); S.add(f); }
+  // the press pen: a rope line on chrome posts
+  for (const sd of [-1, 1]) { for (let z = -6; z <= 10; z += 2) S.add(box(0.08, 1.0, 0.08, mat('#c9ccd2', { metalness: 0.7, roughness: 0.3 }), sd * 2.6, 0.5, z)); S.add(box(0.05, 0.05, 16, mat('#b3161c'), sd * 2.6, 0.95, 2)); }
+  sun(S, [30, 45, 40], 30, { color: '#ffe2b0', i: 3.3, map: 4096 });
+  S.userData.look = { ...WARM, sky: true, skyCols: [[0.98, 0.9, 0.78], [0.3, 0.58, 0.95]], clouds: 0.62, env: true, fog: ['#f3e3c8', 60, 420] };
+  const bags = []; for (let i = 0; i < 3; i++) { const b = fit('koper_troli', 0.95, 'y'); S.add(b); bags.push(b); }
+  const trophy = fit('trofi', 0.55, 'y'); trophy.traverse((c) => { if (c.isMesh) { c.material = c.material.clone(); c.material.color.set('#ffd25a'); c.material.metalness = 0.9; c.material.roughness = 0.25; } }); S.add(trophy);
+  S.userData.update = (st) => { const T = st.trophy; trophy.visible = !!T; if (T) { trophy.position.set(...T.p); trophy.rotation.set(T.rx || 0, T.ry || 0, T.rz || 0); } (st.bags || []).forEach((p, i) => { if (!bags[i]) return; bags[i].visible = !!p; if (p) { bags[i].position.set(p[0], 0, p[1]); bags[i].rotation.y = p[2] || 0; } }); for (let i = (st.bags || []).length; i < 3; i++) bags[i].visible = false; };
+  return S;
+}
+// ---------- the dream: a dark stage, warm spots, confetti, the trophy, the dream table on a screen ----------
+export function drawTable(g, w, h, rows, hi = -1, title = 'KLASEMEN') {
+  g.fillStyle = '#0f1420'; g.fillRect(0, 0, w, h); g.fillStyle = '#f4c430'; g.font = `900 ${h * 0.075}px Manrope`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(title, w * 0.06, h * 0.08);
+  const rh = h * 0.8 / rows.length; rows.forEach(([name, logo, pts], i) => { const y = h * 0.17 + i * rh;
+    g.fillStyle = i === hi ? '#d61f26' : i % 2 ? '#1a2133' : '#151b2a'; g.fillRect(w * 0.04, y, w * 0.92, rh * 0.9);
+    g.fillStyle = '#ffffff'; g.font = `900 ${rh * 0.5}px Manrope`; g.fillText(String(i + 1), w * 0.07, y + rh * 0.45);
+    if (IMG[logo]) g.drawImage(IMG[logo], w * 0.15, y + rh * 0.08, rh * 0.74, rh * 0.74);
+    g.font = `800 ${rh * 0.42}px Manrope`; g.fillText(name, w * 0.15 + rh * 0.9, y + rh * 0.45); g.textAlign = 'right'; g.fillText(String(pts), w * 0.93, y + rh * 0.45); g.textAlign = 'left'; });
+}
+export function fantasi() {
+  const S = new THREE.Group(); S.name = 'fantasi';
+  S.add(box(30, 0.1, 30, mat('#221a2a', { roughness: 0.5, metalness: 0.2 }), 0, -0.05, 0));
+  const pod = mesh(new THREE.CylinderGeometry(2.2, 2.4, 0.4, 48), mat('#d4a630', { roughness: 0.35, metalness: 0.6 }), 0, 0.2, 0); S.add(pod);
+  const back = textPlane(16, 9, (g, w, h) => { const gr = g.createRadialGradient(w / 2, h * 0.45, 0, w / 2, h * 0.45, w * 0.6); gr.addColorStop(0, '#ffcf6a'); gr.addColorStop(0.35, '#d6402b'); gr.addColorStop(1, '#1a0d14'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    g.globalAlpha = 0.2; g.fillStyle = '#fff'; for (let i = 0; i < 14; i++) { g.save(); g.translate(w / 2, h); g.rotate(-Math.PI / 2 + (i - 6.5) * 0.12); g.fillRect(-6, 0, 12, -h * 1.2); g.restore(); } }, { pw: 1600, emissive: '#ffffff' });
+  back.material.emissiveMap = back.material.map; back.material.emissiveIntensity = 0.8; back.position.set(0, 4.5, -6); S.add(back);
+  const table = textPlane(3.2, 3.6, (g, w, h) => drawTable(g, w, h, [['Man United', 'mu', 102], ['Persib', 'persib', 58], ['Persija', 'persija', 55], ['Persebaya', 'persebaya', 51], ['Bali United', 'baliutd', 49]], 0, 'KLASEMEN (BAYANGAN)'), { pw: 1024, emissive: '#ffffff' });
+  table.material.emissiveMap = table.material.map; table.material.emissiveIntensity = 0.85; table.position.set(3.6, 2.4, -2.5); table.rotation.y = -0.35; S.add(table); S.userData.table = table;
+  const trophy = fit('trofi', 0.62, 'y'); trophy.traverse((c) => { if (c.isMesh) { c.material = c.material.clone(); c.material.color.set('#ffd25a'); c.material.metalness = 0.9; c.material.roughness = 0.25; } }); S.add(trophy);
+  const conf = fit('konfeti', 6, 'y', { y: 0.5 }); S.add(conf);
+  for (const [x, c] of [[-3, '#ffd28a'], [3, '#ffb070']]) { const L = new THREE.SpotLight(c, 60, 30, 0.45, 0.5, 1.2); L.position.set(x, 9, 3); L.target.position.set(0, 1, 0); S.add(L, L.target); }
+  sun(S, [-10, 25, 18], 10, { color: '#ffd9a0', i: 2.4, map: 2048 });
+  S.userData.look = { ...WARM, sky: false, env: true, envCols: [[0.9, 0.6, 0.4], [0.3, 0.15, 0.2]], fog: ['#1a0d14', 30, 80], bloom: 0.35, glow: 0.2 };
+  S.userData.update = (st) => { const T = st.trophy; trophy.visible = !!T; if (T) { trophy.position.set(...T.p); trophy.rotation.set(T.rx || 0, T.ry || 0, T.rz || 0); }
+    conf.visible = (st.confetti ?? 0) > 0; conf.position.y = 0.5 + 3 * (1 - (st.confetti ?? 0)); conf.rotation.y = (st.t || 0) * 0.6; table.visible = st.table !== false; };
+  return S;
+}
+// ---------- the tactics room: a whiteboard (its words change through the story), a projector ----------
+export function drawStrategi(g, w, h, txt, sub) {
+  g.fillStyle = '#f7f7f2'; g.fillRect(0, 0, w, h); g.strokeStyle = '#9aa0a8'; g.lineWidth = 22; g.strokeRect(0, 0, w, h);
+  g.fillStyle = '#1b3e9c'; g.font = `400 ${h * 0.09}px "Permanent Marker"`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(sub || 'STRATEGI', w / 2, h * 0.16);
+  const lines = String(txt).split('\n'), fs = Math.min(h * 0.2, w * 1.5 / Math.max(...lines.map((l) => l.length)));
+  g.fillStyle = '#c4161c'; g.font = `400 ${fs}px "Permanent Marker"`; lines.forEach((l, i) => g.fillText(l, w / 2, h * (0.52 + (i - (lines.length - 1) / 2) * 0.24)));
+}
+export function taktik() {
+  const S = new THREE.Group(); S.name = 'taktik';
+  S.add(box(10, 0.1, 8, mat('#3a3d44'), 0, -0.05, 0)); S.add(box(10, 3.6, 0.2, mat('#d9d2c4'), 0, 1.8, -3.5)); S.add(box(0.2, 3.6, 8, mat('#cfc7b8'), -5, 1.8, 0)); S.add(box(10, 1.0, 0.22, mat('#8f1d23'), 0, 0.5, -3.42));
+  const wb = textPlane(3.4, 1.9, (g, w, h) => drawStrategi(g, w, h, 'DATANG → MENANG → JUARA'), { pw: 1600 }); wb.position.set(0, 1.75, -3.35); S.add(wb);
+  S.add(box(0.06, 0.06, 3.3, mat('#9aa0a8'), 0, 0.78, -3.3)); const crest = textPlane(0.5, 0.5, (g, w, h) => { if (IMG.mu) g.drawImage(IMG.mu, 0, 0, w, h); }, { pw: 512 }); crest.position.set(2.4, 2.75, -3.38); S.add(crest);
+  const lamp = new THREE.PointLight('#fff0dc', 6, 9, 1.5); lamp.position.set(0, 3.2, -1); S.add(lamp);
+  sun(S, [12, 20, 15], 8, { color: '#fff0dc', i: 1.8, map: 2048 });
+  S.userData.look = { ...WARM, warm: 0.5, sat: 1.0, sky: false, env: true, envCols: [[0.75, 0.72, 0.68], [0.35, 0.33, 0.32]], fog: ['#4a4442', 30, 100] };
+  let key = ''; S.userData.update = (st) => { const k = JSON.stringify([st.wb, st.wbSub]); if (k !== key) { key = k; redraw(wb, (g, w, h) => drawStrategi(g, w, h, st.wb || 'DATANG → MENANG → JUARA', st.wbSub)); } };
+  return S;
+}
+// ---------- a stadium bowl: pitch, goals, tiered stands with a sprite crowd in the home colours, banners, floodlights ----------
+function crowdTex(cols) { return canvasTex(1024, 256, (g, w, h) => { for (let i = 0; i < 16; i++) { const x = i * 64 + 32, c = cols[i % cols.length], up = i % 3 === 0;
+  g.fillStyle = c; g.beginPath(); g.roundRect(x - 20, 120, 40, 120, 14); g.fill(); g.fillStyle = ['#f1cfb2', '#c98d63', '#8a5a3c', '#5c3a26'][i % 4]; g.beginPath(); g.arc(x, 100, 18, 0, 7); g.fill();
+  g.fillStyle = '#1b1412'; g.beginPath(); g.arc(x, 92, 18, Math.PI, 0); g.fill(); if (up) { g.strokeStyle = c; g.lineWidth = 12; g.lineCap = 'round'; g.beginPath(); g.moveTo(x - 16, 140); g.lineTo(x - 26, 40); g.moveTo(x + 16, 140); g.lineTo(x + 26, 40); g.stroke(); } } }); }
+function ballTex() { return canvasTex(512, 256, (g, w, h) => { g.fillStyle = '#f7f7f7'; g.fillRect(0, 0, w, h); g.fillStyle = '#1b1b1d'; for (let i = 0; i < 10; i++) { const x = (i % 5) * w / 5 + (i > 4 ? w / 10 : 0), y = i > 4 ? h * 0.7 : h * 0.3; g.beginPath(); for (let k = 0; k < 5; k++) { const a = k * 2 * Math.PI / 5 - Math.PI / 2; g.lineTo(x + 26 * Math.cos(a), y + 26 * Math.sin(a)); } g.fill(); } }); }
+export function stadion(o = {}) {
+  const C = { name: 'GBLA', home: ['#1f4fbf', '#ffffff', '#163a8c'], koreo: 'PERSIB', koreoCol: ['#1f4fbf', '#ffffff'], ...o };
+  const S = new THREE.Group(); S.name = 'stadion';
+  const grass = canvasTex(512, 512, (g, w, h) => { for (let i = 0; i < 10; i++) { g.fillStyle = i % 2 ? '#3f8f3a' : '#4aa043'; g.fillRect(0, i * h / 10, w, h / 10); } }); grass.wrapS = grass.wrapT = THREE.RepeatWrapping;
+  const pitch = mesh(new THREE.PlaneGeometry(70, 108), new THREE.MeshStandardMaterial({ map: grass, roughness: 0.95 }), 0, 0, 0); pitch.rotation.x = -Math.PI / 2; S.add(pitch);
+  const lines = textPlane(68, 105, (g, w, h) => { g.strokeStyle = '#ffffff'; g.lineWidth = 6; g.strokeRect(3, 3, w - 6, h - 6); g.beginPath(); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke(); g.beginPath(); g.arc(w / 2, h / 2, w * 0.134, 0, 7); g.stroke();
+    for (const sd of [0, 1]) { const y0 = sd ? h : 0, d = sd ? -1 : 1; g.strokeRect(w * 0.205, sd ? h - h * 0.157 : 0, w * 0.59, h * 0.157); g.strokeRect(w * 0.365, sd ? h - h * 0.052 : 0, w * 0.27, h * 0.052); g.fillStyle = '#fff'; g.beginPath(); g.arc(w / 2, y0 + d * h * 0.105, 5, 0, 7); g.fill(); } }, { pw: 1300 });
+  lines.rotation.x = -Math.PI / 2; lines.position.y = 0.02; lines.receiveShadow = true; S.add(lines);
+  S.add(box(140, 0.1, 180, mat('#2f6a2c'), 0, -0.06, 0));
+  // goals at z = +-52.5 (posts, bar, a net box)
+  const post = mat('#f4f4f4', { roughness: 0.4 }), netM = new THREE.MeshStandardMaterial({ map: canvasTex(256, 256, (g, w, h) => { g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 3; for (let i = 0; i <= 16; i++) { g.beginPath(); g.moveTo(i * 16, 0); g.lineTo(i * 16, h); g.stroke(); g.beginPath(); g.moveTo(0, i * 16); g.lineTo(w, i * 16); g.stroke(); } }, { repeat: [4, 2] }), transparent: true, alphaTest: 0.3, side: THREE.DoubleSide, roughness: 0.9 });
+  S.userData.goals = [];
+  for (const sd of [-1, 1]) { const G = new THREE.Group(); G.position.z = sd * 52.5; G.rotation.y = sd > 0 ? 0 : Math.PI; S.add(G); S.userData.goals.push(G);
+    for (const x of [-3.66, 3.66]) G.add(box(0.12, 2.44, 0.12, post, x, 1.22, 0)); G.add(box(7.44, 0.12, 0.12, post, 0, 2.44, 0));
+    const back = mesh(new THREE.PlaneGeometry(7.32, 2.44), netM, 0, 1.22, 2); G.add(back); const top = mesh(new THREE.PlaneGeometry(7.32, 2), netM, 0, 2.44, 1); top.rotation.x = Math.PI / 2; G.add(top);
+    for (const x of [-3.66, 3.66]) { const sdn = mesh(new THREE.PlaneGeometry(2, 2.44), netM, x, 1.22, 1); sdn.rotation.y = Math.PI / 2; G.add(sdn); } }
+  // stands: four tiered blocks around the pitch with crowd sprites (one InstancedMesh per side), a roof edge, banners
+  const CT = crowdTex(C.home), CM = new THREE.MeshStandardMaterial({ map: CT, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.9 }), seatM = mat('#5b6270');
+  const quad = new THREE.PlaneGeometry(4.2, 1.05); quad.translate(0, 0.52, 0);
+  const side = (cx, cz, ry, len, rows) => { const G = new THREE.Group(); G.position.set(cx, 0, cz); G.rotation.y = ry; S.add(G);
+    for (let r = 0; r < rows; r++) G.add(box(len, 0.5, 0.9, seatM, 0, 0.6 + r * 0.55, -r * 0.9));
+    const n = Math.floor(len / 4.2) * rows, I = new THREE.InstancedMesh(quad, CM, n); let k = 0; const m4 = new THREE.Matrix4();
+    for (let r = 0; r < rows; r++) for (let i = 0; i < Math.floor(len / 4.2); i++) { m4.makeTranslation(-len / 2 + 2.1 + i * 4.2, 0.85 + r * 0.55, -r * 0.9 + 0.1); I.setMatrixAt(k++, m4); }
+    I.castShadow = false; G.add(I); G.add(box(len, 1.0, 0.4, mat(C.home[2]), 0, 0.45 + rows * 0.55 + 0.6, -rows * 0.9));
+    const roof = box(len, 0.4, rows * 0.9 + 4, mat('#2b2f38'), 0, rows * 0.55 + 6, -rows * 0.45 + 1); roof.castShadow = false; G.add(roof); return G; };
+  side(0, -62, 0, 90, 26); side(0, 62, Math.PI, 90, 26); side(-45, 0, Math.PI / 2, 120, 26); side(45, 0, -Math.PI / 2, 120, 26);
+  // the koreo on the long stand behind the camera's usual view: a huge two-colour banner
+  const ko = textPlane(80, 12, (g, w, h) => { g.fillStyle = C.koreoCol[0]; g.fillRect(0, 0, w, h); g.fillStyle = C.koreoCol[1]; g.font = `900 ${h * 0.7}px Manrope`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(C.koreo, w / 2, h * 0.55); }, { pw: 2048, double: true });
+  ko.position.set(-46, 8, 0); ko.rotation.y = Math.PI / 2; ko.rotation.x = 0; ko.rotation.order = 'YXZ'; ko.rotation.x = -0.5; S.add(ko);
+  for (const [x, z] of [[-48, -64], [48, -64], [-48, 64], [48, 64]]) { const L = fit('lampu_stadion', 32, 'y', { x, z, ry: Math.atan2(-x, -z) }); S.add(L); }
+  S.add(fit('bangku_cadangan', 2.2, 'y', { x: 36, z: -8, ry: -Math.PI / 2 })); S.add(fit('bangku_cadangan', 2.2, 'y', { x: 36, z: 8, ry: -Math.PI / 2 }));
+  // the ball
+  const ball = mesh(new THREE.SphereGeometry(0.11, 24, 16), new THREE.MeshStandardMaterial({ map: ballTex(), roughness: 0.5 }), 0, 0.11, 0); S.add(ball);
+  sun(S, [-40, 70, 30], 70, { color: '#fff0d8', i: 3.0, map: 4096 });
+  S.userData.look = { ...WARM, warm: 0.6, sky: true, skyCols: [[0.95, 0.9, 0.82], [0.32, 0.55, 0.92]], clouds: 0.6, env: true, fog: ['#e8dfd0', 120, 700] };
+  S.userData.update = (st) => { const B = st.ball; ball.visible = !!B; if (B) { ball.position.set(...B); ball.rotation.x = (st.t || 0) * 12; }
+    const gN = S.userData.goals[1]; gN.children.forEach((c) => { if (c.geometry && c.geometry.type === 'PlaneGeometry' && c.position.z === 2) c.position.z = 2 + (st.netBulge || 0); }); };
+  return S;
+}
+// ---------- the scoreboard: an LED board in the dark (re-used for every result) ----------
+export function drawSkor(g, w, h, S0) {
+  g.fillStyle = '#05060a'; g.fillRect(0, 0, w, h); g.fillStyle = '#0d1020'; g.fillRect(w * 0.03, h * 0.06, w * 0.94, h * 0.88);
+  const [a, b, sa, sb] = [S0.home, S0.away, S0.hs, S0.as]; const logo = (k, x) => { if (IMG[k]) g.drawImage(IMG[k], x - h * 0.2, h * 0.14, h * 0.4, h * 0.4); };
+  logo(S0.hl, w * 0.2); logo(S0.al, w * 0.8);
+  g.fillStyle = '#ffffff'; g.font = `900 ${h * 0.1}px Manrope`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(a, w * 0.2, h * 0.68); g.fillText(b, w * 0.8, h * 0.68);
+  g.fillStyle = '#ffd84a'; g.font = `400 ${h * 0.42}px Anton`; g.fillText(`${sa}–${sb}`, w / 2, h * 0.42);
+  g.fillStyle = '#9aa3b8'; g.font = `800 ${h * 0.07}px Manrope`; g.fillText(S0.note || 'FULL TIME', w / 2, h * 0.84);
+}
+export function skor() {
+  const S = new THREE.Group(); S.name = 'skor';
+  const brd = textPlane(4.8, 2.7, (g, w, h) => drawSkor(g, w, h, { home: 'PERSIB', away: 'MAN UNITED', hs: 3, as: 0, hl: 'persib', al: 'mu' }), { pw: 1600, emissive: '#ffffff' });
+  brd.material.emissiveMap = brd.material.map; brd.material.emissiveIntensity = 1.0; brd.position.set(0, 2.2, 0); S.add(brd);
+  S.add(box(5.2, 3.1, 0.3, mat('#14161c', { metalness: 0.4, roughness: 0.5 }), 0, 2.2, -0.2)); S.add(box(0.3, 1.2, 0.3, mat('#14161c'), 0, 0.6, -0.2));
+  S.add(box(60, 0.1, 60, mat('#0b0c10'), 0, -0.05, 0));
+  sun(S, [5, 10, 10], 6, { color: '#ffffff', i: 0.6, map: 1024 });
+  S.userData.look = { sky: false, env: false, hemi: ['#606a80', '#0a0a0c', 0.5], fog: ['#030306', 20, 60], sat: 1.05, expo: 1.0, bloom: 0.35, ink: 1.4, inkMix: 0.2, ao: 0.1, tone: 1, gain: '#ffffff', curve: 0.06, glow: 0.25, lift: 0.0, warm: 0.3, vig: 0.4 };
+  let key = ''; S.userData.update = (st) => { const k = JSON.stringify(st.skor || {}); if (st.skor && k !== key) { key = k; redraw(brd, (g, w, h) => drawSkor(g, w, h, st.skor)); brd.material.emissiveMap = brd.material.map; } };
   return S;
 }

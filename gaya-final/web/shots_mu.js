@@ -2,10 +2,10 @@
 // storyboard. VO: ep-mu/audio/vo_take1.mp3 (Mangili), word times ep-mu/audio/vo_take1_words.json. Shot list: ep-mu/SHOTLIST.md.
 // Cast on rig C (sz/rig2.js pemain/jas): MU players muA/muB, the coach, the manager. Worlds: ep_mu/sets.js.
 import { E, clamp, lerp, idle, blinkAt } from './sz/act.js';
-import { pemain, jas, drawRig } from './sz/rig2.js';
+import { pemain, jas, drawRig, walk3 } from './sz/rig2.js';
 import { CHARS } from './sz/cards.js';
 import { LIGHTS } from './gf/lights.js';
-import { loadEp, ruangGanti, kantor, globe, awan, ll2v } from './ep_mu/sets.js';
+import { loadEp, ruangGanti, kantor, globe, awan, ll2v, bandara, fantasi, taktik, stadion, skor } from './ep_mu/sets.js';
 
 export const LABEL = 'SIMULASI FIKTIF / SATIR';
 // ---------- cast ----------
@@ -14,6 +14,11 @@ const CAST = {
   muA: pemain({ kit: { ...MU, num: 10 }, skin: '#f1d3bd', hair: 'crop', hairCol: '#5a3b22' }),
   muB: pemain({ kit: { ...MU, num: 7 }, skin: '#7a4a2e', hair: 'buzz', hairCol: '#151010' }),
   pelatih: jas({ suit: '#1d2230', shirt: '#c8141c', tie: null, hair: 'side', hairCol: '#8a8a8a', skin: '#e9c8ae' }),
+  muC: pemain({ kit: { ...MU, num: 18 }, skin: '#e2b896', hair: 'side', hairCol: '#d8b36a' }),
+  muK: pemain({ kit: { shirt: '#2bb673', trim: '#111', shorts: '#1b1b1b', socks: '#2bb673', boots: '#141416', crest: '#f4c430', num: 1 }, skin: '#f0d2bb', hair: 'buzz', hairCol: '#3a2a1e' }),
+  persibA: pemain({ kit: { shirt: '#1f4fbf', trim: '#ffffff', shorts: '#163a8c', socks: '#1f4fbf', boots: '#f2f2f2', crest: '#ffffff', num: 9 }, skin: '#d9a982', hair: 'crop', hairCol: '#16110e' }),
+  wartawanA: jas({ suit: '#5b6b7a', shirt: '#e8e2d4', tie: null, open: true, hair: 'crop', hairCol: '#16110e', skin: '#c98d63' }),
+  wartawanB: jas({ suit: '#7a5b4a', shirt: '#f3efe6', tie: null, open: true, hair: 'side', hairCol: '#2a1d18', skin: '#e8c6a6', glasses: true }),
   manajer: jas({ suit: '#2b2f38', shirt: '#ffffff', tie: '#d61f26', hair: 'side', hairCol: '#2a1d18', skin: '#f0d2bb', glasses: true, badge: '#f4c430' }),
 };
 for (const k in CAST) CHARS[k] = (g, s) => drawRig(g, CAST[k], s);
@@ -25,6 +30,10 @@ Object.assign(LIGHTS, {
   mu_layar: { sunI: 1.0, fill: null, rim: null, rimCard: 0, look: { ...COLDL, sat: 1.0, ao: 0.2, vig: 0.22, bloom: 0.15 } },
   mu_angkasa: { sunI: 3.0, fill: null, rim: null, rimCard: 0, look: {} },
   mu_langit: { sunI: 2.8, fill: ['#cfe0ff', 0.4, -40, 10], rim: null, rimCard: 0, look: {} },
+  mu_tropis: { sunI: 3.3, fill: ['#ffe9cf', 0.7, -40, 15], rim: ['#fff1d6', 1.8, 160, 30], rimCard: 0.7, look: {} },
+  mu_mimpi: { sunI: 2.4, fill: ['#ffcf98', 0.9, -30, 15], rim: ['#ffe0a8', 2.4, 170, 30], rimCard: 0.9, look: {} },
+  mu_stadion: { sunI: 3.0, fill: ['#e6efff', 0.6, -40, 15], rim: ['#fff3dc', 1.4, 160, 30], rimCard: 0.6, look: {} },
+  mu_skor: { sunI: 0.6, fill: null, rim: null, rimCard: 0, look: {} },
 });
 // ---------- VO words -> subtitles (1–3 words, numbers as digits) ----------
 const WORDS = (await (await fetch('../ep-mu/audio/vo_take1_words.json')).json()).map(([w, s, e]) => [w.replace(/[.,?!]/g, '').toUpperCase(), s, e, /[.,?!]$/.test(w)]);
@@ -36,7 +45,7 @@ export const SUBC = (() => { const out = []; let cur = [];
   if (cur.length) out.push(cur); return out; })();
 
 // ---------- timing (cut starts, from SHOTLIST.md) ----------
-export const SH = { C01: 0, C02: 1.3, C03: 2.4, C04: 3.7, C05: 4.8, C06: 6.1, C07: 7.4, END: 8.6 };
+export const SH = { C01: 0, C02: 1.3, C03: 2.4, C04: 3.7, C05: 4.8, C06: 6.1, C07: 7.4, C08: 8.6, C09: 10.0, C10: 11.2, C11: 12.6, C12: 13.7, C13: 15.2, C14: 16.3, C15: 17.2, C16: 17.82, C17: 18.66, END: 19.88 };
 const cam = (pos, look, fov = 40, o = {}) => ({ pos, look, fov, ...o });
 const sm = (a, b, t) => E.io(clamp((t - a) / (b - a)));
 // Indonesia on the office wall map (ep_mu/sets.js drawMap: lon 118, lat -2.5 on a 3.0 x 1.6 m map centred at (-3.88, 1.75, -0.6), facing +x)
@@ -65,13 +74,51 @@ function cast(t) {
     A.push({ id: 'muB', rig: 'C', x: -3.42, z: -0.95, face: -100, cheat: 0.75, cheatB: 0.45, ex: eur > 0.5 ? 'happy' : 'confused', brows: { tilt: -0.4, raise: 1.1 * eur }, eyes: eur > 0.5 ? 'wide' : undefined,
       handsW: pt > 0.05 ? { R: MAP_ID } : undefined, handsAbsW: { R: pt }, hand: { L: 'mitten', R: 'point' }, hands: { L: [-104, 380, 8], R: [118, 600, 90] }, sq: 1 + 0.03 * Math.exp(-Math.pow((t - 5.32) / 0.06, 2)), crouch: -8 * eur, look: [-0.6, 0.1] });
   }
+  // the arrival: three players stride toward us in sunglasses (slow), the No.10 already wearing a winner's medal, No.18 with the empty
+  // trophy; reporters behind the rope on both sides, flashes
+  else if (t >= SH.C08 && t < SH.C10) {
+    const v = 0.55, base = (id, x, z0, seed) => { const d = Math.max(0, (t - SH.C08) * v), W = walk3(d, CAST[id], { stride: 0.42 }), I = idle(t, seed, 0.5);
+      return { id, rig: 'C', x, z: z0 + d, face: 0, shades: 1, ex: 'smug', feet: W.feet, hands: W.hands, crouch: W.crouch, sq: W.sq * I.sq, head: W.head, headYaw: 0, look: [0, 0] }; };
+    A.push({ ...base('muA', -0.1, -2.6, 0.2), medal: 1, hand: { L: 'mitten', R: 'thumb' }, hands: { L: [-104, 380, 8], R: [112, 560, 120] } });
+    A.push({ ...base('muB', -1.25, -3.4, 1.1), hand: { L: 'grip', R: 'mitten' } });
+    A.push({ ...base('muC', 1.15, -3.2, 2.2), hands: { L: [-70, 640, 140], R: [70, 640, 140] }, hand: { L: 'grip', R: 'grip' } });
+    for (const [id, x, z, f] of [['wartawanA', -3.2, -0.5, 70], ['wartawanB', 3.2, 0.3, -70], ['wartawanA2', -3.4, 1.8, 75], ['wartawanB2', 3.3, 2.4, -75]]) {
+      const fl = Math.sin(t * 9 + x) > 0.9; A.push({ id, rig: 'C', x, z, face: f, cheat: 0.4, ex: 'shock', hands: { L: [-40, 760, 160], R: [40, 760, 160] }, hand: { L: 'grip', R: 'grip' }, sq: idle(t, x, 1).sq }); }
+  }
+  // the dream: the No.10 on the podium, trophy over his head
+  else if (t >= SH.C10 && t < SH.C12) {
+    const up = sm(11.25, 11.6, t), I = idle(t, 0.4, 0.8);
+    A.push({ id: 'muA', rig: 'C', x: 0, z: 0, y: 0.4, face: 0, ex: 'laugh', medal: 1, hands: { L: lerp([-80, 600, 120], [-58, 1000, 30], up), R: lerp([80, 600, 120], [58, 1000, 30], up) }, hand: { L: 'fist', R: 'fist' }, headNod: -10 * up, sq: I.sq, look: [0, 0.4] });
+    A.push({ id: 'muB', rig: 'C', x: -1.6, z: -0.6, face: 20, ex: 'laugh', hands: { L: [-90, 900, 60], R: [90, 900, 60] }, hand: { L: 'open', R: 'open' }, sq: idle(t, 1.3, 1).sq });
+    A.push({ id: 'muC', rig: 'C', x: 1.6, z: -0.5, face: -20, ex: 'happy', hands: { L: [-100, 700, 80], R: [110, 920, 40] }, hand: { L: 'mitten', R: 'thumb' }, sq: idle(t, 2.1, 1).sq });
+  }
+  // the tactics room: the coach, proud, taps the board
+  else if (t >= SH.C12 && t < SH.C13) {
+    const tap = Math.exp(-Math.pow((t - 14.35) / 0.07, 2)) + Math.exp(-Math.pow((t - 14.75) / 0.07, 2));
+    A.push({ id: 'pelatih', rig: 'C', x: -2.0, z: -2.2, face: 40, cheat: 0.6, ex: 'smug', handsW: { R: [-1.0 + 0.04 * tap, 1.75, -3.3] }, handsAbsW: { R: sm(13.8, 14.1, t) }, hand: { L: 'mitten', R: 'point' }, hands: { L: [-104, 380, 8], R: [112, 560, 60] }, sq: idle(t, 0.7, 0.6).sq });
+  }
+  // Bandung: the MU XI walks out (confident); the goal: Persib's No.9 shoots, the MU keeper dives too late
+  else if (t >= SH.C14 && t < SH.C16) {
+    if (t < SH.C15) { const d = (t - SH.C14) * 1.1;
+      for (const [id, x, z0, seed] of [['muA', 0, 12, 0.3], ['muB', -1.3, 11.2, 1.2], ['muC', 1.3, 11.4, 2.1]]) { const W = walk3(d, CAST[id], { stride: 0.45 });
+        A.push({ id, rig: 'C', x, z: z0 + d, face: 0, ex: 'smug', medal: id === 'muA' ? 1 : 0, feet: W.feet, hands: W.hands, crouch: W.crouch, sq: W.sq, head: W.head, headNod: -6 }); } }
+    else { const k = clamp((t - 17.3) / 0.12), dv = sm(17.38, 17.7, t);
+      A.push({ id: 'persibA', rig: 'C', x: 5.6, z: 38.6, face: -20, ex: 'angry', feet: { L: [-6, 0, 30, 0], R: [10, 40 * Math.sin(Math.PI * k), lerp(-160, 220, k), 0] }, hands: { L: [-160, 560, -20], R: [150, 520, 40] }, hand: { L: 'open', R: 'open' }, lean: -6 * k });
+      A.push({ id: 'muK', rig: 'C', x: lerp(0.2, 1.6, dv), z: 51.6, y: 0.5 * Math.sin(Math.PI * dv), face: 180, cheat: 0.7, cheatB: 0.4, ex: dv > 0.3 ? 'scared' : 'neutral', roll: 70 * dv, hands: { L: [-150, 820, 40], R: [150, 840, 40] }, hand: { L: 'open', R: 'open' } }); }
+  }
+  // after the 3-0: the No.10 lifts the medal off, slowly, eyes down
+  else if (t >= SH.C17) {
+    const off = sm(18.9, 19.7, t);
+    A.push({ id: 'muA', rig: 'C', x: 0, z: 20, face: 10, ex: 'sad', medal: 1 - off, headNod: 16, hands: { L: lerp([-60, 520, 120], [-50, 700, 150], off), R: lerp([60, 520, 120], [50, 700, 150], off) }, hand: { L: 'grip', R: 'grip' }, sq: idle(t, 0.9, 0.5).sq });
+    A.push({ id: 'muB', rig: 'C', x: -1.6, z: 18.2, face: 20, ex: 'sad', headNod: 22, crouch: 30, hands: { L: [-90, 420, 60], R: [90, 420, 60] }, hand: { L: 'mitten', R: 'mitten' } });
+  }
   return A;
 }
 
-export async function buildSets() { await loadEp(); return { ruang: ruangGanti(), kantor: kantor(), globe: globe(), awan: awan() }; }
+export async function buildSets() { await loadEp(); return { ruang: ruangGanti(), kantor: kantor(), globe: globe(), awan: awan(), bandara: bandara(), fantasi: fantasi(), taktik: taktik(), bandung: stadion(), skor: skor() }; }
 
 export function buildShots() {
-  const LIGHT = { C01: 'mu_dingin', C02: 'mu_dingin', C03: 'mu_kantor', C04: 'mu_layar', C05: 'mu_kantor', C06: 'mu_angkasa', C07: 'mu_langit' };
+  const LIGHT = { C01: 'mu_dingin', C02: 'mu_dingin', C03: 'mu_kantor', C04: 'mu_layar', C05: 'mu_kantor', C06: 'mu_angkasa', C07: 'mu_langit', C08: 'mu_tropis', C09: 'mu_tropis', C10: 'mu_mimpi', C11: 'mu_mimpi', C12: 'mu_kantor', C13: 'mu_stadion', C14: 'mu_stadion', C15: 'mu_stadion', C16: 'mu_skor', C17: 'mu_stadion' };
   const ids = Object.keys(SH);
   const S = (id, fn, su) => ({ id, dur: SH[ids[ids.indexOf(id) + 1]] - SH[id], fn: (u, lf, t) => ({ light: LIGHT[id], t, actors: cast(t), ...fn(u, lf, t) }), su });
   const gdir = (lat, lon, d) => ll2v(lat, lon, d).toArray();
@@ -90,5 +137,28 @@ export function buildShots() {
     S('C06', (u, lf, t) => { const k = E.io(u); return { set: 'globe', arc: clamp((t - 6.15) / 1.15), spin: 0, mb: 0, cam: cam(gdir(lerp(38, 12, k), lerp(25, 95, k), 21), [0, 0, 0], 40), dof: { cinf: 0 }, logo: true }; }),
     // C07 above the clouds: the airliner cruising past, tracked from the side, a slight bank
     S('C07', (u, lf, t) => { const k = E.io(u), z = (t - 7.4) * 70; return { set: 'awan', planeZ: z, bank: 0.05 * Math.sin(u * 2), cam: cam([42, 4, z + 48 - 14 * k], [0, -4, z - 2], 42), mb: 0, dof: { cinf: 0 }, shadow: { ext: 40 } }; }),
+    // C08 Indonesia: low hero angle, three players stride at us in sunglasses, reporters behind the ropes, warm sun (slow motion feel)
+    S('C08', (u, lf, t) => { const k = E.io(u); return { set: 'bandara', bags: [[-1.75, -3.0 + (t - 8.6) * 0.55, 0.2], [1.7, -2.9 + (t - 8.6) * 0.55, -0.2]], mb: 0, cam: cam(lerp([0.3, 0.55, 4.2], [0.2, 0.6, 3.6], k), [0, 1.35, -2.5], 42), dof: { cinf: 2 }, shadow: { ext: 8 } }; }),
+    // C09 the gag: close on the medal already round the No.10's neck, then a rack to No.18 hugging the empty trophy
+    S('C09', (u, lf, t) => { const k = sm(10.55, 10.85, t), d = (t - 8.6) * 0.55; return { set: 'bandara', bags: [[-1.75, -3.0 + d, 0.2], [1.7, -2.9 + d, -0.2]], trophy: { p: [1.15, 0.95, -3.2 + d + 0.32] }, mb: 0.2,
+      cam: cam(lerp([-0.05, 1.2, -2.6 + d + 1.0], [0.75, 1.15, -3.2 + d + 1.25], k), lerp([-0.1, 1.08, -2.6 + d], [1.12, 1.05, -3.2 + d], k), 34), dof: { cinf: 6, focus: 0.95 }, shadow: { ext: 4 } }; }),
+    // C10 the dream: on a golden podium, the trophy goes up, confetti; a heroic orbit from below
+    S('C10', (u, lf, t) => { const k = E.io(u), up = sm(11.25, 11.6, t); return { set: 'fantasi', trophy: { p: [0, 0.4 + lerp(1.05, 1.82, up), 0.05] }, confetti: clamp((t - 11.3) / 1.2), table: false, mb: 0.2,
+      cam: cam([3.2 * Math.sin(lerp(-0.5, 0.25, k)), lerp(0.8, 1.0, k), 3.2 * Math.cos(lerp(-0.5, 0.25, k))], [0, 1.7, 0], 44), dof: { cinf: 2 }, shadow: { ext: 6 } }; }),
+    // C11 the dream table: Man United first by a mile; a push-in on the board
+    S('C11', (u, lf, t) => { const k = E.io(u); return { set: 'fantasi', trophy: { p: [0, 2.22, 0.05] }, confetti: 1, mb: 0, cam: cam(lerp([1.6, 2.4, 1.6], [2.6, 2.4, -0.4], k), [3.6, 2.4, -2.5], 38), dof: { cinf: 0 } }; }),
+    // C12 the tactics board: DATANG -> MENANG -> JUARA, the coach taps it, proud; dramatic push-in
+    S('C12', (u, lf, t) => { const k = E.io(u); return { set: 'taktik', wb: 'DATANG → MENANG → JUARA', mb: 0, cam: cam(lerp([0.6, 1.55, 2.4], [0.2, 1.7, 0.4], k), [-0.3, 1.6, -3.3], 40), dof: { cinf: 2 }, shadow: { ext: 5 } }; }),
+    // C13 Bandung: a high reveal over the blue stand, the koreo PERSIB, down to the pitch
+    S('C13', (u, lf, t) => { const k = E.io(u); return { set: 'bandung', mb: 0.3, cam: cam(lerp([30, 42, -78], [22, 22, -48], k), lerp([-10, 4, 0], [-6, 2, 10], k), 46), dof: { cinf: 0 } }; }),
+    // C14 the MU players walk out, confident, the blue crowd behind; low and in front
+    S('C14', (u, lf, t) => { const k = E.io(u), d = (t - SH.C14) * 1.1; return { set: 'bandung', mb: 0.2, cam: cam([0.5, 0.45, 15.8 + d], [0, 1.6, 11 + d], 44), dof: { cinf: 2 }, shadow: { ext: 8, c: [0, 13] } }; }),
+    // C15 Persib's No.9 strikes, the ball flies past the diving keeper into the net (fast, tracking the ball)
+    S('C15', (u, lf, t) => { const k = clamp((t - 17.4) / 0.32), b = k <= 0 ? [5.3, 0.11, 38.9] : lerp([5.3, 0.11, 38.9], [2.6, 1.7, 52.6], E.out(k)); b[1] += 0.9 * Math.sin(Math.PI * k);
+      return { set: 'bandung', ball: b, netBulge: 0.5 * clamp((t - 17.72) / 0.08), mb: 0.5, cam: cam(lerp([8.5, 1.5, 33.5], [6.5, 1.5, 38.5], E.io(u)), lerp([3, 1.1, 46], [2, 1.2, 52], E.io(u)), 34), dof: { cinf: 1 }, shadow: { ext: 12, c: [3, 46] } }; }),
+    // C16 "Kalah." — a hard cut to the board, PERSIB 3–0 MAN UNITED, silence
+    S('C16', (u) => ({ set: 'skor', skor: { home: 'PERSIB', away: 'MAN UNITED', hs: 3, as: 0, hl: 'persib', al: 'mu' }, mb: 0, cam: cam([0, 2.2, lerp(4.6, 4.3, u)], [0, 2.2, 0], 40), dof: { cinf: 0 }, logo: true })),
+    // C17 on the pitch after: the No.10 lifts the medal off his neck, slowly; close
+    S('C17', (u, lf, t) => { const k = E.io(u); return { set: 'bandung', mb: 0, cam: cam(lerp([0.2, 1.35, 22.2], [0.1, 1.3, 21.6], k), [0, 1.15, 20], 36), dof: { cinf: 5 }, shadow: { ext: 5, c: [0, 20] } }; }),
   ];
 }
