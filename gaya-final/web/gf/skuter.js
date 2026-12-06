@@ -207,16 +207,30 @@ export function crowd(list, o = {}) {
     im.setColorAt(i, new THREE.Color().setRGB(0.9 + 0.16 * r, 0.9 + 0.14 * r + 0.03 * r2, 0.92 + 0.12 * r + 0.06 * r2)); });
   if (im.instanceColor) im.instanceColor.needsUpdate = true;
   im.castShadow = o.cast ?? true; im.receiveShadow = true; im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere();
-  // R9 perf: a far LOD (lod 2, ~20k instead of ~98k triangles a bike) swapped in when the nearest shown bike is far away
-  if (o.far !== false && typeof window !== 'undefined' && !new URLSearchParams(location.search).has('nolod')) { im.userData.lod = [im.geometry, skuterGeo(2)]; im.userData.xz = list.map(([x, z, , y = 0]) => [x, y, z]); CROWDS.push(im); }
+  // R9 perf: per-bike LOD. The mesh keeps every matrix; each frame the bikes within `near` metres of the camera are packed
+  // into this mesh (full detail, ~98k triangles) and the rest into a child mesh of the light bike (lod 2, ~20k).
+  // `count` keeps its meaning for the set code (how many bays are filled); the split only lives during a render.
+  if (o.far !== false && typeof window !== 'undefined' && !new URLSearchParams(location.search).has('nolod')) {
+    const far = new THREE.InstancedMesh(skuterGeo(2), CROWD_MAT, list.length); far.castShadow = im.castShadow; far.receiveShadow = true; far.count = 0; far.name = (o.name || 'crowd') + '-far';
+    far.instanceMatrix.copy(im.instanceMatrix); if (im.instanceColor) far.instanceColor = im.instanceColor.clone(); far.boundingSphere = im.boundingSphere.clone(); im.add(far);
+    im.userData.M = im.instanceMatrix.array.slice(); im.userData.Cc = im.instanceColor ? im.instanceColor.array.slice() : null; im.userData.far = far;
+    let want = im.count; Object.defineProperty(im, 'count', { configurable: true, get() { return this._draw ?? want; }, set(v) { want = v; } });
+    CROWDS.push(im); }
   return im;
 }
-const CROWDS = [], _v = new THREE.Vector3();
+const CROWDS = [], _c = new THREE.Vector3(), _m = new THREE.Matrix4();
 export function updateCrowds(cam, near = 16) {
-  for (const im of CROWDS) { if (!im.visible) continue; im.updateMatrixWorld(); let d2 = Infinity; const n = Math.min(im.count, im.userData.xz.length);
-    for (let i = 0; i < n; i++) { const p = im.userData.xz[i]; _v.set(p[0], p[1], p[2]).applyMatrix4(im.matrixWorld); d2 = Math.min(d2, _v.distanceToSquared(cam.position)); if (d2 < near * near) break; }
-    im.geometry = d2 < near * near ? im.userData.lod[0] : im.userData.lod[1]; }
+  for (const im of CROWDS) { im._draw = undefined; const far = im.userData.far; if (!im.visible) { far.count = 0; continue; }
+    im.updateMatrixWorld(); _c.copy(cam.position).applyMatrix4(_m.copy(im.matrixWorld).invert());
+    const M = im.userData.M, Cc = im.userData.Cc, A = im.instanceMatrix.array, B = far.instanceMatrix.array, n = im.count, n2 = near * near;
+    let a = 0, b = 0;
+    for (let i = 0; i < n; i++) { const o = i * 16, dx = M[o + 12] - _c.x, dy = M[o + 13] - _c.y, dz = M[o + 14] - _c.z, isNear = dx * dx + dy * dy + dz * dz < n2;
+      const k = isNear ? a++ : b++, T = isNear ? A : B; for (let q = 0; q < 16; q++) T[k * 16 + q] = M[o + q];
+      if (Cc) { const CT = isNear ? im.instanceColor.array : far.instanceColor.array; CT[k * 3] = Cc[i * 3]; CT[k * 3 + 1] = Cc[i * 3 + 1]; CT[k * 3 + 2] = Cc[i * 3 + 2]; } }
+    im._draw = a; far.count = b; im.instanceMatrix.needsUpdate = far.instanceMatrix.needsUpdate = true; if (Cc) im.instanceColor.needsUpdate = far.instanceColor.needsUpdate = true; }
 }
+export function endCrowds() { for (const im of CROWDS) im._draw = undefined; }
+if (typeof window !== 'undefined') window.__crowdLodEnd = endCrowds;
 if (typeof window !== 'undefined') window.__crowdLod = updateCrowds;
 // a top view of the bike for the far carpets (canvas, px per metre): used as a repeating tile
 export function drawTop(g, cx, cy, ppm, yaw = 0) {

@@ -9,6 +9,7 @@ const RES = 1.6;                              // canvas px per design unit
 // R9 perf A/B (?cardtex=flip): the canvas is drawn upside down and uploaded with flipY off, so the browser can copy the
 // canvas straight to the texture instead of flipping it on the way (the texture ends up identical)
 const CARD_NOFLIP = typeof location !== 'undefined' && new URLSearchParams(location.search).get('cardtex') === 'flip';
+const CARD_FIXRES = typeof location !== 'undefined' && new URLSearchParams(location.search).get('cardtex') === 'fixed';   // A/B: the R8 fixed 1.6
 const INK = '#2b2125', SKIN = '#fbf7f0', SKIN2 = '#e6ded3';
 
 // ---------- the lit character card (overhaul P0: a drawn character that lives in the 3D light) ----------
@@ -36,15 +37,15 @@ const ndCard = (map, tx) => new THREE.ShaderMaterial({ uniforms: { map: { value:
     #include <logdepthbuf_fragment>
     if(texture2D(map,vUv).a<.5 && cardDilate(map, vUv, tx, uOut) < .5) discard; gl_FragColor=vec4(0.,0.,0.,vD); }` });
 
-function litCardMaterial(tex, tx) {
+function litCardMaterial(tex, tx, lodB) {
   const m = new THREE.MeshLambertMaterial({ map: tex, alphaTest: 0.5, side: THREE.DoubleSide });
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, CARD_U, { uTx: { value: tx } });
+    Object.assign(sh.uniforms, CARD_U, { uTx: { value: tx }, uLodB: lodB });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vTx; varying vec3 vTy;')
       .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvTx = normalize(normalMatrix*vec3(1.,0.,0.)); vTy = normalize(normalMatrix*vec3(0.,1.,0.));');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
-        varying vec3 vTx; varying vec3 vTy; uniform vec3 uRimCol, uInk; uniform float uPillow, uOut, uEmis; uniform vec2 uTx; ${OUTLINE_GLSL}`)
+        varying vec3 vTx; varying vec3 vTy; uniform vec3 uRimCol, uInk; uniform float uPillow, uOut, uEmis, uLodB; uniform vec2 uTx; ${OUTLINE_GLSL}`)
       // 3-tone cel bands (raw N.L, so the core shadow sits a little past the terminator)
       .replace('#include <lights_lambert_pars_fragment>', `varying vec3 vViewPosition;
         struct LambertMaterial { vec3 diffuseColor; float specularStrength; };
@@ -64,16 +65,16 @@ function litCardMaterial(tex, tx) {
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         vec2 cardG = vec2(0.), cardGf = vec2(0.);
         { vec2 a = vec2(uTx.x*56., 0.), b = vec2(0., uTx.y*56.), c = vec2(uTx.x*14., 0.), e = vec2(0., uTx.y*14.);
-          cardG = vec2(textureLod(map, vMapUv+a, 5.5).a - textureLod(map, vMapUv-a, 5.5).a, textureLod(map, vMapUv+b, 5.5).a - textureLod(map, vMapUv-b, 5.5).a)
-                + .7*vec2(textureLod(map, vMapUv+c, 3.5).a - textureLod(map, vMapUv-c, 3.5).a, textureLod(map, vMapUv+e, 3.5).a - textureLod(map, vMapUv-e, 3.5).a);
-          cardGf = .7*vec2(textureLod(map, vMapUv+c, 3.5).a - textureLod(map, vMapUv-c, 3.5).a, textureLod(map, vMapUv+e, 3.5).a - textureLod(map, vMapUv-e, 3.5).a);
+          cardG = vec2(textureLod(map, vMapUv+a, 5.5+uLodB).a - textureLod(map, vMapUv-a, 5.5+uLodB).a, textureLod(map, vMapUv+b, 5.5+uLodB).a - textureLod(map, vMapUv-b, 5.5+uLodB).a)
+                + .7*vec2(textureLod(map, vMapUv+c, 3.5+uLodB).a - textureLod(map, vMapUv-c, 3.5+uLodB).a, textureLod(map, vMapUv+e, 3.5+uLodB).a - textureLod(map, vMapUv-e, 3.5+uLodB).a);
+          cardGf = .7*vec2(textureLod(map, vMapUv+c, 3.5+uLodB).a - textureLod(map, vMapUv-c, 3.5+uLodB).a, textureLod(map, vMapUv+e, 3.5+uLodB).a - textureLod(map, vMapUv-e, 3.5+uLodB).a);
           cardG = (cardG - .7*cardGf) * .55 + cardGf;   // r2: body-scale lean kept small, the edge roll carries the shape
           cardG *= uPillow * (1. - cardInk);
           normal = normalize(normal - (normalize(vTx)*cardG.x + normalize(vTy)*cardG.y)); }`)
       // rim on the silhouette edge facing the rim light; a little self light so the drawing never sinks into mud
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>
         { vec2 h = vec2(uTx.x*12., 0.), v = vec2(0., uTx.y*12.);   // the rim: a thin band just inside the outline
-          vec2 gR = vec2(textureLod(map, vMapUv+h, 3.).a - textureLod(map, vMapUv-h, 3.).a, textureLod(map, vMapUv+v, 3.).a - textureLod(map, vMapUv-v, 3.).a);
+          vec2 gR = vec2(textureLod(map, vMapUv+h, 3.+uLodB).a - textureLod(map, vMapUv-h, 3.+uLodB).a, textureLod(map, vMapUv+v, 3.+uLodB).a - textureLod(map, vMapUv-v, 3.+uLodB).a);
           // r5 showed the rim landing ON the drawn ink line (a light line between two dark ones = a sticker border):
           // the rim now only lifts the fill colours, never the ink
           float fillK = smoothstep(.06, .22, dot(diffuseColor.rgb, vec3(.299, .587, .114)));
@@ -95,11 +96,12 @@ function makeCard(wDesign, hDesign, heightM, lit) {
   const tx = new THREE.Vector2(1 / c.width, 1 / c.height);
   const wM = heightM * wDesign / hDesign;
   const geo = new THREE.PlaneGeometry(wM, heightM); geo.translate(0, heightM / 2, 0);
-  const m = lit ? litCardMaterial(tex, tx) : new THREE.MeshBasicMaterial({ map: tex, alphaTest: 0.5, side: THREE.DoubleSide, toneMapped: false });
+  const lodB = { value: 0 };   // R9: mip bias so the pillow / rim blur stays the same size in UV when the canvas resolution changes
+  const m = lit ? litCardMaterial(tex, tx, lodB) : new THREE.MeshBasicMaterial({ map: tex, alphaTest: 0.5, side: THREE.DoubleSide, toneMapped: false });
   const me = new THREE.Mesh(geo, m); me.castShadow = !!lit; me.receiveShadow = !!lit;
   me.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.5 });
   me.userData.card = true; me.userData.nd = lit ? ndCard(tex, tx) : ndCardPlain(tex);
-  return { c, g, tex, me, wM };
+  return { c, g, tex, me, wM, tx, res: RES, lodB };
 }
 const ndCardPlain = (map) => new THREE.ShaderMaterial({ uniforms: { map: { value: map } }, side: THREE.DoubleSide,
   vertexShader: `#include <common>
@@ -317,9 +319,16 @@ export class Toon {
     this.cs.visible = true; this.cs.position.set(a.x + Math.cos(ry) * sd, gy + 0.006, a.z - Math.sin(ry) * sd); this.cs.rotation.set(0, ry, 0);
     this.cs.scale.set(k * (0.78 + 1.0 * lie) * (0.7 + 0.3 * f), 1, k * (0.42 + 0.12 * lie) * (0.7 + 0.3 * f)); this.cs.material.opacity = 0.35 + 0.65 * f; }
   draw(s) { const _t0 = performance.now(); this.layered = !!s.layers;
-    const paint = (C, layer) => { const g = C.g; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, C.c.width, C.c.height); if (CARD_NOFLIP) g.setTransform(RES, 0, 0, -RES, OFF * RES, C.c.height); else g.setTransform(RES, 0, 0, RES, OFF * RES, 0); g.__base = g.getTransform(); CHARS[this.kind](g, layer ? { ...s, _layer: layer } : s); C.tex.needsUpdate = true; };
+    const paint = (C, layer) => { const g = C.g; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, C.c.width, C.c.height); const R = C.res; if (CARD_NOFLIP) g.setTransform(R, 0, 0, -R, OFF * R, C.c.height); else g.setTransform(R, 0, 0, R, OFF * R, 0); g.__base = g.getTransform(); CHARS[this.kind](g, layer ? { ...s, _layer: layer } : s); C.tex.needsUpdate = true; };
     paint(this, this.layered ? 'mid' : null); if (this.layered) { paint(this.lay.back, 'back'); paint(this.lay.front, 'front'); }
     if (typeof window !== 'undefined') { window.__CANVAS_MS = (window.__CANVAS_MS || 0) + performance.now() - _t0; window.__CANVAS_PX = (window.__CANVAS_PX || 0) + this.c.width * this.c.height * (this.layered ? 3 : 1); } }
+  // R9 perf + quality: the canvas resolution follows the card's size on screen (outPx = the card's full height in OUTPUT
+  // pixels): ~1.15 canvas px per output px, in steps so the canvas is rarely re-made. Wide shots stop paying for detail
+  // nobody sees; close-ups get MORE detail than the fixed 1.6 (which was softer than the output there).
+  fitRes(outPx) { if (CARD_FIXRES) return; const want = (outPx * 1.15) / DH, steps = [0.8, 1.0, 1.25, 1.6, 2.0, 2.4];
+    const r = steps.find((v) => v >= want) ?? steps[steps.length - 1];
+    for (const C of [this, ...(this.lay ? [this.lay.back, this.lay.front] : [])]) { if (C.res === r) continue;
+      C.res = r; C.c.width = Math.round(DW * r); C.c.height = Math.round(DH * r); C.lodB.value = Math.log2(r / RES); C.tex.dispose(); C.tex.needsUpdate = true; } }   // tx stays at the 1.6 texel: outline and offsets keep their size in UV
   // world point of a spot on the drawing (design units), a little in front of the card
   spot(x, y, cam) { const v = new THREE.Vector3(((x + OFF) / DW - 0.5) * this.wM, (1 - y / DH) * this.h, 0.04); this.me.updateMatrixWorld(); return this.me.localToWorld(v); }
   place(x, z, cam, y = 0) { this.me.position.set(x, y, z); faceCam(this.me, cam); }

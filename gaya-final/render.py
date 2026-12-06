@@ -87,8 +87,8 @@ def main():
             page.evaluate("(() => { const P = window.__PERF; for (const k in P) P[k] = 0; window.__CANVAS_PX = 0; window.__CANVAS_MS = 0; })()")
             wall_render, wall_grab = [], []
             for t in ts:
-                a = time.time(); page.evaluate('(t) => window.renderAt(t)', t); b = time.time(); grab(page, t); c = time.time()
-                wall_render.append(b - a); wall_grab.append(c - b)
+                ta = time.time(); page.evaluate('(t) => window.renderAt(t)', t); tb = time.time(); grab(page, t); tc = time.time()
+                wall_render.append(tb - ta); wall_grab.append(tc - tb)
             rep = page.evaluate('window.perfReport()')
             info = page.evaluate("(() => { const d = document.createElement('canvas').getContext('webgl2'); const e = d && d.getExtension('WEBGL_debug_renderer_info'); return e ? d.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'unknown'; })()")
             import statistics as stt

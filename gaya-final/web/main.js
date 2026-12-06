@@ -229,6 +229,9 @@ function poseState(st, f) {
     // R9: hands pinned to world points (a.handsW = {L:[x,y,z], R:[x,y,z]}) are solved into card design units after the card is placed
     if (a.handsW) { t.me.updateMatrixWorld(); a.handsAbs = {}; for (const kk in a.handsW) { const w = a.handsW[kk]; if (!w) continue; const l = t.me.worldToLocal(new THREE.Vector3(w[0], w[1], w[2]));
       a.handsAbs[kk] = [(l.x / t.wM + 0.5) * 1300 - 350, (1 - l.y / t.h) * 1000, l.z * 1000 / t.h]; } }
+    // R9: the card's height on screen (output pixels) sets its canvas resolution (sz/cards.js fitRes)
+    if (t.fitRes) { t.me.updateMatrixWorld(); const p0 = new THREE.Vector3(0, 0, 0).applyMatrix4(t.me.matrixWorld).project(camera), p1 = new THREE.Vector3(0, t.h, 0).applyMatrix4(t.me.matrixWorld).project(camera);
+      t.fitRes(Math.abs(p1.y - p0.y) * 0.5 * H); }
     t.draw(a); if (a.contact !== false) t.ground(a, k); t.syncLayers(camera);
     // roll (deg, + = topples to the screen-right like a plank, pivoting on the right edge of the feet): the whole card turns in its own
     // plane, so nothing is clipped at the drawing's edge (a 2D lean past ~30 deg cuts the head off) and the body comes to rest on its side
@@ -263,7 +266,7 @@ function renderState(st, f, mbv) {
   let tCol = 0; if (BENCH) { gpuSync(); tCol = performance.now(); }
   const fog = scene.fog; scene.fog = null; renderer.shadowMap.autoUpdate = false;
   swapForNd(true); renderer.setRenderTarget(rtNd); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, camera); swapForNd(false);
-  scene.fog = fog; renderer.shadowMap.autoUpdate = true;
+  scene.fog = fog; renderer.shadowMap.autoUpdate = true; if (window.__crowdLodEnd) window.__crowdLodEnd();
   gpuSync(); const tC = performance.now(); if (BENCH) { PERF.nd += tC - tCol; }
   inkU.sat.value = st.sat ?? L.sat; inkU.gain.value.set(st.gain || L.gain || '#ffffff'); inkU.fade.value = st.fade || 0; inkU.flash.value = 0; dsU.flash.value = st.flash || 0; inkU.px.value = (st.ink ?? L.ink ?? 2.4) * SS; inkU.inkFar.value = L.inkFar || 1e9; inkU.aoK.value = st.ao ?? L.ao ?? 0.42; inkU.tone.value = L.tone ?? 1; inkU.vig.value = st.vig ?? L.vig ?? 0.16; inkU.warm.value = L.warm ?? 1; inkU.inkMix.value = L.inkMix ?? 0.85; inkU.curve.value = L.curve ?? 0.18;
   renderer.setRenderTarget(rtInk); renderer.render(inkScene, fsCam);
