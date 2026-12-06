@@ -31,9 +31,9 @@ try {
   w.TOTAL_SEC = MO >= 0 ? MDUR : FRAMINGS.length;
   const fwd = new THREE.Vector3();
   w.renderAt = (t: number) => {
-    const i = Math.min(FRAMINGS.length - 1, Math.max(0, Math.floor(t))), u = Math.min(0.999, Math.max(0, t - i));
+    const i = MO >= 0 ? MO : Math.min(FRAMINGS.length - 1, Math.max(0, Math.floor(t))), u = MO >= 0 ? 0.15 : Math.min(0.999, Math.max(0, t - i));
     const light: LightName = (["day", "golden", "night"] as const)[Math.floor(u * 3)];
-    const r = world.update(i, light, u, cam, scene);
+    const r = world.update(i, light, MO >= 0 ? 0 : u, cam, scene, MO >= 0 ? MT0 + t : undefined);
     noInkFallback(world.root);
     cam.getWorldDirection(fwd);
     lens.focus = Math.max(0.3, r.focus.clone().sub(cam.position).dot(fwd)); lens.cInf = r.cInf;

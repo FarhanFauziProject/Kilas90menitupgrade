@@ -242,8 +242,8 @@ export const FRAMINGS: Framing[] = [
     act: (t) => [{ o: WOMAN4, x: 1.42, z: 5.0, yaw: 8, front: { mode: "stand", expr: "neutral", back: true, tilt: -2, act: { head: -6, armL: [10, 0.48, 12, 0.93, 0], armR: [16, 0.4, 4, 0.62, 0] } } }, ...street(t)] },
   ...POSE_ORDER.map((n, k): Framing => ({ name: `pose ${k + 1} ${n}`, pos: [0, 1.0, -55.4], look: [0, 0.9, -60], fov: 30, cInf: 9, az: 150, el: 50, focus: [0, 1.0, -60],
     cast: [{ o: TROFFEA, x: 0, z: -60, front: poseOpts(n) }] })),
-  { name: "ACT acting test", pos: [1.35, 1.32, 6.1], look: [-0.55, 1.2, -1.6], fov: 36, cInf: 4, az: 150, el: 56, focus: [-0.9, 1.35, 1.2], cast: [], tau: 5.0, act: (t) => street(t),
-    camAt: (t) => { const k = easeIO(t / 10); return { pos: lerp3([1.35, 1.32, 6.1], [1.05, 1.3, 4.9], k), look: lerp3([-0.55, 1.2, -1.6], [-0.75, 1.1, -1.2], k) }; } },
+  { name: "ACT acting test", pos: [-0.3, 1.3, 6.4], look: [-0.6, 1.1, -4], fov: 40, cInf: 4, az: 150, el: 56, focus: [-0.9, 1.35, 1.2], cast: [], tau: 5.0, act: (t) => street(t),
+    camAt: (t) => { const k = easeIO(t / 10); return { pos: lerp3([-0.3, 1.3, 6.4], [-0.45, 1.27, 5.3], k), look: lerp3([-0.6, 1.1, -4], [-0.7, 1.05, -3.6], k) }; } },
   { name: "cathedral spire close-up", pos: [-2.5, 38, -66], look: [-7.6, 56, -108], fov: 38, cInf: 0, az: 150, el: 50, cast: [] },
   { name: "cathedral portal close-up", pos: [1.5, 2.4, -92], look: [0, 6.5, -104], fov: 44, cInf: 0, az: 150, el: 50, cast: [] },
 ];

@@ -30505,9 +30505,9 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
     })),
     {
       name: "ACT acting test",
-      pos: [1.35, 1.32, 6.1],
-      look: [-0.55, 1.2, -1.6],
-      fov: 36,
+      pos: [-0.3, 1.3, 6.4],
+      look: [-0.6, 1.1, -4],
+      fov: 40,
       cInf: 4,
       az: 150,
       el: 56,
@@ -30517,7 +30517,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       act: (t) => street(t),
       camAt: (t) => {
         const k = easeIO(t / 10);
-        return { pos: lerp3([1.35, 1.32, 6.1], [1.05, 1.3, 4.9], k), look: lerp3([-0.55, 1.2, -1.6], [-0.75, 1.1, -1.2], k) };
+        return { pos: lerp3([-0.3, 1.3, 6.4], [-0.45, 1.27, 5.3], k), look: lerp3([-0.6, 1.1, -4], [-0.7, 1.05, -3.6], k) };
       }
     },
     { name: "cathedral spire close-up", pos: [-2.5, 38, -66], look: [-7.6, 56, -108], fov: 38, cInf: 0, az: 150, el: 50, cast: [] },
@@ -33159,9 +33159,9 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
     w.TOTAL_SEC = MO >= 0 ? MDUR : FRAMINGS.length;
     const fwd = new Vector3();
     w.renderAt = (t) => {
-      const i = Math.min(FRAMINGS.length - 1, Math.max(0, Math.floor(t))), u = Math.min(0.999, Math.max(0, t - i));
+      const i = MO >= 0 ? MO : Math.min(FRAMINGS.length - 1, Math.max(0, Math.floor(t))), u = MO >= 0 ? 0.15 : Math.min(0.999, Math.max(0, t - i));
       const light = ["day", "golden", "night"][Math.floor(u * 3)];
-      const r = world.update(i, light, u, cam, scene);
+      const r = world.update(i, light, MO >= 0 ? 0 : u, cam, scene, MO >= 0 ? MT0 + t : void 0);
       noInkFallback(world.root);
       cam.getWorldDirection(fwd);
       lens.focus = Math.max(0.3, r.focus.clone().sub(cam.position).dot(fwd));
