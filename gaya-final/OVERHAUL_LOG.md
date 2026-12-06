@@ -212,3 +212,17 @@ RA/RB/RC (perbandingan rig, kamera/cahaya/animasi identik), WS/WF/W3 (jalan, kam
 **Pilihan rig (bukti):** B (berlapis) +100 ms/frame (upload 3 kanvas) tanpa kelebihan visual di stills RB vs RA; C sama biaya dengan A (+1–2 ms) dan satu-satunya yang membengkokkan badan (pelvis/perut/dada), menempatkan kaki di depan badan dan mengunci tangan di titik dunia → **C dipilih**; A tetap tersedia (tanpa `rig:'C'`), B tetap untuk A/B.
 
 **Catatan jujur kinerja:** angka R8 pertama (2,47 fps episode) diukur di kondisi laptop yang berbeda; dalam sesi yang sama jalur R8 (`cardtex=fixed&nolod=1`) memberi ~4,1 fps. Karena itu perbandingan hanya diambil dari run di batch yang sama (lihat `07_performance`).
+
+## R10 (brief `R10 — PROFESSIONAL ANIMATION & ART DIRECTION OVERHAUL`; R9 eksternal awal 8,2)
+Checkpoint: `checkpoint/gaya-final-r9`. Lab: `SHOTFILE=lab10` (lab9 tetap sebagai acuan R9).
+- **Rig C / keliman:** jaket di bawah sabuk hanya ikut 45 % kemiringan pelvis (kain menggantung), lengkung disebar di perut yang lebih panjang → keliman tidak mengembang lagi.
+- **Akting (P9 = kunci R9, P1 = R10):** pose istirahat asimetris, pindah berat SEBELUM melangkah, antisipasi (lengan ditarik menyilang, dada berputar menjauh, mata duluan), pelvis-dada berlawanan + garis aksi melengkung ke arah tunjuk, follow-through (tangan lewat lalu kembali, kepala datang terakhir), patah sendi berurutan saat kembali ke kamera. r10a: tangan lewat 167 unit (terlalu jauh) → redaman 1,0.
+- **Wajah (`sz/faces.js`):** 10 ekspresi (netral, curiga, bingung, girang, kaget, malu, sombong, frustrasi, panik, tertawa lepas) dengan kelopak atas + miring, senyum miring, gigi terkatup, merona; tiap bagian punya waktu sendiri (pupil/mata → kelopak → alis +0,05 s → mulut +0,11 s → seringai +0,13 s → merona +0,2 s); tertawa = ritme ledakan yang melambat lalu habis; panik = pupil melirik. r10a: merona & gigi bocor ke ekspresi berikutnya → semua kunci diisi tiap beat.
+- **B4:** getar 7,5 Hz diganti goyangan yang meluruh setelah tiap hentakan.
+- **Jalan:** mulai dari diam: pinggul pindah ke kaki tumpu, turun sedikit, badan condong, baru kaki terangkat.
+- **Jatuh:** lengan pelindung mengayun ke belakang-bawah menahan lantai sebelum pantat mendarat.
+- **Motor:** dipentaskan ulang dua kali (r10a punggung ke kamera; r10b papan A-frame di depan & spion menutup wajah) → r10c kamera dari sisi kanan-depan; dua titik tangan 28 cm terpisah di jok, dalam jangkauan; tahanan lebih jelas (lutut 62, bahu naik 30, pinggul bergeser).
+- **Integrasi 2D/3D (A/B/C, kamera & pose identik):** A = R9; B = bayangan bentuk lembut + rim setengah; C = cel 2 nada, sisi yang membelakangi matahari diberi bayangan berwarna lingkungan, pantulan tanah, bayangan kontak lebih pekat. Bukti: `qa/gaya-final-look`. **C dipilih** (satu-satunya yang arah bayangannya cocok dengan bayangan 3D di lantai; tetap terbaca sebagai gambar 2D).
+- **Environment:** pohon balon diganti 3 spesies lokal bercabang (ketapang bertingkat, mangga bercabang dengan rumpun daun bercelah, kelapa dengan pelepah melengkung), ~3,6 rb segitiga/pohon.
+- **GM C:** medium shot dari sedikit bawah; kaget diceritakan badan (punggung melengkung ke belakang, kaki mundur, tangan ke pipi) dengan halaman motor (penyebabnya) sebagai fokus kedua. **GM B:** lensa sedikit lebih rapat, motor depan tetap di tepi kiri.
+- **Render:** mode `seq` = potongan native 1080×1920 dengan audio final.
