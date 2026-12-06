@@ -503,7 +503,7 @@ const hand = (p: Pen, at: P2, from: P2, u: number, skin: string) => {
 export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const { phase = 0, expr = "neutral", mode = "march", look = 0, blink = false, lift = 60, prop = null, tilt = 0, headTilt = 0, wave,
     light = DEF_LIGHT, facing = 0, seed = 1, pose } = opts;
-  const ac: Act = opts.act ?? {}, hasAct = !!opts.act, drop = ac.drop ?? 0, hipX = ac.hip ?? 0, kneel = (ac.kneel ?? 0) > 0.5;
+  const ac: Act = opts.act ?? {}, hasAct = !!opts.act, drop = ac.drop ?? 0, hipX = ac.hip ?? 0, kn = Math.max(0, Math.min(1, ac.kneel ?? 0)), kneel = kn > 0.98;
   SCARF_SWING = ac.scarf ?? 0;
   const frz = pose === "frenzy" && !hasAct, Bd = BUILD[o.build ?? "adult"], skin = o.skin ?? SKIN, two = Math.PI * 2, lid = lidOf(blink);
   const H = headBlob(seed, Bd.a, facing), W = 2 * H.a, HH = 2 * H.b, u = W / 100;
@@ -515,7 +515,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const thick = thickAngle(light), ow = 3.5 * u;
   const legCol = mix(o.pants, INK, 0.12), armCol = mix(o.jacket, INK, 0.16), footCol = o.boots;
   const legW = 5.8 * u, footW = 7.5 * u, LR = 1.5 * u;
-  const hemY = kneel ? sole - 0.02 * HH : Math.min(sole - 0.06 * HH, sole - 0.35 * HH + drop * 0.62 * HH);
+  const hemY = (1 - kn) * Math.min(sole - 0.06 * HH, sole - 0.35 * HH + drop * 0.62 * HH) + kn * (sole - 0.02 * HH);   // Hybrid 4: the hem sinks to the ground gradually as she kneels
   // ---- legs + feet (not rotated) ----
   p.rot = null;
   if (mode === "sit") {
@@ -536,7 +536,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   } else if (o.dress && hasAct) {
     if (kneel) for (const side of [-1, 1]) footStroke(p, [300 + hipX * u + side * 14 * u, sole - 3 * u], [300 + hipX * u + side * 30 * u, sole - 2 * u], footW, footCol);   // kneeling: soles out behind the hem
     else for (const side of [-1, 1]) {
-      const f = (side < 0 ? ac.footL : ac.footR) ?? [0, 0, 0], fx = 300 + side * (12 + f[0]) * u, fy = sole - 4 * u - f[1] * HH, tx = 300 + hipX * u * 0.7 + side * 12 * u, ty = hemY - 0.1 * HH;
+      const f = (side < 0 ? ac.footL : ac.footR) ?? [0, 0, 0], fx = 300 + side * (12 + f[0] + 16 * kn) * u, fy = sole - 4 * u - f[1] * HH * (1 - kn), tx = 300 + hipX * u * 0.7 + side * 12 * u, ty = Math.min(hemY - 0.1 * HH, fy - 2 * u);
       p.limb(curve([tx, ty], [(tx + fx) / 2 + side * (f[2] ?? 0) * u, (ty + fy) / 2], [fx + side * u, fy]), legW * 1.55, legW * 1.1, mix(skin, o.dress!, 0.25), LR);
       footStroke(p, [fx - side * 3 * u, fy], [fx + side * 12 * u, fy + (f[1] > 0.04 ? -4 : 1) * u], footW, footCol);
     }
@@ -621,7 +621,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   for (const a of arms) if (!a.front) drawArm(a);
   // torso / dress: shaded fill -> clothing clipped to it -> thick-thin ink ring
   if (dress) {
-    const D: Blob = { a: 0.5 * W * 0.98 * (1 + 0.12 * drop) * (kneel ? 1.22 : 1), b: 0.5 * (hemY - (chin - 0.2 * HH)), nTop: 2.0, nBot: 3.0, egg: 0.35, asym: 0.03 * facing, rot: 0, noise: 0.006, seed: seed + 9 };
+    const D: Blob = { a: 0.5 * W * 0.98 * (1 + 0.12 * drop) * (1 + 0.22 * kn), b: 0.5 * (hemY - (chin - 0.2 * HH)), nTop: 2.0, nBot: 3.0, egg: 0.35, asym: 0.03 * facing, rot: 0, noise: 0.006, seed: seed + 9 };
     const y0h = chin + 0.3 * HH, hem = ac.hem ?? 0;
     const dp = blobPts(300, hemY - D.b, D).map(([x, y]) => [x + hem * u * Math.pow(clamp((y - y0h) / (hemY - y0h), 0, 1), 2), y] as P2);   // skirt lags behind the body (secondary motion)
     p.celFill(dp, o.dress!, mul(o.dress!, SH_CLOTH), light, D.a, 0.26);

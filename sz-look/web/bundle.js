@@ -2168,10 +2168,10 @@
     angleTo(q) {
       return 2 * Math.acos(Math.abs(clamp(this.dot(q), -1, 1)));
     }
-    rotateTowards(q, step) {
+    rotateTowards(q, step2) {
       const angle = this.angleTo(q);
       if (angle === 0) return this;
-      const t = Math.min(1, step / angle);
+      const t = Math.min(1, step2 / angle);
       this.slerp(q, t);
       return this;
     }
@@ -28275,7 +28275,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       seed = 1,
       pose
     } = opts;
-    const ac = opts.act ?? {}, hasAct = !!opts.act, drop = ac.drop ?? 0, hipX = ac.hip ?? 0, kneel = (ac.kneel ?? 0) > 0.5;
+    const ac = opts.act ?? {}, hasAct = !!opts.act, drop = ac.drop ?? 0, hipX = ac.hip ?? 0, kn = Math.max(0, Math.min(1, ac.kneel ?? 0)), kneel = kn > 0.98;
     SCARF_SWING = ac.scarf ?? 0;
     const frz = pose === "frenzy" && !hasAct, Bd = BUILD[o.build ?? "adult"], skin = o.skin ?? SKIN, two = Math.PI * 2, lid = lidOf(blink);
     const H2 = headBlob(seed, Bd.a, facing), W3 = 2 * H2.a, HH = 2 * H2.b, u = W3 / 100;
@@ -28286,7 +28286,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
     const thick = thickAngle(light), ow = 3.5 * u;
     const legCol = mix(o.pants, INK, 0.12), armCol = mix(o.jacket, INK, 0.16), footCol = o.boots;
     const legW = 5.8 * u, footW = 7.5 * u, LR = 1.5 * u;
-    const hemY = kneel ? sole - 0.02 * HH : Math.min(sole - 0.06 * HH, sole - 0.35 * HH + drop * 0.62 * HH);
+    const hemY = (1 - kn) * Math.min(sole - 0.06 * HH, sole - 0.35 * HH + drop * 0.62 * HH) + kn * (sole - 0.02 * HH);
     p.rot = null;
     if (mode === "sit") {
       for (const side of [-1, 1]) {
@@ -28306,7 +28306,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
     } else if (o.dress && hasAct) {
       if (kneel) for (const side of [-1, 1]) footStroke(p, [300 + hipX * u + side * 14 * u, sole - 3 * u], [300 + hipX * u + side * 30 * u, sole - 2 * u], footW, footCol);
       else for (const side of [-1, 1]) {
-        const f = (side < 0 ? ac.footL : ac.footR) ?? [0, 0, 0], fx = 300 + side * (12 + f[0]) * u, fy = sole - 4 * u - f[1] * HH, tx = 300 + hipX * u * 0.7 + side * 12 * u, ty = hemY - 0.1 * HH;
+        const f = (side < 0 ? ac.footL : ac.footR) ?? [0, 0, 0], fx = 300 + side * (12 + f[0] + 16 * kn) * u, fy = sole - 4 * u - f[1] * HH * (1 - kn), tx = 300 + hipX * u * 0.7 + side * 12 * u, ty = Math.min(hemY - 0.1 * HH, fy - 2 * u);
         p.limb(curve([tx, ty], [(tx + fx) / 2 + side * (f[2] ?? 0) * u, (ty + fy) / 2], [fx + side * u, fy]), legW * 1.55, legW * 1.1, mix(skin, o.dress, 0.25), LR);
         footStroke(p, [fx - side * 3 * u, fy], [fx + side * 12 * u, fy + (f[1] > 0.04 ? -4 : 1) * u], footW, footCol);
       }
@@ -28403,7 +28403,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
     }
     for (const a of arms) if (!a.front) drawArm(a);
     if (dress) {
-      const D = { a: 0.5 * W3 * 0.98 * (1 + 0.12 * drop) * (kneel ? 1.22 : 1), b: 0.5 * (hemY - (chin - 0.2 * HH)), nTop: 2, nBot: 3, egg: 0.35, asym: 0.03 * facing, rot: 0, noise: 6e-3, seed: seed + 9 };
+      const D = { a: 0.5 * W3 * 0.98 * (1 + 0.12 * drop) * (1 + 0.22 * kn), b: 0.5 * (hemY - (chin - 0.2 * HH)), nTop: 2, nBot: 3, egg: 0.35, asym: 0.03 * facing, rot: 0, noise: 6e-3, seed: seed + 9 };
       const y0h = chin + 0.3 * HH, hem = ac.hem ?? 0;
       const dp = blobPts(300, hemY - D.b, D).map(([x, y]) => [x + hem * u * Math.pow(clamp2((y - y0h) / (hemY - y0h), 0, 1), 2), y]);
       p.celFill(dp, o.dress, mul(o.dress, SH_CLOTH), light, D.a, 0.26);
@@ -29853,10 +29853,15 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       kneel: L(a.act.kneel, b.act.kneel, t),
       armL: LA(a.act.armL, b.act.armL, t),
       armR: LA(a.act.armR, b.act.armR, t),
-      footL: LA(a.act.footL, b.act.footL, t),
-      footR: LA(a.act.footR, b.act.footR, t)
+      footL: step(a.act.footL, b.act.footL, t, 0),
+      footR: step(a.act.footR, b.act.footR, t, 0.45)
     }
   });
+  var step = (a, b, t, w0) => {
+    const k = Math.max(0, Math.min(1, (t - w0) / 0.55)), f = LA(a, b, k), dx = Math.abs((a[0] ?? 0) - (b[0] ?? 0));
+    if (dx > 2.5 && (a[1] ?? 0) < 0.03 && (b[1] ?? 0) < 0.03) f[1] = Math.min(0.09, dx * 6e-3) * Math.sin(Math.PI * k);
+    return f;
+  };
   var toFront = (p, blink = 0) => ({ mode: "stand", expr: p.expr, tilt: p.tilt, look: p.look ?? 0, blink: blink || false, act: p.act });
   var poseOpts = (name) => toFront(POSES[name]);
   var W = (a, b, k) => mixPose(POSES[a], POSES[b], k);

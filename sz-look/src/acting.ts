@@ -29,7 +29,12 @@ export const mixPose = (a: Pose, b: Pose, t: number): Pose => ({
   expr: t < 0.5 ? a.expr : b.expr, tilt: L(a.tilt, b.tilt, t), look: L(a.look ?? 0, b.look ?? 0, t),
   act: { drop: L(a.act.drop, b.act.drop, t), hip: L(a.act.hip, b.act.hip, t), head: L(a.act.head, b.act.head, t), headX: L(a.act.headX, b.act.headX, t),
     hem: L(a.act.hem, b.act.hem, t), scarf: L(a.act.scarf, b.act.scarf, t), sweat: L(a.act.sweat, b.act.sweat, t), kneel: L(a.act.kneel, b.act.kneel, t),
-    armL: LA(a.act.armL, b.act.armL, t), armR: LA(a.act.armR, b.act.armR, t), footL: LA(a.act.footL, b.act.footL, t), footR: LA(a.act.footR, b.act.footR, t) } });
+    armL: LA(a.act.armL, b.act.armL, t), armR: LA(a.act.armR, b.act.armR, t), footL: step(a.act.footL, b.act.footL, t, 0), footR: step(a.act.footR, b.act.footR, t, 0.45) } });
+/** a planted foot that has to move takes a step (lifts while it travels) instead of sliding on the ground */
+const step = (a: Foot3, b: Foot3, t: number, w0: number): Foot3 => {   // the two feet step one after the other (w0 = start of this foot's window)
+  const k = Math.max(0, Math.min(1, (t - w0) / 0.55)), f = LA(a, b, k) as Foot3, dx = Math.abs((a[0] ?? 0) - (b[0] ?? 0));
+  if (dx > 2.5 && (a[1] ?? 0) < 0.03 && (b[1] ?? 0) < 0.03) f[1] = Math.min(0.09, dx * 0.006) * Math.sin(Math.PI * k);
+  return f; };
 export const toFront = (p: Pose, blink = 0): FrontOpts => ({ mode: "stand", expr: p.expr, tilt: p.tilt, look: p.look ?? 0, blink: blink || false, act: p.act });
 export const poseOpts = (name: string) => toFront(POSES[name]);
 
