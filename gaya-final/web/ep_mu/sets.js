@@ -7,7 +7,7 @@ import { GLTFLoader } from '../lib/GLTFLoader.js';
 import { mat, mesh, canvasTex, textPlane, redraw, sun, BOX } from '../sets/util.js';
 
 const L = new GLTFLoader(), LIB = {};
-const SF = ['loker', 'laptop', 'globe_kantor', 'pesawat', 'koper_troli', 'pohon_pisang', 'lampu_stadion', 'bangku_cadangan'];
+const SF = ['loker', 'laptop', 'globe_kantor', 'pesawat', 'koper_troli', 'pohon_pisang', 'bangku_cadangan'];
 const PH = ['metal_office_desk', 'modern_arm_chair_01', 'mounted_fluorescent_lights', 'potted_plant_01'];
 const img = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
 export const IMG = {};
@@ -283,7 +283,11 @@ export function stadion(o = {}) {
   // the koreo on the long stand behind the camera's usual view: a huge two-colour banner
   const ko = textPlane(80, 12, (g, w, h) => { g.fillStyle = C.koreoCol[0]; g.fillRect(0, 0, w, h); g.fillStyle = C.koreoCol[1]; g.font = `900 ${h * 0.7}px Manrope`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(C.koreo, w / 2, h * 0.55); }, { pw: 2048, double: true });
   ko.position.set(-46, 8, 0); ko.rotation.y = Math.PI / 2; ko.rotation.x = 0; ko.rotation.order = 'YXZ'; ko.rotation.x = -0.5; S.add(ko);
-  for (const [x, z] of [[-48, -64], [48, -64], [-48, 64], [48, 64]]) { const L = fit('lampu_stadion', 32, 'y', { x, z, ry: Math.atan2(-x, -z) }); S.add(L); }
+  // floodlight towers (code: the downloaded model carried a 118 m ground slab): a lattice-ish pole and a head of lamps aimed at the pitch
+  const poleM = mat('#9aa1ab', { metalness: 0.6, roughness: 0.4 }), lampM = new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#fff6dc', emissiveIntensity: 1.4 });
+  for (const [x, z] of [[-52, -68], [52, -68], [-52, 68], [52, 68]]) { const T = new THREE.Group(); T.position.set(x, 0, z); T.rotation.y = Math.atan2(-x, -z); S.add(T);
+    T.add(mesh(new THREE.CylinderGeometry(0.5, 0.9, 34, 12), poleM, 0, 17, 0)); const H = box(7, 4.5, 0.6, mat('#3a3f48'), 0, 35, 0.4); H.rotation.x = 0.35; T.add(H);
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { const l = mesh(new THREE.CircleGeometry(0.62, 16), lampM, -2.55 + i * 1.7, 33.8 + j * 1.35 + 0.1, 0.78 + (j - 1) * 0.47); l.rotation.x = 0.35; l.castShadow = false; T.add(l); } }
   S.add(fit('bangku_cadangan', 2.2, 'y', { x: 36, z: -8, ry: -Math.PI / 2 })); S.add(fit('bangku_cadangan', 2.2, 'y', { x: 36, z: 8, ry: -Math.PI / 2 }));
   // the ball
   const ball = mesh(new THREE.SphereGeometry(0.11, 24, 16), new THREE.MeshStandardMaterial({ map: ballTex(), roughness: 0.5 }), 0, 0.11, 0); S.add(ball);
