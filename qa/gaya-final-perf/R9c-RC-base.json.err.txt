@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "C:\Users\fauzi\kilas90menitupgrade\gaya-final\render.py", line 162, in <module>
+    main()
+  File "C:\Users\fauzi\kilas90menitupgrade\gaya-final\render.py", line 157, in main
+    b.close()
+    ^^^^^^^
+AttributeError: 'float' object has no attribute 'close'
