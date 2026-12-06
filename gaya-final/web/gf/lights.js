@@ -9,14 +9,14 @@ const BASE = { hemi: ['#d3e0f8', '#8c8178', 1.0], bloom: 0.14, glow: 0.03, lift:
 export const LIGHTS = {
   // the cover / frame 0: a poster. The bike's paint must read (fill on its shadow side, a warm rim tracing its top line),
   // Ujang must come off the wall (rim), the board stays the brightest flat thing in frame
-  cover: { sunI: 2.6, fill: ['#a8c0ff', 1.0, -55, 10], rim: ['#ffcf98', 1.9, 160, 32], rimCard: 0.7,
+  cover: { sunI: 2.6, fill: ['#a8c0ff', 1.0, -55, 10], rim: ['#ffcf98', 2.6, 150, 28], rimCard: 0.8,
     look: { ...BASE, hemi: ['#cbd9f4', '#7f766f', 0.85], expo: 1.02, sat: 1.06, warm: 0.7, ao: 0.48, vig: 0.24 } },
   // in and in front of the workshop: warm afternoon key, a cool sky fill from the open front; walls held below the faces
   workshop: { sunI: 2.4, fill: ['#a9c1ff', 0.55, -60, 12], rim: ['#ffd6a6', 1.1, 150, 28], rimCard: 0.55,
     look: { ...BASE, hemi: ['#cddcf6', '#857a71', 0.9], expo: 1.0, sat: 1.03, warm: 0.75, ao: 0.45, vig: 0.2 } },
   // the dealer yard and the street, wide: bright, airy, a blue haze that pushes the far end of the row back (depth), soft fill
   dealer: { sunI: 2.9, fill: ['#b8cbff', 0.35, -40, 20], rim: ['#ffe0b8', 0.9, 165, 25], rimCard: 0.5,
-    look: { ...BASE, hemi: ['#d0e0fb', '#8f8a80', 1.15], fog: ['#d9e1ea', 18, 230], expo: 1.0, sat: 1.04, warm: 0.4, gain: '#f9fbff', ao: 0.42, vig: 0.16 } },
+    look: { ...BASE, hemi: ['#d0e0fb', '#8f8a80', 1.15], fog: ['#d6e0ea', 12, 160], expo: 1.0, sat: 1.04, warm: 0.4, gain: '#f9fbff', ao: 0.42, vig: 0.16 } },
   // product inserts: lower key, a strong rim that draws the paint's highlight lines, little fill so the forms model
   product: { sunI: 2.0, fill: ['#9fb6ff', 0.4, -70, 8], rim: ['#fff0dc', 2.3, 150, 35], rimCard: 0.6,
     look: { ...BASE, hemi: ['#c4d2ee', '#6f6863', 0.7], expo: 1.0, sat: 1.07, warm: 0.6, ao: 0.5, vig: 0.28 } },

@@ -6,7 +6,7 @@ import { drawRig, UJANG, BOS } from './rig2.js';
 
 export const DW = 1300, DH = 1000, OFF = 350;  // design units (character drawn centred at x = 300 + OFF; wide so big swings and flails never clip); soles at y = 975
 const RES = 1.6;                              // canvas px per design unit
-const INK = '#1c1517', SKIN = '#fbf7f0', SKIN2 = '#e6ded3';
+const INK = '#2b2125', SKIN = '#fbf7f0', SKIN2 = '#e6ded3';
 
 // ---------- the lit character card (overhaul P0: a drawn character that lives in the 3D light) ----------
 // The drawing stays a 2D illustration, but the card is lit like a rounded object:
@@ -16,11 +16,13 @@ const INK = '#1c1517', SKIN = '#fbf7f0', SKIN2 = '#e6ded3';
 //  * a rim light on the silhouette edge that faces the shot's rim / key light (strongest when back-lit);
 //  * a firmer outer outline: the silhouette is dilated a few pixels in ink, so the outer line is heavier than the inner details.
 // CARD_U is shared by every character card; main.js sets the rim light per frame (view space) and the strengths per preset.
-export const CARD_U = { uRimDir: { value: new THREE.Vector3(0, 0, -1) }, uRimCol: { value: new THREE.Color(0, 0, 0) }, uPillow: { value: 1.0 }, uOut: { value: 5.0 },
-  uInk: { value: new THREE.Color('#1c1517').convertSRGBToLinear() }, uEmis: { value: 0.12 } };
-const OUTLINE_GLSL = `float cardDilate(sampler2D m, vec2 uv, vec2 tx, float r){ float a = 0.; for (int i = 0; i < 12; i++){ float an = float(i)*.5236; vec2 o = vec2(cos(an), sin(an))*r*tx;
+export const CARD_U = { uRimDir: { value: new THREE.Vector3(0, 0, -1) }, uRimCol: { value: new THREE.Color(0, 0, 0) }, uPillow: { value: 1.0 }, uOut: { value: 3.6 },
+  uInk: { value: new THREE.Color('#2b2125').convertSRGBToLinear() }, uEmis: { value: 0.12 } };
+// R7: line weight varies with the light: heavier on the side away from the key / rim light, thinner on the lit side
+const OUTLINE_GLSL = `uniform vec3 uRimDir; float cardDilate(sampler2D m, vec2 uv, vec2 tx, float r){ float a = 0.; vec2 L2 = normalize(uRimDir.xy + 1e-4);
+  for (int i = 0; i < 12; i++){ float an = float(i)*.5236; vec2 dir = vec2(cos(an), sin(an)); vec2 o = dir*r*(1. + .45*dot(dir, L2))*tx;
     a = max(a, texture2D(m, uv + o).a); a = max(a, texture2D(m, uv + o*.55).a); } return a; }`;
-const ndCard = (map, tx) => new THREE.ShaderMaterial({ uniforms: { map: { value: map }, tx: { value: tx }, uOut: CARD_U.uOut }, side: THREE.DoubleSide,
+const ndCard = (map, tx) => new THREE.ShaderMaterial({ uniforms: { map: { value: map }, tx: { value: tx }, uOut: CARD_U.uOut, uRimDir: CARD_U.uRimDir }, side: THREE.DoubleSide,
   vertexShader: `#include <common>
     #include <logdepthbuf_pars_vertex>
     varying vec2 vUv; varying float vD; void main(){ vUv=uv; vec4 mv = modelViewMatrix*vec4(position,1.); vD=-mv.z; gl_Position=projectionMatrix*mv;
@@ -39,7 +41,7 @@ function litCardMaterial(tex, tx) {
       .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvTx = normalize(normalMatrix*vec3(1.,0.,0.)); vTy = normalize(normalMatrix*vec3(0.,1.,0.));');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
-        varying vec3 vTx; varying vec3 vTy; uniform vec3 uRimDir, uRimCol, uInk; uniform float uPillow, uOut, uEmis; uniform vec2 uTx; ${OUTLINE_GLSL}`)
+        varying vec3 vTx; varying vec3 vTy; uniform vec3 uRimCol, uInk; uniform float uPillow, uOut, uEmis; uniform vec2 uTx; ${OUTLINE_GLSL}`)
       // 3-tone cel bands (raw N.L, so the core shadow sits a little past the terminator)
       .replace('#include <lights_lambert_pars_fragment>', `varying vec3 vViewPosition;
         struct LambertMaterial { vec3 diffuseColor; float specularStrength; };

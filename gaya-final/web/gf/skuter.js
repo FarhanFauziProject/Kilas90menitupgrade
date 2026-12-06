@@ -10,16 +10,16 @@ export const SK = { len: 1.98, wid: 0.7, wb: WB, rf: RF, rr: RR, xf: XF, xr: XR 
 // body under clear coat (the sky and the rim light run along its curves), satin black trim plastic, matte textured plastic,
 // grained seat, rubber, brushed alloy, chrome. Values stay dark enough to read as "black Aerox" but never clip to black.
 const C = { blue: '#2463d8', blueD: '#183f95', black: '#30343c', matte: '#2d394f', grey: '#5d626b', alloy: '#a3aab3', chrome: '#d9dde3', rubber: '#1d1d20',
-  seat: '#26252a', gold: '#c99a2e', red: '#d01f2b', amber: '#f1a531', lamp: '#fffaf0', smoke: '#38404a' };
+  seat: '#26252a', paint: '#ffffff', dark: '#1d2027', gold: '#c99a2e', red: '#d01f2b', amber: '#f1a531', lamp: '#fffaf0', smoke: '#38404a' };
 const MATS = {};
 function M(key) {
   if (MATS[key]) return MATS[key];
   const o = { blue: { rough: 0.3, metal: 0.25, cc: 1, ccr: 0.08 }, blueD: { rough: 0.4, metal: 0.2, cc: 0.6, ccr: 0.15 }, black: { rough: 0.5, metal: 0.05, cc: 0.35, ccr: 0.3 },
-    matte: { rough: 0.38, metal: 0.18, cc: 1, ccr: 0.1 }, grey: { rough: 0.62, metal: 0.15 }, alloy: { rough: 0.32, metal: 0.85 }, chrome: { rough: 0.12, metal: 1 },
+    matte: { rough: 0.38, metal: 0.18, cc: 1, ccr: 0.1 }, paint: { rough: 0.34, metal: 0.22, cc: 1, ccr: 0.07, vc: true }, dark: { rough: 0.55, metal: 0.05, cc: 0.4, ccr: 0.3 }, grey: { rough: 0.62, metal: 0.15 }, alloy: { rough: 0.32, metal: 0.85 }, chrome: { rough: 0.12, metal: 1 },
     rubber: { rough: 0.9, metal: 0 }, seat: { rough: 0.72, metal: 0, sheen: 0.5 }, gold: { rough: 0.3, metal: 0.85 },
     red: { rough: 0.25, metal: 0, em: 0.55, cc: 1 }, amber: { rough: 0.25, metal: 0, em: 0.35, cc: 1 }, lamp: { rough: 0.15, metal: 0, em: 1.1 }, smoke: { rough: 0.06, metal: 0.1, cc: 1, ccr: 0.03 } }[key];
   return (MATS[key] = new THREE.MeshPhysicalMaterial({ color: C[key], roughness: o.rough, metalness: o.metal, clearcoat: o.cc || 0, clearcoatRoughness: o.ccr ?? 0.1,
-    sheen: o.sheen || 0, sheenRoughness: 0.6, sheenColor: '#7c7a84', emissive: o.em ? C[key] : '#000000', emissiveIntensity: o.em || 0, envMapIntensity: 1.45 }));
+    sheen: o.sheen || 0, sheenRoughness: 0.6, sheenColor: '#7c7a84', emissive: o.em ? C[key] : '#000000', emissiveIntensity: o.em || 0, envMapIntensity: 1.45, vertexColors: !!o.vc }));
 }
 
 // an extruded side profile [[x, y]...] (x forward, y up), width w centred on z, bevelled; taper(x, y) scales z (narrower nose / tail)
@@ -42,88 +42,99 @@ function rod(a, b, r, seg = 10, r1) { const A = new THREE.Vector3(...a), B = new
 function wheel(R, w, front) {
   const parts = [];
   const sec = []; for (let i = 0; i <= 16; i++) { const a = -Math.PI / 2 + Math.PI * i / 16; sec.push(new THREE.Vector2(R - w * 0.5 + w * 0.5 * Math.cos(a) * 0.9 + 0.0, w * 0.5 * Math.sin(a))); }
-  const tyre = new THREE.LatheGeometry([new THREE.Vector2(R - w * 0.62, -w * 0.42), ...sec.map((v) => new THREE.Vector2(v.x + 0.0, v.y)), new THREE.Vector2(R - w * 0.62, w * 0.42)], 40);
+  const tyre = new THREE.LatheGeometry([new THREE.Vector2(R - w * 0.62, -w * 0.42), ...sec.map((v) => new THREE.Vector2(v.x + 0.0, v.y)), new THREE.Vector2(R - w * 0.62, w * 0.42)], 64);
   tyre.rotateX(Math.PI / 2); parts.push([tyre, 'rubber']);
   const rimR = R - w * 0.62;   // rim lip + spokes as one extruded star
   const s = new THREE.Shape(); s.absarc(0, 0, rimR, 0, Math.PI * 2, false);
   const hole = (a0, a1, r0, r1) => { const h = new THREE.Path(); h.absarc(0, 0, r1, a0, a1, false); h.absarc(0, 0, r0, a1, a0, true); h.closePath(); return h; };
   const N = 5, sp = 0.16;   // five Y-spokes: openings between them
   for (let k = 0; k < N; k++) { const a = k * 2 * Math.PI / N; s.holes.push(hole(a + sp, a + 2 * Math.PI / N - sp, 0.075, rimR - 0.022)); }
-  const rim = new THREE.ExtrudeGeometry(s, { depth: 0.05, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.006, bevelSegments: 2, curveSegments: 24 }); rim.translate(0, 0, -0.025);
+  const rim = new THREE.ExtrudeGeometry(s, { depth: 0.05, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.006, bevelSegments: 3, curveSegments: 32 }); rim.translate(0, 0, -0.025);
   parts.push([rim, 'blue']);
-  const hub = cyl(0.05, 0.05, w * 0.9, 16); hub.rotateX(Math.PI / 2); parts.push([hub, 'alloy']);
+  const hub = cyl(0.05, 0.05, w * 0.9, 24); hub.rotateX(Math.PI / 2); parts.push([hub, 'alloy']);
   if (front) { const disc = cyl(0.12, 0.12, 0.006, 28); disc.rotateX(Math.PI / 2); disc.translate(0, 0, -0.045); parts.push([disc, 'chrome']);
     const cal = new THREE.BoxGeometry(0.07, 0.05, 0.03); cal.translate(-0.1, 0.06, -0.06); parts.push([cal, 'gold']); }
   return parts;
 }
 
-// ---------- body (proportions measured from a side photo of the Aerox, metres; x forward, y up) ----------
+// ---------- body (R7 remodel) ----------
+// Proportions from the Yamaha Aerox 155 spec sheet (length 1.98 m, width 0.70 m, height 1.15 m, seat 0.79 m, wheelbase 1.35 m,
+// 14" wheels) and its side / front-three-quarter photos (shape reference only). The R6 body was extruded flat side profiles
+// (86 % faceted triangles: the "Minecraft" look). Now every painted panel is a smooth loft (gf/loft.js): a pointed front
+// fairing with the V of LED blades running up its top edges and twin projectors in the apron, a tall centre tunnel between
+// flat footboards, a long rear body that sweeps up into a sharp tail, a stepped seat; the paint is two-tone (graphite body,
+// blue flashes) as vertex colour under one clear coat. Mechanical parts (wheels, fork, shocks, CVT case, exhaust) stay
+// separate meshes with their own materials.
+import { loft, tube } from './loft.js';
+const PAINT = { base: '#2b3446', blue: '#1f5fe0', dark: '#1b1e25', grey: '#4b5059' };
+const sm01 = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 function bodyParts() {
   const P = [];
-  const nose = (x) => lerp(1, 0.4, sstep(0.3, 0.8, x));              // the front cowl narrows to a pointed nose
-  const tail = (x) => lerp(1, 0.5, sstep(-0.45, -0.86, x));          // the tail narrows
-  // front cowl: the nose with the headlights, up over the dash, down the inner leg shield to the tunnel, and back along the lower edge
-  const cowl = smoothPts([[0.8, 0.75], [0.72, 0.84], [0.58, 0.94], [0.44, 1.01], [0.32, 1.0], [0.25, 0.92], [0.17, 0.77], [0.11, 0.62], [0.13, 0.52], [0.38, 0.5], [0.55, 0.57], [0.68, 0.65]], 80);
-  P.push([prof(cowl, 0.48, { bevel: 0.05, taper: (x, y) => nose(x) * lerp(0.66, 1, sstep(0.5, 0.78, y)) }), 'matte']);
-  // blue flash on the cowl flank + a grey vent under it
-  P.push([prof([[0.62, 0.74], [0.5, 0.71], [0.34, 0.69], [0.27, 0.64], [0.4, 0.62], [0.56, 0.66]], 0.5, { bevel: 0.01, taper: (x, y) => nose(x) * lerp(0.66, 1, sstep(0.5, 0.78, y)) * 1.01 }), 'blue']);
-  P.push([prof([[0.6, 0.66], [0.46, 0.6], [0.36, 0.57], [0.5, 0.56], [0.62, 0.62]], 0.5, { bevel: 0.008, taper: (x, y) => nose(x) * lerp(0.66, 1, sstep(0.5, 0.78, y)) * 1.01 }), 'grey']);
-  // headlights: a V of two LED blades on the face of the nose (shapes drawn as seen from the front, laid on the nose's slope),
-  // a dark brow over each, amber indicators low on the cowl
-  const face = (pts, depth, col, x, y, tilt) => { const sh = new THREE.Shape(); pts.forEach(([z, yy], i) => (i ? sh.lineTo(z, yy) : sh.moveTo(z, yy))); sh.closePath();
-    const g = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.005, bevelSegments: 2 }); g.rotateY(Math.PI / 2); g.rotateZ(tilt); g.translate(x, y, 0); P.push([g, col]); };
-  for (const z of [-1, 1]) {
-    face([[z * 0.018, 0.0], [z * 0.115, 0.05], [z * 0.125, 0.026], [z * 0.035, -0.024]], 0.035, 'lamp', 0.775, 0.772, 0.75);
-    face([[z * 0.01, 0.035], [z * 0.12, 0.085], [z * 0.122, 0.066], [z * 0.02, 0.02]], 0.03, 'black', 0.765, 0.79, 0.75);
-    const a = new THREE.BoxGeometry(0.04, 0.03, 0.05); a.translate(0.56, 0.6, z * 0.15); P.push([a, 'amber']); }
-  // windscreen: a short smoked visor over the dash
-  P.push([prof([[0.45, 1.0], [0.4, 1.12], [0.34, 1.19], [0.36, 1.06]], 0.26, { bevel: 0.01 }), 'smoke']);
-  // centre tunnel (the tall spine between the feet), footboards each side with a grey skirt under them
-  P.push([prof(smoothPts([[0.16, 0.62], [0.02, 0.64], [-0.1, 0.66], [-0.16, 0.5], [-0.14, 0.32], [0.2, 0.32], [0.2, 0.5]], 40), 0.24, { bevel: 0.035 }), 'matte']);
-  P.push([prof([[0.3, 0.3], [0.27, 0.34], [-0.2, 0.34], [-0.24, 0.3]], 0.52, { bevel: 0.015 }), 'black']);
-  P.push([prof([[0.34, 0.27], [0.3, 0.31], [-0.26, 0.31], [-0.3, 0.2], [0.2, 0.2]], 0.42, { bevel: 0.02 }), 'grey']);
-  // rear body: from behind the tunnel up to the high tail; the seat sits on top of it
-  const rear = smoothPts([[-0.1, 0.46], [-0.04, 0.68], [-0.3, 0.75], [-0.56, 0.84], [-0.76, 0.95], [-0.86, 0.95], [-0.84, 0.86], [-0.66, 0.72], [-0.44, 0.6], [-0.22, 0.5]], 72);
-  P.push([prof(rear, 0.38, { bevel: 0.045, taper: (x) => tail(x) }), 'matte']);
-  // two blue flashes along the rear side panel
-  P.push([prof([[-0.12, 0.66], [-0.34, 0.75], [-0.56, 0.86], [-0.68, 0.92], [-0.52, 0.8], [-0.3, 0.7]], 0.4, { bevel: 0.01, taper: (x) => tail(x) }), 'blue']);
-  P.push([prof([[-0.06, 0.58], [-0.24, 0.62], [-0.42, 0.68], [-0.3, 0.62], [-0.12, 0.55]], 0.4, { bevel: 0.008, taper: (x) => tail(x) }), 'blue']);
-  // seat: long, stepped up for the passenger
-  const seat = smoothPts([[0.09, 0.74], [0.04, 0.83], [-0.2, 0.85], [-0.42, 0.87], [-0.5, 0.92], [-0.7, 0.98], [-0.76, 0.95], [-0.68, 0.88], [-0.3, 0.78], [0.0, 0.73]], 64);
-  P.push([prof(seat, 0.33, { bevel: 0.045, taper: (x) => lerp(1, 0.72, sstep(-0.45, -0.78, x)) }), 'seat']);
-  // tail light + grab rail
-  P.push([prof([[-0.82, 0.9], [-0.86, 0.93], [-0.84, 0.96], [-0.74, 0.95]], 0.2, { bevel: 0.01 }), 'red']);
-  for (const z of [-1, 1]) P.push([rod([-0.5, 0.95, z * 0.15], [-0.74, 1.0, z * 0.11], 0.013), 'grey']);
+  // front fairing: tall over the leg shield, a long tapering nose; a blue flash along its flank under the headlight line,
+  // the lower apron dark
+  const cowlCol = (x, y, z) => { const line = 0.69 + 0.28 * sm01(0.82, 0.25, x), az = Math.abs(z);
+    if (y < 0.5 + 0.12 * sm01(0.3, 0.75, x)) return PAINT.dark;
+    if (az > 0.07 && y > line - 0.075 && y < line - 0.005 && x > 0.22) return PAINT.blue; return PAINT.base; };
+  P.push([loft([
+    { x: 0.10, yb: 0.36, yt: 0.96, w: 0.235, n: 3.2, top: 0.35 }, { x: 0.22, yb: 0.42, yt: 1.02, w: 0.265, n: 3.0, top: 0.35 },
+    { x: 0.38, yb: 0.49, yt: 1.0, w: 0.26, n: 2.8, top: 0.4 }, { x: 0.53, yb: 0.55, yt: 0.93, w: 0.225, n: 2.6, top: 0.45 },
+    { x: 0.66, yb: 0.6, yt: 0.86, w: 0.165, n: 2.4, top: 0.5 }, { x: 0.76, yb: 0.66, yt: 0.81, w: 0.095, n: 2.2, top: 0.5 },
+    { x: 0.835, yb: 0.715, yt: 0.765, w: 0.03, n: 2, top: 0.3 }], { seg: 48, steps: 10, color: cowlCol }), 'paint']);
+  // the V: two LED blades from the nose tip up the fairing's top edges, a dark brow over each, twin projectors in the apron
+  for (const zs of [-1, 1]) {
+    P.push([tube([[0.815, 0.762, zs * 0.03], [0.74, 0.805, zs * 0.085], [0.64, 0.86, zs * 0.15], [0.56, 0.9, zs * 0.19]], 0.011, { seg: 24 }), 'lamp']);
+    P.push([tube([[0.8, 0.779, zs * 0.03], [0.73, 0.823, zs * 0.088], [0.63, 0.878, zs * 0.153], [0.555, 0.915, zs * 0.19]], 0.008, { seg: 24 }), 'dark']);
+    const rec = new THREE.SphereGeometry(0.05, 24, 16); rec.scale(0.5, 0.75, 1); rec.translate(0.72, 0.64, zs * 0.075); P.push([rec, 'dark']);
+    const prj = new THREE.SphereGeometry(0.03, 24, 16); prj.scale(0.55, 1, 1); prj.translate(0.735, 0.645, zs * 0.075); P.push([prj, 'lamp']);
+    const ind = new THREE.SphereGeometry(0.022, 16, 12); ind.scale(1.6, 0.6, 0.8); ind.translate(0.6, 0.58, zs * 0.175); P.push([ind, 'amber']); }
+  // windscreen: a short smoked visor over the dash; handlebar cover with the dash in it
+  P.push([loft([{ x: 0.33, yb: 1.0, yt: 1.03, w: 0.14, n: 4 }, { x: 0.4, yb: 1.02, yt: 1.13, w: 0.13, n: 4, top: 0.2 }, { x: 0.45, yb: 1.0, yt: 1.18, w: 0.1, n: 4, top: 0.3 }, { x: 0.48, yb: 1.0, yt: 1.02, w: 0.05, n: 4 }], { seg: 32, steps: 6 }), 'smoke']);
+  P.push([loft([{ x: 0.17, yb: 0.97, yt: 1.03, w: 0.12, n: 3 }, { x: 0.26, yb: 0.97, yt: 1.09, w: 0.18, n: 3, top: 0.4 }, { x: 0.4, yb: 0.98, yt: 1.07, w: 0.17, n: 3, top: 0.4 }, { x: 0.46, yb: 0.98, yt: 1.0, w: 0.08, n: 3 }], { seg: 40, steps: 6, color: () => PAINT.dark }), 'paint']);
+  // centre tunnel between the feet (blue strip on its crest), flat footboards each side, a grey skirt under them
+  P.push([loft([{ x: -0.2, yb: 0.31, yt: 0.55, w: 0.1, n: 3 }, { x: -0.08, yb: 0.31, yt: 0.64, w: 0.125, n: 3, top: 0.35 }, { x: 0.08, yb: 0.31, yt: 0.66, w: 0.13, n: 3, top: 0.35 }, { x: 0.2, yb: 0.32, yt: 0.6, w: 0.13, n: 3 }],
+    { seg: 40, steps: 8, color: (x, y, z) => (y > 0.6 && Math.abs(z) < 0.07 ? PAINT.blue : PAINT.base) }), 'paint']);
+  P.push([loft([{ x: -0.34, yb: 0.3, yt: 0.35, w: 0.22, n: 8 }, { x: -0.25, yb: 0.3, yt: 0.355, w: 0.275, n: 8 }, { x: 0.24, yb: 0.31, yt: 0.36, w: 0.275, n: 8 }, { x: 0.32, yb: 0.32, yt: 0.37, w: 0.23, n: 8 }], { seg: 40, steps: 6 }), 'black']);
+  P.push([loft([{ x: -0.36, yb: 0.2, yt: 0.31, w: 0.17, n: 4 }, { x: 0.0, yb: 0.19, yt: 0.31, w: 0.2, n: 4 }, { x: 0.34, yb: 0.24, yt: 0.33, w: 0.18, n: 4 }], { seg: 32, steps: 6 }), 'grey']);
+  // rear body: rises from the tunnel into the sharp tail; a long blue flash sweeps up its side
+  const rearCol = (x, y, z) => { const c = 0.58 + 0.42 * sm01(-0.05, -0.85, x); if (Math.abs(z) > 0.08 && y > c - 0.035 && y < c + 0.03 && x < -0.08 && x > -0.82) return PAINT.blue; if (y < 0.5 + 0.3 * sm01(-0.3, -0.9, x)) return PAINT.dark; return PAINT.base; };
+  P.push([loft([
+    { x: 0.02, yb: 0.36, yt: 0.78, w: 0.17, n: 3, top: 0.3 }, { x: -0.2, yb: 0.4, yt: 0.8, w: 0.2, n: 3, top: 0.3 }, { x: -0.45, yb: 0.48, yt: 0.86, w: 0.19, n: 2.8, top: 0.35 },
+    { x: -0.66, yb: 0.6, yt: 0.92, w: 0.15, n: 2.6, top: 0.4 }, { x: -0.83, yb: 0.75, yt: 0.95, w: 0.085, n: 2.4, top: 0.4 }, { x: -0.93, yb: 0.85, yt: 0.935, w: 0.03, n: 2, top: 0.3 }],
+    { seg: 48, steps: 10, color: rearCol }), 'paint']);
+  // the seat: long, rider part low, the passenger part stepped up behind
+  P.push([loft([{ x: 0.1, yb: 0.79, yt: 0.83, w: 0.11, n: 4, top: 0.4 }, { x: 0.02, yb: 0.785, yt: 0.87, w: 0.16, n: 4, top: 0.45 }, { x: -0.22, yb: 0.795, yt: 0.875, w: 0.17, n: 4.5, top: 0.45 },
+    { x: -0.42, yb: 0.83, yt: 0.9, w: 0.16, n: 4.5, top: 0.45 }, { x: -0.5, yb: 0.86, yt: 0.955, w: 0.15, n: 4.5, top: 0.45 }, { x: -0.68, yb: 0.895, yt: 0.985, w: 0.115, n: 4, top: 0.45 },
+    { x: -0.79, yb: 0.915, yt: 0.97, w: 0.06, n: 3, top: 0.3 }], { seg: 40, steps: 8 }), 'seat']);
+  // tail light (split, red) and the grab rail
+  for (const zs of [-1, 1]) { const t = new THREE.SphereGeometry(0.04, 20, 12); t.scale(1.1, 0.42, 0.9); t.translate(-0.905, 0.9, zs * 0.03); P.push([t, 'red']); }
+  P.push([tube([[-0.5, 0.94, 0.15], [-0.7, 0.99, 0.13], [-0.8, 1.0, 0.0], [-0.7, 0.99, -0.13], [-0.5, 0.94, -0.15]], 0.014, { seg: 40 }), 'grey']);
   // rear hugger / plate holder sweeping down behind the wheel, and the blank plate
-  P.push([prof([[-0.8, 0.82], [-0.88, 0.72], [-0.92, 0.56], [-0.88, 0.54], [-0.84, 0.68], [-0.76, 0.78]], 0.16, { bevel: 0.01 }), 'black']);
-  { const pl = new THREE.BoxGeometry(0.01, 0.11, 0.2); pl.rotateZ(0.25); pl.translate(-0.93, 0.6, 0); P.push([pl, 'black']); }
-  // engine + CVT case on the left (z+), a silver cover on it; muffler with a heat shield on the right (z-)
-  P.push([prof(smoothPts([[-0.1, 0.36], [-0.18, 0.5], [-0.4, 0.54], [-0.6, 0.52], [-0.72, 0.42], [-0.72, 0.24], [-0.62, 0.17], [-0.3, 0.18], [-0.12, 0.24]], 56), 0.15, { bevel: 0.03, dz: 0.11 }), 'black']);
-  P.push([prof(smoothPts([[-0.22, 0.42], [-0.44, 0.46], [-0.6, 0.42], [-0.64, 0.3], [-0.5, 0.24], [-0.28, 0.26]], 40), 0.03, { bevel: 0.01, dz: 0.2 }), 'grey']);
-  P.push([prof([[-0.06, 0.24], [-0.1, 0.4], [-0.22, 0.46], [-0.28, 0.3], [-0.2, 0.2]], 0.28, { bevel: 0.02 }), 'black']);
-  { const m = rod([-0.34, 0.32, -0.2], [-0.84, 0.46, -0.2], 0.07, 16); P.push([m, 'black']); const sh = rod([-0.42, 0.39, -0.265], [-0.76, 0.49, -0.265], 0.03, 10); P.push([sh, 'alloy']);
-    const tip = rod([-0.84, 0.46, -0.2], [-0.89, 0.47, -0.2], 0.055, 14); P.push([tip, 'chrome']); }
+  P.push([loft([{ x: -0.78, yb: 0.76, yt: 0.82, w: 0.06, n: 3 }, { x: -0.88, yb: 0.62, yt: 0.72, w: 0.07, n: 3 }, { x: -0.93, yb: 0.52, yt: 0.6, w: 0.08, n: 3 }], { seg: 24, steps: 6 }), 'black']);
+  { const pl = new THREE.BoxGeometry(0.01, 0.11, 0.2); pl.rotateZ(0.25); pl.translate(-0.94, 0.6, 0); P.push([pl, 'black']); }
+  // engine + CVT case on the left (z+) with a silver cover; the exhaust on the right (z-): black canister, silver heat shield, chrome tip
+  P.push([loft([{ x: -0.12, yb: 0.2, yt: 0.4, w: 0.05, n: 3, dz: 0.13 }, { x: -0.3, yb: 0.17, yt: 0.52, w: 0.07, n: 3, dz: 0.14 }, { x: -0.6, yb: 0.17, yt: 0.5, w: 0.07, n: 3, dz: 0.14 }, { x: -0.73, yb: 0.22, yt: 0.42, w: 0.05, n: 3, dz: 0.13 }], { seg: 36, steps: 6 }), 'black']);
+  P.push([loft([{ x: -0.24, yb: 0.26, yt: 0.42, w: 0.012, n: 3, dz: 0.215 }, { x: -0.44, yb: 0.24, yt: 0.47, w: 0.016, n: 3, dz: 0.215 }, { x: -0.62, yb: 0.27, yt: 0.42, w: 0.012, n: 3, dz: 0.215 }], { seg: 28, steps: 6 }), 'alloy']);
+  P.push([tube([[-0.1, 0.26, -0.06], [-0.22, 0.24, -0.15], [-0.34, 0.32, -0.2]], 0.026), 'black']);
+  P.push([loft([{ x: -0.34, yb: 0.3, yt: 0.4, w: 0.055, n: 2.2, dz: -0.205 }, { x: -0.5, yb: 0.34, yt: 0.49, w: 0.072, n: 2.2, dz: -0.21 }, { x: -0.74, yb: 0.39, yt: 0.53, w: 0.07, n: 2.2, dz: -0.21 }, { x: -0.85, yb: 0.42, yt: 0.52, w: 0.05, n: 2.2, dz: -0.205 }], { seg: 32, steps: 8 }), 'black']);
+  P.push([loft([{ x: -0.42, yb: 0.37, yt: 0.46, w: 0.012, n: 4, dz: -0.272 }, { x: -0.58, yb: 0.4, yt: 0.51, w: 0.014, n: 4, dz: -0.276 }, { x: -0.74, yb: 0.43, yt: 0.52, w: 0.012, n: 4, dz: -0.272 }], { seg: 24, steps: 6 }), 'alloy']);
+  P.push([tube([[-0.84, 0.47, -0.205], [-0.9, 0.48, -0.205]], 0.04, { seg: 4, rad: 20 }), 'chrome']);
   // twin rear shocks (gold springs, black tops)
-  for (const z of [0.16, -0.16]) { P.push([rod([XR + 0.05, RR + 0.04, z], [-0.58, 0.66, z], 0.024, 10), 'gold']); P.push([rod([-0.6, 0.6, z], [-0.57, 0.74, z], 0.03, 10), 'black']); }
-  // front fork: two legs from the axle up into the cowl, silver sliders, black stanchions
+  for (const z of [0.16, -0.16]) { P.push([rod([XR + 0.05, RR + 0.04, z], [-0.58, 0.66, z], 0.024, 14), 'gold']); P.push([rod([-0.6, 0.6, z], [-0.57, 0.74, z], 0.03, 14), 'black']); }
+  // front fork: two legs from the axle up into the fairing, silver sliders, black stanchions
   const top = [0.5, 0.86];
-  for (const z of [0.075, -0.075]) { P.push([rod([XF, RF, z], [lerp(XF, top[0], 0.45), lerp(RF, top[1], 0.45), z], 0.026, 10), 'alloy']); P.push([rod([lerp(XF, top[0], 0.45), lerp(RF, top[1], 0.45), z], [top[0], top[1], z], 0.03, 10), 'black']); }
-  // front fender hugging the tyre
-  { const s = new THREE.Shape(); s.absarc(0, 0, RF + 0.045, 0.22 * Math.PI, 0.86 * Math.PI, false); s.absarc(0, 0, RF + 0.012, 0.86 * Math.PI, 0.22 * Math.PI, true); s.closePath();
-    const f = new THREE.ExtrudeGeometry(s, { depth: 0.11, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.008, bevelSegments: 2, curveSegments: 16 }); f.translate(XF, RF, -0.055); P.push([f, 'black']); }
-  // handlebar: exposed bar with risers, grips and bar ends; a cover with the dash; mirrors on short stalks
+  for (const z of [0.075, -0.075]) { P.push([rod([XF, RF, z], [lerp(XF, top[0], 0.45), lerp(RF, top[1], 0.45), z], 0.026, 14), 'alloy']); P.push([rod([lerp(XF, top[0], 0.45), lerp(RF, top[1], 0.45), z], [top[0], top[1], z], 0.03, 14), 'black']); }
+  // front fender hugging the tyre (a smooth arc of sections)
+  { const S = []; for (let i = 0; i <= 8; i++) { const a = (0.2 + 0.68 * i / 8) * Math.PI, r = RF + 0.035; S.push({ x: XF + Math.cos(a) * r, yb: RF + Math.sin(a) * r - 0.012, yt: RF + Math.sin(a) * r + 0.012, w: 0.06, n: 4 }); }
+    P.push([loft(S.sort((a, b) => a.x - b.x), { seg: 24, steps: 3, color: () => PAINT.base }), 'paint']); }
+  // handlebar: bar, grips with bar ends; mirrors on stalks (rounded heads)
   const HB = [0.29, 1.08];
-  P.push([rod([HB[0], HB[1], -0.3], [HB[0], HB[1], 0.3], 0.014, 10), 'grey']);
-  for (const z of [-1, 1]) { P.push([rod([HB[0], HB[1], z * 0.2], [HB[0] - 0.01, HB[1] - 0.01, z * 0.33], 0.021, 12), 'rubber']); P.push([rod([HB[0] - 0.01, HB[1] - 0.01, z * 0.33], [HB[0] - 0.01, HB[1] - 0.01, z * 0.355], 0.025, 12), 'chrome']);
-    P.push([rod([HB[0] + 0.03, HB[1] - 0.06, z * 0.06], [HB[0], HB[1], z * 0.09], 0.02, 8), 'black']);
-    P.push([rod([HB[0] + 0.01, HB[1] + 0.01, z * 0.17], [HB[0] - 0.06, HB[1] + 0.19, z * 0.25], 0.009, 8), 'black']);
-    const ms = new THREE.Shape(); ms.moveTo(-0.07, -0.02); ms.quadraticCurveTo(-0.08, 0.035, -0.04, 0.04); ms.lineTo(0.06, 0.03); ms.quadraticCurveTo(0.085, 0.0, 0.06, -0.035); ms.closePath();
-    const mir = new THREE.ExtrudeGeometry(ms, { depth: 0.022, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 2 }); mir.rotateY(Math.PI / 2 + z * 0.25); if (z < 0) mir.scale(1, 1, -1); mir.translate(HB[0] - 0.07, HB[1] + 0.23, z * 0.29); P.push([mir, 'black']); }
-  P.push([prof([[0.42, 0.99], [0.4, 1.06], [0.26, 1.08], [0.22, 1.0]], 0.24, { bevel: 0.03 }), 'matte']);
-  { const d = new THREE.BoxGeometry(0.1, 0.012, 0.13); d.rotateZ(-0.55); d.translate(0.33, 1.08, 0); P.push([d, 'smoke']); }
+  P.push([rod([HB[0], HB[1], -0.3], [HB[0], HB[1], 0.3], 0.014, 12), 'grey']);
+  for (const z of [-1, 1]) { P.push([rod([HB[0], HB[1], z * 0.2], [HB[0] - 0.01, HB[1] - 0.01, z * 0.33], 0.021, 16), 'rubber']); P.push([rod([HB[0] - 0.01, HB[1] - 0.01, z * 0.33], [HB[0] - 0.01, HB[1] - 0.01, z * 0.355], 0.025, 16), 'chrome']);
+    P.push([tube([[HB[0] + 0.01, HB[1] + 0.01, z * 0.17], [HB[0] - 0.03, HB[1] + 0.12, z * 0.22], [HB[0] - 0.06, HB[1] + 0.19, z * 0.26]], 0.009, { seg: 12, rad: 8 }), 'black']);
+    const mh = new THREE.SphereGeometry(0.06, 24, 16); mh.scale(1.25, 0.6, 0.35); mh.rotateY(z * 0.25); mh.translate(HB[0] - 0.07, HB[1] + 0.23, z * 0.29); P.push([mh, 'black']); }
   // centre stand + passenger footpegs
-  P.push([rod([-0.16, 0.2, 0.12], [-0.2, 0.02, 0.15], 0.015, 8), 'black']); P.push([rod([-0.16, 0.2, -0.12], [-0.2, 0.02, -0.15], 0.015, 8), 'black']);
-  for (const z of [-1, 1]) P.push([rod([-0.32, 0.34, z * 0.2], [-0.36, 0.34, z * 0.27], 0.015, 8), 'grey']);
+  P.push([rod([-0.16, 0.2, 0.12], [-0.2, 0.02, 0.15], 0.015, 10), 'black']); P.push([rod([-0.16, 0.2, -0.12], [-0.2, 0.02, -0.15], 0.015, 10), 'black']);
+  for (const z of [-1, 1]) P.push([rod([-0.32, 0.34, z * 0.2], [-0.36, 0.34, z * 0.27], 0.015, 10), 'grey']);
   return P;
 }
 
@@ -156,8 +167,10 @@ let MERGED = {};
 export function skuterGeo(lod = 0) {
   if (MERGED[lod]) return MERGED[lod];
   const P = parts(), pos = [], nor = [], col = [];
-  const add = (g, m) => { const n = (g.index ? g.toNonIndexed() : g.clone()); n.computeVertexNormals(); const c = new THREE.Color(C[m]); if (MATS[m] && MATS[m].emissiveIntensity > 0.5) c.multiplyScalar(1.4);
-    const p = n.attributes.position.array, q = n.attributes.normal.array; for (let i = 0; i < p.length; i++) { pos.push(p[i]); nor.push(q[i]); } for (let i = 0; i < p.length / 3; i++) col.push(c.r, c.g, c.b); };
+  // R7: keep the smooth normals the part already has (re-computing them after toNonIndexed() made every crowd bike faceted)
+  const add = (g, m) => { if (!g.attributes.normal) g.computeVertexNormals(); const n = (g.index ? g.toNonIndexed() : g.clone()); const c = new THREE.Color(C[m]); if (m === 'lamp' || m === 'red' || m === 'amber') c.multiplyScalar(1.4);
+    const p = n.attributes.position.array, q = n.attributes.normal.array, vc = n.attributes.color ? n.attributes.color.array : null; for (let i = 0; i < p.length; i++) { pos.push(p[i]); nor.push(q[i]); }
+    for (let i = 0; i < p.length / 3; i++) { if (vc) col.push(vc[i * 3], vc[i * 3 + 1], vc[i * 3 + 2]); else col.push(c.r, c.g, c.b); } };
   for (const [g, m] of P.body) { const box = new THREE.Box3().setFromBufferAttribute(g.attributes.position), s = box.getSize(new THREE.Vector3()); if (lod && Math.max(s.x, s.y, s.z) < 0.09) continue; add(g, m); }
   for (const [g, m] of P.wheels) add(g, m);
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.computeBoundingSphere();

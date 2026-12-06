@@ -53,6 +53,8 @@ while ($true) {
       $p = if ($j.proyek) { $j.proyek } else { '.' }; $tag = if ($p -eq '.') { 'rekor' } else { $p }
       $ok = $false; $files = @()
       Push-Location $p
+      $list = if ($j.job -eq 'batch') { @($j.jobs) } else { @($j) }; $allOk = $true; $allFiles = @()
+      foreach ($jj in $list) { $j0 = $j; $j = $jj; if (-not $j.job) { continue }
       switch ($j.job) {
         'cek'   { python render.py sheet --gpu; $ok = $?; if ($ok) { Copy-Item out\storyboard.jpg "$ROOT\qa\$tag-storyboard.jpg" -Force; $files = @("qa/$tag-storyboard.jpg") } }
         'detik' { python render.py contact --gpu; $ok = $?; if ($ok) { Copy-Item out\contact.jpg "$ROOT\qa\$tag-contact.jpg" -Force; $files = @("qa/$tag-contact.jpg") } }
@@ -64,16 +66,18 @@ while ($true) {
                    if ($ok) { python "$ROOT\kecilkan.py" out\video.mp4 "$ROOT\qa\$tag-video_kecil.mp4"; $ok = $?; $files += "qa/$tag-video_kecil.mp4" } }
         # golden masters (overhaul): named stills at given seconds -> qa/<dir>/<name>.jpg + render-log.txt (GPU, seconds per frame)
         #   {"job": "gm", "proyek": "gaya-final", "dir": "gaya-final-gm", "stills": ["after-A=0", "after-B=27.75"]}
-        'gm'    { $d = if ($j.dir) { $j.dir } else { "$tag-gm" }; python render.py gm "$ROOT\qa\$d" @($j.stills) --gpu; $ok = $?
+        'gm'    { $d = if ($j.dir) { $j.dir } else { "$tag-gm" }; $env:SHOTFILE = $j.shotfile; python render.py gm "$ROOT\qa\$d" @($j.stills) --gpu; $ok = $?; $env:SHOTFILE = $null
                   $files = @("qa/$d/render-log.txt"); foreach ($s in $j.stills) { $files += "qa/$d/$(($s -split '=')[0]).jpg" } }
         # a silent preview of a few cuts (motion check): {"job": "gmclip", "proyek": "gaya-final", "dir": "...", "only": "S01,S15,S16", "nama": "clip-r1"}
-        'gmclip' { $d = if ($j.dir) { $j.dir } else { "$tag-gm" }; $n = if ($j.nama) { $j.nama } else { 'clip' }; python render.py clip --gpu --fps 30 --only $j.only; $ok = $?
+        'gmclip' { $d = if ($j.dir) { $j.dir } else { "$tag-gm" }; $n = if ($j.nama) { $j.nama } else { 'clip' }; $env:SHOTFILE = $j.shotfile; python render.py clip --gpu --fps 30 --only $j.only; $ok = $?; $env:SHOTFILE = $null
                    if ($ok) { New-Item -ItemType Directory -Force "$ROOT\qa\$d" | Out-Null; python "$ROOT\kecilkan.py" out\clip.mp4 "$ROOT\qa\$d\$n.mp4"; $ok = $?; Copy-Item out\clip-log.txt "$ROOT\qa\$d\$n-log.txt" -Force; $files = @("qa/$d/$n.mp4", "qa/$d/$n-log.txt") } }
         'posting' { $prompt = 'Kerjakan tugas aktif di POSTING.md (bagian paling atas) persis seperti tertulis; Farhan sudah menyetujuinya untuk video itu (lihat catatan di POSTING.md). Jangan kerjakan tugas di bagian Arsip. Jangan ubah atau commit file apa pun. Di akhir, tulis ID/link jadwal keempat postingan, atau error-nya kalau gagal.'
                     claude -p $prompt --max-turns 60 --allowedTools 'Read' 'Glob' 'Grep' 'Bash(git pull:*)' 'Bash(ffprobe:*)' 'Bash(curl:*)' 'mcp__zernio1' 'mcp__zernio2' 2>&1 | Tee-Object -FilePath out\posting.log
                     $ok = ($LASTEXITCODE -eq 0); Copy-Item out\posting.log "$ROOT\qa\posting.txt" -Force -ErrorAction SilentlyContinue; $files = @("qa/posting.txt") }
         default { Log "Tugas tidak dikenal, dilewati: $($j.job)" }
       }
+      $allOk = $allOk -and $ok; $allFiles += $files; $ok = $false; $files = @(); $j = $j0 }
+      $ok = $allOk; $files = $allFiles
       Pop-Location
       $state = if ($ok) { 'selesai' } else { 'gagal' }
       Status $j.id $j.job $state

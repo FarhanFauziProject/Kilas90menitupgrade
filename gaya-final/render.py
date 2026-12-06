@@ -28,7 +28,7 @@ handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=ROOT
 handler.log_message = lambda *a: None
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler)
 threading.Thread(target=srv.serve_forever, daemon=True).start()
-URL = f'http://127.0.0.1:{srv.server_address[1]}/web/index.html?fps={FPS}' + (f"&layer={os.environ['LAYER']}" if os.environ.get('LAYER') else '') + (f"&ss={os.environ['SS']}" if os.environ.get('SS') else '') + (f"&cam={os.environ['CAM']}" if os.environ.get('CAM') else '') + ('&model=1' if os.environ.get('MODEL') else '') + ('&sprites=1' if os.environ.get('SPRITES') else '') + (f"&boneka={os.environ['BONEKA']}" if os.environ.get('BONEKA') else '') + (f"&shots={os.environ['SHOTS']}" if os.environ.get('SHOTS') else '')
+URL = f'http://127.0.0.1:{srv.server_address[1]}/web/index.html?fps={FPS}' + (f"&layer={os.environ['LAYER']}" if os.environ.get('LAYER') else '') + (f"&ss={os.environ['SS']}" if os.environ.get('SS') else '') + (f"&cam={os.environ['CAM']}" if os.environ.get('CAM') else '') + ('&model=1' if os.environ.get('MODEL') else '') + ('&sprites=1' if os.environ.get('SPRITES') else '') + (f"&boneka={os.environ['BONEKA']}" if os.environ.get('BONEKA') else '') + (f"&shots={os.environ['SHOTS']}" if os.environ.get('SHOTS') else '') + (f"&shotfile={os.environ['SHOTFILE']}" if os.environ.get('SHOTFILE') else '')
 GRAB = "(t)=>{const id=window.renderAt(t);return [id, document.getElementById('c').toDataURL('image/jpeg',0.93)]}"
 
 

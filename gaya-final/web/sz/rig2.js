@@ -16,7 +16,8 @@
 //   tool, toolHand ('L' | 'R'), toolAng (rad, on screen), trail: [[x, y, ang]...] (ghost copies of the tool)
 import { tool as drawTool } from './cards.js';
 
-const INK = '#1c1517', SKIN = '#fbf7f0', D2R = Math.PI / 180, LW = 0.9;
+// R7: the ink is a warm very dark brown, not black (outlines read softer next to the lit 3D world)
+const INK = '#2b2125', SKIN = '#fbf7f0', D2R = Math.PI / 180, LW = 0.9;
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
 const wrap = (a) => ((((a + 180) % 360) + 360) % 360) - 180;
 function inked(g, fill, lw, path) { path(); if (fill) { g.fillStyle = fill; g.fill(); } g.lineWidth = lw * LW; g.strokeStyle = INK; g.lineJoin = 'round'; g.lineCap = 'round'; g.stroke(); }
@@ -31,6 +32,20 @@ const pj = (V, [x, y, z]) => [300 + x * V.c + z * V.s, 975 - y, -x * V.s + z * V
 // bend point of a two-bone rubber-hose limb of length L from a to b, bowing toward the preferred screen direction pref
 function bend(a, b, L, pref) { const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1, bow = d < L ? Math.sqrt(L * L - d * d) / 2 : 0;
   let nx = -dy / d, ny = dx / d; if (nx * pref[0] + ny * pref[1] < 0) { nx = -nx; ny = -ny; } return [(a[0] + b[0]) / 2 + nx * bow, (a[1] + b[1]) / 2 + ny * bow]; }
+// R7: an organic limb instead of a constant hose: thick at the root (shoulder, hip), thin at the wrist / ankle, a slight
+// swell at the bend (muscle / cloth gathering at the elbow or knee), round ends; one ink line around the whole shape
+function limbT(g, a, k, b, w0, w1, col, ink = 9) {
+  const N = 20, L = [], Rr = [], at = (t) => [(1 - t) * (1 - t) * a[0] + 2 * (1 - t) * t * k[0] + t * t * b[0], (1 - t) * (1 - t) * a[1] + 2 * (1 - t) * t * k[1] + t * t * b[1]];
+  const dv = (t) => [2 * (1 - t) * (k[0] - a[0]) + 2 * t * (b[0] - k[0]), 2 * (1 - t) * (k[1] - a[1]) + 2 * t * (b[1] - k[1])];
+  const bendK = Math.min(1, Math.hypot(k[0] - (a[0] + b[0]) / 2, k[1] - (a[1] + b[1]) / 2) / 60);   // how bent: the swell grows with the bend
+  for (let i = 0; i <= N; i++) { const t = i / N, p = at(t), d = dv(t), l = Math.hypot(d[0], d[1]) || 1, n = [-d[1] / l, d[0] / l];
+    const w = ((1 - t) * w0 + t * w1) * (1 + 0.1 * bendK * Math.exp(-Math.pow((t - 0.5) / 0.16, 2))) / 2; L.push([p[0] + n[0] * w, p[1] + n[1] * w]); Rr.push([p[0] - n[0] * w, p[1] - n[1] * w]); }
+  const d0 = dv(0.001), d1 = dv(0.999), a0 = Math.atan2(d0[1], d0[0]), a1 = Math.atan2(d1[1], d1[0]);
+  const path = () => { g.beginPath(); L.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.arc(b[0], b[1], w1 / 2, a1 + Math.PI / 2, a1 - Math.PI / 2, true);
+    for (let i = N; i >= 0; i--) g.lineTo(...Rr[i]); g.arc(a[0], a[1], w0 / 2, a0 - Math.PI / 2, a0 + Math.PI / 2, true); g.closePath(); };
+  g.save(); g.lineJoin = 'round'; path(); if (ink) { g.lineWidth = ink; g.strokeStyle = INK; g.stroke(); } g.fillStyle = col; g.fill();
+  // a soft shade along the underside of the limb (form, not a hard line)
+  g.clip(); g.strokeStyle = 'rgba(20,20,40,.10)'; g.lineWidth = (w0 + w1) * 0.22; g.beginPath(); Rr.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); g.restore(); }
 function hose(g, a, k, b, w, col, ink = 11) { for (const [lw, c] of ink ? [[w + ink, INK], [w, col]] : [[w, col]]) { g.beginPath(); g.moveTo(a[0], a[1]); g.quadraticCurveTo(k[0], k[1], b[0], b[1]); g.lineWidth = lw; g.strokeStyle = c; g.lineCap = 'round'; g.stroke(); } }
 
 // ---------- hands: drawn at the wrist; local +x = along the forearm (fingers), +y = thumb side ----------
@@ -116,6 +131,9 @@ export const EX = {
   effort: { eyes: 'squint', mouth: 'teeth', sweat: true }, tired: { eyes: 'half', mouth: 'flat' },
   angry: { eyes: 'angry', brows: { tilt: 1, raise: -0.2 }, mouth: 'frown' }, sad: { eyes: 'sad', brows: { tilt: -1, raise: 0.3 }, mouth: 'frown' },
   confused: { eyes: 'dot', brows: { tilt: 0.5, raise: 0.5, one: 1 }, mouth: 'wavy' }, scared: { eyes: 'wide', brows: { tilt: -1, raise: 0.8 }, mouth: 'wavy', sweat: true },
+  // R7: more extreme, funnier faces
+  dumbfounded: { eyes: 'tiny', brows: { tilt: -0.5, raise: 1.4 }, mouth: 'jaw' }, grimace: { eyes: 'squint', brows: { tilt: 0.8, raise: 0.1 }, mouth: 'teeth', sweat: true },
+  evil: { eyes: 'half', brows: { tilt: 1.1, raise: -0.1 }, mouth: 'grin' }, bawl: { eyes: 'squint', brows: { tilt: -1, raise: 0.6 }, mouth: 'laugh', sweat: true },
 };
 export const VISEMES = ['X', 'A', 'E', 'I', 'O', 'U', 'M', 'F', 'L', 'S', 'K'];
 function eye(g, style, d, side, look, blink) {
@@ -125,6 +143,7 @@ function eye(g, style, d, side, look, blink) {
   if (style === 'closed') { g.lineWidth = 6; g.beginPath(); g.arc(0, -4, d * 1.3, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke(); }
   else if (style === 'happy') { g.lineWidth = 7; g.beginPath(); g.arc(0, 6, d * 1.5, 1.15 * Math.PI, 1.85 * Math.PI); g.stroke(); }
   else if (style === 'squint') { g.lineWidth = 7; g.beginPath(); g.moveTo(side * d * 1.6, -d * 1.5); g.lineTo(-side * d * 0.9, 0); g.lineTo(side * d * 1.6, d * 1.5); g.stroke(); }
+  else if (style === 'tiny') { inked(g, '#ffffff', 5, () => { g.beginPath(); g.ellipse(0, 0, d * 2.5, d * 2.9, 0, 0, 7); }); g.fillStyle = INK; dot(lx * 1.2, ly * 1.2, d * 0.38); }
   else if (style === 'wide') { inked(g, '#ffffff', 5, () => { g.beginPath(); g.ellipse(0, 0, d * 2.1, d * 2.5, 0, 0, 7); }); g.fillStyle = INK; dot(lx * 1.2, 2 + ly * 1.4, d * 0.75); }
   else if (style === 'half' || style === 'angry' || style === 'sad') {
     const k = style === 'angry' ? -side * 0.5 : style === 'sad' ? side * 0.5 : 0, ly0 = (x) => d * (0.05 + k * x / (d * 1.7));   // the lid line
@@ -159,6 +178,7 @@ function mouth(g, shape, m) {
     case 'smile': g.beginPath(); g.moveTo(-m * 0.6, -m * 0.05); g.quadraticCurveTo(0, m * 0.5, m * 0.6, -m * 0.05); line(6); break;
     case 'frown': g.beginPath(); g.moveTo(-m * 0.5, m * 0.18); g.quadraticCurveTo(0, -m * 0.22, m * 0.5, m * 0.18); line(6); break;
     case 'flat': g.beginPath(); g.moveTo(-m * 0.5, m * 0.04); g.lineTo(m * 0.5, -m * 0.02); line(6); break;
+    case 'jaw': inked(g, '#3a1416', 5, () => { g.beginPath(); g.roundRect(-m * 0.42, -m * 0.1, m * 0.84, m * 1.6, m * 0.4); }); g.save(); g.beginPath(); g.roundRect(-m * 0.42, -m * 0.1, m * 0.84, m * 1.6, m * 0.4); g.clip(); g.fillStyle = '#e36a6a'; g.beginPath(); g.ellipse(0, m * 1.3, m * 0.32, m * 0.3, 0, 0, 7); g.fill(); g.restore(); break;
     case 'O2': inked(g, dark, 5, () => { g.beginPath(); g.ellipse(0, m * 0.1, m * 0.42, m * 0.56, 0, 0, 7); }); break;
     case 'teeth': inked(g, '#ffffff', 5, () => { g.beginPath(); g.roundRect(-m, -m * 0.12, m * 2, m * 0.72, 8); }); g.beginPath(); for (let i = 1; i < 4; i++) { g.moveTo(-m + i * m * 0.5, -m * 0.12); g.lineTo(-m + i * m * 0.5, m * 0.6); } g.moveTo(-m, m * 0.24); g.lineTo(m, m * 0.24); line(3); break;
     case 'wavy': g.beginPath(); g.moveTo(-m * 0.55, m * 0.05); for (let i = 1; i <= 4; i++) g.lineTo(-m * 0.55 + i * m * 0.275, m * (i % 2 ? -0.1 : 0.12)); line(5.5); break;
@@ -195,12 +215,13 @@ export function drawRig(g, D, s) {
   const fwd = Math.abs(V.s) < 0.35 ? 0 : V.s;   // which way the toes / knees point on screen (0 = toward the camera)
   // ----- legs (always behind the torso; the far leg first) -----
   const legs = ['L', 'R'].map((k) => { const sd = k === 'L' ? -1 : 1, f = (s.feet && s.feet[k]) || (D.stance && D.stance[k]) || [0, 0, 0, 0];
-    const hip = pj(V, [sd * D.hipX, D.hipY - c, 0]), ank = pj(V, [sd * D.hipX + f[0], D.ankleY + f[1], f[2]]);
+    const hip = pj(V, [sd * D.hipX, D.hipY - c + sd * (s.hips || 0) * 1.6, 0]), ank = pj(V, [sd * D.hipX + f[0], D.ankleY + f[1], f[2]]);
     return { k, sd, hip, ank, roll: f[3] || 0, depth: (hip[2] + ank[2]) / 2 }; }).sort((a, b) => a.depth - b.depth);
   for (const L of legs) { const pref = fwd ? [fwd, 0] : [L.sd, 0.15], kn = bend(L.hip, L.ank, D.legL, pref);
     D.drawLeg(g, L.hip, kn, L.ank, L, s); shoe(g, L.ank[0], L.ank[1] + D.shoeDrop, fwd || L.sd * 0.35, D.shoeCol, L.roll); }
   // ----- upper body: tilts about the hips, sinks with the crouch -----
-  const px = 300, py = 975 - (D.hipY - c); g.save(); g.translate(px, py); g.rotate((s.torso || 0) * D2R); g.translate(-px, -py);
+  // R7: the upper body turns about the hips by torso + the counter-tilt of the shoulders against the hips (weight shift)
+  const px = 300 + (s.hipShift || 0), py = 975 - (D.hipY - c); g.save(); g.translate(px, py); g.rotate(((s.torso || 0) - (s.shoulders ?? -(s.hips || 0) * 0.6)) * D2R); g.translate(-px, -py);
   const arms = ['L', 'R'].map((k) => { const sd = k === 'L' ? -1 : 1, t = (s.hands && s.hands[k]) || [sd * D.handX, D.handY, 8];
     const sh = pj(V, [sd * D.shoulderX, D.shoulderY - c, -6]), hd = pj(V, [t[0], t[1] - c, t[2]]);
     return { k, sd, sh, hd, depth: Math.max(sh[2], hd[2]), pose: (s.hand && s.hand[k]) || 'mitten', rot: ((s.handRot && s.handRot[k]) || 0) * D2R }; });
@@ -290,9 +311,9 @@ export const UJANG = {
   R: 112, headY: 732, hipY: 329, hipX: 38, stance: { L: [-4, 0, 24, 0], R: [4, 0, -20, 0] }, legL: 290, ankleY: 40, shoeDrop: 40, shoeCol: '#5b3a26', shoulderX: 84, shoulderY: 578, armL: 250, handX: 110, handY: 375, handR: 25, nose: true,
   face: { smudge: [34, -16] },
   torso: { W: 192, Dp: 158, y0: 313, y1: 615, col: '#36507e', waist: 12, front: ujangFront, back: ujangBack, side: ujangSide, over: ujangCollar },
-  drawLeg(g, hip, kn, ank) { hose(g, hip, kn, ank, 46, '#30486f'); stitch(g, () => { g.beginPath(); g.moveTo(hip[0], hip[1] + 14); g.quadraticCurveTo(kn[0], kn[1], ank[0], ank[1] - 12); }, 'rgba(255,255,255,.35)', 2.5);
+  drawLeg(g, hip, kn, ank) { limbT(g, hip, kn, ank, 54, 40, '#30486f', 10); stitch(g, () => { g.beginPath(); g.moveTo(hip[0], hip[1] + 14); g.quadraticCurveTo(kn[0], kn[1], ank[0], ank[1] - 12); }, 'rgba(255,255,255,.3)', 2.2);
     inked(g, '#273c5e', 5, () => { g.beginPath(); g.roundRect(ank[0] - 25, ank[1] - 22, 50, 22, 5); }); },
-  drawArm(g, sh, el, hd) { hose(g, sh, el, hd, 27, '#36507e', 10); stitch(g, () => { g.beginPath(); g.moveTo(sh[0], sh[1]); g.quadraticCurveTo(el[0], el[1], hd[0], hd[1]); }, 'rgba(255,255,255,.28)', 2.2); },
+  drawArm(g, sh, el, hd) { limbT(g, sh, el, hd, 34, 24, '#36507e', 9); },
   drawWrist(g, A, ang) { g.save(); g.translate(A.hd[0], A.hd[1]); g.rotate(ang); inked(g, '#2c4268', 4.5, () => { g.beginPath(); g.roundRect(-40, -16, 15, 32, 5); }); g.restore(); },
   drawNeck(g, V, c) { inked(g, SKIN, 6, () => { g.beginPath(); g.roundRect(300 - 26, 975 - (650 - c), 52, 50, 10); }); },
   drawHeadBack(g, H, s) { const B = capBrim(H, s); if (B.depth < 0) drawBrim(g, B); },
@@ -327,8 +348,8 @@ export const BOS = {
   face: { mouthEl: -26, mustache: (g, R, s) => { if ((s.ex || 'smug') === 'shock') return; g.fillStyle = '#1e1716'; g.beginPath(); g.moveTo(-R * 0.28, R * 0.06); g.quadraticCurveTo(0, -R * 0.07, R * 0.3, R * 0.03); g.quadraticCurveTo(0, R * 0.01, -R * 0.28, R * 0.06); g.fill(); } },
   ex: 'smug',
   torso: { W: 196, Dp: 162, y0: 263, y1: 619, col: '#e9dcc0', shade: 'rgba(60,40,10,.22)', taper: 16, waist: 22, front: bosFront, back: bosBack, side: bosSide },
-  drawLeg(g, hip, kn, ank) { hose(g, hip, kn, ank, 38, '#4a3b33', 10); inked(g, '#3e3129', 4.5, () => { g.beginPath(); g.roundRect(ank[0] - 21, ank[1] - 16, 42, 16, 4); }); },
-  drawArm(g, sh, el, hd) { hose(g, sh, el, hd, 28, '#e9dcc0', 10); },
+  drawLeg(g, hip, kn, ank) { limbT(g, hip, kn, ank, 44, 32, '#4a3b33', 9); inked(g, '#3e3129', 4.5, () => { g.beginPath(); g.roundRect(ank[0] - 21, ank[1] - 16, 42, 16, 4); }); },
+  drawArm(g, sh, el, hd) { limbT(g, sh, el, hd, 35, 25, '#e9dcc0', 9); },
   drawWrist(g, A, ang) { g.save(); g.translate(A.hd[0], A.hd[1]); g.rotate(ang); inked(g, '#ffffff', 4, () => { g.beginPath(); g.roundRect(-38, -15, 12, 30, 4); });
     if (A.k === 'L') inked(g, '#e8b830', 4, () => { g.beginPath(); g.roundRect(-48, -13, 10, 26, 3); }); g.restore(); },
   drawHeadFront(g, H, s) {

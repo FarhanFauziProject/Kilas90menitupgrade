@@ -278,7 +278,7 @@ export function bengkel() {
   flat(S, 900, 900, mat('#9a9a72', { roughness: 1 }), 20, -60, -0.03);
   flat(S, 220, 7, new THREE.MeshStandardMaterial({ map: streetTex(), roughness: 0.92 }), 20, 9.5, 0.0);
   for (const z of [5.9, 13.1]) box(S, 220, 0.16, 0.22, mat('#d8d4ca'), 20, 0.08, z);
-  flat(S, 220, 1.9, pbr('concrete', [55, 0.5], { color: '#cfcdc6' }), 20, 4.95, 0.12);   // overhaul: grey concrete slabs (the red-brown pavers made every street shot brown)
+  flat(S, 220, 1.9, pbr('concrete', [55, 0.5], { color: '#d6d4ce', ns: 0.35, rough: 0.9 }), 20, 4.95, 0.12);   // R7: quieter slab texture   // overhaul: grey concrete slabs (the red-brown pavers made every street shot brown)
   for (let i = 0, xs = [12.6, 15.2, 21.0, 25.5, 30.0]; i < xs.length; i++) featherFlag(S, xs[i], 5.72, Math.PI + 0.3 + 0.2 * Math.sin(i * 1.7), i);   // cloth trails up the street (away from the S15 lens)
   flat(S, 220, 2.2, pbr('rectangular_paving', [70, 0.8], { color: '#e3dccf' }), 20, 14.3, 0.12);
   { const g = new THREE.BoxGeometry(220, 0.112, 1.9); const b = mesh(g, mat('#bdb6a8'), 20, 0.056, 4.95, { cast: false }); S.add(b); const b2 = mesh(new THREE.BoxGeometry(220, 0.112, 2.2), mat('#bdb6a8'), 20, 0.056, 14.3, { cast: false }); S.add(b2); }
@@ -323,7 +323,8 @@ export function bengkel() {
   // forecourt: the hero bike, the chalkboard stand, the sandwich board, chairs, plants, a drum
   const hero = skuter(); hero.name = 'hero'; S.add(hero); S.userData.hero = hero; hero.position.set(-0.35, 0.125, 2.5); hero.rotation.y = -2.04;
   const board = boardStand(S, -3.0, 1.2, 0.28); S.userData.board = board;
-  const af = aframe(S, 0.62, 3.95, 0.06); S.userData.aframe = af;
+  const af = aframe(S, 0.72, 4.3, 0.1); af.scale.setScalar(1.18); S.userData.aframe = af;   // R7: the hook board bigger and nearer the cover lens (readable on a phone)
+  { const fb = skuter(); fb.position.set(15.2, 0.12, 5.62); fb.rotation.y = Math.PI + 0.12; S.add(fb); S.userData.fgBike = fb; }   // R7: a bike parked on the pavement (foreground depth for the yard shots)
   place(S, 'plastic_monobloc_chair_01', 3.4, 0.125, 1.0, -0.6); place(S, 'plastic_monobloc_chair_01', 2.7, 0.125, 0.6, 0.2, { tint: '#7fb1e8' });
   place(S, 'potted_plant_02', -4.6, 0.125, 3.5, 0.3); place(S, 'potted_plant_01', 4.6, 0.125, -0.6, 0); place(S, 'Barrel_01', 4.5, 0.125, 2.6, 0.4, { tint: '#2d62b6' });
   place(S, 'plastic_crate_02', -4.5, 0.125, 0.4, 0.2); place(S, 'cardboard_box_01', 4.4, 0.125, 1.6, 0.3);

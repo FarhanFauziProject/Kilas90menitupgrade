@@ -180,7 +180,9 @@ function bos(t) {
       ex: 'shock', sweat: true, sq: id.sq + 0.06 * jolt, crouch: 18 * jolt, headNod: -8 }; }
   // S16 "Sehari?!": at the yard gate, eyes wide, hands to his cheeks
   if (t < SH.S17) { const k = sm(28.15, 28.35, t);
-    return { ...base, x: B2.x, z: B2.z, y: PY, face: -20, cheatB: 0.6, cheat: 0.8, hands: { L: lerp(REST.L, [-120, 700, 120], k), R: lerp(REST.R, [120, 700, 120], k) }, hand: { L: 'open', R: 'open' }, handDir: { L: -70, R: -110 }, ex: 'shock', sweat: true, sq: id.sq + 0.05 * k }; }
+    return { ...base, x: B2.x, z: B2.z, y: PY, face: -20, cheatB: 0.6, cheat: 0.8, hands: { L: lerp(REST.L, [-128, 690, 120], k), R: lerp(REST.R, [116, 735, 125], k) }, hand: { L: 'open', R: 'open' }, handDir: { L: -64, R: -112 }, ex: 'shock', sweat: true, sq: id.sq + 0.05 * k,
+      hips: 6 * k, head: 7 * k, headNod: -5 * k, lean: -2 * k };   // R7: asymmetric (one hand higher, head cocked, hips out), not a mirror pose
+    }
   // S17-S18 panic: runs on the spot among the bikes, hands on his head, turning left and right: "Parkirnya di mana iniii?!"
   if (t < SH.S19) { const run = walk3((t - 29.0) * 2.2, BOS, { stride: 0.3, lift: 55 }), look = Math.sin(2 * Math.PI * 1.1 * (t - 31.2));
     return { ...base, x: B2.x, z: B2.z, y: PY, face: 30 * look, cheatB: 0.4, cheat: 0.6, feet: run.feet, crouch: run.crouch, hands: { L: [-115, 830, 30], R: [115, 830, 30] }, hand: { L: 'open', R: 'open' }, handDir: { L: -60, R: -120 },
@@ -226,7 +228,7 @@ export function buildShots() {
     //     overhaul (golden master A): the camera rises to 1.5 m and looks down a little, so the frame stacks in three layers:
     //     the hook board low in front, the hero bike (front three-quarter, V headlights) and Ujang above it, the workshop behind;
     //     less ceiling and dead floor, Ujang visible down past the waist
-    S('S01', (u, lf, t) => { const k = E.io(u); return { ...scene(t), mb: 0, ov: { noSub: t < 1.2 }, cam: cam(lerp([1.6, 1.5, 6.6], [1.45, 1.46, 6.35], k), lerp([-0.1, 0.75, 2.5], [-0.15, 0.75, 2.5], k), 44), dof: { cinf: 2, focus: 3.9 }, shadow: { ext: 6 } }; }),
+    S('S01', (u, lf, t) => { const k = E.io(u); return { ...scene(t), mb: 0, ov: { noSub: t < 1.2 }, cam: cam(lerp([1.5, 1.36, 6.45], [1.38, 1.33, 6.2], k), lerp([-0.08, 0.8, 2.6], [-0.12, 0.8, 2.6], k), 41), dof: { cinf: 2.5, focus: 3.7 }, shadow: { ext: 6 } }; }),
     // S02 lower and to the left, a little orbit: the bike's face, the pat on it, the thumbs-up
     S('S02', (u, lf, t) => { const k = E.io(u); return { ...scene(t), mb: 0.4, cam: cam(lerp([-1.6, 1.36, 6.15], [-1.2, 1.34, 5.85], k), [0.1, 0.63, 2.45], 48), dof: { cinf: 6 }, shadow: { ext: 6 } }; }),
     // S03 Bos walks in along the front: from the street, a pan with him to Ujang behind
@@ -269,7 +271,7 @@ export function buildShots() {
     // S16 Bos at the gate: "Sehari?!" close
     //     overhaul (golden master C): a longer lens (~78 mm) from further back: flatter, more flattering on the face, the background
     //     compressed behind him; Bos a little right of centre; less blur (the background stays readable)
-    S('S16', (u, lf, t) => { const k = E.io(u); return { ...scene(t), mb: 0.3, cam: cam(lerp([9.8, 1.39, 7.63], [9.67, 1.41, 7.16], k), [8.9, 1.24, 4.7], 26), dof: { cinf: 4 }, shadow: { ext: 5, c: [9, 4] } }; }),
+    S('S16', (u, lf, t) => { const k = E.io(u); return { ...scene(t), mb: 0.3, cam: cam(lerp([9.2, 1.39, 7.68], [9.16, 1.41, 7.22], k), [8.93, 1.25, 4.7], 26), dof: { cinf: 7, cmax: 34 }, shadow: { ext: 5, c: [9, 4] } }; }),
     // S17 the yard fills to 372: a crane up and back over it
     S('S17', (u, lf, t) => { const k = E.io(u); return { ...scene(t), mb: 0.2, cam: cam(lerp([33.5, 9.0, 11.0], [35.0, 16.0, 14.0], k), lerp([16.0, 0.5, -7.0], [15.0, 0.0, -9.0], k), 46), dof: { cinf: 0 }, shadow: { ext: 30, c: [16, -8] } }; }),
     // S18 Bos panics among the bikes on the pavement: handheld

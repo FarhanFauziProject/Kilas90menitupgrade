@@ -7,7 +7,7 @@ import { loadModels } from './sets/models.js';
 import { Toon, Fx, CARD_U } from './sz/cards.js';
 import { LIGHTS } from './gf/lights.js';
 import { heldProps } from './gf/held.js';
-const SHOTMOD = await import('./shots_ujang.js');
+const SHOTMOD = await import(new URLSearchParams(location.search).get('shotfile') === 'lab' ? './shots_lab.js' : './shots_ujang.js');   // R7: the validation lab
 const { buildShots } = SHOTMOD, SUBS = [], END = {};
 const SUBC = SHOTMOD.SUBC;
 
@@ -228,7 +228,7 @@ function poseState(st, f) {
     // roll (deg, + = topples to the screen-right like a plank, pivoting on the right edge of the feet): the whole card turns in its own
     // plane, so nothing is clipped at the drawing's edge (a 2D lean past ~30 deg cuts the head off) and the body comes to rest on its side
     if (a.roll) { const th = a.roll * Math.PI / 180, hw = a.rollW ?? 0.24, m = t.me, right = new THREE.Vector3(1, 0, 0).applyQuaternion(m.quaternion), up = new THREE.Vector3(0, 1, 0).applyQuaternion(m.quaternion);
-      m.position.addScaledVector(right, hw * (1 - Math.cos(th))).addScaledVector(up, hw * Math.sin(th)); m.rotateZ(-th); } }
+      const sg = Math.sign(th) || 1; m.position.addScaledVector(right, sg * hw * (1 - Math.cos(th))).addScaledVector(up, hw * Math.abs(Math.sin(th))); m.rotateZ(-th); } }   // R7: a fall to the left pivots on the left edge
   // held props (calculator, newspaper) ride on a hand of a drawn character
   for (const [k, o] of Object.entries(set.userData.props || {})) { const p = (st.props || {})[k]; if (p && p.on && TOONS[p.on]) { TOONS[p.on].root.updateMatrixWorld(); const P = TOONS[p.on].spot(p.at[0], p.at[1]).toArray(); P[2] += 0; o.userData.update({ ...p, pos: P.map((v, i) => v + ((p.off || [0, 0, 0])[i])) }, camera); } }
   for (const e of st.fx || []) { if ((e.k ?? 1) <= 0) continue; const o = fxo(e.key || e.kind, e.kind, e.size || 0.6, e.aspect || 1); o.root.visible = true; o.draw(e.k ?? 1, e.txt); o.me.userData.nd.uniforms.fd.value = focus; const P = e.on ? toon(e.on).spot(...e.at).toArray() : e.cp ? camRel(...e.cp) : e.p; o.place(...P, camera, e.s ?? 1, e.roll || 0); }
