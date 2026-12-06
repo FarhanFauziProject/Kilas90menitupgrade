@@ -1,10 +1,92 @@
 [
-  {"nama": "bus_tim", "uid": "b51273fe6c19486eb71e95bc9c5c7032", "untuk": "S07 bus tim MU menuju stadion (Hyundai Aero Space, merah-putih)"},
-  {"nama": "pesawat", "uid": "b6984cf34f894d3d9ca3b696dca1c77a", "untuk": "S02/S07 pesawat (Boeing 787 putih polos, livery dicat ulang)"},
-  {"nama": "koper_uang", "uid": "9490e77925934d199235030b1a4d32c9", "untuk": "S10 koper berisi uang tawaran £80 juta"},
-  {"nama": "mikrofon", "uid": "cf9580db045e4bd6818306d50f2fa2ce", "untuk": "S06/S10/S11 deretan mikrofon konferensi pers"},
-  {"nama": "trofi", "uid": "07b46238d3d34842af48ad817f38f341", "untuk": "S02/S03 trofi kosong & fantasi juara"},
-  {"nama": "globe_kantor", "uid": "78b47132c6be42bcb664545a69b380d9", "untuk": "S01 globe di kantor manajemen MU"},
-  {"nama": "ruang_ganti", "uid": "e7ffc07dfa094f83bac4ce3bae01d807", "untuk": "S01 ruang ganti (dicat ulang merah MU)"},
-  {"nama": "tanaman_tropis", "uid": "2f093afb792742438f0f7ba7eaab90f0", "untuk": "S02 bandara Indonesia (pisang, palem)"}
+ {
+  "nama": "bus_tim",
+  "uid": "b51273fe6c19486eb71e95bc9c5c7032",
+  "untuk": "S07 bus tim MU menuju stadion (Hyundai Aero Space, merah-putih)"
+ },
+ {
+  "nama": "pesawat",
+  "uid": "b6984cf34f894d3d9ca3b696dca1c77a",
+  "untuk": "S02/S07 pesawat (Boeing 787 putih polos, livery dicat ulang)"
+ },
+ {
+  "nama": "koper_uang",
+  "uid": "9490e77925934d199235030b1a4d32c9",
+  "untuk": "S10 koper berisi uang tawaran £80 juta"
+ },
+ {
+  "nama": "mikrofon",
+  "uid": "cf9580db045e4bd6818306d50f2fa2ce",
+  "untuk": "S06/S10/S11 deretan mikrofon konferensi pers"
+ },
+ {
+  "nama": "trofi",
+  "uid": "07b46238d3d34842af48ad817f38f341",
+  "untuk": "S02/S03 trofi kosong & fantasi juara"
+ },
+ {
+  "nama": "globe_kantor",
+  "uid": "78b47132c6be42bcb664545a69b380d9",
+  "untuk": "S01 globe di kantor manajemen MU"
+ },
+ {
+  "nama": "ruang_ganti",
+  "uid": "e7ffc07dfa094f83bac4ce3bae01d807",
+  "untuk": "S01 ruang ganti (dicat ulang merah MU)"
+ },
+ {
+  "nama": "tanaman_tropis",
+  "uid": "2f093afb792742438f0f7ba7eaab90f0",
+  "untuk": "S02 bandara Indonesia (pisang, palem)"
+ },
+ {
+  "nama": "kantor_manajemen",
+  "uid": "5540183da1c7452f810f8de33734879a",
+  "untuk": "S01 kantor manajemen MU (laptop, peta)"
+ },
+ {
+  "nama": "kabin_pesawat",
+  "uid": "4fc41cb155cf4cf89cb41eac742227c2",
+  "untuk": "S07 kamera keluar dari jendela pesawat"
+ },
+ {
+  "nama": "pesawat_n219",
+  "uid": "0bb9a34638a0424b983bee156ca55877",
+  "untuk": "S07 pesawat perintis N219 buatan PT DI menuju Wamena"
+ },
+ {
+  "nama": "rumah_bulat",
+  "uid": "6447be3489f64812b5a1d7f2191a2e5d",
+  "untuk": "S07 honai di Lembah Baliem (atap jerami bulat)"
+ },
+ {
+  "nama": "hutan_pinus",
+  "uid": "240ce9cf0ad3474f809a59f9446e63cd",
+  "untuk": "S07/S08 pohon pinus sekitar Wamena & stadion"
+ },
+ {
+  "nama": "gawang",
+  "uid": "b6934d4207c84cf3a5abc59503ecaae6",
+  "untuk": "S04/S08 gawang dengan jaring"
+ },
+ {
+  "nama": "bangku_cadangan",
+  "uid": "5bb9ff97fb9f4e93aaa1f41ba7a47be0",
+  "untuk": "S08/S09 bangku cadangan beratap"
+ },
+ {
+  "nama": "koper_troli",
+  "uid": "1758ad5207d943d597db8ff2b21bf827",
+  "untuk": "S02 koper pemain MU di bandara"
+ },
+ {
+  "nama": "laptop",
+  "uid": "fbf172f8b14241feab581dcb1fbcd475",
+  "untuk": "S01 laptop pencarian liga termudah"
+ },
+ {
+  "nama": "papan_kontrak",
+  "uid": "8650234a2e7949ca9fe9b4124e000d97",
+  "untuk": "S10 kontrak transfer (kertas diganti teks £80.000.000)"
+ }
 ]
