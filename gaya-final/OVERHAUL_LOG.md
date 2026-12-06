@@ -37,3 +37,47 @@ Render hanya di laptop Farhan lewat agen (job `gm` = still golden master, `gmcli
 
 ## 4. Penilaian per iterasi
 Dicatat di bawah setelah render laptop dilihat (bukan dari kode).
+
+### Iterasi (semua dirender di laptop, RTX 4050, lewat agen; gambar di `qa/gaya-final-gm/`)
+| Ronde | Perubahan | Hasil dari gambar |
+|---|---|---|
+| r1 | shader kartu, contact shadow, preset lampu, clearcoat motor, kamera S15/S16 | Motor mulai terbaca, B lebih dalam. **Mundur:** tepi tokoh gosong, rambut Bos cokelat (pillow kasar + band ke 0 + rim lebar). |
+| r2 | shading 2 tone + highlight, rim tipis | Bersih lagi. A masih komposisi lama (Ujang tertutup papan, motor terpotong). |
+| r3 | komposisi cover 3 lapis, badan berpinggang | A naik jauh. B: paving tetap cokelat (teksturnya merah-cokelat). |
+| r4 | trotoar beton, umbul-umbul, motor hero menghadap kamera | A: lampu V motor terlihat. B: umbul-umbul depan terlalu dominan. Halo krem di tokoh. |
+| r5 | glow dari preset (shot memaksa 0,1), umbul-umbul keluar frame | Halo hilang. Crop detail: **garis ganda ala stiker** (rim jatuh di tinta). |
+| r6 | rim hanya mengangkat warna isi | Outline tunggal tegas. Dipakai sebagai kandidat golden master. |
+
+Preview gerak: `clip-r6.mp4` (S01, S15, S16). Storyboard 31 cut: `qa/gaya-final-storyboard.jpg` (job `gf-cek-overhaul-r6`).
+
+### Quality gate r6 (penilaian saya dari gambar, BELUM diverifikasi reviewer luar; acuan Segment Zero belum ada di chat)
+| Aspek | Baseline | r6 | Target | Catatan |
+|---|---:|---:|---:|---|
+| Lighting | 6,5 | 7,5 | 9 | preset per shot terlihat; rim/fill halus; interior A masih agak datar |
+| Color | 6,5 | 7,5 | 9 | cokelat dominan hilang; lantai bengkel masih krem hangat |
+| Material | 5,5 | 6,5 | 9 | cat clearcoat terbaca, tetapi geometri motor masih kotak/low-poly (cowl depan) |
+| Composition | 7 | 8 | 9 | A tiga lapis; B sepertiga bawah masih tanah kosong |
+| Depth | 5,5 | 7,5 | 9 | perspektif deretan, kabut biru, lensa panjang di C |
+| Outline | 6 | 8 | 9 | luar tegas, dalam tipis; jahitan Ujang masih agak ramai |
+| Character design | 6,5 | 6,5 | 9 | badan berpinggang, tangan menunjuk benar; tetap kartu datar, kaki selang kaku |
+| Camera | 7,5 | 8 | 9 | fokal per tujuan (±37 / 44 / 78 mm) |
+| Premium impression | 5,5 | 7 | 9 | naik nyata, belum 9 |
+
+**Gate belum terpenuhi → video final TIDAK dirender** (sesuai brief §8 dan §13).
+
+### Performa aktual (dari log agen)
+- GPU: ANGLE NVIDIA GeForce RTX 4050 Laptop (D3D11). Still 1080×1920 SS2: 0,18–0,25 dtk/frame setelah warm-up; frame pertama 5,1–5,6 dtk (kompilasi shader).
+- Klip preview 30 fps: 91 frame dalam 25 dtk (±3,6 fps, termasuk boot halaman). Perkiraan video penuh 60 fps (3.529 frame) ±15–20 menit; belum diukur.
+- Mode: preview = `gm`/`gmclip`/`cek` (30 fps); final = `full` (60 fps, kualitas sama, tidak diturunkan).
+
+### Masalah yang masih tersisa (prioritas)
+1. Geometri motor: cowl depan kotak, tidak ada lekuk Aerox → perlu remodel profil atau aset jadi (paket styloo $3 belum dibeli).
+2. Tokoh tetap kartu 2.5D: kaki selang lurus/kaku, belum ada pustaka 12 ekspresi + 15 pose dan prinsip animasi (P3 belum dikerjakan).
+3. B: sepertiga bawah tanah kosong (aturan "kaki di atas pita subtitle" memaksa ini) → butuh elemen depan yang bercerita.
+4. Kerumunan motor identik (S17/S20 aerial) → butuh varian warna/arah/standar + LOD.
+5. Subtitle "SEHARI?!" muncul ±0,2 dtk sebelum cut S16 (timing lama).
+6. Video yang SUDAH terposting memakai tangan menunjuk lama yang terbaca seperti jari tengah di S15.
+7. Kemiripan Segment Zero: belum bisa dinilai (acuan tidak ada).
+
+### File yang diubah
+`web/sz/cards.js`, `web/sz/rig2.js`, `web/gf/skuter.js`, `web/gf/lights.js` (baru), `web/main.js`, `web/shots_ujang.js`, `web/sets/bengkel.js`, `render.py`, `tools/gm_compare.py` (baru), `../tools/agen.ps1`, `OVERHAUL_LOG.md` (baru).
