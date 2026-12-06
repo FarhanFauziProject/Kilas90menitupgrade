@@ -1,0 +1,88 @@
+STRASBOURG 1518 - HYBRID 4 REVIEW PACKAGE
+All images and clips were rendered locally on Farhan's laptop: Blender 5.3 Cycles, RTX 4050 Laptop (6 GB), OpenImageDenoise.
+No AI-generated video, no stock footage. The full episode was NOT rendered. No score is claimed here.
+
+GIT SNAPSHOTS (github.com/FarhanFauziProject/Kilas90menitupgrade)
+- Hybrid 3 (approved base): branch sz-look-hybrid3-arsip @ 78eb638
+- Hybrid 4 (this package):   branch sz-look-hybrid4-review @ 434e5be
+- Hybrid 2: branch sz-look-hybrid2-arsip @ 00ba366
+
+FOLDERS
+1_hero_stills/            C1 establishing, B1 street storytelling (primary), A1 emotional close-up, D1 crowd reaction,
+                          E1 low-angle feet, F1 over-the-shoulder witness; all in the selected lighting (A warm); SIX_HERO_STILLS_sheet.jpg
+2_acting_poses/           the 8 acting beats as separate renders + ACTING_LIBRARY_sheet.jpg
+3_cathedral_closeups/     full validation, west front detail, spire tracery, portal (tympanum + archivolts)
+4_material_closeups/      H3 vs H4 material close-up (slate roof, barrel, ladder) + zooms (roof/barrel, sandstone/rose)
+5_crowd_reaction/         contact sheet of the 3 s D1 clip (every 10th frame), D1 still, B1 still with the full crowd
+6_H3_vs_H4/               11 matched-camera comparisons (same camera, same frame number)
+7_motion/                 acting_test_10s_540x960.mp4 (reduced resolution, 300 frames), D1_crowd_reaction_3s_1080x1920.mp4 (full resolution),
+                          the first 10 s render (before the kneel fix) and frame strips before/after the fix
+8_lighting_alternatives/  A warm historical daylight / B soft overcast / C dramatic late afternoon, same 6 cameras, + comparison sheet
+9_day_dusk_night/         C1 and B1 at day, dusk and night
+ASSET_LICENSE_MANIFEST.txt
+
+LIGHTING DECISION (from the comparison renders in 8_)
+Selected: A warm historical daylight. B overcast flattens the street (no cast shadows, cathedral loses contrast, sky turns white-grey).
+C late afternoon puts most of the street and Troffea's face into shadow. A keeps readable shadows and the clearest separation of
+Troffea from the background. Honest note: A is only slightly warmer than the Hybrid 3 default.
+
+TECHNICAL CHANGE LOG
+Phase 1 Cathedral (not rebuilt; refined): spire diagonal scaffold bars replaced by pierced Gothic tracery screens on every face of
+  every tier (outer + inner screen); stair-turret diagonals replaced by open arcades; rose window redrawn as 16 radiating lancet
+  lights with trefoil heads, a cusped centre, an outer ring of oculi and two concentric rings; tympana carved in three registers of
+  simplified figures with a mandorla at the top; statuettes set along every archivolt ring; sandstone gets ashlar coursing with
+  per-block tone, mineral hue drift, worn convex edges and lighter soot; stained glass darker and less saturated.
+Phase 2 Character acting: new pose rig for the 2D cards (arms elbow/hand/limp wrist, feet with lift and knee, hip shift, knee drop,
+  independent head tilt and offset, skirt lag, scarf swing, sweat, kneel); 9 new expressions; 8-beat acting library; a continuous
+  10 s acting timeline: idle breathing -> first twitch -> second twitch -> confused look at her own hand -> anticipation crouch ->
+  uncontrolled dance (escalating 1.35 -> ~2.2 Hz, hips lead, arms lag 0.09 s, head 0.13 s, skirt/scarf 0.2 s) -> trying to stop
+  (trembling brace broken by two involuntary kicks) -> exhaustion sway -> loss of balance -> gradual kneel -> follow-through.
+  Sleeves are drawn over the skirt so the arms read. Planted feet that must move now step (lift) instead of sliding.
+Phase 3 Living street: every townsperson has a purpose and a delayed reaction: merchant stops arranging goods and turns; curious
+  observer leans in; concerned woman puts a hand to her chest, later reaches toward Troffea; whispering pair leans together, one
+  hand at the mouth; frightened child runs behind his mother; a man raises his arm and points (late, with overshoot); a man takes
+  two backward steps (foot lifts while moving). Cards turned up to 22 deg toward Troffea; eye direction toward her; small idle
+  motion with a different rhythm per person. Market awnings sway (secondary motion) as animated objects in Blender.
+Phase 4 Material cohesion: Sketchfab slate roof detected by its real mean colour and replaced by the street clay tile; photo props
+  (barrel, ladder, crates, baskets) pulled 45 % toward their own mean colour, normal 0.3, flat roughness; soft contact shadow under
+  every character; filtered depth-AOV ink and character-mask compositor kept unchanged; no global blur added.
+Phase 5 Cameras: B1 primary (with foreground barrel/basket added at bottom right), C1 establishing, A1 re-framed (camera moved to the
+  other side: no awning/sign tangent with the head), new D1, E1, F1 (F1 uses a new back view of a townswoman). 10 s acting camera with
+  a slow push-in motivated by the escalation.
+Phase 6 Lighting: three alternatives implemented in Blender (warm gain on the HDRI; overcast = HDRI sun disc clamped for lighting rays
+  + grey cloud light; late = clamped HDRI + warm key lamp 18 deg above the horizon).
+Pipeline: per-job framing pick, motion-preview mode (one framing, an acting clock, mp4 + contact sheet), per-job output kept in
+  out/keep/<tag>, VRAM sampling with nvidia-smi, dry-run mode (scene built, no render) used to catch script errors before laptop jobs.
+
+PERFORMANCE (measured on the laptop; "GPU total" = all programs, "before" = GPU memory already in use when Blender started)
+job                         frames  resolution   samples  render time        GPU total peak  before   Blender's own share
+h4a stills                  28      1080x1920    64       482 s (17 s/frame)  5784 MiB       2618 MiB  ~3.1 GiB
+look warm / overcast / late 6 each  1080x1920    64       107 / 116 / 119 s   5765/5739/5763  2.6-3.4 GiB ~2.3-3.0 GiB
+day/dusk/night              6       1080x1920    64       135 s               5765 MiB       3077 MiB  ~2.6 GiB
+motion 10 s (first)         300     540x960      24       714 s (2.4 s/f)     5659 MiB       3102 MiB  ~2.5 GiB
+motion 10 s (kneel fix)     300     540x960      24       877 s (2.9 s/f)     5784 MiB       3528 MiB  ~2.2 GiB
+motion 3 s D1               90      1080x1920    40       1406 s (15.6 s/f)   5746 MiB       3078 MiB  ~2.6 GiB
+final A1/B1/D1 warm         3       1080x1920    64       91 s                5797 MiB       3596 MiB  ~2.1 GiB
+VRAM target "below 5.5 GiB": Blender itself stays at about 2.1-3.1 GiB. The GPU TOTAL peaked at 5.53-5.66 GiB because other programs
+(browser/other render jobs) already held 2.6-3.6 GiB before each render. Not met in total terms; met for Blender's own use.
+
+TEMPORAL CHECKS (measured on the rendered pixels)
+- Flicker: background luminance drifts 1.7 levels over 10 s (camera push-in); largest frame-to-frame jump 0.33 of 255. No flicker found.
+- Outline stability: in the static rooftop/sky strip 0.38 % of pixels change per frame on average (max 0.63 %), consistent with the
+  slow camera push, no popping ink lines seen in frame-by-frame inspection.
+- Pose pops: the first 10 s render switched to the kneel in one frame (8.7 % of the frame changed at frame 269). Fixed: the kneel is now
+  gradual (largest change now 6.3 %, at the end of the dance, a deliberate fast move). See 7_motion strips.
+- Foot sliding: card positions are fixed and planted feet now step; see KNOWN ISSUES for what remains.
+- Clipping / shadows: no character intersects props in the 10 s clip; sun and contact shadows stay attached in all frames checked.
+
+KNOWN UNRESOLVED ISSUES
+1 Dusk frames are too orange and the characters too bright at night (cards glow against the dark street).
+2 D1 shows only 3 of the 8 reacting townspeople (9:16 is narrow); the whispering pair, child, merchant and the man stepping back are
+  seen in B1 and in the 10 s clip, not in D1. The D1 reactions are mostly facial and subtle.
+3 E1 (feet) frames Troffea very large; the ground behind her is empty.
+4 The H3 cameras (0005/0035/0126...) now take Troffea from the acting timeline; at those moments her pose is not always the strongest.
+5 The townspeople still read as flat cards when turned (up to 22 deg) - they have no side or 3/4 drawing.
+6 Barrels and the ladder are flatter than in H3 but still more photographic than the walls.
+7 Background children/men in D1/B1 share the same body type; only colours and hats differ.
+8 Cathedral figures (tympanum, archivolts, niches) are simple cylinder-and-sphere shapes, readable as sculpture only at distance.
+9 GPU total memory exceeded 5.5 GiB because of other programs on the GPU (see PERFORMANCE).

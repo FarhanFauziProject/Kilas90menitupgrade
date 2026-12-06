@@ -62,3 +62,6 @@ Render hanya di laptop: tugas lewat AGEN (`jobs/antrian.json`, proyek `sz-look`,
 - Hybrid 3 (brief ChatGPT, nilai luar Hybrid 2 = 5,8): katedral dibangun ulang jadi geometri gotik modular (src/cathedral.ts), karakter
   dirombak (tinta cokelat, anggota badan meruncing, cel shading, pose "frenzy"), ink dari AOV (halo/gerigi/bintik hilang), jalan
   berpenghuni, komposisi A/B/C. Rincian: arsip/HYBRID3_CHANGELOG.txt. Menunggu penilaian luar; animasi penuh tetap diblokir.
+- Hybrid 4 (brief ChatGPT, nilai luar Hybrid 3 = 8,0): pustaka 8 pose + rig akting (src/acting.ts), tes akting 10 dtk, warga dengan reaksi
+  sendiri, kamera C1/B1/A1/D1/E1/F1, poles katedral (tracery menara, rose gotik, relief timpanum, archivolt, batu 3 skala), atap slate
+  -> tanah liat, properti foto diratakan, bayangan kontak, 3 varian cahaya (dipilih: hangat). Rincian: arsip/HYBRID4_CHANGELOG.txt.
