@@ -211,7 +211,7 @@ export function buildShots() {
     // C03 the office, over the manager's shoulder: the laptop, the query typing itself
     S('C03', (u, lf, t) => { const k = E.io(u); return { set: 'kantor', type: clamp((t - 2.5) / 1.05), res: 0, mb: 0.2, cam: cam(lerp([1.3, 1.5, 0.35], [1.15, 1.42, 0.05], k), [0.42, 0.9, -1.27], 30), dof: { cinf: 3, focus: 1.7 }, shadow: { ext: 4 } }; }),
     // C04 punch-in on the screen: the results, Indonesia highlighted
-    S('C04', (u, lf, t) => { const k = E.snap(clamp(u * 3)); return { set: 'kantor', type: 1, res: clamp((t - 3.85) / 0.3), mb: 0, cam: cam(lerp([0.37, 0.95, -0.66], [0.37, 0.93, -0.78], k), [0.37, 0.89, -1.27], 30), dof: { cinf: 0 }, shadow: { ext: 3 } }; }),
+    S('C04', (u, lf, t) => { const k = E.snap(clamp(u * 3)); return { set: 'kantor', type: 1, res: clamp((t - 3.85) / 0.3), mb: 0, cam: cam(lerp([0.36, 0.95, -0.62], [0.36, 0.93, -0.72], k), [0.36, 0.89, -1.27], 30), dof: { cinf: 0 }, shadow: { ext: 3 } }; }),
     // C05 a player at the wall map jabs Indonesia, eyes wide (the "solution"); a quick comic punch-in on the jab
     S('C05', (u, lf, t) => { const k = sm(5.25, 5.4, t); return { set: 'kantor', type: 1, res: 1, pin: clamp((t - 5.25) / 0.2), mb: 0.3, sub: { y: 520 }, cam: cam(lerp([-1.85, 1.22, 0.5], [-2.4, 1.25, -0.15], k), lerp([-3.5, 1.38, -1.2], [-3.6, 1.45, -1.32], k), lerp(46, 40, k)), dof: { cinf: 3 }, shadow: { ext: 5 } }; }),
     // C06 the globe: the camera swings from Europe to Asia as the arc draws from Manchester to Jakarta, the plane at its head
@@ -227,11 +227,11 @@ export function buildShots() {
     S('C10', (u, lf, t) => { const k = E.io(u), up = sm(11.25, 11.6, t); return { set: 'fantasi', trophy: { p: [0, 0.4 + lerp(1.05, 1.82, up), 0.05] }, confetti: clamp((t - 11.3) / 1.2), table: false, mb: 0.2,
       cam: cam([3.2 * Math.sin(lerp(-0.5, 0.25, k)), lerp(0.8, 1.0, k), 3.2 * Math.cos(lerp(-0.5, 0.25, k))], [0, 1.7, 0], 44), dof: { cinf: 2 }, shadow: { ext: 6 } }; }),
     // C11 the dream table: Man United first by a mile; a push-in on the board
-    S('C11', (u, lf, t) => { const k = E.io(u); return { set: 'fantasi', trophy: { p: [0, 2.22, 0.05] }, confetti: 1, mb: 0, cam: cam(lerp([1.0, 2.4, 2.6], [1.9, 2.4, 0.9], k), [3.6, 2.6, -2.5], 40), dof: { cinf: 0 } }; }),
+    S('C11', (u, lf, t) => { const k = E.io(u); return { set: 'fantasi', trophy: { p: [0, 2.22, 0.05] }, confetti: 1, mb: 0, cam: cam(lerp([0.8, 2.4, 3.0], [1.5, 2.4, 1.7], k), [3.4, 2.6, -2.5], 40), dof: { cinf: 0 } }; }),
     // C12 the tactics board: DATANG -> MENANG -> JUARA, the coach taps it, proud; dramatic push-in
     S('C12', (u, lf, t) => { const k = E.io(u); return { set: 'taktik', sub: { y: 1560 }, wb: 'DATANG\n↓\nMENANG\n↓\nJUARA', mb: 0, cam: cam(lerp([-0.5, 1.45, 2.7], [-0.3, 1.6, 1.4], k), [-0.15, 1.6, -3.3], 40), dof: { cinf: 2 }, shadow: { ext: 5 } }; }),
     // C13 Bandung: a high reveal over the blue stand, the koreo PERSIB, down to the pitch
-    S('C13', (u, lf, t) => { const k = E.io(u); return { set: 'bandung', mb: 0.3, cam: cam(lerp([49.5, 4.2, -14], [40, 22, -30], k), lerp([30, 3, -12], [-46, 7, 6], E.io(clamp(u * 1.4))), 44), dof: { cinf: 0 } }; }),
+    S('C13', (u, lf, t) => { const k = E.io(u); return { set: 'bandung', mb: 0.12, cam: cam(lerp([47.5, 7.5, -14], [40, 22, -30], k), lerp([30, 5, -12], [-46, 7, 6], E.io(clamp(u * 1.4))), 44), dof: { cinf: 0 } }; }),
     // C14 the MU players walk out, confident, the blue crowd behind; low and in front
     S('C14', (u, lf, t) => { const k = E.io(u), d = (t - SH.C14) * 1.1; return { set: 'bandung', mb: 0.2, cam: cam([0.5, 0.45, 15.8 + d], [0, 1.6, 11 + d], 44), dof: { cinf: 2 }, shadow: { ext: 8, c: [0, 13] } }; }),
     // C15 Persib's No.9 strikes, the ball flies past the diving keeper into the net (fast, tracking the ball)
