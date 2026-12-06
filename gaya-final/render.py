@@ -71,6 +71,24 @@ def main():
         if MODE == 'stills':
             for a in ARGS[1:]:
                 t = float(a); sid, jpg = grab(page, t); fn = os.path.join(OUT, f'still_{t:06.2f}.jpg'); open(fn, 'wb').write(jpg); print('still', t, sid, fn, flush=True)
+        elif MODE == 'gm':   # golden masters: python render.py gm <outdir> after-A=0 after-B=27.75 ... -> <outdir>/after-A.jpg ... (+ timing log)
+            od = ARGS[1]; os.makedirs(od, exist_ok=True); log = []
+            for a in ARGS[2:]:
+                nm, t = a.split('='); t0 = time.time(); sid, jpg = grab(page, float(t)); open(os.path.join(od, nm + '.jpg'), 'wb').write(jpg)
+                log.append(f'{nm} t={float(t):.2f} {sid} {time.time() - t0:.2f}s'); print('gm', log[-1], flush=True)
+            # a second pass of the same frames, timed, once everything is warm (the first grab includes shader compiles)
+            for a in ARGS[2:]:
+                nm, t = a.split('='); t0 = time.time(); grab(page, float(t)); log.append(f'warm {nm} {time.time() - t0:.2f}s')
+            info = page.evaluate("(() => { const d = document.createElement('canvas').getContext('webgl2'); const e = d && d.getExtension('WEBGL_debug_renderer_info'); return e ? d.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'unknown'; })()")
+            open(os.path.join(od, 'render-log.txt'), 'w').write(f'GPU: {info}\n' + '\n'.join(log) + '\n')
+        elif MODE == 'clip':   # a preview of a few cuts only: python render.py clip --only S01,S15,S16 -> out/clip.mp4 (silent)
+            ff = subprocess.Popen([ffmpeg(), '-v', 'error', '-y', '-f', 'image2pipe', '-framerate', str(FPS), '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-crf', '18', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', os.path.join(OUT, 'clip.mp4')], stdin=subprocess.PIPE)
+            t0 = time.time(); n = 0
+            for s in shots:
+                if ONLY and s['id'] not in ONLY: continue
+                for f in range(round(s['t0'] * FPS), round(s['t1'] * FPS)): _, jpg = grab(page, f / FPS); ff.stdin.write(jpg); n += 1
+            ff.stdin.close(); ff.wait(); print(f'clip: {n} frames in {time.time() - t0:.0f}s ({n / max(1e-3, time.time() - t0):.1f} fps)', flush=True)
+            open(os.path.join(OUT, 'clip-log.txt'), 'w').write(f'{n} frames in {time.time() - t0:.0f}s\n')
         elif MODE in ('sheet', 'contact'):
             if MODE == 'sheet':
                 jobs = []

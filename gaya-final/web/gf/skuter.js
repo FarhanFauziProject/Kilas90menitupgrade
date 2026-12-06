@@ -6,15 +6,20 @@ import * as THREE from '../lib/three.module.js';
 
 const WB = 1.35, RF = 0.268, RR = 0.278, XF = WB / 2, XR = -WB / 2;   // wheelbase, tyre radii, axle x
 export const SK = { len: 1.98, wid: 0.7, wb: WB, rf: RF, rr: RR, xf: XF, xr: XR };
-const C = { blue: '#2257c9', blueD: '#163c8e', black: '#1b1c20', matte: '#26272c', grey: '#55585f', alloy: '#9aa1aa', chrome: '#d4d8de', rubber: '#141416',
-  seat: '#18181a', gold: '#c99a2e', red: '#d01f2b', amber: '#f1a531', lamp: '#fffaf0', smoke: '#30363e' };
+// overhaul: the body was flat near-black (#26272c, roughness .78) and swallowed every shape. Now: a deep blue-graphite painted
+// body under clear coat (the sky and the rim light run along its curves), satin black trim plastic, matte textured plastic,
+// grained seat, rubber, brushed alloy, chrome. Values stay dark enough to read as "black Aerox" but never clip to black.
+const C = { blue: '#2463d8', blueD: '#183f95', black: '#2b2e35', matte: '#2a303b', grey: '#5d626b', alloy: '#a3aab3', chrome: '#d9dde3', rubber: '#1d1d20',
+  seat: '#26252a', gold: '#c99a2e', red: '#d01f2b', amber: '#f1a531', lamp: '#fffaf0', smoke: '#38404a' };
 const MATS = {};
 function M(key) {
   if (MATS[key]) return MATS[key];
-  const o = { blue: { rough: 0.38, metal: 0.35 }, blueD: { rough: 0.45, metal: 0.3 }, black: { rough: 0.42, metal: 0.15 }, matte: { rough: 0.78, metal: 0.05 }, grey: { rough: 0.6, metal: 0.25 },
-    alloy: { rough: 0.35, metal: 0.7 }, chrome: { rough: 0.18, metal: 0.9 }, rubber: { rough: 0.92, metal: 0 }, seat: { rough: 0.85, metal: 0 }, gold: { rough: 0.3, metal: 0.8 },
-    red: { rough: 0.3, metal: 0, em: 0.55 }, amber: { rough: 0.3, metal: 0, em: 0.35 }, lamp: { rough: 0.2, metal: 0, em: 1.1 }, smoke: { rough: 0.12, metal: 0.2 } }[key];
-  return (MATS[key] = new THREE.MeshStandardMaterial({ color: C[key], roughness: o.rough, metalness: o.metal, emissive: o.em ? C[key] : '#000000', emissiveIntensity: o.em || 0 }));
+  const o = { blue: { rough: 0.3, metal: 0.25, cc: 1, ccr: 0.08 }, blueD: { rough: 0.4, metal: 0.2, cc: 0.6, ccr: 0.15 }, black: { rough: 0.5, metal: 0.05, cc: 0.35, ccr: 0.3 },
+    matte: { rough: 0.38, metal: 0.18, cc: 1, ccr: 0.1 }, grey: { rough: 0.62, metal: 0.15 }, alloy: { rough: 0.32, metal: 0.85 }, chrome: { rough: 0.12, metal: 1 },
+    rubber: { rough: 0.9, metal: 0 }, seat: { rough: 0.72, metal: 0, sheen: 0.5 }, gold: { rough: 0.3, metal: 0.85 },
+    red: { rough: 0.25, metal: 0, em: 0.55, cc: 1 }, amber: { rough: 0.25, metal: 0, em: 0.35, cc: 1 }, lamp: { rough: 0.15, metal: 0, em: 1.1 }, smoke: { rough: 0.06, metal: 0.1, cc: 1, ccr: 0.03 } }[key];
+  return (MATS[key] = new THREE.MeshPhysicalMaterial({ color: C[key], roughness: o.rough, metalness: o.metal, clearcoat: o.cc || 0, clearcoatRoughness: o.ccr ?? 0.1,
+    sheen: o.sheen || 0, sheenRoughness: 0.6, sheenColor: '#7c7a84', emissive: o.em ? C[key] : '#000000', emissiveIntensity: o.em || 0, envMapIntensity: 1.15 }));
 }
 
 // an extruded side profile [[x, y]...] (x forward, y up), width w centred on z, bevelled; taper(x, y) scales z (narrower nose / tail)
@@ -161,9 +166,13 @@ export function skuterGeo(lod = 0) {
 let CROWD_MAT = null;
 // an InstancedMesh of parked bikes: list of [x, z, yaw (rad), y?] in the parent's space
 export function crowd(list, o = {}) {
-  CROWD_MAT ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.2 });
+  CROWD_MAT ??= new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.18, clearcoat: 0.8, clearcoatRoughness: 0.14, envMapIntensity: 1.1 });
   const im = new THREE.InstancedMesh(skuterGeo(o.lod ?? 1), CROWD_MAT, list.length), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
-  list.forEach(([x, z, ry, y = 0, lean = 0], i) => { e.set(lean, ry, 0, 'YXZ'); q.setFromEuler(e); m.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(1, 1, 1)); im.setMatrixAt(i, m); });
+  list.forEach(([x, z, ry, y = 0, lean = 0], i) => { e.set(lean, ry, 0, 'YXZ'); q.setFromEuler(e); m.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(1, 1, 1)); im.setMatrixAt(i, m);
+    // overhaul: no two bikes quite alike: a slight per-bike tint / brightness (paint batches, dust, sun on a fresh polish)
+    const h = Math.sin(i * 12.9898 + x * 78.233 + z * 3.7) * 43758.5453, r = h - Math.floor(h), r2 = (h * 7.13) % 1;
+    im.setColorAt(i, new THREE.Color().setRGB(0.9 + 0.16 * r, 0.9 + 0.14 * r + 0.03 * r2, 0.92 + 0.12 * r + 0.06 * r2)); });
+  if (im.instanceColor) im.instanceColor.needsUpdate = true;
   im.castShadow = o.cast ?? true; im.receiveShadow = true; im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); return im;
 }
 // a top view of the bike for the far carpets (canvas, px per metre): used as a repeating tile

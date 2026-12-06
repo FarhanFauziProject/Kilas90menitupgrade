@@ -4,7 +4,8 @@
 import * as THREE from './lib/three.module.js';
 import { bengkel, preloadTex } from './sets/bengkel.js';
 import { loadModels } from './sets/models.js';
-import { Toon, Fx } from './sz/cards.js';
+import { Toon, Fx, CARD_U } from './sz/cards.js';
+import { LIGHTS } from './gf/lights.js';
 import { heldProps } from './gf/held.js';
 const SHOTMOD = await import('./shots_ujang.js');
 const { buildShots } = SHOTMOD, SUBS = [], END = {};
@@ -135,11 +136,24 @@ function envFor(key, L) {
   const sc = L.envCols || L.skyCols || SKY0; skyU.a.value.set(...sc[0]); skyU.b.value.set(...sc[1]); skyU.cov.value = L.sky ? (L.clouds ?? 1.0) : 1.0;
   ENV[key] = pmrem.fromScene(envScene, 0.04, 1, 40000).texture; return ENV[key];
 }
-const lookOf = (set, st) => { const L0 = set.userData.look; if (LAYER === 'world') return { ...L0, sat: 0, bloom: 0, tone: 0, gain: '#ffffff' }; return { ...L0, ...(st.look || {}) }; };
+const lookOf = (set, st) => { const L0 = set.userData.look, LP = (LIGHTS[st.light] || {}).look || {}; if (LAYER === 'world') return { ...L0, sat: 0, bloom: 0, tone: 0, gain: '#ffffff' }; return { ...L0, ...LP, ...(st.look || {}) }; };
+// overhaul P1: the preset's fill and rim lights, placed around the camera's line of sight to what it looks at
+let fillL = null, rimL = null;
+function presetLights(st) {
+  const P = LIGHTS[st.light], c = st.cam, T = new THREE.Vector3(...c.look), F = T.clone().sub(new THREE.Vector3(...c.pos)); F.y = 0; F.normalize();
+  const R = new THREE.Vector3().crossVectors(F, new THREE.Vector3(0, 1, 0)).normalize();
+  // the unit vector from the subject toward the light: az 0 = toward the camera, -90 = toward camera-left, 180 = beyond the subject
+  const dirOf = (az, el) => { const a = az * Math.PI / 180, e = el * Math.PI / 180; return F.clone().multiplyScalar(-Math.cos(a)).addScaledVector(R, Math.sin(a)).multiplyScalar(Math.cos(e)).add(new THREE.Vector3(0, Math.sin(e), 0)).normalize(); };
+  for (const [L, spec] of [[fillL, P && P.fill], [rimL, P && P.rim]]) { if (!spec || LAYER !== 'full') { L.visible = false; continue; }
+    L.visible = true; L.color.set(spec[0]); L.intensity = spec[1]; L.target.position.copy(T); L.position.copy(T).addScaledVector(dirOf(spec[2], spec[3]), 60); L.target.updateMatrixWorld(); }
+  // the drawn characters' rim: toward the rim light, in view space
+  if (P && P.rim && LAYER === 'full') { const d = rimL.position.clone().sub(T).normalize().transformDirection(camera.matrixWorldInverse); CARD_U.uRimDir.value.copy(d); CARD_U.uRimCol.value.set(P.rim[0]).multiplyScalar(P.rim[1] * (P.rimCard ?? 0.5) * 0.35); }
+  else CARD_U.uRimCol.value.setRGB(0, 0, 0);
+}
 
 // ---------- cast: 2D cards + effects ----------
 const TOONS = {}, FXS = {};   // TOONS: the cards in play (ujangR, bosR: the rig characters), by actor id
-const toon = (id) => TOONS[id] || (TOONS[id] = (() => { const t = new Toon(id.replace(/\d+$/, ''), 1.72); scene.add(t.root); return t; })());
+const toon = (id) => TOONS[id] || (TOONS[id] = (() => { const t = new Toon(id.replace(/\d+$/, ''), 1.72); scene.add(t.root); scene.add(t.cs); return t; })());
 const fxo = (key, kind, size, aspect) => FXS[key] || (FXS[key] = (() => { const f = new Fx(kind, size, aspect); scene.add(f.root); return f; })());
 
 function autoFocus(st, acts) {
@@ -194,13 +208,15 @@ function poseState(st, f) {
     const wl = o.userData.wheels ??= (() => { const a = []; o.traverse((c) => { if (/^wheel_/.test(c.name)) a.push(c); }); return a; })();
     if (wl.length) { const d = (m.dx || 0) * Math.cos(h.ry) - (m.dz || 0) * Math.sin(h.ry); for (const w of wl) w.rotation.z = -d / ((w.userData.wheelR || 0.335) * o.scale.x); }
     o.updateMatrixWorld(true); moveParts(o, m.parts || {}); }
-  if (sl) { sl.color.set(st.sunCol || set.userData.sunCol0 || (set.userData.sunCol0 = '#' + sl.color.getHexString())); sl.intensity = st.sunI ?? (set.userData.sunI0 ??= sl.intensity); }
+  const LPr = LIGHTS[st.light] || {};
+  if (sl) { sl.color.set(st.sunCol || LPr.sunCol || set.userData.sunCol0 || (set.userData.sunCol0 = '#' + sl.color.getHexString())); sl.intensity = st.sunI ?? LPr.sunI ?? (set.userData.sunI0 ??= sl.intensity); }
   if (sl && sh0) { const d = new THREE.Vector3(...(st.sun || sh0.pos)).normalize(), wide = st.shadow?.ext ?? 16;
     const P = st.shadow?.c ? new THREE.Vector3(st.shadow.c[0], 0, st.shadow.c[1]) : new THREE.Vector3(c.look[0] * 0.6 + c.pos[0] * 0.4, 0, c.look[2] * 0.6 + c.pos[2] * 0.4);
     sl.target.position.copy(P); sl.position.copy(P.clone().addScaledVector(d, 300)); Object.assign(sl.shadow.camera, { left: -wide, right: wide, top: wide, bottom: -wide, near: 1, far: 800 });
     sl.shadow.camera.updateProjectionMatrix(); sl.target.updateMatrixWorld(); }
   sky.position.copy(camera.position);
-  for (const k in TOONS) TOONS[k].root.visible = false; for (const k in FXS) FXS[k].root.visible = false;
+  for (const k in TOONS) { TOONS[k].root.visible = false; TOONS[k].cs.visible = false; } for (const k in FXS) FXS[k].root.visible = false;
+  presetLights(st);
   // rig characters may give a world heading (face, deg: 0 = toward +z, 90 = toward +x): the drawn yaw is that heading seen from the camera
   // cheat (0..1): the head's drawn angle swings that much toward the camera (staging: a face stays readable while it looks past us);
   // cheatB: the same for the body
@@ -208,7 +224,7 @@ function poseState(st, f) {
   // cheat (0..1): the head's drawn angle swings that much toward the camera (staging: a face stays readable while it looks past us);
   // cheatB: the same for the body
   for (const a0 of acts) { const a = a0.face === undefined ? a0 : faceYaw(a0, camera);
-    const t = toon(a.id); t.root.visible = true; t.draw(a); t.place(a.x, a.z, camera, a.y || 0); const k = a.scale || 1; t.root.scale.set(k * (a.sx || 1), k * (a.sy || 1), 1);
+    const t = toon(a.id); t.root.visible = true; t.draw(a); t.place(a.x, a.z, camera, a.y || 0); const k = a.scale || 1; t.root.scale.set(k * (a.sx || 1), k * (a.sy || 1), 1); if (a.contact !== false) t.ground(a, k);
     // roll (deg, + = topples to the screen-right like a plank, pivoting on the right edge of the feet): the whole card turns in its own
     // plane, so nothing is clipped at the drawing's edge (a 2D lean past ~30 deg cuts the head off) and the body comes to rest on its side
     if (a.roll) { const th = a.roll * Math.PI / 180, hw = a.rollW ?? 0.24, m = t.me, right = new THREE.Vector3(1, 0, 0).applyQuaternion(m.quaternion), up = new THREE.Vector3(0, 1, 0).applyQuaternion(m.quaternion);
@@ -224,7 +240,7 @@ function renderState(st, f, mbv) {
   const fog = scene.fog; scene.fog = null; renderer.shadowMap.autoUpdate = false;
   swapForNd(true); renderer.setRenderTarget(rtNd); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, camera); swapForNd(false);
   scene.fog = fog; renderer.shadowMap.autoUpdate = true;
-  inkU.sat.value = st.sat ?? L.sat; inkU.gain.value.set(st.gain || L.gain || '#ffffff'); inkU.fade.value = st.fade || 0; inkU.flash.value = 0; dsU.flash.value = st.flash || 0; inkU.px.value = (st.ink ?? L.ink ?? 2.4) * SS; inkU.inkFar.value = L.inkFar || 1e9; inkU.aoK.value = st.ao ?? L.ao ?? 0.42; inkU.tone.value = L.tone ?? 1; inkU.vig.value = st.vig ?? 0.16; inkU.inkMix.value = L.inkMix ?? 0.85; inkU.curve.value = L.curve ?? 0.18;
+  inkU.sat.value = st.sat ?? L.sat; inkU.gain.value.set(st.gain || L.gain || '#ffffff'); inkU.fade.value = st.fade || 0; inkU.flash.value = 0; dsU.flash.value = st.flash || 0; inkU.px.value = (st.ink ?? L.ink ?? 2.4) * SS; inkU.inkFar.value = L.inkFar || 1e9; inkU.aoK.value = st.ao ?? L.ao ?? 0.42; inkU.tone.value = L.tone ?? 1; inkU.vig.value = st.vig ?? L.vig ?? 0.16; inkU.warm.value = L.warm ?? 1; inkU.inkMix.value = L.inkMix ?? 0.85; inkU.curve.value = L.curve ?? 0.18;
   renderer.setRenderTarget(rtInk); renderer.render(inkScene, fsCam);
   dofU.focus.value = focus; dofU.cinf.value = (LAYER === 'full' ? (st.dof?.cinf ?? 0) : 0) * SS; dofU.cmax.value = (st.dof?.cmax ?? 40) * SS;
   renderer.setRenderTarget(rtDof); renderer.render(dofScene, fsCam);
@@ -301,6 +317,7 @@ async function boot() {
   const HP = heldProps(); SETS.bengkel.userData.props = HP; for (const k in HP) SETS.bengkel.add(HP[k]); LOG('set built in ' + ((performance.now() - t0) / 1000).toFixed(1) + 's');
   for (const k in SETS) { SETS[k].visible = false; scene.add(SETS[k]); }
   hemi = new THREE.HemisphereLight('#ffffff', '#444444', 1); scene.add(hemi);
+  fillL = new THREE.DirectionalLight('#ffffff', 0); rimL = new THREE.DirectionalLight('#ffffff', 0); for (const L of [fillL, rimL]) { L.castShadow = false; scene.add(L); scene.add(L.target); }
   scene.fog = new THREE.Fog('#c9b9a6', 22, 70);
   skyU = { a: { value: new THREE.Vector3(...SKY0[0]) }, b: { value: new THREE.Vector3(...SKY0[1]) }, cov: { value: 0.56 }, sunDir: { value: new THREE.Vector3(0.45, 0.62, 0.35).normalize() } };
   sky = new THREE.Mesh(new THREE.SphereGeometry(60000, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: skyU, fog: false,

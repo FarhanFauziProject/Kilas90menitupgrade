@@ -62,6 +62,13 @@ while ($true) {
                    if ($ok) { Copy-Item out\bl\storyboard.jpg "$ROOT\qa\$tag-bl-storyboard.jpg" -Force; $files += "qa/$tag-bl-storyboard.jpg" } }
         'blfull' { if (Test-Path tools\mix.py) { python tools\mix.py }; python blender\run.py full; $ok = $?; Copy-Item out\bl\run.log "$ROOT\qa\$tag-bl-log.txt" -Force -ErrorAction SilentlyContinue; $files = @("qa/$tag-bl-log.txt")
                    if ($ok) { python "$ROOT\kecilkan.py" out\video.mp4 "$ROOT\qa\$tag-video_kecil.mp4"; $ok = $?; $files += "qa/$tag-video_kecil.mp4" } }
+        # golden masters (overhaul): named stills at given seconds -> qa/<dir>/<name>.jpg + render-log.txt (GPU, seconds per frame)
+        #   {"job": "gm", "proyek": "gaya-final", "dir": "gaya-final-gm", "stills": ["after-A=0", "after-B=27.75"]}
+        'gm'    { $d = if ($j.dir) { $j.dir } else { "$tag-gm" }; python render.py gm "$ROOT\qa\$d" @($j.stills) --gpu; $ok = $?
+                  $files = @("qa/$d/render-log.txt"); foreach ($s in $j.stills) { $files += "qa/$d/$(($s -split '=')[0]).jpg" } }
+        # a silent preview of a few cuts (motion check): {"job": "gmclip", "proyek": "gaya-final", "dir": "...", "only": "S01,S15,S16", "nama": "clip-r1"}
+        'gmclip' { $d = if ($j.dir) { $j.dir } else { "$tag-gm" }; $n = if ($j.nama) { $j.nama } else { 'clip' }; python render.py clip --gpu --fps 30 --only $j.only; $ok = $?
+                   if ($ok) { New-Item -ItemType Directory -Force "$ROOT\qa\$d" | Out-Null; python "$ROOT\kecilkan.py" out\clip.mp4 "$ROOT\qa\$d\$n.mp4"; $ok = $?; Copy-Item out\clip-log.txt "$ROOT\qa\$d\$n-log.txt" -Force; $files = @("qa/$d/$n.mp4", "qa/$d/$n-log.txt") } }
         'posting' { $prompt = 'Kerjakan tugas aktif di POSTING.md (bagian paling atas) persis seperti tertulis; Farhan sudah menyetujuinya untuk video itu (lihat catatan di POSTING.md). Jangan kerjakan tugas di bagian Arsip. Jangan ubah atau commit file apa pun. Di akhir, tulis ID/link jadwal keempat postingan, atau error-nya kalau gagal.'
                     claude -p $prompt --max-turns 60 --allowedTools 'Read' 'Glob' 'Grep' 'Bash(git pull:*)' 'Bash(ffprobe:*)' 'Bash(curl:*)' 'mcp__zernio1' 'mcp__zernio2' 2>&1 | Tee-Object -FilePath out\posting.log
                     $ok = ($LASTEXITCODE -eq 0); Copy-Item out\posting.log "$ROOT\qa\posting.txt" -Force -ErrorAction SilentlyContinue; $files = @("qa/posting.txt") }

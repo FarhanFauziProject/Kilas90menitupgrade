@@ -8,7 +8,88 @@ export const DW = 1300, DH = 1000, OFF = 350;  // design units (character drawn 
 const RES = 1.6;                              // canvas px per design unit
 const INK = '#1c1517', SKIN = '#fbf7f0', SKIN2 = '#e6ded3';
 
-const ndCard = (map) => new THREE.ShaderMaterial({ uniforms: { map: { value: map } }, side: THREE.DoubleSide,
+// ---------- the lit character card (overhaul P0: a drawn character that lives in the 3D light) ----------
+// The drawing stays a 2D illustration, but the card is lit like a rounded object:
+//  * pillow normals: the gradient of the drawing's blurred alpha (two mip levels) bends the card's normal outward near the
+//    silhouette, so the light that falls on the world also wraps around the character (lit side / shadow side follow the sun);
+//  * 3-tone cel bands instead of smooth Lambert (core shadow, half tone, lit), so it still reads as an illustration;
+//  * a rim light on the silhouette edge that faces the shot's rim / key light (strongest when back-lit);
+//  * a firmer outer outline: the silhouette is dilated a few pixels in ink, so the outer line is heavier than the inner details.
+// CARD_U is shared by every character card; main.js sets the rim light per frame (view space) and the strengths per preset.
+export const CARD_U = { uRimDir: { value: new THREE.Vector3(0, 0, -1) }, uRimCol: { value: new THREE.Color(0, 0, 0) }, uPillow: { value: 1.25 }, uOut: { value: 5.0 },
+  uInk: { value: new THREE.Color('#1c1517').convertSRGBToLinear() }, uEmis: { value: 0.12 } };
+const OUTLINE_GLSL = `float cardDilate(sampler2D m, vec2 uv, vec2 tx, float r){ float a = 0.; for (int i = 0; i < 12; i++){ float an = float(i)*.5236; vec2 o = vec2(cos(an), sin(an))*r*tx;
+    a = max(a, texture2D(m, uv + o).a); a = max(a, texture2D(m, uv + o*.55).a); } return a; }`;
+const ndCard = (map, tx) => new THREE.ShaderMaterial({ uniforms: { map: { value: map }, tx: { value: tx }, uOut: CARD_U.uOut }, side: THREE.DoubleSide,
+  vertexShader: `#include <common>
+    #include <logdepthbuf_pars_vertex>
+    varying vec2 vUv; varying float vD; void main(){ vUv=uv; vec4 mv = modelViewMatrix*vec4(position,1.); vD=-mv.z; gl_Position=projectionMatrix*mv;
+    #include <logdepthbuf_vertex>
+    }`,
+  fragmentShader: `#include <logdepthbuf_pars_fragment>
+    uniform sampler2D map; uniform vec2 tx; uniform float uOut; varying vec2 vUv; varying float vD; ${OUTLINE_GLSL} void main(){
+    #include <logdepthbuf_fragment>
+    if(texture2D(map,vUv).a<.5 && cardDilate(map, vUv, tx, uOut) < .5) discard; gl_FragColor=vec4(0.,0.,0.,vD); }` });
+
+function litCardMaterial(tex, tx) {
+  const m = new THREE.MeshLambertMaterial({ map: tex, alphaTest: 0.5, side: THREE.DoubleSide });
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, CARD_U, { uTx: { value: tx } });
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vTx; varying vec3 vTy;')
+      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvTx = normalize(normalMatrix*vec3(1.,0.,0.)); vTy = normalize(normalMatrix*vec3(0.,1.,0.));');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', `#include <common>
+        varying vec3 vTx; varying vec3 vTy; uniform vec3 uRimDir, uRimCol, uInk; uniform float uPillow, uOut, uEmis; uniform vec2 uTx; ${OUTLINE_GLSL}`)
+      // 3-tone cel bands (raw N.L, so the core shadow sits a little past the terminator)
+      .replace('#include <lights_lambert_pars_fragment>', `varying vec3 vViewPosition;
+        struct LambertMaterial { vec3 diffuseColor; float specularStrength; };
+        void RE_Direct_Lambert( const in IncidentLight directLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in LambertMaterial material, inout ReflectedLight reflectedLight ) {
+          float d = dot( geometryNormal, directLight.direction );
+          float band = .45*smoothstep(-.06,.04,d) + .55*smoothstep(.34,.44,d);
+          reflectedLight.directDiffuse += band * directLight.color * BRDF_Lambert( material.diffuseColor ); }
+        void RE_IndirectDiffuse_Lambert( const in vec3 irradiance, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in LambertMaterial material, inout ReflectedLight reflectedLight ) {
+          reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseColor ); }
+        #define RE_Direct RE_Direct_Lambert
+        #define RE_IndirectDiffuse RE_IndirectDiffuse_Lambert`)
+      // the heavier outer outline: outside the drawing but within uOut px of it -> ink
+      .replace('#include <map_fragment>', `#include <map_fragment>
+        float cardInk = 0.;
+        if (diffuseColor.a < .5 && cardDilate(map, vMapUv, uTx, uOut) > .5) { diffuseColor = vec4(uInk, 1.); cardInk = 1.; }`)
+      // pillow normal from the blurred silhouette (coarse = body volume, fine = edge roll)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        vec2 cardG = vec2(0.);
+        { vec2 a = vec2(uTx.x*56., 0.), b = vec2(0., uTx.y*56.), c = vec2(uTx.x*14., 0.), e = vec2(0., uTx.y*14.);
+          cardG = vec2(textureLod(map, vMapUv+a, 5.5).a - textureLod(map, vMapUv-a, 5.5).a, textureLod(map, vMapUv+b, 5.5).a - textureLod(map, vMapUv-b, 5.5).a)
+                + .7*vec2(textureLod(map, vMapUv+c, 3.5).a - textureLod(map, vMapUv-c, 3.5).a, textureLod(map, vMapUv+e, 3.5).a - textureLod(map, vMapUv-e, 3.5).a);
+          cardG *= uPillow * (1. - cardInk);
+          normal = normalize(normal - (normalize(vTx)*cardG.x + normalize(vTy)*cardG.y)); }`)
+      // rim on the silhouette edge facing the rim light; a little self light so the drawing never sinks into mud
+      .replace('#include <aomap_fragment>', `#include <aomap_fragment>
+        { vec2 n2 = normal.xy; float edge = smoothstep(.22, .62, length(n2)); vec3 L = normalize(uRimDir);
+          float face = max(0., dot(normalize(n2 + 1e-5), normalize(L.xy + 1e-5)));
+          float back = .35 + .65*smoothstep(-.2, .6, -L.z);
+          totalEmissiveRadiance += uRimCol * edge * smoothstep(.15, .7, face) * back * (1. - cardInk);
+          totalEmissiveRadiance += diffuseColor.rgb * uEmis * (1. - cardInk); }`)
+      .replace('#include <opaque_fragment>', `#include <opaque_fragment>
+        if (cardInk > .5) gl_FragColor = vec4(uInk, 1.);`);
+  };
+  m.customProgramCacheKey = () => 'litCard2';
+  return m;
+}
+
+function makeCard(wDesign, hDesign, heightM, lit) {
+  const c = document.createElement('canvas'); c.width = Math.round(wDesign * RES); c.height = Math.round(hDesign * RES);
+  const g = c.getContext('2d'); const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const tx = new THREE.Vector2(1 / c.width, 1 / c.height);
+  const wM = heightM * wDesign / hDesign;
+  const geo = new THREE.PlaneGeometry(wM, heightM); geo.translate(0, heightM / 2, 0);
+  const m = lit ? litCardMaterial(tex, tx) : new THREE.MeshBasicMaterial({ map: tex, alphaTest: 0.5, side: THREE.DoubleSide, toneMapped: false });
+  const me = new THREE.Mesh(geo, m); me.castShadow = !!lit; me.receiveShadow = !!lit;
+  me.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.5 });
+  me.userData.card = true; me.userData.nd = lit ? ndCard(tex, tx) : ndCardPlain(tex);
+  return { c, g, tex, me, wM };
+}
+const ndCardPlain = (map) => new THREE.ShaderMaterial({ uniforms: { map: { value: map } }, side: THREE.DoubleSide,
   vertexShader: `#include <common>
     #include <logdepthbuf_pars_vertex>
     varying vec2 vUv; varying float vD; void main(){ vUv=uv; vec4 mv = modelViewMatrix*vec4(position,1.); vD=-mv.z; gl_Position=projectionMatrix*mv;
@@ -19,18 +100,20 @@ const ndCard = (map) => new THREE.ShaderMaterial({ uniforms: { map: { value: map
     #include <logdepthbuf_fragment>
     if(texture2D(map,vUv).a<.5) discard; gl_FragColor=vec4(0.,0.,0.,vD); }` });
 
-function makeCard(wDesign, hDesign, heightM, lit) {
-  const c = document.createElement('canvas'); c.width = Math.round(wDesign * RES); c.height = Math.round(hDesign * RES);
-  const g = c.getContext('2d'); const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-  const wM = heightM * wDesign / hDesign;
-  const geo = new THREE.PlaneGeometry(wM, heightM); geo.translate(0, heightM / 2, 0);
-  const m = lit
-    ? new THREE.MeshLambertMaterial({ map: tex, alphaTest: 0.5, side: THREE.DoubleSide, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 0.42 })
-    : new THREE.MeshBasicMaterial({ map: tex, alphaTest: 0.5, side: THREE.DoubleSide, toneMapped: false });
-  const me = new THREE.Mesh(geo, m); me.castShadow = !!lit; me.receiveShadow = !!lit;
-  me.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.5 });
-  me.userData.card = true; me.userData.nd = ndCard(tex);
-  return { c, g, tex, me, wM };
+// ---------- contact shadow: a soft dark pool on the ground under the feet (the sun shadow of a flat card is thin or absent) ----------
+let CS_TEX = null;
+function contactTex() {
+  if (CS_TEX) return CS_TEX; const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+  let gr = g.createRadialGradient(128, 128, 0, 128, 128, 128); gr.addColorStop(0, 'rgba(0,0,0,.42)'); gr.addColorStop(0.5, 'rgba(0,0,0,.2)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+  gr = g.createRadialGradient(128, 128, 0, 128, 128, 52); gr.addColorStop(0, 'rgba(0,0,0,.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)');   // the dark core right under the soles
+  g.save(); g.translate(128, 128); g.scale(1.6, 0.8); g.translate(-128, -128); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); g.restore();
+  CS_TEX = new THREE.CanvasTexture(c); return CS_TEX;
+}
+function contactShadow() {
+  const m = new THREE.MeshBasicMaterial({ map: contactTex(), color: '#14100e', transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, toneMapped: false });
+  const geo = new THREE.PlaneGeometry(1, 1); geo.rotateX(-Math.PI / 2);
+  const me = new THREE.Mesh(geo, m); me.renderOrder = 2; me.castShadow = me.receiveShadow = false; me.userData.ndSkip = true; return me;
 }
 // turn the card to the camera around y, and lean it back part of the camera's pitch (feet stay planted) so a high camera
 // does not squash the drawing
@@ -206,7 +289,13 @@ export function tool(g, kind, at, ang, ghost) {
 }
 
 export class Toon {
-  constructor(kind, heightM = 1.72) { this.kind = kind; Object.assign(this, makeCard(DW, DH, heightM, true)); this.root = this.me; this.h = heightM; }
+  constructor(kind, heightM = 1.72) { this.kind = kind; Object.assign(this, makeCard(DW, DH, heightM, true)); this.root = this.me; this.h = heightM; this.cs = contactShadow(); this.cs.visible = false; }
+  // the contact pool under the feet: on the ground (gy, default the actor's y), turned with the card, wider when lying down,
+  // smaller and fainter the higher the feet are above the ground
+  ground(a, k = 1) { const gy = a.gy ?? (a.y || 0), up = Math.max(0, (a.y || 0) - gy), f = Math.exp(-up * 2.2), lie = Math.min(1, Math.abs(a.roll || 0) / 80);
+    const ry = this.me.rotation.y, sd = Math.sign(a.roll || 1) * 0.8 * lie * k;   // a body lying down: the pool slides under it
+    this.cs.visible = true; this.cs.position.set(a.x + Math.cos(ry) * sd, gy + 0.006, a.z - Math.sin(ry) * sd); this.cs.rotation.set(0, ry, 0);
+    this.cs.scale.set(k * (0.78 + 1.0 * lie) * (0.7 + 0.3 * f), 1, k * (0.42 + 0.12 * lie) * (0.7 + 0.3 * f)); this.cs.material.opacity = 0.35 + 0.65 * f; }
   draw(s) { const g = this.g; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, this.c.width, this.c.height); g.setTransform(RES, 0, 0, RES, OFF * RES, 0); CHARS[this.kind](g, s); this.tex.needsUpdate = true; }
   // world point of a spot on the drawing (design units), a little in front of the card
   spot(x, y, cam) { const v = new THREE.Vector3(((x + OFF) / DW - 0.5) * this.wM, (1 - y / DH) * this.h, 0.04); this.me.updateMatrixWorld(); return this.me.localToWorld(v); }

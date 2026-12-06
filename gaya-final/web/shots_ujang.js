@@ -122,7 +122,7 @@ function ujang(t) {
   if (t < SH.S26 + 0.01) {
     const T0 = 44.0, hp = hop(t, T0, { pre: 0.14, dur: 0.46, h: 0.55 }), spin = clamp((t - T0) / 0.42), land = t >= T0 + 0.46, sh = sm(T0 + 0.46, T0 + 0.6, t);
     const face = 180 - 180 * E.io(spin), POSE = { L: [-250, 330, 70], R: [250, 330, 70] };
-    return { ...base, x: P2.x, z: P2.z, y: PY + hp.y, face, cheatB: 0, cheat: 0, sq: hp.sq, crouch: (hp.crouch || 0) + 30 * sh, ex: land ? 'laugh' : 'happy',
+    return { ...base, x: P2.x, z: P2.z, y: PY + hp.y, gy: PY, face, cheatB: 0, cheat: 0, sq: hp.sq, crouch: (hp.crouch || 0) + 30 * sh, ex: land ? 'laugh' : 'happy',
       hands: land ? { L: lerp([-150, 700, 40], POSE.L, sh), R: lerp([150, 700, 40], POSE.R, sh) } : { L: lerp(REST.L, [-150, 760, 40], clamp((t - T0 + 0.1) / 0.2)), R: lerp(REST.R, [150, 760, 40], clamp((t - T0 + 0.1) / 0.2)) },
       hand: { L: 'open', R: 'open' }, handDir: land ? { L: 210, R: -30 } : undefined, feet: land ? { L: [-70 * sh, 0, 10, 0], R: [70 * sh, 0, 10, 0] } : hp.air ? { L: [-10, 40, 20, 0.3], R: [10, 70, -20, -0.3] } : undefined,
       headNod: land ? -14 * sh : 0, mouth: land ? 'O2' : undefined, ...(land ? {} : { talk: undefined }) };
@@ -214,7 +214,12 @@ export function buildShots() {
   };
   const kick = (t0, amp) => ({ f: Math.round(t0 * 30), amp });
   const P = (a, y) => [a.x, y, a.z];
-  const S = (id, fn, su) => ({ id, dur: SH[Object.keys(SH)[Object.keys(SH).indexOf(id) + 1]] - SH[id], fn, su });   // su: storyboard still position in the cut (default the middle)
+  // overhaul P1: every cut names its lighting preset (gf/lights.js); a shot may still override it with its own `light`
+  const LIGHT = { S01: 'cover', S02: 'product', S03: 'workshop', S04: 'closeup', S05: 'workshop', S06: 'closeup', S07: 'closeup', S08: 'product', S09: 'workshop',
+    S10: 'product', S11: 'workshop', S12: 'closeup', S13: 'dealer', S14: 'product', S15: 'dealer', S16: 'closeup', S17: 'aerial', S18: 'comedy', S19: 'closeup',
+    S20: 'aerial', S21: 'aerial', S22: 'highway', S23: 'highway', S24: 'comedy', S25: 'comedy', S26: 'comedy', S27: 'closeup', S28: 'workshop', S29: 'workshop',
+    S29b: 'comedy', S30: 'closeup' };
+  const S = (id, fn, su) => ({ id, dur: SH[Object.keys(SH)[Object.keys(SH).indexOf(id) + 1]] - SH[id], fn: (u, lf, t) => ({ light: LIGHT[id], ...fn(u, lf, t) }), su });   // su: storyboard still position in the cut (default the middle)
   return [
     // S01 COVER (frame 0): low, in front: the sandwich board with the hook in the foreground, Ujang behind it beside the bike (its V
     //     headlights to us), presenting the bike and pointing at the board; a slow push in
@@ -255,9 +260,13 @@ export function buildShots() {
     // S14 low at the end of the ramp: the first bike rolls down it toward us ("Sejam?")
     S('S14', (u, lf, t) => { const k = E.io(u); return { ...scene(t), mb: 0.4, cam: cam(lerp([10.2, 0.55, 11.4], [9.6, 0.6, 11.0], k), [6.3, 0.9, 9.3], 44), dof: { cinf: 4 }, shadow: { ext: 10, c: [7, 9] } }; }),
     // S15 the yard: fifteen bikes appear one by one along the front row while Ujang counts them
-    S('S15', (u, lf, t) => { const k = E.io(u); return { ...scene(t), mb: 0.4, cam: cam(lerp([19.9, 1.53, 7.5], [19.5, 1.57, 7.2], k), [12.0, -0.22, 2.6], 41), dof: { cinf: 3 }, shadow: { ext: 14, c: [14, 2] } }; }),
+    //     overhaul (golden master B): low (0.95 m) and close at a 3/4 down the row, ~37 mm: the row recedes in strong perspective
+    //     to the left, Ujang large on the right third with his whole body above the subtitle band, a slow dolly in
+    S('S15', (u, lf, t) => { const k = E.io(u); return { ...scene(t), mb: 0.4, cam: cam(lerp([18.6, 0.95, 6.4], [18.2, 0.98, 6.15], k), [12.5, 0.45, 2.9], 52), dof: { cinf: 3 }, shadow: { ext: 14, c: [14, 2] } }; }),
     // S16 Bos at the gate: "Sehari?!" close
-    S('S16', (u, lf, t) => { const k = E.io(u); return { ...scene(t), mb: 0.3, cam: cam(lerp([9.6, 1.35, 6.9], [9.5, 1.36, 6.55], k), [9.0, 1.22, 4.7], 34), dof: { cinf: 8 }, shadow: { ext: 5, c: [9, 4] } }; }),
+    //     overhaul (golden master C): a longer lens (~78 mm) from further back: flatter, more flattering on the face, the background
+    //     compressed behind him; Bos a little right of centre; less blur (the background stays readable)
+    S('S16', (u, lf, t) => { const k = E.io(u); return { ...scene(t), mb: 0.3, cam: cam(lerp([9.8, 1.39, 7.63], [9.67, 1.41, 7.16], k), [8.9, 1.24, 4.7], 26), dof: { cinf: 6 }, shadow: { ext: 5, c: [9, 4] } }; }),
     // S17 the yard fills to 372: a crane up and back over it
     S('S17', (u, lf, t) => { const k = E.io(u); return { ...scene(t), mb: 0.2, cam: cam(lerp([33.5, 9.0, 11.0], [35.0, 16.0, 14.0], k), lerp([16.0, 0.5, -7.0], [15.0, 0.0, -9.0], k), 46), dof: { cinf: 0 }, shadow: { ext: 30, c: [16, -8] } }; }),
     // S18 Bos panics among the bikes on the pavement: handheld

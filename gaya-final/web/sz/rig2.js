@@ -20,7 +20,9 @@ const INK = '#1c1517', SKIN = '#fbf7f0', D2R = Math.PI / 180, LW = 0.9;
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
 const wrap = (a) => ((((a + 180) % 360) + 360) % 360) - 180;
 function inked(g, fill, lw, path) { path(); if (fill) { g.fillStyle = fill; g.fill(); } g.lineWidth = lw * LW; g.strokeStyle = INK; g.lineJoin = 'round'; g.lineCap = 'round'; g.stroke(); }
-function stitch(g, path, col = 'rgba(255,255,255,.55)', lw = 3) { g.save(); g.setLineDash([11, 8]); g.lineWidth = lw; g.strokeStyle = col; path(); g.stroke(); g.restore(); }
+// overhaul: stitching is a quiet texture, not a pattern that fights the silhouette (alpha and width cut to ~55 %)
+function stitch(g, path, col = 'rgba(255,255,255,.55)', lw = 2.2) { const k = /rgba\(([^)]*),\s*([\d.]+)\)$/.exec(col); if (k) col = `rgba(${k[1]},${(+k[2] * 0.55).toFixed(3)})`;
+  g.save(); g.setLineDash([10, 9]); g.lineWidth = Math.min(lw, 2.2); g.strokeStyle = col; path(); g.stroke(); g.restore(); }
 function drop(g, x, y, s) { inked(g, '#8fd3ff', 4, () => { g.beginPath(); g.moveTo(x, y - s * 1.4); g.quadraticCurveTo(x + s, y, x, y + s * 0.7); g.quadraticCurveTo(x - s, y, x, y - s * 1.4); }); }
 
 // ---------- projection ----------
@@ -54,8 +56,10 @@ function hand(g, kind, x, y, ang, flip, r0 = 25, side = 1) {
       parts.push(Sc(() => g.roundRect(-r * 0.62, -r * 0.48, r * 1.24, r * 1.26, r * 0.42))); parts.push(Sc(() => cap(-m * r * 0.2, -r * 0.36, r * 0.94, r * 0.5, -Math.PI / 2 - m * 0.12)));
       for (const yy of [-0.1, 0.22, 0.52]) lines.push(Sc(() => { g.moveTo(m * r * 0.04, yy * r); g.quadraticCurveTo(m * r * 0.4, yy * r - r * 0.12, m * r * 0.64, yy * r); })); }
     else parts.push(Lc(() => ell(0, 0, r * 0.84, r * 0.8)));
-    if (kind === 'point') { parts.push(Lc(() => cap(r * 0.3, r * 0.3, r * 1.12, r * 0.4, 0.02))); parts.push(Lc(() => cap(r * 0.0, r * 0.62, r * 0.5, r * 0.36, 0.42))); }
-    if (kind !== 'poke' && kind !== 'thumb') for (const yy of kind === 'point' ? [-0.12, -0.5] : [0.3, -0.06, -0.42]) lines.push(Lc(() => { g.moveTo(r * 0.38, yy * r - r * 0.15); g.quadraticCurveTo(r * 0.86, yy * r, r * 0.38, yy * r + r * 0.15); }));
+    // overhaul: the index finger leaves the fist from its thumb-side edge, and the thumb lies folded across the curled fingers
+    // under it, so the silhouette is lopsided like a real pointing hand (a finger from the middle of the fist read as a rude gesture)
+    if (kind === 'point') { parts.push(Lc(() => cap(r * 0.28, r * 0.5, r * 1.18, r * 0.42, -0.04))); lines.push(Lc(() => { g.moveTo(-r * 0.3, r * 0.5); g.quadraticCurveTo(r * 0.28, r * 0.46, r * 0.5, r * 0.14); })); }
+    if (kind !== 'poke' && kind !== 'thumb') for (const yy of kind === 'point' ? [-0.02, -0.38] : [0.3, -0.06, -0.42]) lines.push(Lc(() => { g.moveTo(r * 0.38, yy * r - r * 0.15); g.quadraticCurveTo(r * 0.86, yy * r, r * 0.38, yy * r + r * 0.15); }));
   }
   g.save(); g.lineJoin = 'round'; g.lineCap = 'round'; g.strokeStyle = INK; g.lineWidth = 12 * LW; for (const p of parts) { p(); g.stroke(); }
   g.fillStyle = SKIN; for (const p of parts) { p(); g.fill(); }
@@ -177,7 +181,7 @@ function face(g, H, D, s) {
 }
 function ball(g, H) {
   inked(g, SKIN, 7.5, () => { g.beginPath(); g.ellipse(H.x, H.y, H.R, H.R * 0.97, 0, 0, 7); });
-  const gr = g.createRadialGradient(H.x - H.R * 0.35, H.y - H.R * 0.4, H.R * 0.2, H.x, H.y, H.R * 1.05); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(120,100,90,.16)');
+  const gr = g.createRadialGradient(H.x - H.R * 0.35, H.y - H.R * 0.4, H.R * 0.2, H.x, H.y, H.R * 1.05); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(120,100,90,.07)');
   g.fillStyle = gr; g.beginPath(); g.ellipse(H.x, H.y, H.R - 3, H.R * 0.97 - 3, 0, 0, 7); g.fill();
 }
 // a small nose shows on the silhouette as the head turns away from the camera
@@ -228,12 +232,18 @@ export function drawRig(g, D, s) {
 }
 function drawTorso(g, D, V, s, c) {
   const T = D.torso, Wp = T.W * Math.abs(V.c) + T.Dp * Math.abs(V.s), top = 975 - (T.y1 - c), bot = 975 - (T.y0 - c), tw = T.taper || 6;
-  const body = () => { g.beginPath(); g.moveTo(300 - Wp / 2 + 16, top); g.lineTo(300 + Wp / 2 - 16, top); g.quadraticCurveTo(300 + Wp / 2, top, 300 + Wp / 2, top + 20);
-    g.lineTo(300 + Wp / 2 + tw, bot - 22); g.quadraticCurveTo(300 + Wp / 2 + tw, bot, 300 + Wp / 2 - 22, bot); g.lineTo(300 - Wp / 2 + 22, bot); g.quadraticCurveTo(300 - Wp / 2 - tw, bot, 300 - Wp / 2 - tw, bot - 22);
-    g.lineTo(300 - Wp / 2, top + 20); g.quadraticCurveTo(300 - Wp / 2, top, 300 - Wp / 2 + 16, top); g.closePath(); };
-  inked(g, T.col, 7.5, body);
+  // overhaul: a soft bean, not a board: rounded shoulders, sides that swell a little and come in at the waist, a curved hem
+  const w = Wp / 2, rS = Math.min(52, Wp * 0.27), hh = bot - top, wst = T.waist ?? 8, hem = w + tw;
+  const body = () => { g.beginPath(); g.moveTo(300 - w + rS, top); g.quadraticCurveTo(300, top - 6, 300 + w - rS, top);
+    g.quadraticCurveTo(300 + w + 2, top + 2, 300 + w + 3, top + rS);
+    g.bezierCurveTo(300 + w + 7, top + hh * 0.42, 300 + w - wst, top + hh * 0.62, 300 + hem, bot - 26);
+    g.quadraticCurveTo(300 + hem + 1, bot + 2, 300 + hem - 30, bot + 1); g.quadraticCurveTo(300, bot + 9, 300 - hem + 30, bot + 1);
+    g.quadraticCurveTo(300 - hem - 1, bot + 2, 300 - hem, bot - 26);
+    g.bezierCurveTo(300 - w + wst, top + hh * 0.62, 300 - w - 7, top + hh * 0.42, 300 - w - 3, top + rS);
+    g.quadraticCurveTo(300 - w - 2, top + 2, 300 - w + rS, top); g.closePath(); };
+  inked(g, T.col, 8, body);
   g.save(); body(); g.clip();
-  const sh = g.createLinearGradient(300 - Wp / 2, 0, 300 + Wp / 2, 0); sh.addColorStop(0, 'rgba(255,255,255,.08)'); sh.addColorStop(1, T.shade || 'rgba(0,0,30,.22)'); g.fillStyle = sh; g.fillRect(300 - Wp / 2 - 10, top - 10, Wp + 20, bot - top + 20);
+  const sh = g.createLinearGradient(300 - Wp / 2, 0, 300 + Wp / 2, 0); sh.addColorStop(0, 'rgba(255,255,255,.04)'); sh.addColorStop(1, T.shadeLite || 'rgba(0,0,30,.07)'); g.fillStyle = sh; g.fillRect(300 - Wp / 2 - 10, top - 10, Wp + 20, bot - top + 20);
   const visSide = -Math.sign(V.s);   // the body side (+-x) facing the camera
   if (Math.abs(V.s) > 0.08) { const x0 = 300 + visSide * (T.W / 2) * V.c - (T.Dp / 2) * Math.abs(V.s), x1 = 300 + visSide * (T.W / 2) * V.c + (T.Dp / 2) * Math.abs(V.s);
     g.fillStyle = 'rgba(10,10,30,.10)'; g.fillRect(Math.min(x0, x1), top - 10, Math.abs(x1 - x0), bot - top + 20);
