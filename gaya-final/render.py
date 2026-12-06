@@ -96,6 +96,17 @@ def main():
                    'ms_renderAt_wall_mean': 1000 * stt.mean(wall_render), 'ms_renderAt_wall_p95': 1000 * sorted(wall_render)[int(0.95 * n) - 1],
                    'ms_grab_full_mean (renderAt + JPEG encode + transfer)': 1000 * stt.mean(wall_grab), 'fps_grab': 1 / stt.mean(wall_grab), **rep}
             os.makedirs(os.path.dirname(out) or '.', exist_ok=True); json.dump(res, open(out, 'w'), indent=1); print('bench', out, 'fps_grab', round(res['fps_grab'], 2), flush=True)
+        elif MODE == 'seq':   # R10: a native 1080x1920 excerpt WITH the final audio: python render.py seq <out.mp4> <t0> <t1> --fps 30
+            out, t0s, t1s = ARGS[1], float(ARGS[2]), float(ARGS[3]); tmp = os.path.join(OUT, 'seq_noaudio.mp4'); T0 = time.time()
+            ff = subprocess.Popen([ffmpeg(), '-v', 'error', '-y', '-f', 'image2pipe', '-framerate', str(FPS), '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-crf', '16', '-preset', 'medium', '-pix_fmt', 'yuv420p', tmp], stdin=subprocess.PIPE)
+            n = 0
+            for f in range(round(t0s * FPS), round(t1s * FPS)): _, jpg = grab(page, f / FPS); ff.stdin.write(jpg); n += 1
+            ff.stdin.close(); ff.wait()
+            mix = '' if os.environ.get('NOAUDIO') else os.path.join(ROOT, 'audio', JOBW['audio']) if JOBW.get('audio') else next((os.path.join(ROOT, 'audio', nm) for nm in ('mix.wav', 'mix.m4a') if os.path.exists(os.path.join(ROOT, 'audio', nm))), '')
+            os.makedirs(os.path.dirname(out) or '.', exist_ok=True)
+            if mix: subprocess.check_call([ffmpeg(), '-v', 'error', '-y', '-i', tmp, '-ss', str(t0s), '-t', str(t1s - t0s), '-i', mix, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', out])
+            else: shutil.copy(tmp, out)
+            print(f'seq: {n} frames in {time.time() - T0:.0f}s, audio: {mix or "none"}', flush=True); open(out + '.log.txt', 'w').write(f'{n} frames {time.time() - T0:.0f}s audio={mix}\n')
         elif MODE == 'clip':   # a preview of a few cuts only: python render.py clip --only S01,S15,S16 -> out/clip.mp4 (silent)
             ff = subprocess.Popen([ffmpeg(), '-v', 'error', '-y', '-f', 'image2pipe', '-framerate', str(FPS), '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-crf', '18', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', os.path.join(OUT, 'clip.mp4')], stdin=subprocess.PIPE)
             t0 = time.time(); n = 0

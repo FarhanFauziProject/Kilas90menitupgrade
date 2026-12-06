@@ -151,7 +151,7 @@ function presetLights(st) {
   if (P && P.rim && LAYER === 'full') { const d = rimL.position.clone().sub(T).normalize().transformDirection(camera.matrixWorldInverse); CARD_U.uRimDir.value.copy(d); CARD_U.uRimCol.value.set(P.rim[0]).multiplyScalar(P.rim[1] * (P.rimCard ?? 0.5) * 0.35); }
   else CARD_U.uRimCol.value.setRGB(0, 0, 0);
   // R10 look test: B = softer directional volume, rim at half; C = cel with the environment's colour in the shadows
-  { const LK = { A: 0, B: 1, C: 2 }[Q.get('look') || 'A'] ?? 0; CARD_U.uLook.value = LK; CARD_U.uRimK.value = [1, 0.5, 0.35][LK]; CARD_U.uPillow.value = [1, 1.3, 0.7][LK] * (P?.pillow ?? 1); CARD_U.uContactK.value = [1, 1, 1.45][LK];
+  { const LK = { A: 0, B: 1, C: 2 }[Q.get('look') || 'C'] ?? 0; CARD_U.uLook.value = LK; CARD_U.uRimK.value = [1, 0.5, 0.35][LK]; CARD_U.uPillow.value = [1, 1.3, 0.7][LK] * (P?.pillow ?? 1); CARD_U.uContactK.value = [1, 1, 1.45][LK];
     const env = scene.fog ? scene.fog.color.clone() : new THREE.Color(0.6, 0.7, 0.9); CARD_U.uShadeTint.value.setRGB(0.55, 0.6, 0.8).lerp(env, 0.35);
     if (!window.__sunL) scene.traverse((o) => { if (o.isDirectionalLight && o.castShadow && !window.__sunL) window.__sunL = o; });
     if (window.__sunL) { const sL = window.__sunL; CARD_U.uKeyDir.value.copy(sL.position).sub(sL.target.position).normalize().transformDirection(camera.matrixWorldInverse); }

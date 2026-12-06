@@ -214,7 +214,7 @@ function I6(t) {
     crouch: (pose.crouch || 0) - (settled ? dy * 581 * 0.6 : 0),   // the rebound rides up his arms into his body
     fx: { ...FACE.calm, smile: 0.5, ...(pose.fx || {}) }, look: [-0.4, 0.2] };
   const fk = E.io(clamp(r / 1.5));   // the camera turns with him as he arrives, then holds (motivated, no drift)
-  return scene({ light: 'workshop', actors: [a], hero: { ...HERO, dy, roll }, cam: cam(lerp([1.25, 1.2, 4.85], [0.95, 1.17, 4.6], fk), lerp([0.75, 0.88, 2.45], [-0.02, 0.86, 2.4], fk), 40),
+  return scene({ light: 'workshop', actors: [a], hero: { ...HERO, dy, roll }, cam: cam(lerp([1.85, 1.4, 4.45], [1.55, 1.36, 4.2], fk), lerp([0.8, 0.86, 2.5], [0.02, 0.82, 2.4], fk), 42),   // r10c: clear of the A-frame and the mirrors
     dof: { cinf: 2.5 }, shadow: { ext: 5 }, mb: 0.3 });
 }
 
