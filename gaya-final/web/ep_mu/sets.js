@@ -93,7 +93,6 @@ export function kantor() {
   // desk, chair, laptop (screen built here so the search reads), the office globe
   const desk = fit('metal_office_desk', 1.6, 'x', { x: 0.6, z: -1.2, ry: 0, tint: '#6d5a48' }); S.add(desk);
   S.add(fit('modern_arm_chair_01', 0.95, 'y', { x: 0.6, z: -0.25, ry: Math.PI }));
-  S.add(fit('globe_kantor', 0.48, 'y', { x: -0.35, y: 0.76, z: -1.45 }));
   S.add(fit('potted_plant_01', 1.1, 'y', { x: -3.3, z: -3.0 }));
   const lap = new THREE.Group(); lap.position.set(0.45, 0.77, -1.15); S.add(lap);
   lap.add(box(0.36, 0.018, 0.25, mat('#2c2f36', { roughness: 0.4, metalness: 0.3 }), 0, 0.009, 0));
