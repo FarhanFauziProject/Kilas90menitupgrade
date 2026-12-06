@@ -387,7 +387,7 @@ let TERR = null;
 function terrainGeo() {
   if (TERR) return TERR; const n = DEMM.n, size = DEMM.size_m, h0 = DEMM.stadion_h, geo = new THREE.PlaneGeometry(size, size, n - 1, n - 1); geo.rotateX(-Math.PI / 2);
   const P = geo.attributes.position, C = new Float32Array(P.count * 3), H = (i, j) => DEM[Math.min(n - 1, Math.max(0, j)) * n + Math.min(n - 1, Math.max(0, i))];
-  const c = new THREE.Color(), garden = ['#6e9a3a', '#86803f', '#4f8a35', '#9a8a4a', '#5e9440'].map((x) => new THREE.Color(x));
+  const c = new THREE.Color(), garden = ['#5a8436', '#6c7440', '#497632', '#76704a', '#527c38'].map((x) => new THREE.Color(x));
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = j * n + i, h = H(i, j) - h0; P.setY(k, h);
     const sl = Math.hypot(H(i + 1, j) - H(i - 1, j), H(i, j + 1) - H(i, j - 1)) / (2 * size / (n - 1)), x = P.getX(k), z = P.getZ(k);
     if (h < 90 && sl < 0.12) c.copy(garden[Math.floor(hash(Math.floor(x / 140), Math.floor(z / 110)) * 5)]).lerp(new THREE.Color('#3f6f2c'), hash(x, z) * 0.25);
@@ -423,7 +423,7 @@ export function papua() {
   const bus = fit('bus_coach', 12, 'z', { tint: '#ff4a4a' }); S.add(bus); S.userData.bus = bus;
   cloudBanks(S, 70, 3, 700, 1500, 3000, 11000);
   sun(S, [-0.3, 0.55, 0.6].map((v) => v * 100), 2500, { color: '#ffe2b4', i: 3.2, map: 4096 });
-  S.userData.look = { ...PAPUA_LOOK, fog: ['#c9d6dc', 2500, 22000] };
+  S.userData.look = { ...PAPUA_LOOK, sat: 1.05, fog: ['#c9d6dc', 5000, 40000] };
   S.userData.update = (st) => { const P = st.plane; plane.visible = !!P; if (P) { plane.position.set(...P.p); plane.rotation.set(P.rx || 0, P.ry || 0, P.rz || 0); }
     const B = st.bus; bus.visible = !!B; if (B) { bus.position.set(B[0], heightAt(B[0], B[1]) + 0.2, B[1]); bus.rotation.y = B[2] || 0; } };
   return S;
@@ -435,7 +435,9 @@ export function kabin() {
   S.add(box(2.2, 0.1, 12, mat('#4a4f5a'), 0, 0.0, 0));
   const seatM = mat('#2f3b55', { roughness: 0.8 });
   for (let r = 0; r < 5; r++) for (const x of [-0.6, 0.6]) { const z = -4 + r * 1.6; S.add(box(0.5, 0.45, 0.5, seatM, x, 0.3, z)); S.add(box(0.5, 0.75, 0.12, seatM, x, 0.85, z + 0.26)); }
-  const winM = new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#dff0ff', emissiveIntensity: 1.6 });
+  const skyT = canvasTex(128, 160, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#7fb2e8'); gr.addColorStop(0.55, '#dfeaf2'); gr.addColorStop(0.62, '#3f6a3a'); gr.addColorStop(1, '#2c5a27'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    g.fillStyle = 'rgba(255,255,255,.85)'; for (const [x, y, r] of [[30, 60, 18], [55, 66, 22], [90, 58, 16]]) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } });
+  const winM = new THREE.MeshStandardMaterial({ color: '#ffffff', map: skyT, emissive: '#ffffff', emissiveMap: skyT, emissiveIntensity: 1.1 });
   for (let r = 0; r < 7; r++) for (const sd of [-1, 1]) { const w = mesh(new THREE.CircleGeometry(0.17, 20), winM, sd * 1.2, 1.25, -4.8 + r * 1.6); w.rotation.y = -sd * Math.PI / 2; w.scale.y = 1.35; w.castShadow = false; S.add(w); }
   const lamp = new THREE.PointLight('#fff6ea', 4, 8, 1.5); lamp.position.set(0, 2.0, 0); S.add(lamp);
   sun(S, [-40, 30, 10], 6, { color: '#fff1da', i: 1.6, map: 2048 });
@@ -481,7 +483,7 @@ export function pendidikan(o = {}) {
   const paper = textPlane(0.21, 0.297, (g, w, h) => drawKontrak(g, w, h, 0), { pw: 256, double: true }); S.add(paper);
   cloudBanks(S, 40, 5, 500, 1300, 2500, 9000);
   sun(S, [-35, 40, 45], 90, { color: '#ffe2b4', i: 3.2, map: 4096 });
-  S.userData.look = { ...PAPUA_LOOK, fog: ['#c9d6dc', 1500, 20000] };
+  S.userData.look = { ...PAPUA_LOOK, fog: ['#c9d6dc', 4000, 40000] };
   S.userData.update = (st) => { const t = st.t || 0; S.userData.flags.forEach((f, i) => { f.rotation.y = 0.25 * Math.sin(t * 3 + i); });
     const B = st.ball; ball.visible = !!B; if (B) ball.position.set(...B);
     const U = st.bus; bus.visible = !!U; if (U) { bus.position.set(U[0], 0, U[1]); bus.rotation.y = U[2] || 0; }

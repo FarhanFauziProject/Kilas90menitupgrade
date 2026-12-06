@@ -152,9 +152,9 @@ function cast(t) {
   }
   // the reveal: Persiwa, arms folded, the wind in the shirts; then the MU No.10 losing his nerve
   else if (t >= SH.C33 && t < SH.C35) {
-    for (const [id, x, z, f, seed] of [['persiwaA', 0, 30, 0, 0.3], ['persiwaB', -1.6, 29.2, 8, 1.4], ['persiwaC', 1.6, 29.3, -8, 2.3]])
+    for (const [id, x, z, f, seed] of [['persiwaA', 0, -30, 180, 0.3], ['persiwaB', 1.0, -29.3, 172, 1.4], ['persiwaC', -1.0, -29.4, 188, 2.3]])
       A.push({ id, rig: 'C', x, z, face: f, ex: 'smug', brows: { tilt: 0.35 }, hands: { L: [70, 560, 150], R: [-70, 540, 160] }, hand: { L: 'mitten', R: 'mitten' }, headNod: -6, sq: idle(t, seed, 0.6).sq * (1 + 0.012 * Math.sin(t * 9 + seed)) });
-    if (t >= SH.C34) { const k = sm(39.8, 40.2, t); A.push({ id: 'muA', rig: 'C', x: 0, z: 40, face: 180, ex: k > 0.5 ? 'scared' : 'shock', sweat: 1, crouch: 14 * k, headNod: 6 * k, hands: { L: [-60, 470 + 60 * k, 150], R: [60, 470 + 60 * k, 150] }, hand: { L: 'open', R: 'open' }, sq: 1 - 0.03 * k }); }
+    if (t >= SH.C34) { const k = sm(39.8, 40.2, t); A.push({ id: 'muA', rig: 'C', x: 0, z: -20, face: 180, ex: k > 0.5 ? 'scared' : 'shock', sweat: 1, crouch: 14 * k, headNod: 6 * k, hands: { L: [-60, 470 + 60 * k, 150], R: [60, 470 + 60 * k, 150] }, hand: { L: 'open', R: 'open' }, sq: 1 - 0.03 * k }); }
   }
   // the punchline board: the coach stares at "???" (no words)
   else if (t >= SH.C35b && t < SH.C36) {
@@ -257,39 +257,39 @@ export function buildShots() {
     // C26 the fixture list: next opponent hidden, "???" — a slow push-in
     S('C26', (u) => { const k = E.io(u); return { set: 'konpers', slide: 'jadwal', mb: 0, cam: cam([3.2, 1.9, lerp(2.8, 2.2, k)], [3.2, 1.9, -3.7], 40), dof: { cinf: 0 } }; }),
     // C27 the small plane to Papua: the two still relaxed; the camera drifts to the window (white sky)
-    S('C27', (u) => { const k = E.io(u); return { set: 'kabin', mb: 0, cam: cam(lerp([0.05, 1.25, -2.7], [-0.85, 1.25, -1.75], k), lerp([-0.1, 0.95, -0.8], [-1.25, 1.25, -1.6], k), lerp(46, 40, k)), dof: { cinf: 2 }, shadow: { ext: 4 } }; }),
+    S('C27', (u) => { const k = E.io(u); return { set: 'kabin', mb: 0, cam: cam(lerp([0.1, 1.2, -1.95], [-0.8, 1.25, -1.62], k), lerp([-0.1, 0.95, -0.8], [-1.25, 1.25, -1.6], k), lerp(50, 40, k)), dof: { cinf: 2 }, shadow: { ext: 4 } }; }),
     // C28 HERO: out over the Baliem valley (real terrain), the N219 ahead of us, ridges in cloud, the valley opening below
-    S('C28', (u, lf, t) => { const k = E.io(u), d = [0.76, 0, -0.65], tt = t - SH.C28, P0 = [-4200 + d[0] * 75 * tt, 0, 3600 + d[2] * 75 * tt]; P0[1] = Math.max(heightAt(P0[0], P0[2]) + 380, 420);
-      const side = [0.65, 0, 0.76], back = lerp(30, 150, k), cp = [P0[0] - d[0] * back + side[0] * lerp(8, 60, k), P0[1] + lerp(3, 55, k), P0[2] - d[2] * back + side[2] * lerp(8, 60, k)];
-      return { set: 'papua', plane: { p: P0, ry: Math.atan2(d[0], d[2]), rz: -0.08 }, mb: 0.2, cam: cam(cp, [P0[0] + d[0] * 2500, P0[1] - 250, P0[2] + d[2] * 2500], lerp(40, 50, k), { near: 1 }), dof: { cinf: 0 }, shadow: { ext: 4000, c: [P0[0], P0[2]] } }; }),
+    S('C28', (u, lf, t) => { const k = E.io(u), tt = t - SH.C28, P0 = [-900 + 70 * tt, 0, 5600]; P0[1] = Math.max(heightAt(P0[0], P0[2]) + 260, 620);
+      const cp = [P0[0] - lerp(40, 10, k), P0[1] + lerp(-8, 30, k), P0[2] - lerp(70, 260, k)];
+      return { set: 'papua', plane: { p: P0, ry: Math.PI / 2, rz: 0.06 }, mb: 0.15, cam: cam(cp, [P0[0] + 120, P0[1] + lerp(60, 120, k), P0[2] + 2500], lerp(34, 40, k), { near: 1 }), dof: { cinf: 0 }, shadow: { ext: 3000, c: [P0[0], P0[2] + 1500] } }; }),
     // C29 the valley floor: the team bus on the road among the gardens and the honai, tracked from the air
-    S('C29', (u, lf, t) => { const k = E.io(u), tt = t - SH.C29, bx = -1300 + 16 * tt * 0.8, bz = 800 - 16 * tt * 0.6;
-      return { set: 'papua', bus: [bx, bz, Math.atan2(0.8, -0.6)], mb: 0.2, cam: cam([bx - 120 + 30 * k, heightAt(bx, bz) + lerp(80, 60, k), bz + 140 - 20 * k], [bx + 40, heightAt(bx, bz), bz - 30], 44, { near: 0.5 }), dof: { cinf: 0 }, shadow: { ext: 600, c: [bx, bz] } }; }),
+    S('C29', (u, lf, t) => { const k = E.io(u), tt = t - SH.C29, bx = -700 + 14 * tt, bz = 1300 - 8 * tt;
+      return { set: 'papua', bus: [bx, bz, Math.atan2(14, -8)], mb: 0.15, cam: cam([bx - 70 + 20 * k, heightAt(bx, bz) + lerp(45, 35, k), bz - 110 + 15 * k], [bx + 30, heightAt(bx, bz) + 40, bz + 400], 36, { near: 0.5 }), dof: { cinf: 0 }, shadow: { ext: 500, c: [bx, bz + 150] } }; }),
     // C30 at the stadium: the bus rolls along the road by the wall, mountains behind (low tracking)
-    S('C30', (u, lf, t) => { const tt = t - SH.C30, bz = 110 - 9 * tt; return { set: 'pendidikan', bus: [62, bz, Math.PI], mb: 0.2, cam: cam([55, 1.3, bz - 14], [64, 3.0, bz + 4], 44), dof: { cinf: 0 }, shadow: { ext: 40, c: [60, bz] } }; }),
+    S('C30', (u, lf, t) => { const tt = t - SH.C30, bz = 110 - 9 * tt; return { set: 'pendidikan', bus: [62, bz, Math.PI], mb: 0.2, cam: cam([50, 1.7, bz - 32], [62, 5, bz + 30], 32), dof: { cinf: 0 }, shadow: { ext: 60, c: [60, bz] } }; }),
     // C31 Stadion Pendidikan from above the corner, the green bowl small under the mountains; a slow push-in
-    S('C31', (u) => { const k = E.io(u); return { set: 'pendidikan', mb: 0.1, cam: cam(lerp([120, 55, 170], [95, 40, 130], k), [-10, 30, -300], 46), dof: { cinf: 0 }, shadow: { ext: 160 } }; }),
+    S('C31', (u) => { const k = E.io(u); return { set: 'pendidikan', mb: 0.1, cam: cam(lerp([-50, 48, -230], [-40, 40, -190], k), [0, -4, 60], 34, { near: 0.5 }), dof: { cinf: 0 }, shadow: { ext: 200 } }; }),
     // C32 the tunnel: at boot height, three silhouettes walk toward the light; the camera rises
     S('C32', (u) => { const k = E.io(u); return { set: 'lorong', mb: 0.2, cam: cam([0.1, lerp(0.25, 1.1, k), 1.6], [0, lerp(0.35, 1.4, k), -6], 44), dof: { cinf: 2 }, shadow: { ext: 5 } }; }),
     // C33 "Persiwa Wamena.": extreme low angle, a slow tilt up the green shirts, mountains behind; the name in cinematic type
     S('C33', (u, lf, t) => { const k = E.io(u); return { set: 'pendidikan', title: { txt: 'PERSIWA WAMENA', k: clamp((t - 38.5) / 0.35), y: 520, size: 118, logo: 'persiwa', col: '#ffffff' }, ov: { noSub: true }, mb: 0,
-      cam: cam([lerp(-0.6, 0.6, k), lerp(0.25, 0.45, k), 34.2], [0, lerp(1.0, 1.8, k), 29.6], 44), dof: { cinf: 2 }, shadow: { ext: 8, c: [0, 30] } }; }),
+      cam: cam([lerp(0.6, -0.6, k), lerp(0.25, 0.45, k), -34.6], [0, lerp(1.0, 1.9, k), -29.6], 40), dof: { cinf: 2 }, shadow: { ext: 8, c: [0, -30] } }; }),
     // C34 the MU No.10 sees them: the music stops; he shrinks a little (close, from the Persiwa side)
-    S('C34', (u) => { const k = E.io(u); return { set: 'pendidikan', mb: 0, cam: cam([0.2, 1.25, lerp(37.6, 38.0, k)], [0, 1.2, 40], 40), dof: { cinf: 4 }, shadow: { ext: 5, c: [0, 40] } }; }),
+    S('C34', (u) => { const k = E.io(u); return { set: 'pendidikan', mb: 0, cam: cam([0.2, 1.25, lerp(-22.4, -22.0, k)], [0, 1.2, -20], 40), dof: { cinf: 4 }, shadow: { ext: 5, c: [0, -20] } }; }),
     // C35 "Lima kosong.": hard cut, the board: PERSIWA WAMENA 5–0 MANCHESTER UNITED
-    S('C35', (u) => ({ set: 'skor', skor: { home: 'PERSIWA', away: 'MAN UNITED', hs: 5, as: 0, hl: 'persiwa', al: 'mu' }, mb: 0, cam: cam([0, 2.6, lerp(7.2, 6.8, u)], [0, 2.6, 0], 40), dof: { cinf: 0 }, logo: true })),
+    S('C35', (u) => ({ set: 'skor', ov: { noSub: true }, skor: { home: 'PERSIWA', away: 'MAN UNITED', hs: 5, as: 0, hl: 'persiwa', al: 'mu' }, mb: 0, cam: cam([0, 2.6, lerp(7.2, 6.8, u)], [0, 2.6, 0], 40), dof: { cinf: 0 }, logo: true })),
     // C35b the strategy board now reads "???", the coach staring (silent)
     S('C35b', (u) => { const k = E.io(u); return { set: 'taktik', wbSub: 'STRATEGI', wb: '???', ov: { noSub: true }, mb: 0, cam: cam(lerp([-0.4, 1.5, 2.6], [-0.3, 1.55, 2.2], k), [-0.4, 1.55, -3.3], 40), dof: { cinf: 2 }, shadow: { ext: 5 } }; }),
     // C36 the next day: the scout sprints along the touchline with the contract, the manager behind him with the case
     S('C36', (u, lf, t) => { const d = (t - SH.C36) * 3.2, d2 = (t - SH.C36) * 2.2; return { set: 'pendidikan', paper: { p: [36.3, 1.4, 20 - d - 0.45], rx: -0.3 }, cash: { p: [34.95, 0.62, 23 - d2 - 0.25], ry: Math.PI / 2 }, mb: 0.3,
-      cam: cam([31.5, 1.2, 20 - d - 6], [35.4, 1.2, 20 - d + 1], 46), dof: { cinf: 2 }, shadow: { ext: 10, c: [35, 18 - d] } }; }),
+      cam: cam([33.4, 1.3, 20 - d - 3.6], [36.0, 1.25, 20 - d + 0.6], 46), dof: { cinf: 2 }, shadow: { ext: 10, c: [35, 18 - d] } }; }),
     // C36b the offer: the case opens in front of the Persiwa No.10, he says yes
     S('C36b', (u) => { const k = E.io(u); return { set: 'pendidikan', cash: { p: [30.9, 1.0, 10.75], ry: -1.1 }, mb: 0, cam: cam(lerp([27.2, 1.4, 13.6], [27.8, 1.35, 12.9], k), [30.6, 1.15, 10.4], 42), dof: { cinf: 3 }, shadow: { ext: 6, c: [30.5, 10.5] } }; }),
     // C37 the contract: £80.000.000, the signature writes itself, a camera flash
     S('C37', (u, lf, t) => { const sg = clamp((t - 45.6) / 0.8); return { set: 'kontrak', sign: sg, pen: [0.03 + 0.12 * sg, 0.83, 0.33 - 0.01 * Math.sin(sg * 18)], flash: Math.exp(-Math.pow((t - 46.75) / 0.06, 2)), mb: 0,
       cam: cam([lerp(0.15, 0.06, E.io(u)), lerp(1.45, 1.3, E.io(u)), 0.5], [0, 0.8, 0.12], 36), dof: { cinf: 2, focus: 0.7 }, shadow: { ext: 2 } }; }),
     // C37b match cut to Old Trafford: the No.80 presented to a red stand, arms up, the squad clapping
-    S('C37b', (u, lf, t) => { const k = E.io(u); return { set: 'ot', flash: 0.6 * Math.exp(-Math.pow((t - 46.95) / 0.07, 2)), mb: 0.1, cam: cam([lerp(0.6, 0.2, k), lerp(0.5, 0.65, k), lerp(25.2, 24.4, k)], [0, 1.6, 19.5], 46), dof: { cinf: 2 }, shadow: { ext: 8, c: [0, 20] } }; }),
+    S('C37b', (u, lf, t) => { const k = E.io(u); return { set: 'ot', flash: 0.6 * Math.exp(-Math.pow((t - 46.95) / 0.07, 2)), mb: 0.1, cam: cam([lerp(0.5, 0.2, k), lerp(0.8, 0.95, k), lerp(23.6, 23.0, k)], [0, 1.6, 19.6], 46), dof: { cinf: 2 }, shadow: { ext: 8, c: [0, 20] } }; }),
     // C38 the statement: the coach at the top table, serious; a slow push; TRUST THE PROCESS.; hard cut to black
     S('C38', (u, lf, t) => { const k = E.io(clamp((t - SH.C38) / 5.2)); return { set: 'konpers', slide: 'rebuild', title: { txt: 'TRUST THE PROCESS.', k: clamp((t - 51.72) / 0.25), y: 560, size: 104 }, black: t > 54.1 ? 1 : 0, ov: { noSub: t > 51.7 },
       mb: 0, cam: cam(lerp([-2.2, 1.25, -0.4], [-2.2, 1.22, -1.5], k), [-2.2, 1.12, -3.3], 40), dof: { cinf: 2 }, shadow: { ext: 5, c: [-2.2, -3] } }; }),
