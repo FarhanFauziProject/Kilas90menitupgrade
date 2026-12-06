@@ -29746,6 +29746,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
         const r = rng2(hs * 97 + 5), d = 9, col = PLASTER[hs % PLASTER.length], gable = gableFront ? w2 * 0.62 : 0, upH = floors * 2.7, jet = 0.35;
         hs++;
         const g = new Group();
+        g.name = `house_${hs}`;
         g.position.set(x, 0, z);
         g.rotation.y = face === 1 ? Math.PI / 2 : -Math.PI / 2;
         g.rotation.y += (r() - 0.5) * 0.05;
@@ -30146,10 +30147,47 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       const tw = new Mesh(new BoxGeometry(10, 24, 10), lam({ map: towerTex() }, "R_stone"));
       tw.position.set(-10, 54, cz + 1);
       CG.add(tw);
-      const spire = new Mesh(new ConeGeometry(5.2, 44, 8), stoneM);
-      spire.position.set(-10, 94, cz + 1);
-      spire.rotation.y = Math.PI / 8;
-      CG.add(spire);
+      {
+        let y = 72.5;
+        const tiers = [[4.4, 3.5, 9], [3.5, 2.6, 9], [2.6, 1.7, 9], [1.7, 0.9, 8], [0.9, 0.12, 12]];
+        for (const [r0, r1, h] of tiers) {
+          const t = new Mesh(new CylinderGeometry(r1, r0, h, 8), stoneM);
+          t.position.set(-10, y + h / 2, cz + 1);
+          t.rotation.y = Math.PI / 8;
+          CG.add(t);
+          const lg = new Mesh(new CylinderGeometry(r0 + 0.45, r0 + 0.45, 0.55, 8), stoneM);
+          lg.position.set(-10, y, cz + 1);
+          lg.rotation.y = Math.PI / 8;
+          CG.add(lg);
+          if (r0 > 1.5) for (let k = 0; k < 4; k++) {
+            const a = k / 4 * Math.PI * 2 + Math.PI / 4, pn = new Mesh(new ConeGeometry(0.42, 4.2, 6), stoneM);
+            pn.position.set(-10 + Math.cos(a) * (r0 + 0.2), y + 2.4, cz + 1 + Math.sin(a) * (r0 + 0.2));
+            CG.add(pn);
+          }
+          y += h;
+        }
+        for (const px2 of [-9.7, 9.7]) {
+          for (const sx of [-1, 1]) {
+            const jb = new Mesh(new BoxGeometry(1.3, 9.2, 2), stoneM);
+            jb.position.set(px2 + sx * 3.9, 4.6, cz + 7);
+            CG.add(jb);
+          }
+          const lt = new Mesh(new BoxGeometry(9.2, 1.1, 2.2), stoneM);
+          lt.position.set(px2, 9.6, cz + 7.1);
+          CG.add(lt);
+        }
+        const bal = new Mesh(new BoxGeometry(31.4, 0.9, 1.9), stoneM);
+        bal.position.set(0, 19.2, cz + 6.9);
+        CG.add(bal);
+        for (let x = -15; x <= 15.01; x += 1.5) {
+          const ba = new Mesh(new BoxGeometry(0.28, 1.5, 0.28), stoneM);
+          ba.position.set(x, 20.3, cz + 7.6);
+          CG.add(ba);
+        }
+        const rail = new Mesh(new BoxGeometry(31.4, 0.3, 0.4), stoneM);
+        rail.position.set(0, 21.1, cz + 7.6);
+        CG.add(rail);
+      }
       for (let i = 0; i < 4; i++) {
         const p = new Mesh(new ConeGeometry(0.9, 9, 6), stoneM);
         p.position.set(-10 + (i & 1 ? 4.4 : -4.4), 70.5, cz + 1 + (i & 2 ? 4.4 : -4.4));

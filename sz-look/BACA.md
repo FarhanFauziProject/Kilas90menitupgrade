@@ -54,3 +54,6 @@ Render hanya di laptop: tugas lewat AGEN (`jobs/antrian.json`, proyek `sz-look`,
   tangga/sapu/meja/kendi dari model Poly Haven (instancing), kaki tokoh menapak, langit kurang jenuh, garis 2 px + dihaluskan.
   Pustaka: assets/library.json. Katedral: tidak ada model Strasbourg utuh yang lisensinya boleh komersial (satu-satunya NC-SA, ditolak);
   portal asli hasil scan (CC BY, Renaud Toussaint) sudah diunduh, belum dipasang.
+- Hybrid 2 (revisi hero): katedral dulu — portal scan Strasbourg dipasang (penempatan robust terhadap serpihan scan), menara bertingkat,
+  serambi samping lebih dalam, balkon galeri, batu pasir yang terbaca dari jauh; palet plester dikembalikan (tekstur hanya detail);
+  genteng diredam; lantai diratakan; langit di tengah; bayangan diangkat (fill/sky/exposure); 2 rumah hero Sketchfab menggantikan 2 rumah prosedural.

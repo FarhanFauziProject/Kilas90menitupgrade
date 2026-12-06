@@ -61,11 +61,14 @@ def ph_img(name, kind, colour=False):
 #   'mul'  = our painted/flat colour x texture detail (keeps painted windows and the palette)   'tex' = texture colour, tinted
 ROLES = {'R_ground': ('cobblestone_floor_04', 3.2, 'tex'), 'R_facade': ('white_plaster_rough_01', 2.4, 'mul'), 'R_plaster': ('white_plaster_rough_01', 2.4, 'mul'),
          'R_timber': ('medieval_wood', 1.6, 'mul'), 'R_plank': ('weathered_planks', 1.8, 'mul'), 'R_shutter': ('wood_shutter', 1.2, 'mul'),
-         'R_roof': ('clay_roof_tiles_02', 2.2, 'tex'), 'R_stone': ('red_sandstone_wall', 3.0, 'mul'), 'R_plinth': ('medieval_blocks_05', 1.8, 'tex')}
+         'R_roof': ('clay_roof_tiles_02', 3.0, 'roof'), 'R_stone': ('red_sandstone_wall', 5.0, 'stone'), 'R_plinth': ('medieval_blocks_05', 1.8, 'tex')}
+# 'mul': painted/flat colour x (a..b) from the texture's luminance -> the palette (cream / ochre / white) stays, the texture is only surface detail
+MULR = {'R_facade': (0.93, 1.06), 'R_plaster': (0.93, 1.06), 'R_timber': (0.72, 1.18), 'R_plank': (0.78, 1.18), 'R_shutter': (0.8, 1.14)}
+NORS = {'R_ground': 0.65, 'R_roof': 0.4, 'R_stone': 0.6, 'R_plinth': 0.5}
 def pbr(m):
     role = next((r for r in ROLES if m.name.startswith(r)), None)
     if role is None: return False
-    name, size, mode = ROLES[role]; diff = ph_img(name, 'diff', True); nor = ph_img(name, 'nor_gl'); rough = ph_img(name, 'rough')
+    name, size, mode = ROLES[role]; diff = ph_img(name, 'diff', True); nor = ph_img(name, 'nor_gl')
     if diff is None: log('tekstur tidak ada', name); return False
     nt = m.node_tree; N = nt.nodes; LK = nt.links; b = next((n for n in N if n.type == 'BSDF_PRINCIPLED'), None)
     if b is None: return False
@@ -73,26 +76,39 @@ def pbr(m):
     tc = N.new('ShaderNodeTexCoord'); mp = N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (1 / size,) * 3; LK.new(tc.outputs['Object'], mp.inputs['Vector'])
     def tex(im):
         t = N.new('ShaderNodeTexImage'); t.image = im; t.projection = 'BOX'; t.projection_blend = 0.25; LK.new(mp.outputs['Vector'], t.inputs['Vector']); return t
-    td = tex(diff)
-    if role == 'R_ground':   # break the tiling: a second cobble set + damp/dirty patches driven by large noise
+    def hsv(sock, sat, val):
+        h = N.new('ShaderNodeHueSaturation'); h.inputs['Saturation'].default_value = sat; h.inputs['Value'].default_value = val; LK.new(sock, h.inputs['Color']); return h.outputs['Color']
+    def mix(fac, a_, b_, blend='MIX'):
+        x = N.new('ShaderNodeMix'); x.data_type = 'RGBA'; x.blend_type = blend
+        for i, v in ((0, fac), (6, a_), (7, b_)):
+            if isinstance(v, (int, float)): x.inputs[i].default_value = v
+            elif isinstance(v, tuple): x.inputs[i].default_value = v
+            else: LK.new(v, x.inputs[i])
+        return x.outputs[2]
+    painted = src if src else col0
+    td = tex(diff); colsock = td.outputs['Color']
+    if role == 'R_ground':   # two cobble sets + large patches, then flattened toward one tone so it sits with the flat-shaded cast
         d2 = ph_img('cobblestone_05', 'diff', True) or diff; mp2 = N.new('ShaderNodeMapping'); mp2.inputs['Scale'].default_value = (1 / 4.1,) * 3; mp2.inputs['Rotation'].default_value[2] = 0.6; LK.new(tc.outputs['Object'], mp2.inputs['Vector'])
         t2 = N.new('ShaderNodeTexImage'); t2.image = d2; t2.projection = 'BOX'; t2.projection_blend = 0.25; LK.new(mp2.outputs['Vector'], t2.inputs['Vector'])
         nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 0.16; nz.inputs['Detail'].default_value = 5; LK.new(tc.outputs['Object'], nz.inputs['Vector'])
         rmp = N.new('ShaderNodeMapRange'); rmp.inputs[1].default_value = 0.42; rmp.inputs[2].default_value = 0.6; LK.new(nz.outputs['Fac'], rmp.inputs[0])
-        mxg = N.new('ShaderNodeMix'); mxg.data_type = 'RGBA'; LK.new(rmp.outputs[0], mxg.inputs[0]); LK.new(td.outputs['Color'], mxg.inputs[6]); LK.new(t2.outputs['Color'], mxg.inputs[7]); colsock = mxg.outputs[2]
-    else: colsock = td.outputs['Color']
-    if mode == 'mul':        # painted/flat colour x normalised texture detail
-        hv = N.new('ShaderNodeHueSaturation'); hv.inputs['Saturation'].default_value = 0.35; hv.inputs['Value'].default_value = 1.9 if role in ('R_timber', 'R_plank', 'R_shutter', 'R_stone') else 1.25; LK.new(colsock, hv.inputs['Color'])
-        mm = N.new('ShaderNodeMix'); mm.data_type = 'RGBA'; mm.blend_type = 'MULTIPLY'; mm.inputs[0].default_value = 0.85
-        if src: LK.new(src, mm.inputs[6])
-        else: mm.inputs[6].default_value = col0
-        LK.new(hv.outputs['Color'], mm.inputs[7]); LK.new(mm.outputs[2], base)
-    else:
-        hv = N.new('ShaderNodeHueSaturation'); hv.inputs['Saturation'].default_value = 1.15 if role == 'R_roof' else 0.9; hv.inputs['Value'].default_value = 1.15; LK.new(colsock, hv.inputs['Color']); LK.new(hv.outputs['Color'], base)
-    if nor is not None:
-        tn = tex(nor); nm = N.new('ShaderNodeNormalMap'); nm.inputs['Strength'].default_value = 1.2 if role == 'R_ground' else 0.8; LK.new(tn.outputs['Color'], nm.inputs['Color']); LK.new(nm.outputs['Normal'], b.inputs['Normal'])
-    if rough is not None: LK.new(tex(rough).outputs['Color'], b.inputs['Roughness'])
-    m['pbr'] = 1; return True
+        out = mix(float(os.environ.get('BL_FLAT', '0.32')), hsv(mix(rmp.outputs[0], colsock, t2.outputs['Color']), 0.75, 1.2), (0.52, 0.47, 0.43, 1))
+    elif mode == 'mul':
+        bw = N.new('ShaderNodeRGBToBW'); LK.new(colsock, bw.inputs[0]); rg = N.new('ShaderNodeMapRange'); rg.inputs[1].default_value = 0.2; rg.inputs[2].default_value = 0.8
+        rg.inputs[3].default_value, rg.inputs[4].default_value = MULR[role]; LK.new(bw.outputs[0], rg.inputs[0])
+        out = mix(1.0, painted, rg.outputs[0], 'MULTIPLY')
+    elif mode == 'roof':     # muted clay: half our painted roof colour, half the tile texture with the orange pulled down
+        out = mix(0.5, painted, hsv(colsock, 0.62, 0.95))
+    elif mode == 'stone':    # sandstone blocks that read from far away, tinted by the painted front (windows, portals stay)
+        out = mix(float(os.environ.get('BL_STONE', '0.5')), painted, hsv(colsock, 0.95, 1.3), 'MULTIPLY')
+        out = hsv(out, 0.9, 1.25)
+    else: out = hsv(colsock, 0.7, 1.1)
+    if isinstance(out, tuple): base.default_value = out
+    else: LK.new(out, base)
+    if nor is not None and role in NORS:
+        tn = tex(nor); nm = N.new('ShaderNodeNormalMap'); nm.inputs['Strength'].default_value = NORS[role]; LK.new(tn.outputs['Color'], nm.inputs['Color']); LK.new(nm.outputs['Normal'], b.inputs['Normal'])
+    b.inputs['Roughness'].default_value = 0.82
+    m['pbr'] = 1; m['role'] = role; return True
 def weather(m):
     nt = m.node_tree; N = nt.nodes; LK = nt.links
     b = next((n for n in N if n.type == 'BSDF_PRINCIPLED'), None)
@@ -105,7 +121,7 @@ def weather(m):
         try: big = mp.type == 'MAPPING' and max(mp.inputs['Scale'].default_value[:2]) > 20
         except Exception: big = False
     ao = N.new('ShaderNodeAmbientOcclusion'); ao.inputs['Distance'].default_value = 0.5; ao.samples = 3
-    gr = N.new('ShaderNodeMath'); gr.operation = 'POWER'; gr.inputs[1].default_value = float(os.environ.get('BL_GRIME', '0.8')); LK.new(ao.outputs['AO'], gr.inputs[0])
+    gr = N.new('ShaderNodeMath'); gr.operation = 'POWER'; gr.inputs[1].default_value = 1.6 if m.name.startswith('R_stone') else 0.45 if m.name.startswith(('R_facade', 'R_plaster')) else float(os.environ.get('BL_GRIME', '0.8')); LK.new(ao.outputs['AO'], gr.inputs[0])
     tc = N.new('ShaderNodeTexCoord'); nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 0.35; nz.inputs['Detail'].default_value = 6.0; LK.new(tc.outputs['Object'], nz.inputs['Vector'])
     nz2 = N.new('ShaderNodeTexNoise'); nz2.inputs['Scale'].default_value = 9.0; nz2.inputs['Detail'].default_value = 8.0; LK.new(tc.outputs['Object'], nz2.inputs['Vector'])
     var = N.new('ShaderNodeMapRange'); var.inputs[1].default_value = 0.3; var.inputs[2].default_value = 0.7; var.inputs[3].default_value = 0.86; var.inputs[4].default_value = 1.08; LK.new(nz.outputs['Fac'], var.inputs[0])
@@ -113,7 +129,7 @@ def weather(m):
     if src: LK.new(src, m1.inputs[6])
     else: m1.inputs[6].default_value = col0
     LK.new(var.outputs[0], m1.inputs[7])
-    m2 = N.new('ShaderNodeMix'); m2.data_type = 'RGBA'; m2.blend_type = 'MIX'; m2.inputs[6].default_value = (0.34, 0.27, 0.23, 1)
+    m2 = N.new('ShaderNodeMix'); m2.data_type = 'RGBA'; m2.blend_type = 'MIX'; m2.inputs[6].default_value = (0.2, 0.1, 0.085, 1) if m.name.startswith('R_stone') else (0.36, 0.3, 0.26, 1)
     LK.new(gr.outputs[0], m2.inputs[0]); LK.new(m1.outputs[2], m2.inputs[7]); LK.new(m2.outputs[2], base)
     if m.get('pbr'): return
     rr = N.new('ShaderNodeMapRange'); rr.inputs[3].default_value = 0.55; rr.inputs[4].default_value = 0.92; LK.new(nz2.outputs['Fac'], rr.inputs[0]); LK.new(rr.outputs[0], b.inputs['Roughness'])
@@ -161,7 +177,71 @@ def ph_place(name, pos3, rotz=0.0, scale=1.0, tilt=0.0):
         for o in meshes:
             c = o.copy(); sc.collection.objects.link(c); c.parent = root; c.matrix_parent_inverse = o.matrix_parent_inverse.copy()
     root.location = P(pos3); root.rotation_euler = (tilt, 0, rotz); root.scale = (scale,) * 3
+CACHE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'assets', 'cache')
+def sf_import(uid8):
+    d = os.path.join(CACHE, 'sf_' + uid8); f = next((os.path.join(dp, x) for dp, _, fs in os.walk(d) for x in fs if x.lower().endswith(('.glb', '.gltf'))), None) if os.path.isdir(d) else None
+    if not f: log('aset sketchfab belum ada di cache', uid8); return None
+    before = set(bpy.data.objects); mb = set(bpy.data.materials); bpy.ops.import_scene.gltf(filepath=f); new = [o for o in bpy.data.objects if o not in before]
+    root = bpy.data.objects.new('sf_' + uid8, None); sc.collection.objects.link(root)
+    for o in new:
+        if o.parent is None: o.parent = root
+    bpy.context.view_layer.update()
+    meshes = [o for o in new if o.type == 'MESH']
+    for o in list(meshes):   # drop presentation ground planes
+        if len(o.data.vertices) <= 8 and o.dimensions.z < 0.05 * max(o.dimensions.x, o.dimensions.y, 1e-6): bpy.data.objects.remove(o, do_unlink=True); meshes.remove(o)
+    USED.add('sketchfab:' + uid8); return root, meshes, [m for m in bpy.data.materials if m not in mb]
+def robust(meshes, lo=1.5, hi=98.5):
+    import numpy as np
+    pts = []
+    for o in meshes:
+        n = len(o.data.vertices); a = np.empty(n * 3, 'f'); o.data.vertices.foreach_get('co', a); M = np.array(o.matrix_world); pts.append(a.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3])
+    A = np.concatenate(pts); return np.percentile(A, lo, axis=0), np.percentile(A, hi, axis=0)
+def harmonise(mats, tint=(1, 1, 1), sat=0.8, val=1.1):
+    for m in mats:
+        if not m.use_nodes: continue
+        nt = m.node_tree; b = next((n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'), None)
+        if b is None: continue
+        base = b.inputs['Base Color']
+        if base.is_linked:
+            src = base.links[0].from_socket; h = nt.nodes.new('ShaderNodeHueSaturation'); h.inputs['Saturation'].default_value = sat; h.inputs['Value'].default_value = val; nt.links.new(src, h.inputs['Color'])
+            mx_ = nt.nodes.new('ShaderNodeMix'); mx_.data_type = 'RGBA'; mx_.blend_type = 'MULTIPLY'; mx_.inputs[0].default_value = 1.0; mx_.inputs[7].default_value = (*tint, 1); nt.links.new(h.outputs['Color'], mx_.inputs[6]); nt.links.new(mx_.outputs[2], base)
+        b.inputs['Roughness'].default_value = 0.85; b.inputs['Metallic'].default_value = 0.0
+        if b.inputs['Roughness'].is_linked: nt.links.remove(b.inputs['Roughness'].links[0])
+        if b.inputs['Metallic'].is_linked: nt.links.remove(b.inputs['Metallic'].links[0])
+def sf_fit(uid8, width, front, parent=None, target=(0, 0, 0), back_gap=0.0, tint=(1, 1, 1), sat=0.8, val=1.1):
+    # front: '-Y' or '+Y' = which way the asset's main facade faces in its own file. The facade ends up facing -Y of `parent` (or of the world).
+    # target = (x centre, y of the FRONT plane, z of the base) in that space.
+    r = sf_import(uid8)
+    if r is None: return None
+    root, meshes, mats = r; lo, hi = robust(meshes); sc_ = width / max(1e-6, float(hi[0] - lo[0])); rz = 0.0 if front == '-Y' else math.pi; sg = 1.0 if front == '-Y' else -1.0
+    cx = (lo[0] + hi[0]) / 2; fy = lo[1] if front == '-Y' else hi[1]
+    if parent is not None: root.parent = parent
+    root.rotation_euler = (0, 0, rz); root.scale = (sc_,) * 3
+    root.location = (target[0] - sg * cx * sc_, target[1] - sg * fy * sc_, target[2] - float(lo[2]) * sc_)
+    harmonise(mats, tint, sat, val)
+    log(f'sketchfab {uid8}: lebar {float(hi[0] - lo[0]):.1f} -> {width:.1f} m (x{sc_:.2f}), tinggi {float(hi[2] - lo[2]) * sc_:.1f} m, dalam {float(hi[1] - lo[1]) * sc_:.1f} m')
+    return root
+def kids(o):
+    out = []
+    for c in o.children: out.append(c); out += kids(c)
+    return out
 PHCACHE = {}
+if os.environ.get('BL_HERO', '1') == '1':
+    try:
+        # 1) the real central portal of Strasbourg Cathedral (photogrammetry, CC BY Renaud Toussaint) on our west front. three.js: front wall at z = -103.68
+        sf_fit('9facb742', 8.6, '-Y', target=(0.0, 103.68 - 1.6, 0.0), tint=(1.0, 0.74, 0.62), sat=0.55, val=1.35)
+        # 2) two hero houses replace the procedural houses nearest to these street positions (three.js x, z)
+        emps = [o for o in bpy.data.objects if o.name.startswith('house_')]
+        for uid8, front, (tx, tz), tint in (('55df0214', '+Y', (-5.2, -8.0), (1.0, 0.97, 0.9)), ('5fe4f1fd', '-Y', (5.2, -13.0), (1.0, 0.95, 0.88))):
+            if not emps: break
+            e = min(emps, key=lambda o: (o.matrix_world.translation.x - tx) ** 2 + (o.matrix_world.translation.y + tz) ** 2); emps.remove(e)
+            ch = [c for c in kids(e) if c.type == 'MESH']; inv = e.matrix_world.inverted(); xs = [(inv @ (c.matrix_world @ Vector(v))).x for c in ch for v in c.bound_box]
+            wdt = max(xs) - min(xs) if xs else 6.0
+            for c in ch: bpy.data.objects.remove(c, do_unlink=True)
+            sf_fit(uid8, wdt * 1.02, front, parent=e, target=((max(xs) + min(xs)) / 2 if xs else 0.0, -0.35, 0.0), tint=tint, sat=0.85, val=1.08)
+            log('rumah hero', uid8, 'menggantikan', e.name, f'lebar {wdt:.1f}')
+    except Exception as e:
+        import traceback; log('hero assets gagal:', traceback.format_exc()[-500:])
 if os.environ.get('BL_HYBRID', '1') == '1':
     try:
         k = 0
