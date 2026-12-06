@@ -1,0 +1,11 @@
+GPU: ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028A1) Direct3D11 vs_5_0 ps_5_0, D3D11)
+12 t=14.60 C12 1.78s
+22a t=23.90 C22 0.14s
+22b t=24.60 C22 0.12s
+23a t=25.10 C23 0.52s
+23b t=26.20 C23 0.29s
+warm 12 0.13s
+warm 22a 0.11s
+warm 22b 0.11s
+warm 23a 0.29s
+warm 23b 0.31s
