@@ -178,11 +178,11 @@ export function buildShots() {
     ...[['C18', 'PERSIJA', 'persija', 2, 0], ['C19', 'PERSEBAYA', 'persebaya', 3, 1], ['C20', 'BALI UNITED', 'baliutd', 4, 0]].map(([id, n, l, a, b]) =>
       S(id, (u) => { const w = E.out(clamp(u * 3.5)); return { set: 'skor', skor: { home: n, away: 'MAN UNITED', hs: a, as: b, hl: l, al: 'mu' }, mb: 0.9 * (1 - w), cam: cam([lerp(-3.5, 0, w), 2.6, 7.0], [lerp(-1.2, 0, w), 2.6, 0], 40), dof: { cinf: 0 }, logo: true }; })),
     // C21 the table: Man United's row slides down into the relegation zone
-    S('C21', (u, lf, t) => ({ set: 'tabel', sub: { y: 1640 }, muPos: lerp(3, 8, E.io(clamp((t - 22.6) / 0.8))), mb: 0, cam: cam([0, 2.6, lerp(7.2, 6.7, u)], [0, 2.6, 0], 40), dof: { cinf: 0 }, logo: true })),
+    S('C21', (u, lf, t) => ({ set: 'tabel', muPos: lerp(3, 8, E.io(clamp((t - 22.6) / 0.8))), mb: 0, cam: cam([0, 2.6, lerp(7.2, 6.7, u)], [0, 2.6, 0], 40), dof: { cinf: 0 }, logo: true })),
     // C22 the board shrinks its ambitions: "YANG PENTING MENANG SEKALI" -> "YANG PENTING CETAK GOL"
     S('C22', (u, lf, t) => { const k = E.io(u); return { set: 'taktik', wbSub: 'YANG PENTING', wb: t < 24.25 ? 'MENANG\nSEKALI' : 'CETAK\nGOL', sub: { y: 1560 }, mb: 0, cam: cam(lerp([-0.5, 1.5, 2.6], [-0.3, 1.6, 2.1], k), [-0.15, 1.6, -3.3], 40), dof: { cinf: 2 }, shadow: { ext: 5 } }; }),
     // C23 the press conference: THE REBUILD on the screen, the manager presenting, the coach confident (tracking)
-    S('C23', (u) => { const k = E.io(u); return { set: 'konpers', slide: 'rebuild', mb: 0.2, cam: cam(lerp([0.7, 1.3, 1.7], [1.0, 1.32, 1.2], k), lerp([2.2, 1.5, -3.6], [2.4, 1.52, -3.6], k), 44), dof: { cinf: 2 }, shadow: { ext: 7 } }; }),
+    S('C23', (u) => { const k = E.io(u); return { set: 'konpers', slide: 'rebuild', mb: 0.2, cam: cam(lerp([2.6, 1.3, 1.6], [2.4, 1.32, 1.0], k), lerp([2.0, 1.5, -3.6], [2.2, 1.52, -3.6], k), 44), dof: { cinf: 2 }, shadow: { ext: 7 } }; }),
     // C24 one more slide: COMPETITION DIFFICULTY: EASY (punch-in)
     S('C24', (u) => { const k = E.snap(clamp(u * 3)); return { set: 'konpers', slide: 'easy', mb: 0, cam: cam([3.2, 1.9, lerp(1.6, 1.2, k)], [3.2, 1.9, -3.7], 40), dof: { cinf: 0 } }; }),
     // C25 the players smile again: thumbs up (reaction close-up, from the screen side)
