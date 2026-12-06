@@ -246,7 +246,8 @@ export function drawRig(g, D, s) {
     return { k, sd, hip, ank, roll: f[3] || 0, depth: (hip[2] + ank[2]) / 2 }; }).sort((a, b) => a.depth - b.depth);
   // R8 layered rendering (2.5D): s._layer = 'back' (legs, far arm) | 'mid' (torso, neck, head) | 'front' (near arm); unset = all
   const LY = (k) => !s._layer || s._layer === k;
-  if (LY('back')) for (const L of legs) { const pref = fwd ? [fwd, 0] : [L.sd, 0.15], kn = bend(L.hip, L.ank, D.legL, pref);
+  // R8: sitting / squatting low (hips near the ground): the knees must bend UP, never through the floor
+  if (LY('back')) for (const L of legs) { const pref = c > 120 ? [(fwd || L.sd) * 0.5, -1] : fwd ? [fwd, 0] : [L.sd, 0.15], kn = bend(L.hip, L.ank, D.legL, pref);
     D.drawLeg(g, L.hip, kn, L.ank, L, s); shoe(g, L.ank[0], L.ank[1] + D.shoeDrop, fwd || L.sd * 0.35, D.shoeCol, L.roll); }
   // ----- upper body: tilts about the hips, sinks with the crouch -----
   // R7: the upper body turns about the hips by torso + the counter-tilt of the shoulders against the hips (weight shift)

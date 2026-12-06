@@ -49,7 +49,7 @@ function M3(t) {
     { t: 3.85, pose: { crouch: 0, hips: 6, hipShift: 9, hands: { L: [-120, 420, 20], R: [130, 430, 10] }, hand: { L: 'fist', R: 'fist' }, head: 5, fx: { open: 0.4, browRaise: 0.2, mouthOpen: 0, smile: 0.9, browOne: 0.5 } } },
   ], REST_U);
   const a = { id: 'ujangR', x: 0.75, z: 2.3, y: GY, face: -8, cheat: 0.4, cheatB: 0.3, ...addPose(breath(t, 2), P) };
-  return scene({ light: 'workshop', actors: [a], cam: cam(lerp([1.55, 1.25, 5.3], [1.4, 1.24, 4.95], E.io(r / D.M3)), [0.15, 0.95, 2.4], 40), dof: { cinf: 3 }, shadow: { ext: 6 }, mb: 0.3 });
+  return scene({ light: 'workshop', actors: [a], cam: cam(lerp([2.7, 1.3, 4.6], [2.55, 1.28, 4.35], E.io(r / D.M3)), [0.2, 0.95, 2.35], 42), dof: { cinf: 3 }, shadow: { ext: 6 }, mb: 0.3 });
 }
 // ---- M4: Bos, exaggerated surprise grown in stages ----
 const REST_B = { hips: -3, hands: { L: [62, 522, 66], R: [-62, 538, 72] }, hand: { L: 'fist', R: 'fist' }, fx: { open: 0.45, pupil: 1, browRaise: 0, browTilt: 0.2, mouthOpen: 0, mouthWide: 0.4, smile: 0.25, browOne: 0.5 } };
@@ -108,9 +108,10 @@ function M5(t) {
     hands: P.hands ? { L: [P.hands.L[0], P.hands.L[1] + 60 * wobble(r, IMP + 0.04, 1, 3, 5), P.hands.L[2]], R: [P.hands.R[0], P.hands.R[1] + 70 * wobble(r, IMP + 0.07, 1, 3, 5), P.hands.R[2]] } : undefined } : {};
   const pose = { ...P, ...(r < SLIP ? { feet: w.feet, crouch: w.crouch, hands: w.hands, hips: w.hips, hipShift: w.hipShift, shoulders: w.shoulders, lean: w.lean, headY: w.headY, sq: w.sq } : {}), ...arms };
   if (sec.hands === undefined) delete sec.hands;
-  const a = { id: 'ujangR', x, z: 4.75, y: PY + air, gy: PY, face: 90, cheat: 0.5, cheatB: 0.25, ...breath(t, 4), ...pose, ...sec,
+  const live = r > SLIP + 2.2 ? { head: 5 * Math.sin((r - SLIP) * 2.1), torso: 3 * Math.sin((r - SLIP) * 1.7 + 1), crouch: 292 - 8 * Math.abs(Math.sin((r - SLIP) * 3.2)) } : {};   // a living hold (r8a froze 48 frames)
+  const a = { id: 'ujangR', x, z: 4.75, y: PY + air, gy: PY, face: 90, cheat: 0.5, cheatB: 0.25, ...breath(t, 4), ...pose, ...sec, ...live,
     sq: (pose.sq ?? 1) * (1 - 0.2 * hit), sx: 1 + 0.18 * hit, hand: pose.hand || { L: 'open', R: 'open' }, fx: { ...FACE.calm, smile: 0.6, ...(pose.fx || {}) } };
-  return scene({ light: 'comedy', actors: [a], cam: cam([X0 + 1.5, 0.95, 8.3], [X0 + 0.8, 0.6, 4.75], 42), dof: { cinf: 2.5 }, shadow: { ext: 6, c: [X0 + 1, 4.75] }, mb: 0.35,
+  return scene({ light: 'comedy', actors: [a], cam: cam([X0 + 1.5, 1.25, 8.1], [X0 + 0.8, 0.5, 4.75], 42), dof: { cinf: 2.5 }, shadow: { ext: 6, c: [X0 + 1, 4.75] }, mb: 0.35,
     kick: { f: Math.round((T0.M5 + IMP) * 30), amp: 0.025 }, fx: im > 0 ? [{ key: 'm5dust', kind: 'softdust', p: [x - 0.1, 0.22, 4.85], size: 1.6, aspect: 0.45, k: clamp(im / 0.7), s: 1 }] : [] });
 }
 // ---- M6: walks up to the bike, plants both hands on the seat and leans his weight on it: the bike sinks and rocks
@@ -132,7 +133,7 @@ function M6(t, layered = false) {
   const pose = { ...P, ...(!settled ? { feet: w.feet, crouch: w.crouch, hips: w.hips, hipShift: w.hipShift, shoulders: w.shoulders, headY: w.headY, sq: w.sq, ...(r < 1.1 ? { hands: w.hands } : {}) } : {}) };
   if (pose.hands && r > 1.6) pose.hands = { ...pose.hands, L: [pose.hands.L[0], pose.hands.L[1] + sink * 581, pose.hands.L[2]] };   // the hands ride the seat down
   const a = { id: 'ujangR', x, z: 2.2, y: GY, face: settled ? -25 : -90, cheat: 0.55, cheatB: 0.35, layers: layered, ...breath(t, 6), ...pose, fx: { ...FACE.calm, smile: 0.5, ...(pose.fx || {}) }, look: [-0.4, 0.2] };
-  return scene({ light: 'workshop', actors: [a], hero: { ...HERO, dy: sink, roll: rock }, cam: cam([1.75, 1.1, 4.75], [-0.05, 0.82, 2.3], 38), dof: { cinf: 2.5 }, shadow: { ext: 5 }, mb: 0.3 });
+  return scene({ light: 'workshop', actors: [a], hero: { ...HERO, dy: sink, roll: rock }, cam: cam([2.35, 1.15, 4.3], [-0.05, 0.82, 2.3], 40), dof: { cinf: 2.5 }, shadow: { ext: 5 }, mb: 0.3 });
 }
 export function buildShots() {
   const F = { M1: (t) => walkShot(t, 'M1', 'casual', 1.2, 1.1), M2: (t) => walkShot(t, 'M2', 'confident', 0.8, 1.3), M3, M4, M5, M6: (t) => M6(t, false), M6B: (t) => M6(t, true) };

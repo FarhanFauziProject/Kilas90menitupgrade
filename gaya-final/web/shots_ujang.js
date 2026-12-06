@@ -185,7 +185,7 @@ function bos(t) {
       { t: 0, pose: { fx: { open: 0.75, pupil: 0.8, browRaise: 0.6, browTilt: -0.2, mouthOpen: 0.3, mouthWide: 0.4, smile: 0 }, hands: { L: REST.L, R: REST.R }, shrug: 0, crouch: 8 } },
       { t: 0.1, pose: { fx: { open: 1.32, pupil: 0.42 }, crouch: -10, shrug: 40, shrugTilt: 0.35 }, speed: 1.6, antic: 0 },
       { t: 0.17, pose: { fx: { browRaise: 1.6, browTilt: -0.5, mouthOpen: 0.6 } }, speed: 1.6 },
-      { t: 0.24, pose: { hands: { L: [-128, 690, 120], R: [175, 742, 115] }, fx: { mouthOpen: 1.15, mouthWide: 0.55 } }, speed: 1.4 },
+      { t: 0.24, pose: { hands: { L: [-128, 690, 120], R: [148, 742, 115] }, fx: { mouthOpen: 1.15, mouthWide: 0.55 } }, speed: 1.4 },
     ], {});
     return { ...base, x: B2.x, z: B2.z, y: PY, face: -20, cheatB: 0.6, cheat: 0.8, ...P, hand: { L: 'open', R: 'open' }, handDir: { L: -64, R: -116 }, sweat: true, sq: id.sq + 0.04 * sm(28.2, 28.35, t),
       hips: 7, hipShift: 10, head: 9, headNod: -5, lean: -2, torso: -2 };
@@ -275,7 +275,7 @@ export function buildShots() {
     //     overhaul (golden master B): low (0.95 m) and close at a 3/4 down the row, ~37 mm: the row recedes in strong perspective
     //     to the left, Ujang large on the right third with his whole body above the subtitle band, a slow dolly in
     S('S15', (u, lf, t) => { const k = E.io(u); return { ...scene(t), mb: 0.4, cam: cam(lerp([17.9, 0.86, 5.88], [17.68, 0.86, 5.7], k), [12.77, 0.8, 2.38], 52), dof: { cinf: 3.5 }, shadow: { ext: 14, c: [14, 2] },
-      sub: { y: 560, x: 370, k: 0.92 } }; }),   // R8: Ujang near and large on the right, the row runs away on the left; the words sit in the sky (adaptive subtitle)
+      sub: { y: 470, x: 300, k: 0.82 } }; }),   // R8: Ujang near and large on the right, the row runs away on the left; the words sit in the sky (adaptive subtitle)
     // S16 Bos at the gate: "Sehari?!" close
     //     overhaul (golden master C): a longer lens (~78 mm) from further back: flatter, more flattering on the face, the background
     //     compressed behind him; Bos a little right of centre; less blur (the background stays readable)

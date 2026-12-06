@@ -261,7 +261,7 @@ function tree(par, x, z, h = 7, s = 2.6, seed = 1) {
   const M = new Merger(), C0 = new THREE.Color(pal[0]), C1 = new THREE.Color(pal[1]), C2 = new THREE.Color(pal[2]);
   const n = 6 + Math.floor(r() * 3), top = h * 0.62 + s * 0.85;
   for (let i = 0; i < n; i++) { const a = r() * 6.28, rad = s * 0.55 * Math.sqrt(r()), y = h * 0.62 + s * (0.2 + r() * 0.75), R = s * (0.42 + r() * 0.3);
-    const g = new THREE.IcosahedronGeometry(1, 4), P = g.attributes.position, col = [];
+    const g = new THREE.SphereGeometry(1, 28, 18), P = g.attributes.position, col = [];   // indexed: smooth shading (r8a's icosahedron was faceted)
     for (let k = 0; k < P.count; k++) { const vx = P.getX(k), vy = P.getY(k), vz = P.getZ(k), bump = 1 + 0.07 * Math.sin(vx * 5 + seed) * Math.sin(vy * 4 + i) * Math.sin(vz * 6);
       P.setXYZ(k, vx * bump, vy * bump * 0.85, vz * bump);
       const wy = (y + vy * R * 0.85 - h * 0.55) / (top - h * 0.55 + 0.01), c = wy < 0.5 ? C0.clone().lerp(C1, Math.max(0, wy) * 2) : C1.clone().lerp(C2, Math.min(1, (wy - 0.5) * 2) * (0.6 + 0.4 * Math.max(0, vy)));

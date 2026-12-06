@@ -17,7 +17,8 @@ const GEN = {
     g.strokeStyle = 'rgba(90,70,50,.22)'; g.lineWidth = 1.4; const r = rng(11); for (let i = 0; i < 3; i++) { let x = r() * W, y = r() * H; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 6; k++) { x += (r() - 0.4) * 26; y += r() * 22; g.lineTo(x, y); } g.stroke(); } },
   // smooth slab concrete: cool grey, large soft tone shifts, sparse dark specks, one saw-cut joint per tile
   concrete: (g, W, H, o) => { g.fillStyle = o.base; g.fillRect(0, 0, W, H); blotches(g, W, H, 16, 'rgba(255,255,255,A)', 0.04, 0.1, 70, 180, 5); blotches(g, W, H, 12, 'rgba(60,60,70,A)', 0.03, 0.08, 60, 170, 9);
-    specks(g, W, H, 140, 'rgba(60,60,64,1)', 13); g.fillStyle = 'rgba(70,70,76,.35)'; g.fillRect(0, 0, W, 3); g.fillRect(0, 0, 3, H); },
+    specks(g, W, H, 220, 'rgba(60,60,64,1)', 13); blotches(g, W, H, 5, 'rgba(70,55,40,A)', 0.06, 0.12, 30, 70, 23);   // a few oil / tyre marks
+    g.fillStyle = 'rgba(60,60,66,.55)'; g.fillRect(0, 0, W, 4); g.fillRect(0, 0, 4, H); g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(0, 4, W, 2); g.fillRect(4, 0, 2, H); },
   // hexagonal pavers: flat tiles, each a slightly different tone, clean grout, a light top edge
   hex: (g, W, H, o) => { g.fillStyle = o.grout; g.fillRect(0, 0, W, H); const r = rng(17), R = W / 6, h = R * Math.sqrt(3);
     for (let cx = -1; cx < 8; cx++) for (let cy = -1; cy < 8; cy++) { const x = cx * R * 1.5, y = cy * h + (cx % 2 ? h / 2 : 0), k = (r() - 0.5) * 0.06;
@@ -46,7 +47,7 @@ const GEN = {
 // photographic scan id -> stylized generator + harmonised palette (warm cream walls, cool greys underfoot, terracotta roofs)
 const MAP = {
   painted_plaster_wall: ['plaster', { base: '#efe4cc' }], white_plaster_02: ['plaster', { base: '#f1ece2' }],
-  concrete: ['concrete', { base: '#c9c8c3' }], hexagonal_concrete_paving: ['hex', { base: '#bdb7ad', grout: '#8e8a83' }],
+  concrete: ['concrete', { base: '#b3b1ab' }], hexagonal_concrete_paving: ['hex', { base: '#bdb7ad', grout: '#8e8a83' }],
   rectangular_paving: ['bricks', { base: '#b98f76', grout: '#8b7564', rows: 8, cols: 4 }], red_brick: ['bricks', { base: '#b5573f', grout: '#d8cbb8', rows: 10, cols: 4 }],
   clay_roof_tiles: ['rooftiles', { base: '#c3653f' }], grey_roof_01: ['slate', { base: '#59606b', grout: '#3c424b' }],
   corrugated_iron_02: ['corrugated', { base: '#b9c0c8' }], brown_planks_05: ['planks', { base: '#9b6a45' }],

@@ -6,7 +6,7 @@
 //   walkR8(dist, D, style, o) -> rig2 pose fields; dist = metres walked; style = 'casual' | 'confident' | 'comedic'
 //   (character tuning: o.char = 'bos' makes it stiffer and shorter armed). o.end: stop distance (feet close together).
 const STYLE = {
-  casual: { stride: 0.42, bounce: 1.0, lift: 58, arm: 62, armUp: 34, lean: 2, chest: 0, hips: 4, shift: 9, sq: 0.022, head: 2, stab: 0.55, knee: 1.0 },
+  casual: { stride: 0.42, bounce: 1.1, lift: 74, arm: 84, armUp: 40, lean: 2, chest: 0, hips: 4, shift: 9, sq: 0.022, head: 2, stab: 0.55, knee: 1.0 },
   confident: { stride: 0.5, bounce: 0.7, lift: 52, arm: 88, armUp: 40, lean: -1, chest: -4, hips: 7, shift: 13, sq: 0.015, head: 1.2, stab: 0.75, knee: 0.9, chin: -5 },
   comedic: { stride: 0.36, bounce: 2.4, lift: 128, arm: 118, armUp: 120, lean: 6, chest: 3, hips: 6, shift: 10, sq: 0.075, head: 5, stab: 0.2, knee: 1.6, tiptoe: 0.25 },
 };
@@ -55,7 +55,7 @@ export function walkR8(dist, D, style = 'casual', o = {}) {
   for (const [k, sd] of [['L', -1], ['R', 1]]) {
     const u = (((ph + (k === 'L' ? 0 : 1)) % 2) / 2 + 1 - 0.06) % 1;   // its own side's foot phase (arm back when that foot strikes), 0.06 late: follow-through
     const a = curve(F.arm, u) * run, z = P.arm * a;
-    hands[k] = [sd * (D.handX - 4 + Math.max(0, a) * 10), D.handY + (a > 0 ? P.armUp * a * a : 12 * a * a), 8 + z];
+    hands[k] = [sd * (D.handX + 14 + Math.abs(a) * 10), D.handY + (a > 0 ? P.armUp * a * a : 16 * a * a), 8 + z];   // R8b: hands swing beside the body, not hidden in front of it
   }
   const hipK = curve(K.hip, h) * run;
   return {
