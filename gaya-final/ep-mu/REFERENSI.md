@@ -55,3 +55,13 @@ Stadion Pendidikan, ruang konpers, bandara Wamena (honai), globe, papan skor, kl
 - CGTrader / TurboSquid gratis: perlu login, lisensi royalty-free; free3d & poly.pizza tertutup dari sini.
 - ambientCG (CC0): tekstur tanah, seng, beton tambahan bila perlu.
 - OpenStreetMap (Overpass) untuk denah jalan/bangunan sekitar stadion: server sedang gagal, coba lagi nanti.
+
+## UPDATE 7 Des 02:20 — aset diambil dari Objaverse (tanpa login/token)
+Token Sketchfab di laptop ditolak (401), jadi model diambil dari arsip **Objaverse** (allenai/objaverse, HuggingFace) = salinan
+±800 rb model Sketchfab berlisensi CC. Hanya CC BY / CC0. Alat: `tools/objaverse_aset.py` (indeks/cari/ambil). Tekstur dikecilkan ke 1k webp.
+Sudah di `web/models/sf/` (18 model, 33 MB, kredit di `CREDITS.md`): loker, kantor_studio, pohon_pisang, hutan_pinus_objv, pinus,
+koper_uang, bus_coach, lampu_stadion, konfeti, pesawat (B787), mikrofon, trofi, globe_kantor, pesawat_n219, bangku_cadangan,
+koper_troli, laptop, lapangan_bola.
+Masih butuh token Sketchfab (tidak ada di Objaverse), sisa di `sketchfab.json`: bus_tim (Hyundai merah-putih), ruang_ganti,
+tanaman_tropis, kabin_pesawat, rumah_bulat (honai), gawang, papan_kontrak — semuanya punya cadangan (kode / aset lain) kalau token tak ada.
+Ditolak setelah dilihat: araucaria (rusak), scan ruang ganti & bandara Donetsk (hancur), gawang anak, papan skor (jam/keypad), podium.
