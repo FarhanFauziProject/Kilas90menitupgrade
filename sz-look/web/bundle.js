@@ -30108,7 +30108,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       az: 150,
       el: 56,
       focus: [-0.4, 1.5, -1],
-      cast: [{ o: TROFFEA, x: -0.4, z: -1, front: frenzy(0.35) }, { o: WOMAN2, x: 1.5, z: -4.6, front: stand("shock", -1) }, { o: BOY, x: -2.5, z: -5.4, front: stand("shock", 1) }, { o: PEASANT2, x: 2.9, z: -8, front: stand("nervous", -1) }, ...BG.slice(3)]
+      cast: [{ o: TROFFEA, x: -0.4, z: -1, front: frenzy(0.35) }, { o: WOMAN2, x: 1.5, z: -4.6, front: stand("shock", -1) }, { o: BOY, x: -3.5, z: -4, front: stand("shock", 1) }, { o: PEASANT2, x: 2.9, z: -8, front: stand("nervous", -1) }, ...BG.slice(3)]
     },
     {
       name: "HERO B street",
@@ -30123,7 +30123,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
         { o: TROFFEA, x: -0.9, z: 1.2, front: frenzy(0.6) },
         { o: PEASANT, x: 1.4, z: -2.2, front: stand("shock", -1) },
         { o: WOMAN2, x: 2.1, z: -3.6, front: stand("nervous", -1) },
-        { o: BOY, x: -2.6, z: -3.5, front: stand("shock", 1) },
+        { o: BOY, x: 0.35, z: -5.6, front: stand("shock", 1) },
         { o: COUNCIL, x: 1, z: -6.5, front: stand("stern", -1) },
         ...BG.slice(0, 5)
       ]
@@ -30153,9 +30153,9 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
     },
     {
       name: "character close-up",
-      pos: [0.55, 1.5, 1.05],
-      look: [-0.36, 1.5, -1],
-      fov: 26,
+      pos: [0.6, 1.48, 1.5],
+      look: [-0.42, 1.42, -1],
+      fov: 30,
       cInf: 8,
       az: 150,
       el: 56,

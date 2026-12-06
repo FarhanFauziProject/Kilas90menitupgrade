@@ -178,6 +178,15 @@ def ph_place(name, pos3, rotz=0.0, scale=1.0, tilt=0.0):
         r = ph_model(name)
         if r is None: return
         PHCACHE[name] = r; root = r[0]
+        try:   # Hybrid 3: one material language - photoscanned props lose their micro detail (flat roughness, soft normals, calmer colour)
+            mats = {sl.material for o in r[1] for sl in o.material_slots if sl.material}
+            for m in mats:
+                if m.get('styl'): continue
+                m['styl'] = 1
+                for n in m.node_tree.nodes:
+                    if n.type == 'NORMAL_MAP': n.inputs['Strength'].default_value = 0.3
+            harmonise(list(mats), sat=0.82, val=1.08)
+        except Exception as e: log('stylise prop gagal:', repr(e))
     else:
         src_root, meshes = PHCACHE[name]; root = bpy.data.objects.new('ph_' + name, None); sc.collection.objects.link(root)
         for o in meshes:
@@ -213,7 +222,9 @@ def harmonise(mats, tint=(1, 1, 1), sat=0.8, val=1.1, clay=False):
             mx_ = nt.nodes.new('ShaderNodeMix'); mx_.data_type = 'RGBA'; mx_.blend_type = 'MULTIPLY'; mx_.inputs[0].default_value = 1.0; mx_.inputs[7].default_value = (*tint, 1); nt.links.new(h.outputs['Color'], mx_.inputs[6]); nt.links.new(mx_.outputs[2], base)
             if clay:
                 sp = nt.nodes.new('ShaderNodeSeparateColor'); nt.links.new(src, sp.inputs[0]); d = nt.nodes.new('ShaderNodeMath'); d.operation = 'SUBTRACT'; nt.links.new(sp.outputs[2], d.inputs[0]); nt.links.new(sp.outputs[0], d.inputs[1])
-                k = nt.nodes.new('ShaderNodeMapRange'); k.inputs[1].default_value = -0.01; k.inputs[2].default_value = 0.05; nt.links.new(d.outputs[0], k.inputs[0])
+                k0 = nt.nodes.new('ShaderNodeMapRange'); k0.inputs[1].default_value = -0.02; k0.inputs[2].default_value = 0.012; nt.links.new(d.outputs[0], k0.inputs[0])
+                bw0 = nt.nodes.new('ShaderNodeRGBToBW'); nt.links.new(src, bw0.inputs[0]); dk = nt.nodes.new('ShaderNodeMapRange'); dk.inputs[1].default_value = 0.22; dk.inputs[2].default_value = 0.36; dk.inputs[3].default_value = 1.0; dk.inputs[4].default_value = 0.0; nt.links.new(bw0.outputs[0], dk.inputs[0])
+                k = nt.nodes.new('ShaderNodeMath'); k.operation = 'MULTIPLY'; nt.links.new(k0.outputs[0], k.inputs[0]); nt.links.new(dk.outputs[0], k.inputs[1])   # only dark, cool surfaces (slate) turn to clay
                 bw = nt.nodes.new('ShaderNodeRGBToBW'); nt.links.new(src, bw.inputs[0]); g_ = nt.nodes.new('ShaderNodeMapRange'); g_.inputs[1].default_value = 0.0; g_.inputs[2].default_value = 0.35; g_.inputs[3].default_value = 0.55; g_.inputs[4].default_value = 1.25; nt.links.new(bw.outputs[0], g_.inputs[0])
                 cl = nt.nodes.new('ShaderNodeMix'); cl.data_type = 'RGBA'; cl.blend_type = 'MULTIPLY'; cl.inputs[0].default_value = 1.0; cl.inputs[6].default_value = (0.66, 0.4, 0.33, 1); nt.links.new(g_.outputs[0], cl.inputs[7])
                 fx = nt.nodes.new('ShaderNodeMix'); fx.data_type = 'RGBA'; nt.links.new(k.outputs[0], fx.inputs[0]); nt.links.new(mx_.outputs[2], fx.inputs[6]); nt.links.new(cl.outputs[2], fx.inputs[7]); nt.links.new(fx.outputs[2], base)
@@ -568,6 +579,9 @@ if INKSRC == 'aov':
                 cdn = nt.nodes.new('ShaderNodeCameraData'); lg_ = nt.nodes.new('ShaderNodeMath'); lg_.operation = 'LOGARITHM'; lg_.inputs[1].default_value = 2.0
                 ad_ = nt.nodes.new('ShaderNodeMath'); ad_.operation = 'ADD'; ad_.inputs[1].default_value = 8.0
                 nt.links.new(cdn.outputs['View Z Depth'], lg_.inputs[0]); nt.links.new(lg_.outputs[0], ad_.inputs[0]); nt.links.new(ad_.outputs[0], ao_.inputs['Value'])
+        try:   # the sky writes a far depth, so a distant silhouette gets a fine line instead of a full-strength step
+            wn = sc.world.node_tree; wa = wn.nodes.new('ShaderNodeOutputAOV'); wa.aov_name = 'inkz'; wa.inputs['Value'].default_value = float(os.environ.get('BL_INK_SKY', '16.0'))
+        except Exception as e: log('ink AOV langit gagal:', repr(e))
         log('ink AOV: on')
     except Exception as e: log('ink AOV gagal:', repr(e)); INKSRC = 'z'
 ng = bpy.data.node_groups.new('comp', 'CompositorNodeTree'); sc.compositing_node_group = ng
