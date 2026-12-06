@@ -1,5 +1,5 @@
 {
-  "id": "gf-r9-lab9-d",
+  "id": "gf-r9-final-e",
   "job": "batch",
   "proyek": "gaya-final",
   "jobs": [
@@ -8,24 +8,59 @@
       "dir": "gaya-final-lab9",
       "shotfile": "lab9",
       "stills": [
-        "rig-RA-point-d=0.95",
-        "rig-RA-chop-d=2.25",
-        "rig-RA-turn-d=1.70",
-        "rig-RC-point-d=6.95",
-        "rig-RC-chop-d=8.25",
-        "rig-RC-turn-d=7.70",
-        "inter-I6-d-0-r0.6=28.80",
-        "inter-I6-d-1-r1.3=29.50",
-        "inter-I6-d-2-r1.95=30.15",
-        "inter-I6-d-3-r2.35=30.55",
-        "inter-I6-d-4-r2.8=31.00",
-        "inter-I6-d-5-r3.42=31.62",
-        "inter-I6-d-6-r4.4=32.60",
-        "fall-F5-d-0-r1.5=24.10",
-        "fall-F5-d-1-r2.25=24.85",
-        "fall-F5-d-2-r2.55=25.15",
-        "fall-F5-d-3-r3.3=25.90",
-        "fall-F5-d-4-r5.3=27.90"
+        "bos-B4-0-r0.3=33.50",
+        "bos-B4-1-r0.6=33.80",
+        "bos-B4-2-r0.95=34.15",
+        "bos-B4-3-r1.2=34.40",
+        "bos-B4-4-r1.6=34.80",
+        "bos-B4-5-r2.4=35.60",
+        "bos-B4-6-r2.9=36.10",
+        "bos-B4-7-r3.8=37.00",
+        "rig-RA-point-e=0.95",
+        "rig-RA-turn-e=1.70",
+        "rig-RA-chop-e=2.25",
+        "rig-RB-point-e=3.95",
+        "rig-RB-turn-e=4.70",
+        "rig-RB-chop-e=5.25",
+        "rig-RC-point-e=6.95",
+        "rig-RC-turn-e=7.70",
+        "rig-RC-chop-e=8.25",
+        "walk-WS-e-0=9.60",
+        "walk-WS-e-1=10.00",
+        "walk-WS-e-2=10.40",
+        "walk-WF-e-0=12.20",
+        "walk-WF-e-1=12.60",
+        "walk-WF-e-2=13.00",
+        "walk-W3-e-0=15.40",
+        "walk-W3-e-1=15.80",
+        "walk-W3-e-2=16.20",
+        "walk-WC-e-0=18.00",
+        "walk-WC-e-1=18.40",
+        "walk-WC-e-2=18.80",
+        "walk-WK-e-0=20.60",
+        "walk-WK-e-1=21.00",
+        "walk-WK-e-2=21.40",
+        "fall-F5-e-00-r0.9=23.50",
+        "fall-F5-e-01-r1.15=23.75",
+        "fall-F5-e-02-r1.3=23.90",
+        "fall-F5-e-03-r1.5=24.10",
+        "fall-F5-e-04-r1.9=24.50",
+        "fall-F5-e-05-r2.25=24.85",
+        "fall-F5-e-06-r2.45=25.05",
+        "fall-F5-e-07-r2.5=25.10",
+        "fall-F5-e-08-r2.55=25.15",
+        "fall-F5-e-09-r2.7=25.30",
+        "fall-F5-e-10-r3.3=25.90",
+        "fall-F5-e-11-r4.3=26.90",
+        "fall-F5-e-12-r5.3=27.90",
+        "inter-I6-e-0-r0.05=28.25",
+        "inter-I6-e-1-r0.6=28.80",
+        "inter-I6-e-2-r1.3=29.50",
+        "inter-I6-e-3-r1.95=30.15",
+        "inter-I6-e-4-r2.35=30.55",
+        "inter-I6-e-5-r2.8=31.00",
+        "inter-I6-e-6-r3.42=31.62",
+        "inter-I6-e-7-r4.4=32.60"
       ]
     },
     {
@@ -33,83 +68,32 @@
       "dir": "gaya-final-motor",
       "shotfile": "lab",
       "stills": [
-        "turn-T1-r9d=17.25",
-        "turn-T2-r9d=17.75",
-        "turn-T3-r9d=18.25",
-        "turn-T4-r9d=18.75",
-        "turn-T5-r9d=19.25",
-        "turn-T6-r9d=19.75"
+        "turn-T1-r9e=17.25",
+        "turn-T2-r9e=17.75",
+        "turn-T3-r9e=18.25",
+        "turn-T4-r9e=18.75",
+        "turn-T5-r9e=19.25",
+        "turn-T6-r9e=19.75"
       ]
     },
     {
       "job": "gm",
       "dir": "gaya-final-env",
       "stills": [
-        "env-S03-r9d=3.5",
-        "env-S09-r9d=16.0",
-        "env-S13-r9d=24.4",
-        "env-S17-r9d=30.0",
-        "env-S22-r9d=40.0",
-        "gm-A-r9d=0",
-        "gm-B-r9d=27.75",
-        "gm-C-r9d=28.6"
-      ]
-    },
-    {
-      "job": "gm",
-      "dir": "gaya-final-perf",
-      "cardtex": "fixed",
-      "nolod": "1",
-      "stills": [
-        "q-A-r8path=0",
-        "q-B-r8path=27.75",
-        "q-C-r8path=28.6",
-        "q-S17-r8path=30.0",
-        "q-S22-r8path=40.0"
-      ]
-    },
-    {
-      "job": "gm",
-      "dir": "gaya-final-perf",
-      "shotfile": "lab9",
-      "cardtex": "fixed",
-      "stills": [
-        "q-RC-fixedres=6.95",
-        "q-I6-fixedres=30.55"
-      ]
-    },
-    {
-      "job": "gm",
-      "dir": "gaya-final-perf",
-      "shotfile": "lab9",
-      "stills": [
-        "q-RC-adaptres=6.95",
-        "q-I6-adaptres=30.55"
+        "env-S03-r9e=3.5",
+        "env-S09-r9e=16.0",
+        "env-S13-r9e=24.4",
+        "env-S17-r9e=30.0",
+        "env-S22-r9e=40.0",
+        "gm-A-r9e=0",
+        "gm-B-r9e=27.75",
+        "gm-C-r9e=28.6"
       ]
     },
     {
       "job": "bench",
       "dir": "gaya-final-perf",
-      "nama": "R9d-RC-adapt",
-      "shotfile": "lab9",
-      "t0": 6.1,
-      "t1": 8.9,
-      "n": 30
-    },
-    {
-      "job": "bench",
-      "dir": "gaya-final-perf",
-      "nama": "R9d-RC-fixedres",
-      "shotfile": "lab9",
-      "t0": 6.1,
-      "t1": 8.9,
-      "n": 30,
-      "cardtex": "fixed"
-    },
-    {
-      "job": "bench",
-      "dir": "gaya-final-perf",
-      "nama": "R9d-episode-new",
+      "nama": "R9e-episode-final",
       "t0": 0,
       "t1": 58,
       "n": 60
@@ -117,9 +101,29 @@
     {
       "job": "bench",
       "dir": "gaya-final-perf",
-      "nama": "R9d-episode-r8path",
+      "nama": "R9e-episode-r8path",
       "t0": 0,
       "t1": 58,
+      "n": 60,
+      "cardtex": "fixed",
+      "nolod": "1"
+    },
+    {
+      "job": "bench",
+      "dir": "gaya-final-perf",
+      "nama": "R9e-lab9-final",
+      "shotfile": "lab9",
+      "t0": 0,
+      "t1": 37.3,
+      "n": 60
+    },
+    {
+      "job": "bench",
+      "dir": "gaya-final-perf",
+      "nama": "R9e-lab9-r8path",
+      "shotfile": "lab9",
+      "t0": 0,
+      "t1": 37.3,
       "n": 60,
       "cardtex": "fixed",
       "nolod": "1"
@@ -128,8 +132,22 @@
       "job": "gmclip",
       "dir": "gaya-final-lab9",
       "shotfile": "lab9",
-      "only": "RA,RC,F5,I6",
-      "nama": "lab9-r9d"
+      "only": "RA,RB,RC,WS,WF,W3,WC,WK,F5,I6,B4",
+      "nama": "lab9-r9e"
+    },
+    {
+      "job": "gmclip",
+      "dir": "gaya-final-lab9",
+      "shotfile": "lab9",
+      "only": "F5",
+      "slow": "4",
+      "nama": "F5-slow4-r9e"
+    },
+    {
+      "job": "gmclip",
+      "dir": "gaya-final-gm",
+      "only": "S01,S15,S16",
+      "nama": "clip-r9e"
     }
   ]
 }

@@ -219,7 +219,7 @@ export function crowd(list, o = {}) {
   return im;
 }
 const CROWDS = [], _c = new THREE.Vector3(), _m = new THREE.Matrix4();
-export function updateCrowds(cam, near = 16) {
+export function updateCrowds(cam, near = 10) {
   for (const im of CROWDS) { im._draw = undefined; const far = im.userData.far; if (!im.visible) { far.count = 0; continue; }
     im.updateMatrixWorld(); _c.copy(cam.position).applyMatrix4(_m.copy(im.matrixWorld).invert());
     const M = im.userData.M, Cc = im.userData.Cc, A = im.instanceMatrix.array, B = far.instanceMatrix.array, n = im.count, n2 = near * near;

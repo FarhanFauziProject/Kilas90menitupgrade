@@ -325,8 +325,8 @@ export class Toon {
   // R9 perf + quality: the canvas resolution follows the card's size on screen (outPx = the card's full height in OUTPUT
   // pixels): ~1.15 canvas px per output px, in steps so the canvas is rarely re-made. Wide shots stop paying for detail
   // nobody sees; close-ups get MORE detail than the fixed 1.6 (which was softer than the output there).
-  fitRes(outPx) { if (CARD_FIXRES) return; const want = (outPx * 1.15) / DH, steps = [0.8, 1.0, 1.25, 1.6, 2.0, 2.4];
-    const r = steps.find((v) => v >= want) ?? steps[steps.length - 1];
+  fitRes(outPx) { if (CARD_FIXRES) return; const want = (outPx * 1.15) / DH, steps = [0.8, 1.0, 1.25, 1.6];
+    const r = steps.find((v) => v >= want) ?? steps[steps.length - 1];   // r9e: capped at the R8 1.6 (above it the upload cost ~14 ms per Mpx outweighed the gain)
     for (const C of [this, ...(this.lay ? [this.lay.back, this.lay.front] : [])]) { if (C.res === r) continue;
       C.res = r; C.c.width = Math.round(DW * r); C.c.height = Math.round(DH * r); C.lodB.value = Math.log2(r / RES); C.tex.dispose(); C.tex.needsUpdate = true; } }   // tx stays at the 1.6 texel: outline and offsets keep their size in UV
   // world point of a spot on the drawing (design units), a little in front of the card
