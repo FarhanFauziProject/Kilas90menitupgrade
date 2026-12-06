@@ -10,6 +10,7 @@ CACHE = os.path.join(ROOT, 'assets', 'cache'); OUT = os.path.join(ROOT, 'out', '
 PH = os.path.join(os.path.expanduser('~'), 'Documents', 'PolyHaven', 'model')
 TOKEN_FILE = os.path.join(os.path.expanduser('~'), 'Documents', 'FortuneFolly', 'sketchfab_token.txt')
 CAND = json.load(open(os.path.join(ROOT, 'assets', 'kandidat.json'), encoding='utf-8'))
+JOBP = json.load(open(os.path.join(ROOT, 'blender', 'job.json')))
 
 
 def ok_licence(label):
@@ -86,6 +87,12 @@ def run(log, find_blender):
     os.makedirs(CACHE, exist_ok=True); os.makedirs(os.path.join(OUT, 'aset'), exist_ok=True)
     items = fetch_sketchfab(log) + local_polyhaven()
     todo = [i for i in items if i.get('status') == 'ok']
+    probe = JOBP.get('probe')
+    if probe:   # orientation probe: views from -Y (label mY), +X (pX), +Y (pY), -X (mX), slightly above
+        sel = [i for i in todo if i['id'] in probe]; todo = []; items = []
+        for i in sel:
+            for lab, v in (('mY', (0, -1, 0.25)), ('pX', (1, 0, 0.25)), ('pY', (0, 1, 0.25)), ('mX', (-1, 0, 0.25))):
+                j = dict(i); j['view'] = v; j['tile'] = i['id'] + '_' + lab; todo.append(j); k = dict(j); k['id'] = j['tile']; k['role'] = 'lihat dari ' + lab; items.append(k)
     json.dump(todo, open(os.path.join(OUT, 'aset', 'todo.json'), 'w', encoding='utf-8'))
     cmd = find_blender() + [os.path.join(ROOT, 'blender', 'aset_sheet.py'), '--', os.path.join(OUT, 'aset')]
     pr = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding='utf-8', errors='replace'); stats = {}
@@ -95,11 +102,11 @@ def run(log, find_blender):
         elif line and not line.startswith('Fra:') and ('Error' in line or 'rror:' in line or line.startswith('SHEET')): log('  ' + line[:240])
     pr.wait()
     from PIL import Image, ImageDraw, ImageFont
-    tw, cols = 420, 5; tiles = []
+    tw, cols = 420, (4 if JOBP.get('probe') else 5); tiles = []
     try: font = ImageFont.truetype(os.path.join(ROOT, 'web', 'fonts', 'manrope-800.ttf'), 15)
     except Exception: font = ImageFont.load_default()
     for it in items:
-        st = stats.get(it['id'], {}); it.update({k: st[k] for k in ('tris', 'dims', 'tex', 'mats') if k in st})
+        st = stats.get(it['id'], {}); it.update({k: st[k] for k in ('tris', 'dims', 'lo', 'tex', 'mats') if k in st})
         im = Image.new('RGB', (tw, tw + 64), '#15151a'); fn = os.path.join(OUT, 'aset', it['id'] + '.png')
         if os.path.exists(fn): im.paste(Image.open(fn).convert('RGB').resize((tw, tw)), (0, 0))
         dr = ImageDraw.Draw(im)
