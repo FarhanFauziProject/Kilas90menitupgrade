@@ -1,7 +1,1 @@
-bench R9c-RC-base gaya-final-perf exit=1
-bench R9c-RC-cardflip gaya-final-perf exit=1
-bench R9c-RC-msaa2 gaya-final-perf exit=1
-bench R9c-RC-msaa0 gaya-final-perf exit=1
-bench R9c-RC-base-again gaya-final-perf exit=1
-bench R9c-episode-lod gaya-final-perf exit=1
-bench R9c-episode-nolod gaya-final-perf exit=1
+blcek   exit=1

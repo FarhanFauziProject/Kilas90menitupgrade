@@ -1,1124 +1,1133 @@
-scene.glb 28.5 MB (3s)
-export 1/15 (0s)
-ekspor 15 frame (6s)
+scene.glb 35.8 MB (4s)
+export 1/28 (0s)
+export 26/28 (3s)
+ekspor 28 frame (11s)
 blender: C:\Program Files\Blender Foundation\Blender 5.3\blender.exe -b --python C:\Users\fauzi\kilas90menitupgrade\sz-look\blender\build.py -- C:\Users\fauzi\kilas90menitupgrade\sz-look\out\bl cek GPU
   BlenderMCP addon registered
   BlenderMCP addon unregistered
-  18:52:01 | INFO: Data are loaded, start creating Blender stuff
-  18:52:01 | INFO: Blender create Mesh node 0
-  18:52:01 | INFO: Blender create Mesh node 1
-  18:52:01 | INFO: Blender create Mesh node 2
-  18:52:01 | INFO: Blender create Mesh node 3
-  18:52:01 | INFO: Blender create Mesh node 4
-  18:52:01 | INFO: Blender create Mesh node 5
-  18:52:01 | INFO: Blender create Mesh node 6
-  18:52:01 | INFO: Blender create Mesh node 7
-  18:52:01 | INFO: Blender create Mesh node 8
-  18:52:01 | INFO: Blender create Mesh node 9
-  18:52:01 | INFO: Blender create Mesh node 10
-  18:52:01 | INFO: Blender create Mesh node 11
-  18:52:01 | INFO: Blender create Mesh node 12
-  18:52:01 | INFO: Blender create Mesh node 13
-  18:52:01 | INFO: Blender create Mesh node 14
-  18:52:01 | INFO: Blender create Mesh node 15
-  18:52:01 | INFO: Blender create Mesh node 16
-  18:52:01 | INFO: Blender create Mesh node 17
-  18:52:01 | INFO: Blender create Mesh node 18
-  18:52:01 | INFO: Blender create Mesh node 19
-  18:52:01 | INFO: Blender create Mesh node 20
-  18:52:01 | INFO: Blender create Mesh node 21
-  18:52:01 | INFO: Blender create Mesh node 22
-  18:52:01 | INFO: Blender create Mesh node 23
-  18:52:01 | INFO: Blender create Mesh node 24
-  18:52:01 | INFO: Blender create Mesh node 25
-  18:52:01 | INFO: Blender create Mesh node 26
-  18:52:01 | INFO: Blender create Mesh node 27
-  18:52:01 | INFO: Blender create Mesh node 28
-  18:52:01 | INFO: Blender create Mesh node 29
-  18:52:01 | INFO: Blender create Mesh node 30
-  18:52:01 | INFO: Blender create Mesh node 31
-  18:52:01 | INFO: Blender create Mesh node 32
-  18:52:01 | INFO: Blender create Mesh node 33
-  18:52:01 | INFO: Blender create Mesh node 34
-  18:52:01 | INFO: Blender create Mesh node 35
-  18:52:01 | INFO: Blender create Mesh node 36
-  18:52:01 | INFO: Blender create Mesh node 37
-  18:52:01 | INFO: Blender create Mesh node 38
-  18:52:01 | INFO: Blender create Mesh node 39
-  18:52:01 | INFO: Blender create Mesh node 40
-  18:52:01 | INFO: Blender create Mesh node 41
-  18:52:01 | INFO: Blender create Mesh node 42
-  18:52:01 | INFO: Blender create Mesh node 43
-  18:52:01 | INFO: Blender create Mesh node 44
-  18:52:01 | INFO: Blender create Mesh node 45
-  18:52:01 | INFO: Blender create Mesh node 46
-  18:52:01 | INFO: Blender create Mesh node 47
-  18:52:01 | INFO: Blender create Mesh node 48
-  18:52:01 | INFO: Blender create Mesh node 49
-  18:52:01 | INFO: Blender create Mesh node 50
-  18:52:01 | INFO: Blender create Mesh node 51
-  18:52:01 | INFO: Blender create Mesh node 52
-  18:52:01 | INFO: Blender create Mesh node 53
-  18:52:01 | INFO: Blender create Mesh node 54
-  18:52:01 | INFO: Blender create Mesh node 55
-  18:52:01 | INFO: Blender create Mesh node 56
-  18:52:01 | INFO: Blender create Mesh node 57
-  18:52:01 | INFO: Blender create Mesh node 58
-  18:52:01 | INFO: Blender create Mesh node 59
-  18:52:01 | INFO: Blender create Mesh node 60
-  18:52:01 | INFO: Blender create Mesh node 61
-  18:52:01 | INFO: Blender create Mesh node 62
-  18:52:01 | INFO: Blender create Mesh node 63
-  18:52:01 | INFO: Blender create Mesh node 64
-  18:52:01 | INFO: Blender create Mesh node 65
-  18:52:01 | INFO: Blender create Mesh node 66
-  18:52:01 | INFO: Blender create Mesh node 67
-  18:52:01 | INFO: Blender create Mesh node 68
-  18:52:01 | INFO: Blender create Mesh node 69
-  18:52:01 | INFO: Blender create Mesh node 70
-  18:52:01 | INFO: Blender create Mesh node 71
-  18:52:01 | INFO: Blender create Mesh node 72
-  18:52:01 | INFO: Blender create Mesh node 73
-  18:52:01 | INFO: Blender create Mesh node 74
-  18:52:01 | INFO: Blender create Mesh node 75
-  18:52:01 | INFO: Blender create Mesh node 76
-  18:52:01 | INFO: Blender create Mesh node 77
-  18:52:01 | INFO: Blender create Mesh node 78
-  18:52:01 | INFO: Blender create Mesh node 79
-  18:52:01 | INFO: Blender create Mesh node 80
-  18:52:01 | INFO: Blender create Mesh node 81
-  18:52:01 | INFO: Blender create Mesh node 82
-  18:52:01 | INFO: Blender create Mesh node 83
-  18:52:01 | INFO: Blender create Mesh node 84
-  18:52:01 | INFO: Blender create Mesh node 85
-  18:52:01 | INFO: Blender create Mesh node 86
-  18:52:01 | INFO: Blender create Mesh node 87
-  18:52:01 | INFO: Blender create Mesh node 88
-  18:52:01 | INFO: Blender create Mesh node 89
-  18:52:01 | INFO: Blender create Mesh node 90
-  18:52:01 | INFO: Blender create Mesh node 91
-  18:52:01 | INFO: Blender create Mesh node 92
-  18:52:01 | INFO: Blender create Mesh node 93
-  18:52:01 | INFO: Blender create Mesh node 94
-  18:52:01 | INFO: Blender create Mesh node 95
-  18:52:01 | INFO: Blender create Mesh node 96
-  18:52:01 | INFO: Blender create Mesh node 97
-  18:52:01 | INFO: Blender create Mesh node 98
-  18:52:01 | INFO: Blender create Mesh node 99
-  18:52:01 | INFO: Blender create Mesh node 100
-  18:52:01 | INFO: Blender create Mesh node 101
-  18:52:01 | INFO: Blender create Mesh node 102
-  18:52:01 | INFO: Blender create Mesh node 103
-  18:52:01 | INFO: Blender create Mesh node 104
-  18:52:01 | INFO: Blender create Mesh node 105
-  18:52:01 | INFO: Blender create Mesh node 106
-  18:52:01 | INFO: Blender create Mesh node 107
-  18:52:01 | INFO: Blender create Mesh node 108
-  18:52:01 | INFO: Blender create Mesh node 109
-  18:52:01 | INFO: Blender create Mesh node 110
-  18:52:01 | INFO: Blender create Mesh node 111
-  18:52:01 | INFO: Blender create Mesh node 112
-  18:52:01 | INFO: Blender create Mesh node 113
-  18:52:01 | INFO: Blender create Mesh node 114
-  18:52:01 | INFO: Blender create Mesh node 115
-  18:52:01 | INFO: Blender create Mesh node 116
-  18:52:01 | INFO: Blender create Mesh node 117
-  18:52:01 | INFO: Blender create Mesh node 118
-  18:52:01 | INFO: Blender create Mesh node 119
-  18:52:01 | INFO: Blender create Mesh node 120
-  18:52:01 | INFO: Blender create Mesh node 121
-  18:52:01 | INFO: Blender create Mesh node 122
-  18:52:01 | INFO: Blender create Mesh node 123
-  18:52:01 | INFO: Blender create Mesh node 124
-  18:52:01 | INFO: Blender create Mesh node 125
-  18:52:01 | INFO: Blender create Mesh node 126
-  18:52:01 | INFO: Blender create Mesh node 127
-  18:52:01 | INFO: Blender create Mesh node 128
-  18:52:01 | INFO: Blender create Mesh node 129
-  18:52:01 | INFO: Blender create Mesh node 130
-  18:52:01 | INFO: Blender create Mesh node 131
-  18:52:01 | INFO: Blender create Mesh node 132
-  18:52:01 | INFO: Blender create Mesh node 133
-  18:52:01 | INFO: Blender create Mesh node 134
-  18:52:01 | INFO: Blender create Mesh node 135
-  18:52:01 | INFO: Blender create Mesh node 136
-  18:52:01 | INFO: Blender create Mesh node 137
-  18:52:01 | INFO: Blender create Mesh node 138
-  18:52:01 | INFO: Blender create Mesh node 139
-  18:52:01 | INFO: Blender create Mesh node 140
-  18:52:01 | INFO: Blender create Mesh node 141
-  18:52:01 | INFO: Blender create Mesh node 142
-  18:52:01 | INFO: Blender create Mesh node 143
-  18:52:01 | INFO: Blender create Mesh node 144
-  18:52:01 | INFO: Blender create Mesh node 145
-  18:52:01 | INFO: Blender create Mesh node 146
-  18:52:01 | INFO: Blender create Mesh node 147
-  18:52:01 | INFO: Blender create Mesh node 148
-  18:52:01 | INFO: Blender create Mesh node 149
-  18:52:01 | INFO: Blender create Mesh node 150
-  18:52:01 | INFO: Blender create Mesh node 151
-  18:52:01 | INFO: Blender create Mesh node 152
-  18:52:01 | INFO: Blender create Mesh node 153
-  18:52:01 | INFO: Blender create Mesh node 154
-  18:52:01 | INFO: Blender create Mesh node 155
-  18:52:01 | INFO: Blender create Mesh node 156
-  18:52:01 | INFO: Blender create Mesh node 157
-  18:52:01 | INFO: Blender create Mesh node 158
-  18:52:01 | INFO: Blender create Mesh node 159
-  18:52:01 | INFO: Blender create Mesh node 160
-  18:52:01 | INFO: Blender create Mesh node 161
-  18:52:01 | INFO: Blender create Mesh node 162
-  18:52:01 | INFO: Blender create Mesh node 163
-  18:52:01 | INFO: Blender create Mesh node 164
-  18:52:01 | INFO: Blender create Mesh node 165
-  18:52:01 | INFO: Blender create Mesh node 166
-  18:52:01 | INFO: Blender create Mesh node 167
-  18:52:01 | INFO: Blender create Mesh node 168
-  18:52:01 | INFO: Blender create Mesh node 169
-  18:52:01 | INFO: Blender create Mesh node 170
-  18:52:01 | INFO: Blender create Mesh node 171
-  18:52:01 | INFO: Blender create Mesh node 172
-  18:52:01 | INFO: Blender create Mesh node 173
-  18:52:01 | INFO: Blender create Mesh node 174
-  18:52:01 | INFO: Blender create Mesh node 175
-  18:52:01 | INFO: Blender create Mesh node 176
-  18:52:01 | INFO: Blender create Mesh node 177
-  18:52:01 | INFO: Blender create Mesh node 178
-  18:52:01 | INFO: Blender create Mesh node 179
-  18:52:01 | INFO: Blender create Mesh node 180
-  18:52:01 | INFO: Blender create Mesh node 181
-  18:52:01 | INFO: Blender create Mesh node 182
-  18:52:01 | INFO: Blender create Mesh node 183
-  18:52:01 | INFO: Blender create Mesh node 184
-  18:52:01 | INFO: Blender create Mesh node 185
-  18:52:01 | INFO: Blender create Mesh node 186
-  18:52:01 | INFO: Blender create Mesh node 187
-  18:52:01 | INFO: Blender create Mesh node 188
-  18:52:01 | INFO: Blender create Mesh node 189
-  18:52:01 | INFO: Blender create Mesh node 190
-  18:52:01 | INFO: Blender create Mesh node 191
-  18:52:01 | INFO: Blender create Mesh node 192
-  18:52:01 | INFO: Blender create Mesh node 193
-  18:52:01 | INFO: Blender create Mesh node 194
-  18:52:01 | INFO: Blender create Mesh node 195
-  18:52:01 | INFO: Blender create Mesh node 196
-  18:52:01 | INFO: Blender create Mesh node 197
-  18:52:01 | INFO: Blender create Mesh node 198
-  18:52:01 | INFO: Blender create Mesh node 199
-  18:52:01 | INFO: Blender create Mesh node 200
-  18:52:01 | INFO: Blender create Mesh node 201
-  18:52:01 | INFO: Blender create Mesh node 202
-  18:52:01 | INFO: Blender create Mesh node 203
-  18:52:01 | INFO: Blender create Mesh node 204
-  18:52:01 | INFO: Blender create Mesh node 205
-  18:52:01 | INFO: Blender create Mesh node 206
-  18:52:01 | INFO: Blender create Mesh node 207
-  18:52:01 | INFO: Blender create Mesh node 208
-  18:52:01 | INFO: Blender create Mesh node 209
-  18:52:01 | INFO: Blender create Mesh node 210
-  18:52:01 | INFO: Blender create Mesh node 211
-  18:52:01 | INFO: Blender create Mesh node 212
-  18:52:01 | INFO: Blender create Mesh node 213
-  18:52:01 | INFO: Blender create Mesh node 214
-  18:52:01 | INFO: Blender create Mesh node 215
-  18:52:01 | INFO: Blender create Mesh node 216
-  18:52:01 | INFO: Blender create Mesh node 217
-  18:52:01 | INFO: Blender create Mesh node 218
-  18:52:01 | INFO: Blender create Mesh node 219
-  18:52:01 | INFO: Blender create Mesh node 220
-  18:52:01 | INFO: Blender create Mesh node 221
-  18:52:01 | INFO: Blender create Mesh node 222
-  18:52:01 | INFO: Blender create Mesh node 223
-  18:52:01 | INFO: Blender create Mesh node 224
-  18:52:01 | INFO: Blender create Mesh node 225
-  18:52:01 | INFO: Blender create Mesh node 226
-  18:52:01 | INFO: Blender create Mesh node 227
-  18:52:01 | INFO: Blender create Mesh node 228
-  18:52:01 | INFO: Blender create Mesh node 229
-  18:52:01 | INFO: Blender create Mesh node 230
-  18:52:01 | INFO: Blender create Mesh node 231
-  18:52:01 | INFO: Blender create Mesh node 232
-  18:52:01 | INFO: Blender create Mesh node 233
-  18:52:01 | INFO: Blender create Mesh node 234
-  18:52:01 | INFO: Blender create Mesh node 235
-  18:52:01 | INFO: Blender create Mesh node 236
-  18:52:01 | INFO: Blender create Mesh node 237
-  18:52:01 | INFO: Blender create Mesh node 238
-  18:52:01 | INFO: Blender create Mesh node 239
-  18:52:01 | INFO: Blender create Mesh node 240
-  18:52:01 | INFO: Blender create Mesh node 241
-  18:52:01 | INFO: Blender create Mesh node 242
-  18:52:01 | INFO: Blender create Mesh node 243
-  18:52:01 | INFO: Blender create Mesh node 244
-  18:52:01 | INFO: Blender create Mesh node 245
-  18:52:01 | INFO: Blender create Mesh node 246
-  18:52:01 | INFO: Blender create Mesh node 247
-  18:52:01 | INFO: Blender create Mesh node 248
-  18:52:01 | INFO: Blender create Mesh node 249
-  18:52:01 | INFO: Blender create Mesh node 250
-  18:52:01 | INFO: Blender create Mesh node 251
-  18:52:01 | INFO: Blender create Mesh node 252
-  18:52:01 | INFO: Blender create Mesh node 253
-  18:52:01 | INFO: Blender create Mesh node 254
-  18:52:01 | INFO: Blender create Mesh node 255
-  18:52:01 | INFO: Blender create Mesh node 256
-  18:52:01 | INFO: Blender create Mesh node 257
-  18:52:01 | INFO: Blender create Mesh node 258
-  18:52:01 | INFO: Blender create Mesh node 259
-  18:52:01 | INFO: Blender create Mesh node 260
-  18:52:01 | INFO: Blender create Mesh node 261
-  18:52:01 | INFO: Blender create Mesh node 262
-  18:52:01 | INFO: Blender create Mesh node 263
-  18:52:01 | INFO: Blender create Mesh node 264
-  18:52:01 | INFO: Blender create Mesh node 265
-  18:52:01 | INFO: Blender create Mesh node 266
-  18:52:01 | INFO: Blender create Mesh node 267
-  18:52:01 | INFO: Blender create Mesh node 268
-  18:52:01 | INFO: Blender create Mesh node 269
-  18:52:01 | INFO: Blender create Mesh node 270
-  18:52:01 | INFO: Blender create Mesh node 271
-  18:52:01 | INFO: Blender create Mesh node 272
-  18:52:01 | INFO: Blender create Mesh node 273
-  18:52:01 | INFO: Blender create Mesh node 274
-  18:52:01 | INFO: Blender create Mesh node 275
-  18:52:01 | INFO: Blender create Mesh node 276
-  18:52:01 | INFO: Blender create Mesh node 277
-  18:52:01 | INFO: Blender create Mesh node 278
-  18:52:01 | INFO: Blender create Mesh node 279
-  18:52:01 | INFO: Blender create Mesh node 280
-  18:52:01 | INFO: Blender create Mesh node 281
-  18:52:01 | INFO: Blender create Mesh node 282
-  18:52:01 | INFO: Blender create Mesh node 283
-  18:52:01 | INFO: Blender create Mesh node 284
-  18:52:01 | INFO: Blender create Mesh node 285
-  18:52:01 | INFO: Blender create Mesh node 286
-  18:52:01 | INFO: Blender create Mesh node 287
-  18:52:01 | INFO: Blender create Mesh node 288
-  18:52:01 | INFO: Blender create Mesh node 289
-  18:52:01 | INFO: Blender create Mesh node 290
-  18:52:01 | INFO: Blender create Mesh node 291
-  18:52:01 | INFO: Blender create Mesh node 292
-  18:52:01 | INFO: Blender create Mesh node 293
-  18:52:01 | INFO: Blender create Mesh node 294
-  18:52:01 | INFO: Blender create Mesh node 295
-  18:52:01 | INFO: Blender create Mesh node 296
-  18:52:01 | INFO: Blender create Mesh node 297
-  18:52:01 | INFO: Blender create Mesh node 298
-  18:52:01 | INFO: Blender create Mesh node 299
-  18:52:01 | INFO: Blender create Mesh node 300
-  18:52:01 | INFO: Blender create Mesh node 301
-  18:52:01 | INFO: Blender create Mesh node 302
-  18:52:01 | INFO: Blender create Mesh node 303
-  18:52:01 | INFO: Blender create Mesh node 304
-  18:52:01 | INFO: Blender create Mesh node 305
-  18:52:01 | INFO: Blender create Mesh node 306
-  18:52:01 | INFO: Blender create Mesh node 307
-  18:52:01 | INFO: Blender create Mesh node 308
-  18:52:01 | INFO: Blender create Mesh node 309
-  18:52:01 | INFO: Blender create Mesh node 310
-  18:52:01 | INFO: Blender create Mesh node 311
-  18:52:01 | INFO: Blender create Mesh node 312
-  18:52:01 | INFO: Blender create Mesh node 313
-  18:52:01 | INFO: Blender create Mesh node 314
-  18:52:01 | INFO: Blender create Mesh node 315
-  18:52:01 | INFO: Blender create Mesh node 316
-  18:52:01 | INFO: Blender create Mesh node 317
-  18:52:01 | INFO: Blender create Mesh node 318
-  18:52:01 | INFO: Blender create Mesh node 319
-  18:52:01 | INFO: Blender create Mesh node 320
-  18:52:01 | INFO: Blender create Mesh node 321
-  18:52:01 | INFO: Blender create Mesh node 322
-  18:52:01 | INFO: Blender create Mesh node 323
-  18:52:01 | INFO: Blender create Mesh node 324
-  18:52:01 | INFO: Blender create Mesh node 325
-  18:52:01 | INFO: Blender create Mesh node 326
-  18:52:01 | INFO: Blender create Mesh node 327
-  18:52:01 | INFO: Blender create Mesh node 328
-  18:52:01 | INFO: Blender create Mesh node 329
-  18:52:01 | INFO: Blender create Mesh node 330
-  18:52:01 | INFO: Blender create Mesh node 331
-  18:52:01 | INFO: Blender create Mesh node 332
-  18:52:01 | INFO: Blender create Mesh node 333
-  18:52:01 | INFO: Blender create Mesh node 334
-  18:52:01 | INFO: Blender create Mesh node 335
-  18:52:01 | INFO: Blender create Mesh node 336
-  18:52:01 | INFO: Blender create Mesh node 337
-  18:52:01 | INFO: Blender create Mesh node 338
-  18:52:01 | INFO: Blender create Mesh node 339
-  18:52:01 | INFO: Blender create Mesh node 340
-  18:52:01 | INFO: Blender create Mesh node 341
-  18:52:01 | INFO: Blender create Mesh node 342
-  18:52:01 | INFO: Blender create Mesh node 343
-  18:52:01 | INFO: Blender create Mesh node 344
-  18:52:01 | INFO: Blender create Mesh node 345
-  18:52:01 | INFO: Blender create Mesh node 346
-  18:52:01 | INFO: Blender create Mesh node 347
-  18:52:01 | INFO: Blender create Mesh node 348
-  18:52:01 | INFO: Blender create Mesh node 349
-  18:52:01 | INFO: Blender create Mesh node 350
-  18:52:01 | INFO: Blender create Mesh node 351
-  18:52:01 | INFO: Blender create Mesh node 352
-  18:52:01 | INFO: Blender create Mesh node 353
-  18:52:01 | INFO: Blender create Mesh node 354
-  18:52:01 | INFO: Blender create Mesh node 355
-  18:52:01 | INFO: Blender create Mesh node 356
-  18:52:01 | INFO: Blender create Mesh node 357
-  18:52:01 | INFO: Blender create Mesh node 358
-  18:52:01 | INFO: Blender create Mesh node 359
-  18:52:01 | INFO: Blender create Mesh node 360
-  18:52:01 | INFO: Blender create Mesh node 361
-  18:52:01 | INFO: Blender create Mesh node 362
-  18:52:01 | INFO: Blender create Mesh node 363
-  18:52:01 | INFO: Blender create Mesh node 364
-  18:52:01 | INFO: Blender create Mesh node 365
-  18:52:01 | INFO: Blender create Mesh node 366
-  18:52:01 | INFO: Blender create Mesh node 367
-  18:52:01 | INFO: Blender create Mesh node 368
-  18:52:01 | INFO: Blender create Mesh node 369
-  18:52:01 | INFO: Blender create Mesh node 370
-  18:52:01 | INFO: Blender create Mesh node 371
-  18:52:01 | INFO: Blender create Mesh node 372
-  18:52:01 | INFO: Blender create Mesh node 373
-  18:52:01 | INFO: Blender create Mesh node 374
-  18:52:01 | INFO: Blender create Mesh node 375
-  18:52:01 | INFO: Blender create Mesh node 376
-  18:52:01 | INFO: Blender create Mesh node 377
-  18:52:01 | INFO: Blender create Mesh node 378
-  18:52:01 | INFO: Blender create Mesh node 379
-  18:52:01 | INFO: Blender create Mesh node 380
-  18:52:01 | INFO: Blender create Mesh node 381
-  18:52:01 | INFO: Blender create Mesh node 382
-  18:52:01 | INFO: Blender create Mesh node 383
-  18:52:01 | INFO: Blender create Mesh node 384
-  18:52:01 | INFO: Blender create Mesh node 385
-  18:52:01 | INFO: Blender create Mesh node 386
-  18:52:01 | INFO: Blender create Mesh node 387
-  18:52:01 | INFO: Blender create Mesh node 388
-  18:52:01 | INFO: Blender create Mesh node 389
-  18:52:01 | INFO: Blender create Mesh node 390
-  18:52:01 | INFO: Blender create Mesh node 391
-  18:52:01 | INFO: Blender create Mesh node 392
-  18:52:01 | INFO: Blender create Mesh node 393
-  18:52:01 | INFO: Blender create Mesh node 394
-  18:52:01 | INFO: Blender create Mesh node 395
-  18:52:01 | INFO: Blender create Mesh node 396
-  18:52:01 | INFO: Blender create Mesh node 397
-  18:52:01 | INFO: Blender create Mesh node 398
-  18:52:01 | INFO: Blender create Mesh node 399
-  18:52:01 | INFO: Blender create Mesh node 400
-  18:52:01 | INFO: Blender create Mesh node 401
-  18:52:01 | INFO: Blender create Mesh node 402
-  18:52:01 | INFO: Blender create Mesh node 403
-  18:52:01 | INFO: Blender create Mesh node 404
-  18:52:01 | INFO: Blender create Mesh node 405
-  18:52:01 | INFO: Blender create Mesh node 406
-  18:52:01 | INFO: Blender create Mesh node 407
-  18:52:01 | INFO: Blender create Mesh node 408
-  18:52:01 | INFO: Blender create Mesh node 409
-  18:52:01 | INFO: Blender create Mesh node 410
-  18:52:01 | INFO: Blender create Mesh node 411
-  18:52:01 | INFO: Blender create Mesh node 412
-  18:52:01 | INFO: Blender create Mesh node 413
-  18:52:01 | INFO: Blender create Mesh node 414
-  18:52:01 | INFO: Blender create Mesh node 415
-  18:52:01 | INFO: Blender create Mesh node 416
-  18:52:01 | INFO: Blender create Mesh node 417
-  18:52:01 | INFO: Blender create Mesh node 418
-  18:52:01 | INFO: Blender create Mesh node 419
-  18:52:01 | INFO: Blender create Mesh node 420
-  18:52:01 | INFO: Blender create Mesh node 421
-  18:52:01 | INFO: Blender create Mesh node 422
-  18:52:01 | INFO: Blender create Mesh node 423
-  18:52:01 | INFO: Blender create Mesh node 424
-  18:52:01 | INFO: Blender create Mesh node 425
-  18:52:01 | INFO: Blender create Mesh node 426
-  18:52:01 | INFO: Blender create Mesh node 427
-  18:52:01 | INFO: Blender create Mesh node 428
-  18:52:01 | INFO: Blender create Mesh node 429
-  18:52:01 | INFO: Blender create Mesh node 430
-  18:52:01 | INFO: Blender create Mesh node 431
-  18:52:01 | INFO: Blender create Mesh node 432
-  18:52:01 | INFO: Blender create Mesh node 433
-  18:52:01 | INFO: Blender create Mesh node 434
-  18:52:01 | INFO: Blender create Mesh node 435
-  18:52:01 | INFO: Blender create Mesh node 436
-  18:52:01 | INFO: Blender create Mesh node 437
-  18:52:01 | INFO: Blender create Mesh node 438
-  18:52:01 | INFO: Blender create Mesh node 439
-  18:52:01 | INFO: Blender create Mesh node 440
-  18:52:01 | INFO: Blender create Mesh node 441
-  18:52:01 | INFO: Blender create Mesh node 442
-  18:52:01 | INFO: Blender create Mesh node 443
-  18:52:01 | INFO: Blender create Mesh node 444
-  18:52:01 | INFO: Blender create Mesh node 445
-  18:52:01 | INFO: Blender create Mesh node 446
-  18:52:01 | INFO: Blender create Mesh node 447
-  18:52:01 | INFO: Blender create Mesh node 448
-  18:52:01 | INFO: Blender create Mesh node 449
-  18:52:01 | INFO: Blender create Mesh node 450
-  18:52:01 | INFO: Blender create Mesh node 451
-  18:52:01 | INFO: Blender create Mesh node 452
-  18:52:01 | INFO: Blender create Mesh node 453
-  18:52:01 | INFO: Blender create Mesh node 454
-  18:52:01 | INFO: Blender create Mesh node 455
-  18:52:01 | INFO: Blender create Mesh node 456
-  18:52:01 | INFO: Blender create Mesh node 457
-  18:52:01 | INFO: Blender create Mesh node 458
-  18:52:01 | INFO: Blender create Mesh node 459
-  18:52:01 | INFO: Blender create Mesh node 460
-  18:52:01 | INFO: Blender create Mesh node 461
-  18:52:01 | INFO: Blender create Mesh node 462
-  18:52:01 | INFO: Blender create Mesh node 463
-  18:52:01 | INFO: Blender create Mesh node 464
-  18:52:01 | INFO: Blender create Mesh node 465
-  18:52:01 | INFO: Blender create Mesh node 466
-  18:52:01 | INFO: Blender create Mesh node 467
-  18:52:02 | INFO: Blender create Mesh node 468
-  18:52:02 | INFO: Blender create Mesh node 469
-  18:52:02 | INFO: Blender create Mesh node 470
-  18:52:02 | INFO: Blender create Mesh node 471
-  18:52:02 | INFO: Blender create Mesh node 472
-  18:52:02 | INFO: Blender create Mesh node 473
-  18:52:02 | INFO: Blender create Mesh node 474
-  18:52:02 | INFO: Blender create Mesh node 475
-  18:52:02 | INFO: Blender create Mesh node 476
-  18:52:02 | INFO: Blender create Mesh node 477
-  18:52:02 | INFO: Blender create Mesh node 478
-  18:52:02 | INFO: Blender create Mesh node 479
-  18:52:02 | INFO: Blender create Mesh node 480
-  18:52:02 | INFO: Blender create Mesh node 481
-  18:52:02 | INFO: Blender create Mesh node 482
-  18:52:02 | INFO: Blender create Mesh node 483
-  18:52:02 | INFO: Blender create Mesh node 484
-  18:52:02 | INFO: Blender create Mesh node 485
-  18:52:02 | INFO: Blender create Mesh node 486
-  18:52:02 | INFO: Blender create Mesh node 487
-  18:52:02 | INFO: Blender create Mesh node 488
-  18:52:02 | INFO: Blender create Mesh node 489
-  18:52:02 | INFO: Blender create Mesh node 490
-  18:52:02 | INFO: Blender create Mesh node 491
-  18:52:02 | INFO: Blender create Mesh node 492
-  18:52:02 | INFO: Blender create Mesh node 493
-  18:52:02 | INFO: Blender create Mesh node 494
-  18:52:02 | INFO: Blender create Mesh node 495
-  18:52:02 | INFO: Blender create Mesh node 496
-  18:52:02 | INFO: Blender create Mesh node 497
-  18:52:02 | INFO: Blender create Mesh node 498
-  18:52:02 | INFO: Blender create Mesh node 499
-  18:52:02 | INFO: Blender create Mesh node 500
-  18:52:02 | INFO: Blender create Mesh node 501
-  18:52:02 | INFO: Blender create Mesh node 502
-  18:52:02 | INFO: Blender create Mesh node 503
-  18:52:02 | INFO: Blender create Mesh node 504
-  18:52:02 | INFO: Blender create Mesh node 505
-  18:52:02 | INFO: Blender create Mesh node 506
-  18:52:02 | INFO: Blender create Mesh node 507
-  18:52:02 | INFO: Blender create Mesh node 508
-  18:52:02 | INFO: Blender create Mesh node 509
-  18:52:02 | INFO: Blender create Mesh node 510
-  18:52:02 | INFO: Blender create Mesh node 511
-  18:52:02 | INFO: Blender create Mesh node 512
-  18:52:02 | INFO: Blender create Mesh node 513
-  18:52:02 | INFO: Blender create Mesh node 514
-  18:52:02 | INFO: Blender create Mesh node 515
-  18:52:02 | INFO: Blender create Mesh node 516
-  18:52:02 | INFO: Blender create Mesh node 517
-  18:52:02 | INFO: Blender create Mesh node 518
-  18:52:02 | INFO: Blender create Mesh node 519
-  18:52:02 | INFO: Blender create Mesh node 520
-  18:52:02 | INFO: Blender create Mesh node 521
-  18:52:02 | INFO: Blender create Mesh node 522
-  18:52:02 | INFO: Blender create Mesh node 523
-  18:52:02 | INFO: Blender create Mesh node 524
-  18:52:02 | INFO: Blender create Mesh node 525
-  18:52:02 | INFO: Blender create Mesh node 526
-  18:52:02 | INFO: Blender create Mesh node 527
-  18:52:02 | INFO: Blender create Mesh node 528
-  18:52:02 | INFO: Blender create Mesh node 529
-  18:52:02 | INFO: Blender create Mesh node 530
-  18:52:02 | INFO: Blender create Mesh node 531
-  18:52:02 | INFO: Blender create Mesh node 532
-  18:52:02 | INFO: Blender create Mesh node 533
-  18:52:02 | INFO: Blender create Mesh node 534
-  18:52:02 | INFO: Blender create Mesh node 535
-  18:52:02 | INFO: Blender create Mesh node 536
-  18:52:02 | INFO: Blender create Mesh node 537
-  18:52:02 | INFO: Blender create Mesh node 538
-  18:52:02 | INFO: Blender create Mesh node 539
-  18:52:02 | INFO: Blender create Mesh node 540
-  18:52:02 | INFO: Blender create Mesh node 541
-  18:52:02 | INFO: Blender create Mesh node 542
-  18:52:02 | INFO: Blender create Mesh node 543
-  18:52:02 | INFO: Blender create Mesh node 544
-  18:52:02 | INFO: Blender create Mesh node 545
-  18:52:02 | INFO: Blender create Mesh node 546
-  18:52:02 | INFO: Blender create Mesh node 547
-  18:52:02 | INFO: Blender create Mesh node 548
-  18:52:02 | INFO: Blender create Mesh node 549
-  18:52:02 | INFO: Blender create Mesh node 550
-  18:52:02 | INFO: Blender create Mesh node 551
-  18:52:02 | INFO: Blender create Mesh node 552
-  18:52:02 | INFO: Blender create Mesh node 553
-  18:52:02 | INFO: Blender create Mesh node 554
-  18:52:02 | INFO: Blender create Mesh node 555
-  18:52:02 | INFO: Blender create Mesh node 556
-  18:52:02 | INFO: Blender create Mesh node 557
-  18:52:02 | INFO: Blender create Mesh node 558
-  18:52:02 | INFO: Blender create Mesh node 559
-  18:52:02 | INFO: Blender create Mesh node 560
-  18:52:02 | INFO: Blender create Mesh node 561
-  18:52:02 | INFO: Blender create Mesh node 562
-  18:52:02 | INFO: Blender create Mesh node 563
-  18:52:02 | INFO: Blender create Mesh node 564
-  18:52:02 | INFO: Blender create Mesh node 565
-  18:52:02 | INFO: Blender create Mesh node 566
-  18:52:02 | INFO: Blender create Mesh node 567
-  18:52:02 | INFO: Blender create Mesh node 568
-  18:52:02 | INFO: Blender create Mesh node 569
-  18:52:02 | INFO: Blender create Mesh node 570
-  18:52:02 | INFO: Blender create Mesh node 571
-  18:52:02 | INFO: Blender create Mesh node 572
-  18:52:02 | INFO: Blender create Mesh node 573
-  18:52:02 | INFO: Blender create Mesh node 574
-  18:52:02 | INFO: Blender create Mesh node 575
-  18:52:02 | INFO: Blender create Mesh node 576
-  18:52:02 | INFO: Blender create Mesh node 577
-  18:52:02 | INFO: Blender create Mesh node 578
-  18:52:02 | INFO: Blender create Mesh node 579
-  18:52:02 | INFO: Blender create Mesh node 580
-  18:52:02 | INFO: Blender create Mesh node 581
-  18:52:02 | INFO: Blender create Mesh node 582
-  18:52:02 | INFO: Blender create Mesh node 583
-  18:52:02 | INFO: Blender create Mesh node 584
-  18:52:02 | INFO: Blender create Mesh node 585
-  18:52:02 | INFO: Blender create Mesh node 586
-  18:52:02 | INFO: Blender create Mesh node 587
-  18:52:02 | INFO: Blender create Mesh node 588
-  18:52:02 | INFO: Blender create Mesh node 589
-  18:52:02 | INFO: Blender create Mesh node 590
-  18:52:02 | INFO: Blender create Mesh node 591
-  18:52:02 | INFO: Blender create Mesh node 592
-  18:52:02 | INFO: Blender create Mesh node 593
-  18:52:02 | INFO: Blender create Mesh node 594
-  18:52:02 | INFO: Blender create Mesh node 595
-  18:52:02 | INFO: Blender create Mesh node 596
-  18:52:02 | INFO: Blender create Mesh node 597
-  18:52:02 | INFO: Blender create Mesh node 598
-  18:52:02 | INFO: Blender create Mesh node 599
-  18:52:02 | INFO: Blender create Mesh node 600
-  18:52:02 | INFO: Blender create Mesh node 601
-  18:52:02 | INFO: Blender create Mesh node 602
-  18:52:02 | INFO: Blender create Mesh node 603
-  18:52:02 | INFO: Blender create Mesh node 604
-  18:52:02 | INFO: Blender create Mesh node 605
-  18:52:02 | INFO: Blender create Mesh node 606
-  18:52:02 | INFO: Blender create Mesh node 607
-  18:52:02 | INFO: Blender create Mesh node 608
-  18:52:02 | INFO: Blender create Mesh node 609
-  18:52:02 | INFO: Blender create Mesh node 610
-  18:52:02 | INFO: Blender create Mesh node 611
-  18:52:02 | INFO: Blender create Mesh node 612
-  18:52:02 | INFO: Blender create Mesh node 613
-  18:52:02 | INFO: Blender create Mesh node 614
-  18:52:02 | INFO: Blender create Mesh node 615
-  18:52:02 | INFO: Blender create Mesh node 616
-  18:52:02 | INFO: Blender create Mesh node 617
-  18:52:02 | INFO: Blender create Mesh node 618
-  18:52:02 | INFO: Blender create Mesh node 619
-  18:52:02 | INFO: Blender create Mesh node 620
-  18:52:02 | INFO: Blender create Mesh node 621
-  18:52:02 | INFO: Blender create Mesh node 622
-  18:52:02 | INFO: Blender create Mesh node 623
-  18:52:02 | INFO: Blender create Mesh node 624
-  18:52:02 | INFO: Blender create Mesh node 625
-  18:52:02 | INFO: Blender create Mesh node 626
-  18:52:02 | INFO: Blender create Mesh node 627
-  18:52:02 | INFO: Blender create Mesh node 628
-  18:52:02 | INFO: Blender create Mesh node 629
-  18:52:02 | INFO: Blender create Mesh node 630
-  18:52:02 | INFO: Blender create Mesh node 631
-  18:52:02 | INFO: Blender create Mesh node 632
-  18:52:02 | INFO: Blender create Mesh node 633
-  18:52:02 | INFO: Blender create Mesh node 634
-  18:52:02 | INFO: Blender create Mesh node 635
-  18:52:02 | INFO: Blender create Mesh node 636
-  18:52:02 | INFO: Blender create Mesh node 637
-  18:52:02 | INFO: Blender create Mesh node 638
-  18:52:02 | INFO: Blender create Mesh node 639
-  18:52:02 | INFO: Blender create Mesh node 640
-  18:52:02 | INFO: Blender create Mesh node 641
-  18:52:02 | INFO: Blender create Mesh node 642
-  18:52:02 | INFO: Blender create Mesh node 643
-  18:52:02 | INFO: Blender create Mesh node 644
-  18:52:02 | INFO: Blender create Mesh node 645
-  18:52:02 | INFO: Blender create Mesh node 646
-  18:52:02 | INFO: Blender create Mesh node 647
-  18:52:02 | INFO: Blender create Mesh node 648
-  18:52:02 | INFO: Blender create Mesh node 649
-  18:52:02 | INFO: Blender create Mesh node 650
-  18:52:02 | INFO: Blender create Mesh node 651
-  18:52:02 | INFO: Blender create Mesh node 652
-  18:52:02 | INFO: Blender create Mesh node 653
-  18:52:02 | INFO: Blender create Mesh node 654
-  18:52:02 | INFO: Blender create Mesh node 655
-  18:52:02 | INFO: Blender create Mesh node 656
-  18:52:02 | INFO: Blender create Mesh node 657
-  18:52:02 | INFO: Blender create Mesh node 658
-  18:52:02 | INFO: Blender create Mesh node 659
-  18:52:02 | INFO: Blender create Mesh node 660
-  18:52:02 | INFO: Blender create Mesh node 661
-  18:52:02 | INFO: Blender create Mesh node 662
-  18:52:02 | INFO: Blender create Mesh node 663
-  18:52:02 | INFO: Blender create Mesh node 664
-  18:52:02 | INFO: Blender create Mesh node 665
-  18:52:02 | INFO: Blender create Mesh node 666
-  18:52:02 | INFO: Blender create Mesh node 667
-  18:52:02 | INFO: Blender create Mesh node 668
-  18:52:02 | INFO: Blender create Mesh node 669
-  18:52:02 | INFO: Blender create Mesh node 670
-  18:52:02 | INFO: Blender create Mesh node 671
-  18:52:02 | INFO: Blender create Mesh node 672
-  18:52:02 | INFO: Blender create Mesh node 673
-  18:52:02 | INFO: Blender create Mesh node 674
-  18:52:02 | INFO: Blender create Mesh node 675
-  18:52:02 | INFO: Blender create Mesh node 676
-  18:52:02 | INFO: Blender create Mesh node 677
-  18:52:02 | INFO: Blender create Mesh node 678
-  18:52:02 | INFO: Blender create Mesh node 679
-  18:52:02 | INFO: Blender create Mesh node 680
-  18:52:02 | INFO: Blender create Mesh node 681
-  18:52:02 | INFO: Blender create Mesh node 682
-  18:52:02 | INFO: Blender create Mesh node 683
-  18:52:02 | INFO: Blender create Mesh node 684
-  18:52:02 | INFO: Blender create Mesh node 685
-  18:52:02 | INFO: Blender create Mesh node 686
-  18:52:02 | INFO: Blender create Mesh node 687
-  18:52:02 | INFO: Blender create Mesh node 688
-  18:52:02 | INFO: Blender create Mesh node 689
-  18:52:02 | INFO: Blender create Mesh node 690
-  18:52:02 | INFO: Blender create Mesh node 691
-  18:52:02 | INFO: Blender create Mesh node 692
-  18:52:02 | INFO: Blender create Mesh node 693
-  18:52:02 | INFO: Blender create Mesh node 694
-  18:52:02 | INFO: Blender create Mesh node 695
-  18:52:02 | INFO: Blender create Mesh node 696
-  18:52:02 | INFO: Blender create Mesh node 697
-  18:52:02 | INFO: Blender create Mesh node 698
-  18:52:02 | INFO: Blender create Mesh node 699
-  18:52:02 | INFO: Blender create Mesh node 700
-  18:52:02 | INFO: Blender create Mesh node 701
-  18:52:02 | INFO: Blender create Mesh node 702
-  18:52:02 | INFO: Blender create Mesh node 703
-  18:52:02 | INFO: Blender create Mesh node 704
-  18:52:02 | INFO: Blender create Mesh node 705
-  18:52:02 | INFO: Blender create Mesh node 706
-  18:52:02 | INFO: Blender create Mesh node 707
-  18:52:02 | INFO: Blender create Mesh node 708
-  18:52:02 | INFO: Blender create Mesh node 709
-  18:52:02 | INFO: Blender create Mesh node 710
-  18:52:02 | INFO: Blender create Mesh node 711
-  18:52:02 | INFO: Blender create Mesh node 712
-  18:52:02 | INFO: Blender create Mesh node 713
-  18:52:02 | INFO: Blender create Mesh node 714
-  18:52:02 | INFO: Blender create Mesh node 715
-  18:52:02 | INFO: Blender create Mesh node 716
-  18:52:02 | INFO: Blender create Mesh node 717
-  18:52:02 | INFO: Blender create Mesh node 718
-  18:52:02 | INFO: Blender create Mesh node 719
-  18:52:02 | INFO: Blender create Mesh node 720
-  18:52:02 | INFO: Blender create Mesh node 721
-  18:52:02 | INFO: Blender create Mesh node 722
-  18:52:02 | INFO: Blender create Mesh node 723
-  18:52:02 | INFO: Blender create Mesh node 724
-  18:52:02 | INFO: Blender create Mesh node 725
-  18:52:02 | INFO: Blender create Mesh node 726
-  18:52:02 | INFO: Blender create Mesh node 727
-  18:52:02 | INFO: Blender create Mesh node 728
-  18:52:02 | INFO: Blender create Mesh node 729
-  18:52:02 | INFO: Blender create Mesh node 730
-  18:52:02 | INFO: Blender create Mesh node 731
-  18:52:02 | INFO: Blender create Mesh node 732
-  18:52:02 | INFO: Blender create Mesh node 733
-  18:52:02 | INFO: Blender create Mesh node 734
-  18:52:02 | INFO: Blender create Mesh node 735
-  18:52:02 | INFO: Blender create Mesh node 736
-  18:52:02 | INFO: Blender create Mesh node 737
-  18:52:02 | INFO: Blender create Mesh node 738
-  18:52:02 | INFO: Blender create Mesh node 739
-  18:52:02 | INFO: Blender create Mesh node 740
-  18:52:02 | INFO: Blender create Mesh node 741
-  18:52:02 | INFO: Blender create Mesh node 742
-  18:52:02 | INFO: Blender create Mesh node 743
-  18:52:02 | INFO: Blender create Mesh node 744
-  18:52:02 | INFO: Blender create Mesh node 745
-  18:52:02 | INFO: Blender create Mesh node 746
-  18:52:02 | INFO: Blender create Mesh node 747
-  18:52:02 | INFO: Blender create Mesh node 748
-  18:52:02 | INFO: Blender create Mesh node 749
-  18:52:02 | INFO: Blender create Mesh node 750
-  18:52:02 | INFO: Blender create Mesh node 751
-  18:52:02 | INFO: Blender create Mesh node 752
-  18:52:02 | INFO: Blender create Mesh node 753
-  18:52:02 | INFO: Blender create Mesh node 754
-  18:52:02 | INFO: Blender create Mesh node 755
-  18:52:02 | INFO: Blender create Mesh node 756
-  18:52:02 | INFO: Blender create Mesh node 757
-  18:52:02 | INFO: Blender create Mesh node 758
-  18:52:02 | INFO: Blender create Mesh node 759
-  18:52:02 | INFO: Blender create Mesh node 760
-  18:52:02 | INFO: Blender create Mesh node 761
-  18:52:02 | INFO: Blender create Mesh node 762
-  18:52:02 | INFO: Blender create Mesh node 763
-  18:52:02 | INFO: Blender create Mesh node 764
-  18:52:02 | INFO: Blender create Mesh node 765
-  18:52:02 | INFO: Blender create Mesh node 766
-  18:52:02 | INFO: Blender create Mesh node 767
-  18:52:02 | INFO: Blender create Mesh node 768
-  18:52:02 | INFO: Blender create Mesh node 769
-  18:52:02 | INFO: Blender create Mesh node 770
-  18:52:02 | INFO: Blender create Mesh node 771
-  18:52:02 | INFO: Blender create Mesh node 772
-  18:52:02 | INFO: Blender create Mesh node 773
-  18:52:02 | INFO: Blender create Mesh node 774
-  18:52:02 | INFO: Blender create Mesh node 775
-  18:52:02 | INFO: Blender create Mesh node 776
-  18:52:02 | INFO: Blender create Mesh node 777
-  18:52:02 | INFO: Blender create Mesh node 778
-  18:52:02 | INFO: Blender create Mesh node 779
-  18:52:02 | INFO: Blender create Mesh node 780
-  18:52:02 | INFO: Blender create Mesh node 781
-  18:52:02 | INFO: Blender create Mesh node 782
-  18:52:02 | INFO: Blender create Mesh node 783
-  18:52:02 | INFO: Blender create Mesh node 784
-  18:52:02 | INFO: Blender create Mesh node 785
-  18:52:02 | INFO: Blender create Mesh node 786
-  18:52:02 | INFO: Blender create Mesh node 787
-  18:52:02 | INFO: Blender create Mesh node 788
-  18:52:02 | INFO: Blender create Mesh node 789
-  18:52:02 | INFO: Blender create Mesh node 790
-  18:52:02 | INFO: Blender create Mesh node 791
-  18:52:02 | INFO: Blender create Mesh node 792
-  18:52:02 | INFO: Blender create Mesh node 793
-  18:52:02 | INFO: Blender create Mesh node 794
-  18:52:02 | INFO: Blender create Mesh node 795
-  18:52:02 | INFO: Blender create Mesh node 796
-  18:52:02 | INFO: Blender create Mesh node 797
-  18:52:02 | INFO: Blender create Mesh node 798
-  18:52:02 | INFO: Blender create Mesh node 799
-  18:52:02 | INFO: Blender create Mesh node 800
-  18:52:02 | INFO: Blender create Mesh node 801
-  18:52:02 | INFO: Blender create Mesh node 802
-  18:52:02 | INFO: Blender create Mesh node 803
-  18:52:02 | INFO: Blender create Mesh node 804
-  18:52:02 | INFO: Blender create Mesh node 805
-  18:52:02 | INFO: Blender create Mesh node 806
-  18:52:02 | INFO: Blender create Mesh node 807
-  18:52:02 | INFO: Blender create Mesh node 808
-  18:52:02 | INFO: Blender create Mesh node 809
-  18:52:02 | INFO: Blender create Mesh node 810
-  18:52:02 | INFO: Blender create Mesh node 811
-  18:52:02 | INFO: Blender create Mesh node 812
-  18:52:02 | INFO: Blender create Mesh node 813
-  18:52:02 | INFO: Blender create Mesh node 814
-  18:52:02 | INFO: Blender create Mesh node 815
-  18:52:02 | INFO: Blender create Mesh node 816
-  18:52:02 | INFO: Blender create Mesh node 817
-  18:52:02 | INFO: Blender create Mesh node 818
-  18:52:02 | INFO: Blender create Mesh node 819
-  18:52:02 | INFO: Blender create Mesh node 820
-  18:52:02 | INFO: Blender create Mesh node 821
-  18:52:02 | INFO: Blender create Mesh node 822
-  18:52:02 | INFO: Blender create Mesh node 823
-  18:52:02 | INFO: Blender create Mesh node 824
-  18:52:02 | INFO: Blender create Mesh node 825
-  18:52:02 | INFO: Blender create Mesh node 826
-  18:52:02 | INFO: Blender create Mesh node 827
-  18:52:02 | INFO: Blender create Mesh node 828
-  18:52:02 | INFO: Blender create Mesh node 829
-  18:52:02 | INFO: Blender create Mesh node 830
-  18:52:02 | INFO: Blender create Mesh node 831
-  18:52:02 | INFO: Blender create Mesh node 832
-  18:52:02 | INFO: Blender create Mesh node 833
-  18:52:02 | INFO: Blender create Mesh node 834
-  18:52:02 | INFO: Blender create Mesh node 835
-  18:52:02 | INFO: Blender create Mesh node 836
-  18:52:02 | INFO: Blender create Mesh node 837
-  18:52:02 | INFO: Blender create Mesh node 838
-  18:52:02 | INFO: Blender create Mesh node 839
-  18:52:02 | INFO: Blender create Mesh node 840
-  18:52:02 | INFO: Blender create Mesh node 841
-  18:52:02 | INFO: Blender create Mesh node 842
-  18:52:02 | INFO: Blender create Mesh node 843
-  18:52:02 | INFO: Blender create Mesh node 844
-  18:52:02 | INFO: Blender create Mesh node 845
-  18:52:02 | INFO: Blender create Mesh node 846
-  18:52:02 | INFO: Blender create Mesh node 847
-  18:52:02 | INFO: Blender create Mesh node 848
-  18:52:02 | INFO: Blender create Mesh node 849
-  18:52:03 | INFO: Blender create Mesh node 850
-  18:52:03 | INFO: Blender create Mesh node 851
-  18:52:03 | INFO: Blender create Mesh node 852
-  18:52:03 | INFO: Blender create Mesh node 853
-  18:52:03 | INFO: Blender create Mesh node 854
-  18:52:03 | INFO: Blender create Mesh node 855
-  18:52:03 | INFO: Blender create Mesh node 856
-  18:52:03 | INFO: Blender create Mesh node 857
-  18:52:03 | INFO: Blender create Mesh node 858
-  18:52:03 | INFO: Blender create Mesh node 859
-  18:52:03 | INFO: Blender create Mesh node 860
-  18:52:03 | INFO: Blender create Mesh node 861
-  18:52:03 | INFO: Blender create Mesh node 862
-  18:52:03 | INFO: Blender create Mesh node 863
-  18:52:03 | INFO: Blender create Mesh node 864
-  18:52:03 | INFO: Blender create Mesh node 865
-  18:52:03 | INFO: Blender create Mesh node 866
-  18:52:03 | INFO: Blender create Mesh node 867
-  18:52:03 | INFO: Blender create Mesh node 868
-  18:52:03 | INFO: Blender create Mesh node 869
-  18:52:03 | INFO: Blender create Mesh node 870
-  18:52:03 | INFO: Blender create Mesh node 871
-  18:52:03 | INFO: Blender create Mesh node 872
-  18:52:03 | INFO: Blender create Mesh node 873
-  18:52:03 | INFO: Blender create Mesh node 874
-  18:52:03 | INFO: Blender create Mesh node 875
-  18:52:03 | INFO: Blender create Mesh node 876
-  18:52:03 | INFO: Blender create Mesh node 877
-  18:52:03 | INFO: Blender create Mesh node 878
-  18:52:03 | INFO: Blender create Mesh node 879
-  18:52:03 | INFO: Blender create Mesh node 880
-  18:52:03 | INFO: Blender create Mesh node 881
-  18:52:03 | INFO: Blender create Mesh node 882
-  18:52:03 | INFO: Blender create Mesh node 883
-  18:52:03 | INFO: Blender create Mesh node 884
-  18:52:03 | INFO: Blender create Mesh node 885
-  18:52:03 | INFO: Blender create Mesh node 886
-  18:52:03 | INFO: Blender create Mesh node 887
-  18:52:03 | INFO: Blender create Mesh node 888
-  18:52:03 | INFO: Blender create Mesh node 889
-  18:52:03 | INFO: Blender create Mesh node 890
-  18:52:03 | INFO: Blender create Mesh node 891
-  18:52:03 | INFO: Blender create Mesh node 892
-  18:52:03 | INFO: Blender create Mesh node 893
-  18:52:03 | INFO: Blender create Mesh node 894
-  18:52:03 | INFO: Blender create Mesh node 895
-  18:52:03 | INFO: Blender create Mesh node 896
-  18:52:03 | INFO: Blender create Mesh node 897
-  18:52:03 | INFO: Blender create Mesh node 898
-  18:52:03 | INFO: Blender create Mesh node 899
-  18:52:03 | INFO: Blender create Mesh node 900
-  18:52:03 | INFO: Blender create Mesh node 901
-  18:52:03 | INFO: Blender create Mesh node 902
-  18:52:03 | INFO: Blender create Mesh node 903
-  18:52:03 | INFO: Blender create Mesh node 904
-  18:52:03 | INFO: Blender create Mesh node 905
-  18:52:03 | INFO: Blender create Mesh node 906
-  18:52:03 | INFO: Blender create Mesh node 907
-  18:52:03 | INFO: Blender create Mesh node 908
-  18:52:03 | INFO: Blender create Mesh node 909
-  18:52:03 | INFO: Blender create Mesh node 910
-  18:52:03 | INFO: Blender create Mesh node 911
-  18:52:03 | INFO: Blender create Mesh node 912
-  18:52:03 | INFO: Blender create Mesh node 913
-  18:52:03 | INFO: Blender create Mesh node 914
-  18:52:03 | INFO: Blender create Mesh node 915
-  18:52:03 | INFO: Blender create Mesh node 916
-  18:52:03 | INFO: Blender create Mesh node 917
-  18:52:03 | INFO: Blender create Mesh node 918
-  18:52:03 | INFO: Blender create Mesh node 919
-  18:52:03 | INFO: Blender create Mesh node 920
-  18:52:03 | INFO: Blender create Mesh node 921
-  18:52:03 | INFO: Blender create Mesh node 922
-  18:52:03 | INFO: Blender create Mesh node 923
-  18:52:03 | INFO: Blender create Mesh node 924
-  18:52:03 | INFO: Blender create Mesh node 925
-  18:52:03 | INFO: Blender create Mesh node 926
-  18:52:03 | INFO: Blender create Mesh node 927
-  18:52:03 | INFO: Blender create Mesh node 928
-  18:52:03 | INFO: Blender create Mesh node 929
-  18:52:03 | INFO: Blender create Mesh node 930
-  18:52:03 | INFO: Blender create Mesh node 931
-  18:52:03 | INFO: Blender create Mesh node 932
-  18:52:03 | INFO: Blender create Mesh node 933
-  18:52:03 | INFO: glTF import finished in 2.76s
-  BL: import 1001 objects (3s)
+  00:24:08 | INFO: Data are loaded, start creating Blender stuff
+  00:24:08 | INFO: Blender create Mesh node 0
+  00:24:08 | INFO: Blender create Mesh node 1
+  00:24:08 | INFO: Blender create Mesh node 2
+  00:24:08 | INFO: Blender create Mesh node 3
+  00:24:08 | INFO: Blender create Mesh node 4
+  00:24:08 | INFO: Blender create Mesh node 5
+  00:24:08 | INFO: Blender create Mesh node 6
+  00:24:08 | INFO: Blender create Mesh node 7
+  00:24:08 | INFO: Blender create Mesh node 8
+  00:24:09 | INFO: Blender create Mesh node 9
+  00:24:09 | INFO: Blender create Mesh node 10
+  00:24:09 | INFO: Blender create Mesh node 11
+  00:24:09 | INFO: Blender create Mesh node 12
+  00:24:09 | INFO: Blender create Mesh node 13
+  00:24:09 | INFO: Blender create Mesh node 14
+  00:24:09 | INFO: Blender create Mesh node 15
+  00:24:09 | INFO: Blender create Mesh node 16
+  00:24:09 | INFO: Blender create Mesh node 17
+  00:24:09 | INFO: Blender create Mesh node 18
+  00:24:09 | INFO: Blender create Mesh node 19
+  00:24:09 | INFO: Blender create Mesh node 20
+  00:24:09 | INFO: Blender create Mesh node 21
+  00:24:09 | INFO: Blender create Mesh node 22
+  00:24:09 | INFO: Blender create Mesh node 23
+  00:24:09 | INFO: Blender create Mesh node 24
+  00:24:09 | INFO: Blender create Mesh node 25
+  00:24:09 | INFO: Blender create Mesh node 26
+  00:24:09 | INFO: Blender create Mesh node 27
+  00:24:09 | INFO: Blender create Mesh node 28
+  00:24:09 | INFO: Blender create Mesh node 29
+  00:24:09 | INFO: Blender create Mesh node 30
+  00:24:09 | INFO: Blender create Mesh node 31
+  00:24:09 | INFO: Blender create Mesh node 32
+  00:24:09 | INFO: Blender create Mesh node 33
+  00:24:09 | INFO: Blender create Mesh node 34
+  00:24:09 | INFO: Blender create Mesh node 35
+  00:24:09 | INFO: Blender create Mesh node 36
+  00:24:09 | INFO: Blender create Mesh node 37
+  00:24:09 | INFO: Blender create Mesh node 38
+  00:24:09 | INFO: Blender create Mesh node 39
+  00:24:09 | INFO: Blender create Mesh node 40
+  00:24:09 | INFO: Blender create Mesh node 41
+  00:24:09 | INFO: Blender create Mesh node 42
+  00:24:09 | INFO: Blender create Mesh node 43
+  00:24:09 | INFO: Blender create Mesh node 44
+  00:24:09 | INFO: Blender create Mesh node 45
+  00:24:09 | INFO: Blender create Mesh node 46
+  00:24:09 | INFO: Blender create Mesh node 47
+  00:24:09 | INFO: Blender create Mesh node 48
+  00:24:09 | INFO: Blender create Mesh node 49
+  00:24:09 | INFO: Blender create Mesh node 50
+  00:24:09 | INFO: Blender create Mesh node 51
+  00:24:09 | INFO: Blender create Mesh node 52
+  00:24:09 | INFO: Blender create Mesh node 53
+  00:24:09 | INFO: Blender create Mesh node 54
+  00:24:09 | INFO: Blender create Mesh node 55
+  00:24:09 | INFO: Blender create Mesh node 56
+  00:24:09 | INFO: Blender create Mesh node 57
+  00:24:09 | INFO: Blender create Mesh node 58
+  00:24:09 | INFO: Blender create Mesh node 59
+  00:24:09 | INFO: Blender create Mesh node 60
+  00:24:09 | INFO: Blender create Mesh node 61
+  00:24:09 | INFO: Blender create Mesh node 62
+  00:24:09 | INFO: Blender create Mesh node 63
+  00:24:09 | INFO: Blender create Mesh node 64
+  00:24:09 | INFO: Blender create Mesh node 65
+  00:24:09 | INFO: Blender create Mesh node 66
+  00:24:09 | INFO: Blender create Mesh node 67
+  00:24:09 | INFO: Blender create Mesh node 68
+  00:24:09 | INFO: Blender create Mesh node 69
+  00:24:09 | INFO: Blender create Mesh node 70
+  00:24:09 | INFO: Blender create Mesh node 71
+  00:24:09 | INFO: Blender create Mesh node 72
+  00:24:09 | INFO: Blender create Mesh node 73
+  00:24:09 | INFO: Blender create Mesh node 74
+  00:24:09 | INFO: Blender create Mesh node 75
+  00:24:09 | INFO: Blender create Mesh node 76
+  00:24:09 | INFO: Blender create Mesh node 77
+  00:24:09 | INFO: Blender create Mesh node 78
+  00:24:09 | INFO: Blender create Mesh node 79
+  00:24:09 | INFO: Blender create Mesh node 80
+  00:24:09 | INFO: Blender create Mesh node 81
+  00:24:09 | INFO: Blender create Mesh node 82
+  00:24:09 | INFO: Blender create Mesh node 83
+  00:24:09 | INFO: Blender create Mesh node 84
+  00:24:09 | INFO: Blender create Mesh node 85
+  00:24:09 | INFO: Blender create Mesh node 86
+  00:24:09 | INFO: Blender create Mesh node 87
+  00:24:09 | INFO: Blender create Mesh node 88
+  00:24:09 | INFO: Blender create Mesh node 89
+  00:24:09 | INFO: Blender create Mesh node 90
+  00:24:09 | INFO: Blender create Mesh node 91
+  00:24:09 | INFO: Blender create Mesh node 92
+  00:24:09 | INFO: Blender create Mesh node 93
+  00:24:09 | INFO: Blender create Mesh node 94
+  00:24:09 | INFO: Blender create Mesh node 95
+  00:24:09 | INFO: Blender create Mesh node 96
+  00:24:09 | INFO: Blender create Mesh node 97
+  00:24:09 | INFO: Blender create Mesh node 98
+  00:24:09 | INFO: Blender create Mesh node 99
+  00:24:09 | INFO: Blender create Mesh node 100
+  00:24:09 | INFO: Blender create Mesh node 101
+  00:24:09 | INFO: Blender create Mesh node 102
+  00:24:09 | INFO: Blender create Mesh node 103
+  00:24:09 | INFO: Blender create Mesh node 104
+  00:24:09 | INFO: Blender create Mesh node 105
+  00:24:09 | INFO: Blender create Mesh node 106
+  00:24:09 | INFO: Blender create Mesh node 107
+  00:24:09 | INFO: Blender create Mesh node 108
+  00:24:09 | INFO: Blender create Mesh node 109
+  00:24:09 | INFO: Blender create Mesh node 110
+  00:24:09 | INFO: Blender create Mesh node 111
+  00:24:09 | INFO: Blender create Mesh node 112
+  00:24:09 | INFO: Blender create Mesh node 113
+  00:24:09 | INFO: Blender create Mesh node 114
+  00:24:09 | INFO: Blender create Mesh node 115
+  00:24:09 | INFO: Blender create Mesh node 116
+  00:24:09 | INFO: Blender create Mesh node 117
+  00:24:09 | INFO: Blender create Mesh node 118
+  00:24:09 | INFO: Blender create Mesh node 119
+  00:24:09 | INFO: Blender create Mesh node 120
+  00:24:09 | INFO: Blender create Mesh node 121
+  00:24:09 | INFO: Blender create Mesh node 122
+  00:24:09 | INFO: Blender create Mesh node 123
+  00:24:09 | INFO: Blender create Mesh node 124
+  00:24:09 | INFO: Blender create Mesh node 125
+  00:24:09 | INFO: Blender create Mesh node 126
+  00:24:09 | INFO: Blender create Mesh node 127
+  00:24:09 | INFO: Blender create Mesh node 128
+  00:24:09 | INFO: Blender create Mesh node 129
+  00:24:09 | INFO: Blender create Mesh node 130
+  00:24:09 | INFO: Blender create Mesh node 131
+  00:24:09 | INFO: Blender create Mesh node 132
+  00:24:09 | INFO: Blender create Mesh node 133
+  00:24:09 | INFO: Blender create Mesh node 134
+  00:24:09 | INFO: Blender create Mesh node 135
+  00:24:09 | INFO: Blender create Mesh node 136
+  00:24:09 | INFO: Blender create Mesh node 137
+  00:24:09 | INFO: Blender create Mesh node 138
+  00:24:09 | INFO: Blender create Mesh node 139
+  00:24:09 | INFO: Blender create Mesh node 140
+  00:24:09 | INFO: Blender create Mesh node 141
+  00:24:09 | INFO: Blender create Mesh node 142
+  00:24:09 | INFO: Blender create Mesh node 143
+  00:24:09 | INFO: Blender create Mesh node 144
+  00:24:09 | INFO: Blender create Mesh node 145
+  00:24:09 | INFO: Blender create Mesh node 146
+  00:24:09 | INFO: Blender create Mesh node 147
+  00:24:09 | INFO: Blender create Mesh node 148
+  00:24:09 | INFO: Blender create Mesh node 149
+  00:24:09 | INFO: Blender create Mesh node 150
+  00:24:09 | INFO: Blender create Mesh node 151
+  00:24:09 | INFO: Blender create Mesh node 152
+  00:24:09 | INFO: Blender create Mesh node 153
+  00:24:09 | INFO: Blender create Mesh node 154
+  00:24:09 | INFO: Blender create Mesh node 155
+  00:24:09 | INFO: Blender create Mesh node 156
+  00:24:09 | INFO: Blender create Mesh node 157
+  00:24:09 | INFO: Blender create Mesh node 158
+  00:24:09 | INFO: Blender create Mesh node 159
+  00:24:09 | INFO: Blender create Mesh node 160
+  00:24:09 | INFO: Blender create Mesh node 161
+  00:24:09 | INFO: Blender create Mesh node 162
+  00:24:09 | INFO: Blender create Mesh node 163
+  00:24:09 | INFO: Blender create Mesh node 164
+  00:24:09 | INFO: Blender create Mesh node 165
+  00:24:09 | INFO: Blender create Mesh node 166
+  00:24:09 | INFO: Blender create Mesh node 167
+  00:24:09 | INFO: Blender create Mesh node 168
+  00:24:09 | INFO: Blender create Mesh node 169
+  00:24:09 | INFO: Blender create Mesh node 170
+  00:24:09 | INFO: Blender create Mesh node 171
+  00:24:09 | INFO: Blender create Mesh node 172
+  00:24:09 | INFO: Blender create Mesh node 173
+  00:24:09 | INFO: Blender create Mesh node 174
+  00:24:09 | INFO: Blender create Mesh node 175
+  00:24:09 | INFO: Blender create Mesh node 176
+  00:24:09 | INFO: Blender create Mesh node 177
+  00:24:09 | INFO: Blender create Mesh node 178
+  00:24:09 | INFO: Blender create Mesh node 179
+  00:24:09 | INFO: Blender create Mesh node 180
+  00:24:09 | INFO: Blender create Mesh node 181
+  00:24:09 | INFO: Blender create Mesh node 182
+  00:24:09 | INFO: Blender create Mesh node 183
+  00:24:09 | INFO: Blender create Mesh node 184
+  00:24:09 | INFO: Blender create Mesh node 185
+  00:24:09 | INFO: Blender create Mesh node 186
+  00:24:09 | INFO: Blender create Mesh node 187
+  00:24:09 | INFO: Blender create Mesh node 188
+  00:24:09 | INFO: Blender create Mesh node 189
+  00:24:09 | INFO: Blender create Mesh node 190
+  00:24:09 | INFO: Blender create Mesh node 191
+  00:24:09 | INFO: Blender create Mesh node 192
+  00:24:09 | INFO: Blender create Mesh node 193
+  00:24:09 | INFO: Blender create Mesh node 194
+  00:24:09 | INFO: Blender create Mesh node 195
+  00:24:09 | INFO: Blender create Mesh node 196
+  00:24:09 | INFO: Blender create Mesh node 197
+  00:24:09 | INFO: Blender create Mesh node 198
+  00:24:09 | INFO: Blender create Mesh node 199
+  00:24:09 | INFO: Blender create Mesh node 200
+  00:24:09 | INFO: Blender create Mesh node 201
+  00:24:09 | INFO: Blender create Mesh node 202
+  00:24:09 | INFO: Blender create Mesh node 203
+  00:24:09 | INFO: Blender create Mesh node 204
+  00:24:09 | INFO: Blender create Mesh node 205
+  00:24:09 | INFO: Blender create Mesh node 206
+  00:24:09 | INFO: Blender create Mesh node 207
+  00:24:09 | INFO: Blender create Mesh node 208
+  00:24:09 | INFO: Blender create Mesh node 209
+  00:24:09 | INFO: Blender create Mesh node 210
+  00:24:09 | INFO: Blender create Mesh node 211
+  00:24:09 | INFO: Blender create Mesh node 212
+  00:24:09 | INFO: Blender create Mesh node 213
+  00:24:09 | INFO: Blender create Mesh node 214
+  00:24:09 | INFO: Blender create Mesh node 215
+  00:24:09 | INFO: Blender create Mesh node 216
+  00:24:09 | INFO: Blender create Mesh node 217
+  00:24:09 | INFO: Blender create Mesh node 218
+  00:24:09 | INFO: Blender create Mesh node 219
+  00:24:09 | INFO: Blender create Mesh node 220
+  00:24:09 | INFO: Blender create Mesh node 221
+  00:24:09 | INFO: Blender create Mesh node 222
+  00:24:09 | INFO: Blender create Mesh node 223
+  00:24:09 | INFO: Blender create Mesh node 224
+  00:24:09 | INFO: Blender create Mesh node 225
+  00:24:09 | INFO: Blender create Mesh node 226
+  00:24:09 | INFO: Blender create Mesh node 227
+  00:24:09 | INFO: Blender create Mesh node 228
+  00:24:09 | INFO: Blender create Mesh node 229
+  00:24:09 | INFO: Blender create Mesh node 230
+  00:24:09 | INFO: Blender create Mesh node 231
+  00:24:09 | INFO: Blender create Mesh node 232
+  00:24:09 | INFO: Blender create Mesh node 233
+  00:24:09 | INFO: Blender create Mesh node 234
+  00:24:09 | INFO: Blender create Mesh node 235
+  00:24:09 | INFO: Blender create Mesh node 236
+  00:24:09 | INFO: Blender create Mesh node 237
+  00:24:09 | INFO: Blender create Mesh node 238
+  00:24:09 | INFO: Blender create Mesh node 239
+  00:24:09 | INFO: Blender create Mesh node 240
+  00:24:09 | INFO: Blender create Mesh node 241
+  00:24:09 | INFO: Blender create Mesh node 242
+  00:24:09 | INFO: Blender create Mesh node 243
+  00:24:09 | INFO: Blender create Mesh node 244
+  00:24:09 | INFO: Blender create Mesh node 245
+  00:24:09 | INFO: Blender create Mesh node 246
+  00:24:09 | INFO: Blender create Mesh node 247
+  00:24:09 | INFO: Blender create Mesh node 248
+  00:24:09 | INFO: Blender create Mesh node 249
+  00:24:09 | INFO: Blender create Mesh node 250
+  00:24:09 | INFO: Blender create Mesh node 251
+  00:24:09 | INFO: Blender create Mesh node 252
+  00:24:09 | INFO: Blender create Mesh node 253
+  00:24:09 | INFO: Blender create Mesh node 254
+  00:24:09 | INFO: Blender create Mesh node 255
+  00:24:09 | INFO: Blender create Mesh node 256
+  00:24:09 | INFO: Blender create Mesh node 257
+  00:24:09 | INFO: Blender create Mesh node 258
+  00:24:09 | INFO: Blender create Mesh node 259
+  00:24:09 | INFO: Blender create Mesh node 260
+  00:24:09 | INFO: Blender create Mesh node 261
+  00:24:09 | INFO: Blender create Mesh node 262
+  00:24:09 | INFO: Blender create Mesh node 263
+  00:24:09 | INFO: Blender create Mesh node 264
+  00:24:09 | INFO: Blender create Mesh node 265
+  00:24:09 | INFO: Blender create Mesh node 266
+  00:24:09 | INFO: Blender create Mesh node 267
+  00:24:09 | INFO: Blender create Mesh node 268
+  00:24:09 | INFO: Blender create Mesh node 269
+  00:24:09 | INFO: Blender create Mesh node 270
+  00:24:09 | INFO: Blender create Mesh node 271
+  00:24:09 | INFO: Blender create Mesh node 272
+  00:24:09 | INFO: Blender create Mesh node 273
+  00:24:09 | INFO: Blender create Mesh node 274
+  00:24:09 | INFO: Blender create Mesh node 275
+  00:24:09 | INFO: Blender create Mesh node 276
+  00:24:09 | INFO: Blender create Mesh node 277
+  00:24:09 | INFO: Blender create Mesh node 278
+  00:24:09 | INFO: Blender create Mesh node 279
+  00:24:09 | INFO: Blender create Mesh node 280
+  00:24:09 | INFO: Blender create Mesh node 281
+  00:24:09 | INFO: Blender create Mesh node 282
+  00:24:09 | INFO: Blender create Mesh node 283
+  00:24:09 | INFO: Blender create Mesh node 284
+  00:24:09 | INFO: Blender create Mesh node 285
+  00:24:09 | INFO: Blender create Mesh node 286
+  00:24:09 | INFO: Blender create Mesh node 287
+  00:24:09 | INFO: Blender create Mesh node 288
+  00:24:09 | INFO: Blender create Mesh node 289
+  00:24:09 | INFO: Blender create Mesh node 290
+  00:24:09 | INFO: Blender create Mesh node 291
+  00:24:09 | INFO: Blender create Mesh node 292
+  00:24:09 | INFO: Blender create Mesh node 293
+  00:24:09 | INFO: Blender create Mesh node 294
+  00:24:09 | INFO: Blender create Mesh node 295
+  00:24:09 | INFO: Blender create Mesh node 296
+  00:24:09 | INFO: Blender create Mesh node 297
+  00:24:09 | INFO: Blender create Mesh node 298
+  00:24:09 | INFO: Blender create Mesh node 299
+  00:24:09 | INFO: Blender create Mesh node 300
+  00:24:09 | INFO: Blender create Mesh node 301
+  00:24:09 | INFO: Blender create Mesh node 302
+  00:24:09 | INFO: Blender create Mesh node 303
+  00:24:09 | INFO: Blender create Mesh node 304
+  00:24:09 | INFO: Blender create Mesh node 305
+  00:24:09 | INFO: Blender create Mesh node 306
+  00:24:09 | INFO: Blender create Mesh node 307
+  00:24:09 | INFO: Blender create Mesh node 308
+  00:24:09 | INFO: Blender create Mesh node 309
+  00:24:09 | INFO: Blender create Mesh node 310
+  00:24:09 | INFO: Blender create Mesh node 311
+  00:24:09 | INFO: Blender create Mesh node 312
+  00:24:09 | INFO: Blender create Mesh node 313
+  00:24:09 | INFO: Blender create Mesh node 314
+  00:24:09 | INFO: Blender create Mesh node 315
+  00:24:09 | INFO: Blender create Mesh node 316
+  00:24:09 | INFO: Blender create Mesh node 317
+  00:24:09 | INFO: Blender create Mesh node 318
+  00:24:09 | INFO: Blender create Mesh node 319
+  00:24:09 | INFO: Blender create Mesh node 320
+  00:24:09 | INFO: Blender create Mesh node 321
+  00:24:09 | INFO: Blender create Mesh node 322
+  00:24:09 | INFO: Blender create Mesh node 323
+  00:24:09 | INFO: Blender create Mesh node 324
+  00:24:09 | INFO: Blender create Mesh node 325
+  00:24:09 | INFO: Blender create Mesh node 326
+  00:24:09 | INFO: Blender create Mesh node 327
+  00:24:09 | INFO: Blender create Mesh node 328
+  00:24:09 | INFO: Blender create Mesh node 329
+  00:24:09 | INFO: Blender create Mesh node 330
+  00:24:09 | INFO: Blender create Mesh node 331
+  00:24:09 | INFO: Blender create Mesh node 332
+  00:24:09 | INFO: Blender create Mesh node 333
+  00:24:09 | INFO: Blender create Mesh node 334
+  00:24:09 | INFO: Blender create Mesh node 335
+  00:24:09 | INFO: Blender create Mesh node 336
+  00:24:09 | INFO: Blender create Mesh node 337
+  00:24:09 | INFO: Blender create Mesh node 338
+  00:24:09 | INFO: Blender create Mesh node 339
+  00:24:09 | INFO: Blender create Mesh node 340
+  00:24:09 | INFO: Blender create Mesh node 341
+  00:24:09 | INFO: Blender create Mesh node 342
+  00:24:09 | INFO: Blender create Mesh node 343
+  00:24:09 | INFO: Blender create Mesh node 344
+  00:24:09 | INFO: Blender create Mesh node 345
+  00:24:09 | INFO: Blender create Mesh node 346
+  00:24:09 | INFO: Blender create Mesh node 347
+  00:24:09 | INFO: Blender create Mesh node 348
+  00:24:09 | INFO: Blender create Mesh node 349
+  00:24:09 | INFO: Blender create Mesh node 350
+  00:24:09 | INFO: Blender create Mesh node 351
+  00:24:09 | INFO: Blender create Mesh node 352
+  00:24:09 | INFO: Blender create Mesh node 353
+  00:24:09 | INFO: Blender create Mesh node 354
+  00:24:09 | INFO: Blender create Mesh node 355
+  00:24:09 | INFO: Blender create Mesh node 356
+  00:24:09 | INFO: Blender create Mesh node 357
+  00:24:09 | INFO: Blender create Mesh node 358
+  00:24:09 | INFO: Blender create Mesh node 359
+  00:24:09 | INFO: Blender create Mesh node 360
+  00:24:09 | INFO: Blender create Mesh node 361
+  00:24:09 | INFO: Blender create Mesh node 362
+  00:24:09 | INFO: Blender create Mesh node 363
+  00:24:09 | INFO: Blender create Mesh node 364
+  00:24:09 | INFO: Blender create Mesh node 365
+  00:24:09 | INFO: Blender create Mesh node 366
+  00:24:09 | INFO: Blender create Mesh node 367
+  00:24:09 | INFO: Blender create Mesh node 368
+  00:24:09 | INFO: Blender create Mesh node 369
+  00:24:09 | INFO: Blender create Mesh node 370
+  00:24:09 | INFO: Blender create Mesh node 371
+  00:24:09 | INFO: Blender create Mesh node 372
+  00:24:09 | INFO: Blender create Mesh node 373
+  00:24:09 | INFO: Blender create Mesh node 374
+  00:24:09 | INFO: Blender create Mesh node 375
+  00:24:09 | INFO: Blender create Mesh node 376
+  00:24:09 | INFO: Blender create Mesh node 377
+  00:24:09 | INFO: Blender create Mesh node 378
+  00:24:09 | INFO: Blender create Mesh node 379
+  00:24:09 | INFO: Blender create Mesh node 380
+  00:24:09 | INFO: Blender create Mesh node 381
+  00:24:09 | INFO: Blender create Mesh node 382
+  00:24:09 | INFO: Blender create Mesh node 383
+  00:24:09 | INFO: Blender create Mesh node 384
+  00:24:09 | INFO: Blender create Mesh node 385
+  00:24:09 | INFO: Blender create Mesh node 386
+  00:24:09 | INFO: Blender create Mesh node 387
+  00:24:09 | INFO: Blender create Mesh node 388
+  00:24:09 | INFO: Blender create Mesh node 389
+  00:24:09 | INFO: Blender create Mesh node 390
+  00:24:09 | INFO: Blender create Mesh node 391
+  00:24:09 | INFO: Blender create Mesh node 392
+  00:24:09 | INFO: Blender create Mesh node 393
+  00:24:09 | INFO: Blender create Mesh node 394
+  00:24:09 | INFO: Blender create Mesh node 395
+  00:24:09 | INFO: Blender create Mesh node 396
+  00:24:09 | INFO: Blender create Mesh node 397
+  00:24:09 | INFO: Blender create Mesh node 398
+  00:24:09 | INFO: Blender create Mesh node 399
+  00:24:09 | INFO: Blender create Mesh node 400
+  00:24:09 | INFO: Blender create Mesh node 401
+  00:24:09 | INFO: Blender create Mesh node 402
+  00:24:09 | INFO: Blender create Mesh node 403
+  00:24:09 | INFO: Blender create Mesh node 404
+  00:24:09 | INFO: Blender create Mesh node 405
+  00:24:09 | INFO: Blender create Mesh node 406
+  00:24:09 | INFO: Blender create Mesh node 407
+  00:24:09 | INFO: Blender create Mesh node 408
+  00:24:09 | INFO: Blender create Mesh node 409
+  00:24:09 | INFO: Blender create Mesh node 410
+  00:24:09 | INFO: Blender create Mesh node 411
+  00:24:09 | INFO: Blender create Mesh node 412
+  00:24:09 | INFO: Blender create Mesh node 413
+  00:24:09 | INFO: Blender create Mesh node 414
+  00:24:09 | INFO: Blender create Mesh node 415
+  00:24:09 | INFO: Blender create Mesh node 416
+  00:24:09 | INFO: Blender create Mesh node 417
+  00:24:09 | INFO: Blender create Mesh node 418
+  00:24:09 | INFO: Blender create Mesh node 419
+  00:24:09 | INFO: Blender create Mesh node 420
+  00:24:09 | INFO: Blender create Mesh node 421
+  00:24:09 | INFO: Blender create Mesh node 422
+  00:24:09 | INFO: Blender create Mesh node 423
+  00:24:09 | INFO: Blender create Mesh node 424
+  00:24:09 | INFO: Blender create Mesh node 425
+  00:24:09 | INFO: Blender create Mesh node 426
+  00:24:09 | INFO: Blender create Mesh node 427
+  00:24:09 | INFO: Blender create Mesh node 428
+  00:24:09 | INFO: Blender create Mesh node 429
+  00:24:09 | INFO: Blender create Mesh node 430
+  00:24:09 | INFO: Blender create Mesh node 431
+  00:24:09 | INFO: Blender create Mesh node 432
+  00:24:09 | INFO: Blender create Mesh node 433
+  00:24:09 | INFO: Blender create Mesh node 434
+  00:24:09 | INFO: Blender create Mesh node 435
+  00:24:09 | INFO: Blender create Mesh node 436
+  00:24:09 | INFO: Blender create Mesh node 437
+  00:24:09 | INFO: Blender create Mesh node 438
+  00:24:09 | INFO: Blender create Mesh node 439
+  00:24:09 | INFO: Blender create Mesh node 440
+  00:24:09 | INFO: Blender create Mesh node 441
+  00:24:09 | INFO: Blender create Mesh node 442
+  00:24:09 | INFO: Blender create Mesh node 443
+  00:24:09 | INFO: Blender create Mesh node 444
+  00:24:09 | INFO: Blender create Mesh node 445
+  00:24:09 | INFO: Blender create Mesh node 446
+  00:24:09 | INFO: Blender create Mesh node 447
+  00:24:09 | INFO: Blender create Mesh node 448
+  00:24:10 | INFO: Blender create Mesh node 449
+  00:24:10 | INFO: Blender create Mesh node 450
+  00:24:10 | INFO: Blender create Mesh node 451
+  00:24:10 | INFO: Blender create Mesh node 452
+  00:24:10 | INFO: Blender create Mesh node 453
+  00:24:10 | INFO: Blender create Mesh node 454
+  00:24:10 | INFO: Blender create Mesh node 455
+  00:24:10 | INFO: Blender create Mesh node 456
+  00:24:10 | INFO: Blender create Mesh node 457
+  00:24:10 | INFO: Blender create Mesh node 458
+  00:24:10 | INFO: Blender create Mesh node 459
+  00:24:10 | INFO: Blender create Mesh node 460
+  00:24:10 | INFO: Blender create Mesh node 461
+  00:24:10 | INFO: Blender create Mesh node 462
+  00:24:10 | INFO: Blender create Mesh node 463
+  00:24:10 | INFO: Blender create Mesh node 464
+  00:24:10 | INFO: Blender create Mesh node 465
+  00:24:10 | INFO: Blender create Mesh node 466
+  00:24:10 | INFO: Blender create Mesh node 467
+  00:24:10 | INFO: Blender create Mesh node 468
+  00:24:10 | INFO: Blender create Mesh node 469
+  00:24:10 | INFO: Blender create Mesh node 470
+  00:24:10 | INFO: Blender create Mesh node 471
+  00:24:10 | INFO: Blender create Mesh node 472
+  00:24:10 | INFO: Blender create Mesh node 473
+  00:24:10 | INFO: Blender create Mesh node 474
+  00:24:10 | INFO: Blender create Mesh node 475
+  00:24:10 | INFO: Blender create Mesh node 476
+  00:24:10 | INFO: Blender create Mesh node 477
+  00:24:10 | INFO: Blender create Mesh node 478
+  00:24:10 | INFO: Blender create Mesh node 479
+  00:24:10 | INFO: Blender create Mesh node 480
+  00:24:10 | INFO: Blender create Mesh node 481
+  00:24:10 | INFO: Blender create Mesh node 482
+  00:24:10 | INFO: Blender create Mesh node 483
+  00:24:10 | INFO: Blender create Mesh node 484
+  00:24:10 | INFO: Blender create Mesh node 485
+  00:24:10 | INFO: Blender create Mesh node 486
+  00:24:10 | INFO: Blender create Mesh node 487
+  00:24:10 | INFO: Blender create Mesh node 488
+  00:24:10 | INFO: Blender create Mesh node 489
+  00:24:10 | INFO: Blender create Mesh node 490
+  00:24:10 | INFO: Blender create Mesh node 491
+  00:24:10 | INFO: Blender create Mesh node 492
+  00:24:10 | INFO: Blender create Mesh node 493
+  00:24:10 | INFO: Blender create Mesh node 494
+  00:24:10 | INFO: Blender create Mesh node 495
+  00:24:10 | INFO: Blender create Mesh node 496
+  00:24:10 | INFO: Blender create Mesh node 497
+  00:24:10 | INFO: Blender create Mesh node 498
+  00:24:10 | INFO: Blender create Mesh node 499
+  00:24:10 | INFO: Blender create Mesh node 500
+  00:24:10 | INFO: Blender create Mesh node 501
+  00:24:10 | INFO: Blender create Mesh node 502
+  00:24:10 | INFO: Blender create Mesh node 503
+  00:24:10 | INFO: Blender create Mesh node 504
+  00:24:10 | INFO: Blender create Mesh node 505
+  00:24:10 | INFO: Blender create Mesh node 506
+  00:24:10 | INFO: Blender create Mesh node 507
+  00:24:10 | INFO: Blender create Mesh node 508
+  00:24:10 | INFO: Blender create Mesh node 509
+  00:24:10 | INFO: Blender create Mesh node 510
+  00:24:10 | INFO: Blender create Mesh node 511
+  00:24:10 | INFO: Blender create Mesh node 512
+  00:24:10 | INFO: Blender create Mesh node 513
+  00:24:10 | INFO: Blender create Mesh node 514
+  00:24:10 | INFO: Blender create Mesh node 515
+  00:24:10 | INFO: Blender create Mesh node 516
+  00:24:10 | INFO: Blender create Mesh node 517
+  00:24:10 | INFO: Blender create Mesh node 518
+  00:24:10 | INFO: Blender create Mesh node 519
+  00:24:10 | INFO: Blender create Mesh node 520
+  00:24:10 | INFO: Blender create Mesh node 521
+  00:24:10 | INFO: Blender create Mesh node 522
+  00:24:10 | INFO: Blender create Mesh node 523
+  00:24:10 | INFO: Blender create Mesh node 524
+  00:24:10 | INFO: Blender create Mesh node 525
+  00:24:10 | INFO: Blender create Mesh node 526
+  00:24:10 | INFO: Blender create Mesh node 527
+  00:24:10 | INFO: Blender create Mesh node 528
+  00:24:10 | INFO: Blender create Mesh node 529
+  00:24:10 | INFO: Blender create Mesh node 530
+  00:24:10 | INFO: Blender create Mesh node 531
+  00:24:10 | INFO: Blender create Mesh node 532
+  00:24:10 | INFO: Blender create Mesh node 533
+  00:24:10 | INFO: Blender create Mesh node 534
+  00:24:10 | INFO: Blender create Mesh node 535
+  00:24:10 | INFO: Blender create Mesh node 536
+  00:24:10 | INFO: Blender create Mesh node 537
+  00:24:10 | INFO: Blender create Mesh node 538
+  00:24:10 | INFO: Blender create Mesh node 539
+  00:24:10 | INFO: Blender create Mesh node 540
+  00:24:10 | INFO: Blender create Mesh node 541
+  00:24:10 | INFO: Blender create Mesh node 542
+  00:24:10 | INFO: Blender create Mesh node 543
+  00:24:10 | INFO: Blender create Mesh node 544
+  00:24:10 | INFO: Blender create Mesh node 545
+  00:24:10 | INFO: Blender create Mesh node 546
+  00:24:10 | INFO: Blender create Mesh node 547
+  00:24:10 | INFO: Blender create Mesh node 548
+  00:24:10 | INFO: Blender create Mesh node 549
+  00:24:10 | INFO: Blender create Mesh node 550
+  00:24:10 | INFO: Blender create Mesh node 551
+  00:24:10 | INFO: Blender create Mesh node 552
+  00:24:10 | INFO: Blender create Mesh node 553
+  00:24:10 | INFO: Blender create Mesh node 554
+  00:24:10 | INFO: Blender create Mesh node 555
+  00:24:10 | INFO: Blender create Mesh node 556
+  00:24:10 | INFO: Blender create Mesh node 557
+  00:24:10 | INFO: Blender create Mesh node 558
+  00:24:10 | INFO: Blender create Mesh node 559
+  00:24:10 | INFO: Blender create Mesh node 560
+  00:24:10 | INFO: Blender create Mesh node 561
+  00:24:10 | INFO: Blender create Mesh node 562
+  00:24:10 | INFO: Blender create Mesh node 563
+  00:24:10 | INFO: Blender create Mesh node 564
+  00:24:10 | INFO: Blender create Mesh node 565
+  00:24:10 | INFO: Blender create Mesh node 566
+  00:24:10 | INFO: Blender create Mesh node 567
+  00:24:10 | INFO: Blender create Mesh node 568
+  00:24:10 | INFO: Blender create Mesh node 569
+  00:24:10 | INFO: Blender create Mesh node 570
+  00:24:10 | INFO: Blender create Mesh node 571
+  00:24:10 | INFO: Blender create Mesh node 572
+  00:24:10 | INFO: Blender create Mesh node 573
+  00:24:10 | INFO: Blender create Mesh node 574
+  00:24:10 | INFO: Blender create Mesh node 575
+  00:24:10 | INFO: Blender create Mesh node 576
+  00:24:10 | INFO: Blender create Mesh node 577
+  00:24:10 | INFO: Blender create Mesh node 578
+  00:24:10 | INFO: Blender create Mesh node 579
+  00:24:10 | INFO: Blender create Mesh node 580
+  00:24:10 | INFO: Blender create Mesh node 581
+  00:24:10 | INFO: Blender create Mesh node 582
+  00:24:10 | INFO: Blender create Mesh node 583
+  00:24:10 | INFO: Blender create Mesh node 584
+  00:24:10 | INFO: Blender create Mesh node 585
+  00:24:10 | INFO: Blender create Mesh node 586
+  00:24:10 | INFO: Blender create Mesh node 587
+  00:24:10 | INFO: Blender create Mesh node 588
+  00:24:10 | INFO: Blender create Mesh node 589
+  00:24:10 | INFO: Blender create Mesh node 590
+  00:24:10 | INFO: Blender create Mesh node 591
+  00:24:10 | INFO: Blender create Mesh node 592
+  00:24:10 | INFO: Blender create Mesh node 593
+  00:24:10 | INFO: Blender create Mesh node 594
+  00:24:10 | INFO: Blender create Mesh node 595
+  00:24:10 | INFO: Blender create Mesh node 596
+  00:24:10 | INFO: Blender create Mesh node 597
+  00:24:10 | INFO: Blender create Mesh node 598
+  00:24:10 | INFO: Blender create Mesh node 599
+  00:24:10 | INFO: Blender create Mesh node 600
+  00:24:10 | INFO: Blender create Mesh node 601
+  00:24:10 | INFO: Blender create Mesh node 602
+  00:24:10 | INFO: Blender create Mesh node 603
+  00:24:10 | INFO: Blender create Mesh node 604
+  00:24:10 | INFO: Blender create Mesh node 605
+  00:24:10 | INFO: Blender create Mesh node 606
+  00:24:10 | INFO: Blender create Mesh node 607
+  00:24:10 | INFO: Blender create Mesh node 608
+  00:24:10 | INFO: Blender create Mesh node 609
+  00:24:10 | INFO: Blender create Mesh node 610
+  00:24:10 | INFO: Blender create Mesh node 611
+  00:24:10 | INFO: Blender create Mesh node 612
+  00:24:10 | INFO: Blender create Mesh node 613
+  00:24:10 | INFO: Blender create Mesh node 614
+  00:24:10 | INFO: Blender create Mesh node 615
+  00:24:10 | INFO: Blender create Mesh node 616
+  00:24:10 | INFO: Blender create Mesh node 617
+  00:24:10 | INFO: Blender create Mesh node 618
+  00:24:10 | INFO: Blender create Mesh node 619
+  00:24:10 | INFO: Blender create Mesh node 620
+  00:24:10 | INFO: Blender create Mesh node 621
+  00:24:10 | INFO: Blender create Mesh node 622
+  00:24:10 | INFO: Blender create Mesh node 623
+  00:24:10 | INFO: Blender create Mesh node 624
+  00:24:10 | INFO: Blender create Mesh node 625
+  00:24:10 | INFO: Blender create Mesh node 626
+  00:24:10 | INFO: Blender create Mesh node 627
+  00:24:10 | INFO: Blender create Mesh node 628
+  00:24:10 | INFO: Blender create Mesh node 629
+  00:24:10 | INFO: Blender create Mesh node 630
+  00:24:10 | INFO: Blender create Mesh node 631
+  00:24:10 | INFO: Blender create Mesh node 632
+  00:24:10 | INFO: Blender create Mesh node 633
+  00:24:10 | INFO: Blender create Mesh node 634
+  00:24:10 | INFO: Blender create Mesh node 635
+  00:24:10 | INFO: Blender create Mesh node 636
+  00:24:10 | INFO: Blender create Mesh node 637
+  00:24:10 | INFO: Blender create Mesh node 638
+  00:24:10 | INFO: Blender create Mesh node 639
+  00:24:10 | INFO: Blender create Mesh node 640
+  00:24:10 | INFO: Blender create Mesh node 641
+  00:24:10 | INFO: Blender create Mesh node 642
+  00:24:10 | INFO: Blender create Mesh node 643
+  00:24:10 | INFO: Blender create Mesh node 644
+  00:24:10 | INFO: Blender create Mesh node 645
+  00:24:10 | INFO: Blender create Mesh node 646
+  00:24:10 | INFO: Blender create Mesh node 647
+  00:24:10 | INFO: Blender create Mesh node 648
+  00:24:10 | INFO: Blender create Mesh node 649
+  00:24:10 | INFO: Blender create Mesh node 650
+  00:24:10 | INFO: Blender create Mesh node 651
+  00:24:10 | INFO: Blender create Mesh node 652
+  00:24:10 | INFO: Blender create Mesh node 653
+  00:24:10 | INFO: Blender create Mesh node 654
+  00:24:10 | INFO: Blender create Mesh node 655
+  00:24:10 | INFO: Blender create Mesh node 656
+  00:24:10 | INFO: Blender create Mesh node 657
+  00:24:10 | INFO: Blender create Mesh node 658
+  00:24:10 | INFO: Blender create Mesh node 659
+  00:24:10 | INFO: Blender create Mesh node 660
+  00:24:10 | INFO: Blender create Mesh node 661
+  00:24:10 | INFO: Blender create Mesh node 662
+  00:24:10 | INFO: Blender create Mesh node 663
+  00:24:10 | INFO: Blender create Mesh node 664
+  00:24:10 | INFO: Blender create Mesh node 665
+  00:24:10 | INFO: Blender create Mesh node 666
+  00:24:10 | INFO: Blender create Mesh node 667
+  00:24:10 | INFO: Blender create Mesh node 668
+  00:24:10 | INFO: Blender create Mesh node 669
+  00:24:10 | INFO: Blender create Mesh node 670
+  00:24:10 | INFO: Blender create Mesh node 671
+  00:24:10 | INFO: Blender create Mesh node 672
+  00:24:10 | INFO: Blender create Mesh node 673
+  00:24:10 | INFO: Blender create Mesh node 674
+  00:24:10 | INFO: Blender create Mesh node 675
+  00:24:10 | INFO: Blender create Mesh node 676
+  00:24:10 | INFO: Blender create Mesh node 677
+  00:24:10 | INFO: Blender create Mesh node 678
+  00:24:10 | INFO: Blender create Mesh node 679
+  00:24:10 | INFO: Blender create Mesh node 680
+  00:24:10 | INFO: Blender create Mesh node 681
+  00:24:10 | INFO: Blender create Mesh node 682
+  00:24:10 | INFO: Blender create Mesh node 683
+  00:24:10 | INFO: Blender create Mesh node 684
+  00:24:10 | INFO: Blender create Mesh node 685
+  00:24:10 | INFO: Blender create Mesh node 686
+  00:24:10 | INFO: Blender create Mesh node 687
+  00:24:10 | INFO: Blender create Mesh node 688
+  00:24:10 | INFO: Blender create Mesh node 689
+  00:24:10 | INFO: Blender create Mesh node 690
+  00:24:10 | INFO: Blender create Mesh node 691
+  00:24:10 | INFO: Blender create Mesh node 692
+  00:24:10 | INFO: Blender create Mesh node 693
+  00:24:10 | INFO: Blender create Mesh node 694
+  00:24:10 | INFO: Blender create Mesh node 695
+  00:24:10 | INFO: Blender create Mesh node 696
+  00:24:10 | INFO: Blender create Mesh node 697
+  00:24:10 | INFO: Blender create Mesh node 698
+  00:24:10 | INFO: Blender create Mesh node 699
+  00:24:10 | INFO: Blender create Mesh node 700
+  00:24:10 | INFO: Blender create Mesh node 701
+  00:24:10 | INFO: Blender create Mesh node 702
+  00:24:10 | INFO: Blender create Mesh node 703
+  00:24:10 | INFO: Blender create Mesh node 704
+  00:24:10 | INFO: Blender create Mesh node 705
+  00:24:10 | INFO: Blender create Mesh node 706
+  00:24:10 | INFO: Blender create Mesh node 707
+  00:24:10 | INFO: Blender create Mesh node 708
+  00:24:10 | INFO: Blender create Mesh node 709
+  00:24:10 | INFO: Blender create Mesh node 710
+  00:24:10 | INFO: Blender create Mesh node 711
+  00:24:10 | INFO: Blender create Mesh node 712
+  00:24:10 | INFO: Blender create Mesh node 713
+  00:24:10 | INFO: Blender create Mesh node 714
+  00:24:10 | INFO: Blender create Mesh node 715
+  00:24:10 | INFO: Blender create Mesh node 716
+  00:24:10 | INFO: Blender create Mesh node 717
+  00:24:10 | INFO: Blender create Mesh node 718
+  00:24:10 | INFO: Blender create Mesh node 719
+  00:24:10 | INFO: Blender create Mesh node 720
+  00:24:10 | INFO: Blender create Mesh node 721
+  00:24:10 | INFO: Blender create Mesh node 722
+  00:24:10 | INFO: Blender create Mesh node 723
+  00:24:10 | INFO: Blender create Mesh node 724
+  00:24:10 | INFO: Blender create Mesh node 725
+  00:24:10 | INFO: Blender create Mesh node 726
+  00:24:10 | INFO: Blender create Mesh node 727
+  00:24:10 | INFO: Blender create Mesh node 728
+  00:24:10 | INFO: Blender create Mesh node 729
+  00:24:10 | INFO: Blender create Mesh node 730
+  00:24:10 | INFO: Blender create Mesh node 731
+  00:24:10 | INFO: Blender create Mesh node 732
+  00:24:10 | INFO: Blender create Mesh node 733
+  00:24:10 | INFO: Blender create Mesh node 734
+  00:24:10 | INFO: Blender create Mesh node 735
+  00:24:10 | INFO: Blender create Mesh node 736
+  00:24:10 | INFO: Blender create Mesh node 737
+  00:24:10 | INFO: Blender create Mesh node 738
+  00:24:10 | INFO: Blender create Mesh node 739
+  00:24:11 | INFO: Blender create Mesh node 740
+  00:24:11 | INFO: Blender create Mesh node 741
+  00:24:11 | INFO: Blender create Mesh node 742
+  00:24:11 | INFO: Blender create Mesh node 743
+  00:24:11 | INFO: Blender create Mesh node 744
+  00:24:11 | INFO: Blender create Mesh node 745
+  00:24:11 | INFO: Blender create Mesh node 746
+  00:24:11 | INFO: Blender create Mesh node 747
+  00:24:11 | INFO: Blender create Mesh node 748
+  00:24:11 | INFO: Blender create Mesh node 749
+  00:24:11 | INFO: Blender create Mesh node 750
+  00:24:11 | INFO: Blender create Mesh node 751
+  00:24:11 | INFO: Blender create Mesh node 752
+  00:24:11 | INFO: Blender create Mesh node 753
+  00:24:11 | INFO: Blender create Mesh node 754
+  00:24:11 | INFO: Blender create Mesh node 755
+  00:24:11 | INFO: Blender create Mesh node 756
+  00:24:11 | INFO: Blender create Mesh node 757
+  00:24:11 | INFO: Blender create Mesh node 758
+  00:24:11 | INFO: Blender create Mesh node 759
+  00:24:11 | INFO: Blender create Mesh node 760
+  00:24:11 | INFO: Blender create Mesh node 761
+  00:24:11 | INFO: Blender create Mesh node 762
+  00:24:11 | INFO: Blender create Mesh node 763
+  00:24:11 | INFO: Blender create Mesh node 764
+  00:24:11 | INFO: Blender create Mesh node 765
+  00:24:11 | INFO: Blender create Mesh node 766
+  00:24:11 | INFO: Blender create Mesh node 767
+  00:24:11 | INFO: Blender create Mesh node 768
+  00:24:11 | INFO: Blender create Mesh node 769
+  00:24:11 | INFO: Blender create Mesh node 770
+  00:24:11 | INFO: Blender create Mesh node 771
+  00:24:11 | INFO: Blender create Mesh node 772
+  00:24:11 | INFO: Blender create Mesh node 773
+  00:24:11 | INFO: Blender create Mesh node 774
+  00:24:11 | INFO: Blender create Mesh node 775
+  00:24:11 | INFO: Blender create Mesh node 776
+  00:24:11 | INFO: Blender create Mesh node 777
+  00:24:11 | INFO: Blender create Mesh node 778
+  00:24:11 | INFO: Blender create Mesh node 779
+  00:24:11 | INFO: Blender create Mesh node 780
+  00:24:11 | INFO: Blender create Mesh node 781
+  00:24:11 | INFO: Blender create Mesh node 782
+  00:24:11 | INFO: Blender create Mesh node 783
+  00:24:11 | INFO: Blender create Mesh node 784
+  00:24:11 | INFO: Blender create Mesh node 785
+  00:24:11 | INFO: Blender create Mesh node 786
+  00:24:11 | INFO: Blender create Mesh node 787
+  00:24:11 | INFO: Blender create Mesh node 788
+  00:24:11 | INFO: Blender create Mesh node 789
+  00:24:11 | INFO: Blender create Mesh node 790
+  00:24:11 | INFO: Blender create Mesh node 791
+  00:24:11 | INFO: Blender create Mesh node 792
+  00:24:11 | INFO: Blender create Mesh node 793
+  00:24:11 | INFO: Blender create Mesh node 794
+  00:24:11 | INFO: Blender create Mesh node 795
+  00:24:11 | INFO: Blender create Mesh node 796
+  00:24:11 | INFO: Blender create Mesh node 797
+  00:24:11 | INFO: Blender create Mesh node 798
+  00:24:11 | INFO: Blender create Mesh node 799
+  00:24:11 | INFO: Blender create Mesh node 800
+  00:24:11 | INFO: Blender create Mesh node 801
+  00:24:11 | INFO: Blender create Mesh node 802
+  00:24:11 | INFO: Blender create Mesh node 803
+  00:24:11 | INFO: Blender create Mesh node 804
+  00:24:11 | INFO: Blender create Mesh node 805
+  00:24:11 | INFO: Blender create Mesh node 806
+  00:24:11 | INFO: Blender create Mesh node 807
+  00:24:11 | INFO: Blender create Mesh node 808
+  00:24:11 | INFO: Blender create Mesh node 809
+  00:24:11 | INFO: Blender create Mesh node 810
+  00:24:11 | INFO: Blender create Mesh node 811
+  00:24:11 | INFO: Blender create Mesh node 812
+  00:24:11 | INFO: Blender create Mesh node 813
+  00:24:11 | INFO: Blender create Mesh node 814
+  00:24:11 | INFO: Blender create Mesh node 815
+  00:24:11 | INFO: Blender create Mesh node 816
+  00:24:11 | INFO: Blender create Mesh node 817
+  00:24:11 | INFO: Blender create Mesh node 818
+  00:24:11 | INFO: Blender create Mesh node 819
+  00:24:11 | INFO: Blender create Mesh node 820
+  00:24:11 | INFO: Blender create Mesh node 821
+  00:24:11 | INFO: Blender create Mesh node 822
+  00:24:11 | INFO: Blender create Mesh node 823
+  00:24:11 | INFO: Blender create Mesh node 824
+  00:24:11 | INFO: Blender create Mesh node 825
+  00:24:11 | INFO: Blender create Mesh node 826
+  00:24:11 | INFO: Blender create Mesh node 827
+  00:24:11 | INFO: Blender create Mesh node 828
+  00:24:11 | INFO: Blender create Mesh node 829
+  00:24:11 | INFO: Blender create Mesh node 830
+  00:24:11 | INFO: Blender create Mesh node 831
+  00:24:11 | INFO: Blender create Mesh node 832
+  00:24:11 | INFO: Blender create Mesh node 833
+  00:24:11 | INFO: Blender create Mesh node 834
+  00:24:11 | INFO: Blender create Mesh node 835
+  00:24:11 | INFO: Blender create Mesh node 836
+  00:24:11 | INFO: Blender create Mesh node 837
+  00:24:11 | INFO: Blender create Mesh node 838
+  00:24:11 | INFO: Blender create Mesh node 839
+  00:24:11 | INFO: Blender create Mesh node 840
+  00:24:11 | INFO: Blender create Mesh node 841
+  00:24:11 | INFO: Blender create Mesh node 842
+  00:24:11 | INFO: Blender create Mesh node 843
+  00:24:11 | INFO: Blender create Mesh node 844
+  00:24:11 | INFO: Blender create Mesh node 845
+  00:24:11 | INFO: Blender create Mesh node 846
+  00:24:11 | INFO: Blender create Mesh node 847
+  00:24:11 | INFO: Blender create Mesh node 848
+  00:24:11 | INFO: Blender create Mesh node 849
+  00:24:11 | INFO: Blender create Mesh node 850
+  00:24:11 | INFO: Blender create Mesh node 851
+  00:24:11 | INFO: Blender create Mesh node 852
+  00:24:11 | INFO: Blender create Mesh node 853
+  00:24:11 | INFO: Blender create Mesh node 854
+  00:24:11 | INFO: Blender create Mesh node 855
+  00:24:11 | INFO: Blender create Mesh node 856
+  00:24:11 | INFO: Blender create Mesh node 857
+  00:24:11 | INFO: Blender create Mesh node 858
+  00:24:11 | INFO: Blender create Mesh node 859
+  00:24:11 | INFO: Blender create Mesh node 860
+  00:24:11 | INFO: Blender create Mesh node 861
+  00:24:11 | INFO: Blender create Mesh node 862
+  00:24:11 | INFO: Blender create Mesh node 863
+  00:24:11 | INFO: Blender create Mesh node 864
+  00:24:11 | INFO: Blender create Mesh node 865
+  00:24:11 | INFO: Blender create Mesh node 866
+  00:24:11 | INFO: Blender create Mesh node 867
+  00:24:11 | INFO: Blender create Mesh node 868
+  00:24:11 | INFO: Blender create Mesh node 869
+  00:24:11 | INFO: Blender create Mesh node 870
+  00:24:11 | INFO: Blender create Mesh node 871
+  00:24:11 | INFO: Blender create Mesh node 872
+  00:24:11 | INFO: Blender create Mesh node 873
+  00:24:11 | INFO: Blender create Mesh node 874
+  00:24:11 | INFO: Blender create Mesh node 875
+  00:24:11 | INFO: Blender create Mesh node 876
+  00:24:11 | INFO: Blender create Mesh node 877
+  00:24:11 | INFO: Blender create Mesh node 878
+  00:24:11 | INFO: Blender create Mesh node 879
+  00:24:11 | INFO: Blender create Mesh node 880
+  00:24:11 | INFO: Blender create Mesh node 881
+  00:24:11 | INFO: Blender create Mesh node 882
+  00:24:11 | INFO: Blender create Mesh node 883
+  00:24:11 | INFO: Blender create Mesh node 884
+  00:24:11 | INFO: Blender create Mesh node 885
+  00:24:11 | INFO: Blender create Mesh node 886
+  00:24:11 | INFO: Blender create Mesh node 887
+  00:24:11 | INFO: Blender create Mesh node 888
+  00:24:11 | INFO: Blender create Mesh node 889
+  00:24:11 | INFO: Blender create Mesh node 890
+  00:24:11 | INFO: Blender create Mesh node 891
+  00:24:11 | INFO: Blender create Mesh node 892
+  00:24:11 | INFO: Blender create Mesh node 893
+  00:24:11 | INFO: Blender create Mesh node 894
+  00:24:11 | INFO: Blender create Mesh node 895
+  00:24:11 | INFO: Blender create Mesh node 896
+  00:24:11 | INFO: Blender create Mesh node 897
+  00:24:11 | INFO: Blender create Mesh node 898
+  00:24:11 | INFO: Blender create Mesh node 899
+  00:24:11 | INFO: Blender create Mesh node 900
+  00:24:11 | INFO: Blender create Mesh node 901
+  00:24:11 | INFO: Blender create Mesh node 902
+  00:24:11 | INFO: Blender create Mesh node 903
+  00:24:11 | INFO: Blender create Mesh node 904
+  00:24:11 | INFO: Blender create Mesh node 905
+  00:24:11 | INFO: Blender create Mesh node 906
+  00:24:11 | INFO: Blender create Mesh node 907
+  00:24:11 | INFO: Blender create Mesh node 908
+  00:24:11 | INFO: Blender create Mesh node 909
+  00:24:11 | INFO: Blender create Mesh node 910
+  00:24:11 | INFO: Blender create Mesh node 911
+  00:24:11 | INFO: Blender create Mesh node 912
+  00:24:11 | INFO: Blender create Mesh node 913
+  00:24:11 | INFO: Blender create Mesh node 914
+  00:24:11 | INFO: Blender create Mesh node 915
+  00:24:11 | INFO: Blender create Mesh node 916
+  00:24:11 | INFO: Blender create Mesh node 917
+  00:24:11 | INFO: Blender create Mesh node 918
+  00:24:11 | INFO: Blender create Mesh node 919
+  00:24:11 | INFO: Blender create Mesh node 920
+  00:24:11 | INFO: Blender create Mesh node 921
+  00:24:11 | INFO: Blender create Mesh node 922
+  00:24:11 | INFO: Blender create Mesh node 923
+  00:24:11 | INFO: Blender create Mesh node 924
+  00:24:11 | INFO: Blender create Mesh node 925
+  00:24:11 | INFO: Blender create Mesh node 926
+  00:24:11 | INFO: Blender create Mesh node 927
+  00:24:11 | INFO: Blender create Mesh node 928
+  00:24:11 | INFO: Blender create Mesh node 929
+  00:24:11 | INFO: Blender create Mesh node 930
+  00:24:12 | INFO: Blender create Mesh node 931
+  00:24:12 | INFO: Blender create Mesh node 932
+  00:24:12 | INFO: Blender create Mesh node 933
+  00:24:12 | INFO: glTF import finished in 3.78s
+  BL: import 1001 objects (6s)
   C:\Users\fauzi\kilas90menitupgrade\sz-look\blender\build.py:29: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
     if not m.use_nodes: continue
   BL: bevelled meshes 922
-  C:\Users\fauzi\kilas90menitupgrade\sz-look\blender\build.py:159: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  C:\Users\fauzi\kilas90menitupgrade\sz-look\blender\build.py:173: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
     if not m.use_nodes: continue
   BL: weathered materials 317
-  18:52:06 | INFO: Data are loaded, start creating Blender stuff
-  18:52:06 | INFO: Blender create Mesh node Main Body_Main Body_0
-  18:52:06 | INFO: Blender create Mesh node Main Body_Dark Wood_0
-  18:52:06 | INFO: Blender create Mesh node Main Body_Window_0
-  18:52:06 | INFO: Blender create Mesh node Main Body_Medieval Wood_0
-  18:52:06 | INFO: Blender create Mesh node Timber frame 1_Wood Texture_0
-  18:52:07 | INFO: Blender create Mesh node Timber Frame 3_Wood Texture_0
-  18:52:07 | INFO: Blender create Mesh node Cube.009_Main Body_0
-  18:52:07 | INFO: Blender create Mesh node Cube.009_Window_0
-  18:52:07 | INFO: Blender create Mesh node Timber frame. 2_Wood Texture_0
-  18:52:07 | INFO: Blender create Mesh node PencereX.004_Dark Wood_0
-  18:52:07 | INFO: Blender create Mesh node Roof 1_Roof_0
-  18:52:07 | INFO: Blender create Mesh node Roof2_Roof_0
-  18:52:07 | INFO: Blender create Mesh node Roof2_Roof dark_0
-  18:52:07 | INFO: Blender create Mesh node Roof2_Roof Light_0
-  18:52:07 | INFO: Blender create Mesh node Plane.003_Roof_0
-  18:52:07 | INFO: Blender create Mesh node Plane.004_Roof_0
-  18:52:07 | INFO: Blender create Mesh node Plane.004_Roof dark_0
-  18:52:07 | INFO: Blender create Mesh node Plane.005_Roof_0
-  18:52:07 | INFO: Blender create Mesh node Plane.006_Roof_0
-  18:52:07 | INFO: Blender create Mesh node Plane.006_Roof dark_0
-  18:52:07 | INFO: Blender create Mesh node Plane.008_Roof_0
-  18:52:07 | INFO: Blender create Mesh node Plane.009_Roof_0
-  18:52:07 | INFO: Blender create Mesh node Plane.010_Roof_0
-  18:52:07 | INFO: Blender create Mesh node Plane.017_Roof_0
-  18:52:07 | INFO: Blender create Mesh node Plane.018_Roof_0
-  18:52:07 | INFO: Blender create Mesh node Plane.019_Roof_0
-  18:52:07 | INFO: Blender create Mesh node Plane.021_Roof_0
-  18:52:07 | INFO: Blender create Mesh node Plane.023_Roof_0
-  18:52:07 | INFO: Blender create Mesh node Plane.025_Roof dark_0
-  18:52:07 | INFO: Blender create Mesh node Plane.027_Roof_0
-  18:52:07 | INFO: Blender create Mesh node Plane.029_Roof_0
-  18:52:07 | INFO: Blender create Mesh node Plane.031_Roof_0
-  18:52:07 | INFO: Blender create Mesh node Plane.033_Roof_0
-  18:52:07 | INFO: Blender create Mesh node Plane.034__0
-  18:52:07 | INFO: Blender create Mesh node Plane.035__0
-  18:52:07 | INFO: Blender create Mesh node Roof3_Roof_0
-  18:52:07 | INFO: Blender create Mesh node Roof3_Roof dark_0
-  18:52:07 | INFO: Blender create Mesh node Roof4_Roof_0
-  18:52:07 | INFO: Blender create Mesh node Roof4_Roof dark_0
-  18:52:07 | INFO: Blender create Mesh node Roof4_Roof Light_0
-  18:52:07 | INFO: Blender create Mesh node Roof top.007_Roof_0
-  18:52:07 | INFO: Blender create Mesh node Roof top.007_Roof dark_0
-  18:52:07 | INFO: Blender create Mesh node Roof top.007_Roof Light_0
-  18:52:07 | INFO: Blender create Mesh node Cube.012_Stone_0
-  18:52:07 | INFO: Blender create Mesh node Cube.012_Material_0
-  18:52:07 | INFO: Blender create Mesh node PencereX.009_Dark Wood_0
-  18:52:07 | INFO: Blender create Mesh node Circle_Roof_0
-  18:52:07 | INFO: Blender create Mesh node Circle.001_Roof_0
-  18:52:07 | INFO: Blender create Mesh node Circle.002_Roof dark_0
-  18:52:07 | INFO: Blender create Mesh node Circle.003_Roof_0
-  18:52:07 | INFO: Blender create Mesh node Circle.004_Roof_0
-  18:52:07 | INFO: Blender create Mesh node Timber frame 1.001_Wood Texture_0
-  18:52:07 | INFO: Blender create Mesh node Timber frame 1.002_Wood Texture_0
-  18:52:07 | INFO: Blender create Mesh node Timber frame 1.004_Wood Texture_0
-  18:52:07 | INFO: Blender create Mesh node Timber frame 1.005_Wood Texture_0
-  18:52:07 | INFO: Blender create Mesh node Timber frame 1.006_Wood Texture_0
-  18:52:07 | INFO: Blender create Mesh node Timber frame 1.007_Wood Texture_0
-  18:52:07 | INFO: Blender create Mesh node Timber frame 1.009_Wood Texture_0
-  18:52:07 | INFO: Blender create Mesh node Timber frame 1.010_Wood Texture_0
-  18:52:07 | INFO: Blender create Mesh node Timber frame 1.013_Wood Texture_0
-  18:52:07 | INFO: glTF import finished in 0.72s
-  C:\Users\fauzi\kilas90menitupgrade\sz-look\blender\build.py:216: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  C:\Users\fauzi\kilas90menitupgrade\sz-look\blender\build.py:180: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+    if not m.name.startswith('R_glass') or not m.use_nodes: continue
+  00:24:17 | INFO: Data are loaded, start creating Blender stuff
+  00:24:17 | INFO: Blender create Mesh node Main Body_Main Body_0
+  00:24:17 | INFO: Blender create Mesh node Main Body_Dark Wood_0
+  00:24:17 | INFO: Blender create Mesh node Main Body_Window_0
+  00:24:17 | INFO: Blender create Mesh node Main Body_Medieval Wood_0
+  00:24:17 | INFO: Blender create Mesh node Timber frame 1_Wood Texture_0
+  00:24:17 | INFO: Blender create Mesh node Timber Frame 3_Wood Texture_0
+  00:24:17 | INFO: Blender create Mesh node Cube.009_Main Body_0
+  00:24:17 | INFO: Blender create Mesh node Cube.009_Window_0
+  00:24:17 | INFO: Blender create Mesh node Timber frame. 2_Wood Texture_0
+  00:24:17 | INFO: Blender create Mesh node PencereX.004_Dark Wood_0
+  00:24:17 | INFO: Blender create Mesh node Roof 1_Roof_0
+  00:24:17 | INFO: Blender create Mesh node Roof2_Roof_0
+  00:24:17 | INFO: Blender create Mesh node Roof2_Roof dark_0
+  00:24:17 | INFO: Blender create Mesh node Roof2_Roof Light_0
+  00:24:17 | INFO: Blender create Mesh node Plane.003_Roof_0
+  00:24:18 | INFO: Blender create Mesh node Plane.004_Roof_0
+  00:24:18 | INFO: Blender create Mesh node Plane.004_Roof dark_0
+  00:24:18 | INFO: Blender create Mesh node Plane.005_Roof_0
+  00:24:18 | INFO: Blender create Mesh node Plane.006_Roof_0
+  00:24:18 | INFO: Blender create Mesh node Plane.006_Roof dark_0
+  00:24:18 | INFO: Blender create Mesh node Plane.008_Roof_0
+  00:24:18 | INFO: Blender create Mesh node Plane.009_Roof_0
+  00:24:18 | INFO: Blender create Mesh node Plane.010_Roof_0
+  00:24:18 | INFO: Blender create Mesh node Plane.017_Roof_0
+  00:24:18 | INFO: Blender create Mesh node Plane.018_Roof_0
+  00:24:18 | INFO: Blender create Mesh node Plane.019_Roof_0
+  00:24:18 | INFO: Blender create Mesh node Plane.021_Roof_0
+  00:24:18 | INFO: Blender create Mesh node Plane.023_Roof_0
+  00:24:18 | INFO: Blender create Mesh node Plane.025_Roof dark_0
+  00:24:18 | INFO: Blender create Mesh node Plane.027_Roof_0
+  00:24:18 | INFO: Blender create Mesh node Plane.029_Roof_0
+  00:24:18 | INFO: Blender create Mesh node Plane.031_Roof_0
+  00:24:18 | INFO: Blender create Mesh node Plane.033_Roof_0
+  00:24:18 | INFO: Blender create Mesh node Plane.034__0
+  00:24:18 | INFO: Blender create Mesh node Plane.035__0
+  00:24:18 | INFO: Blender create Mesh node Roof3_Roof_0
+  00:24:18 | INFO: Blender create Mesh node Roof3_Roof dark_0
+  00:24:18 | INFO: Blender create Mesh node Roof4_Roof_0
+  00:24:18 | INFO: Blender create Mesh node Roof4_Roof dark_0
+  00:24:18 | INFO: Blender create Mesh node Roof4_Roof Light_0
+  00:24:18 | INFO: Blender create Mesh node Roof top.007_Roof_0
+  00:24:18 | INFO: Blender create Mesh node Roof top.007_Roof dark_0
+  00:24:18 | INFO: Blender create Mesh node Roof top.007_Roof Light_0
+  00:24:18 | INFO: Blender create Mesh node Cube.012_Stone_0
+  00:24:18 | INFO: Blender create Mesh node Cube.012_Material_0
+  00:24:18 | INFO: Blender create Mesh node PencereX.009_Dark Wood_0
+  00:24:18 | INFO: Blender create Mesh node Circle_Roof_0
+  00:24:18 | INFO: Blender create Mesh node Circle.001_Roof_0
+  00:24:18 | INFO: Blender create Mesh node Circle.002_Roof dark_0
+  00:24:18 | INFO: Blender create Mesh node Circle.003_Roof_0
+  00:24:18 | INFO: Blender create Mesh node Circle.004_Roof_0
+  00:24:18 | INFO: Blender create Mesh node Timber frame 1.001_Wood Texture_0
+  00:24:18 | INFO: Blender create Mesh node Timber frame 1.002_Wood Texture_0
+  00:24:18 | INFO: Blender create Mesh node Timber frame 1.004_Wood Texture_0
+  00:24:18 | INFO: Blender create Mesh node Timber frame 1.005_Wood Texture_0
+  00:24:18 | INFO: Blender create Mesh node Timber frame 1.006_Wood Texture_0
+  00:24:18 | INFO: Blender create Mesh node Timber frame 1.007_Wood Texture_0
+  00:24:18 | INFO: Blender create Mesh node Timber frame 1.009_Wood Texture_0
+  00:24:18 | INFO: Blender create Mesh node Timber frame 1.010_Wood Texture_0
+  00:24:18 | INFO: Blender create Mesh node Timber frame 1.013_Wood Texture_0
+  00:24:18 | INFO: glTF import finished in 0.69s
+  C:\Users\fauzi\kilas90menitupgrade\sz-look\blender\build.py:259: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
     if not m.use_nodes: continue
+  BL: slate -> genteng tanah liat: R_roof_sf_Dark_Wood [0.13, 0.13, 0.13]
+  BL: slate -> genteng tanah liat: R_roof_sf_Material [0.0, 0.0, 0.0]
+  BL: slate -> genteng tanah liat: R_roof_sf_Roof [0.01, 0.01, 0.03]
+  BL: slate -> genteng tanah liat: R_roof_sf_Roof_dark [0.0, 0.0, 0.01]
+  BL: slate -> genteng tanah liat: R_roof_sf_Roof_Light [0.01, 0.01, 0.04]
+  BL: slate -> genteng tanah liat: R_roof_sf_Window [0.23, 0.23, 0.23]
   BL: sketchfab 55df0214: lebar 9.5 -> 6.6 m (x0.69), tinggi 6.0 m, dalam 4.8 m
   BL: rumah hero 55df0214 menggantikan house_20 lebar 6.5
-  18:52:08 | INFO: Data are loaded, start creating Blender stuff
-  18:52:08 | INFO: Blender create Mesh node Object_0
-  18:52:08 | INFO: Blender create Mesh node Object_1
-  18:52:08 | INFO: Blender create Mesh node Object_2
-  18:52:08 | INFO: Blender create Mesh node Object_3
-  18:52:08 | INFO: Blender create Mesh node Object_4
-  18:52:08 | INFO: glTF import finished in 0.19s
+  00:24:19 | INFO: Data are loaded, start creating Blender stuff
+  00:24:19 | INFO: Blender create Mesh node Object_0
+  00:24:19 | INFO: Blender create Mesh node Object_1
+  00:24:19 | INFO: Blender create Mesh node Object_2
+  00:24:19 | INFO: Blender create Mesh node Object_3
+  00:24:19 | INFO: Blender create Mesh node Object_4
+  00:24:19 | INFO: glTF import finished in 0.19s
+  BL: slate -> genteng tanah liat: R_roof_sf_Ground [0.18, 0.36, 0.34]
+  BL: slate -> genteng tanah liat: R_roof_sf_RoofMat [0.27, 0.28, 0.26]
   BL: sketchfab 5fe4f1fd: lebar 13.6 -> 5.8 m (x0.43), tinggi 5.5 m, dalam 3.0 m
   BL: rumah hero 5fe4f1fd menggantikan house_8 lebar 5.7
-  18:52:08 | INFO: Data are loaded, start creating Blender stuff
-  18:52:08 | INFO: Blender create Mesh node DiameterSmall.012
-  18:52:08 | INFO: Blender create Mesh node Cylinder.014
-  18:52:08 | INFO: Blender create Mesh node Plane.006
-  18:52:08 | INFO: Blender create Mesh node DiameterSmall.004
-  18:52:08 | INFO: glTF import finished in 0.18s
-  18:52:08 | INFO: Data are loaded, start creating Blender stuff
-  18:52:08 | INFO: Blender create Mesh node Cube.005
-  18:52:08 | INFO: Blender create Mesh node Cube.020
-  18:52:08 | INFO: Blender create Mesh node Cube.001
-  18:52:08 | INFO: glTF import finished in 0.16s
-  18:52:09 | INFO: Data are loaded, start creating Blender stuff
-  18:52:09 | INFO: Blender create Mesh node Cube.006
-  18:52:09 | INFO: Blender create Mesh node Cube.008
-  18:52:09 | INFO: glTF import finished in 0.16s
-  18:52:09 | INFO: Data are loaded, start creating Blender stuff
-  18:52:09 | INFO: Blender create Mesh node Vert.001
-  18:52:09 | INFO: glTF import finished in 0.18s
-  18:52:09 | INFO: Data are loaded, start creating Blender stuff
-  18:52:09 | INFO: Blender create Mesh node Cylinder
-  18:52:09 | INFO: Blender create Mesh node Plane
-  18:52:09 | INFO: glTF import finished in 0.16s
-  18:52:09 | INFO: Data are loaded, start creating Blender stuff
-  18:52:09 | INFO: Blender create Mesh node wooden_step_ladder_02
-  18:52:09 | INFO: Blender create Mesh node wooden_step_ladder_01
-  18:52:10 | INFO: glTF import finished in 0.15s
-  18:52:10 | INFO: Data are loaded, start creating Blender stuff
-  18:52:10 | INFO: Blender create Mesh node Mesh
-  18:52:10 | INFO: Blender create Mesh node Mesh.016
-  18:52:10 | INFO: Blender create Mesh node Mesh.017
-  18:52:10 | INFO: glTF import finished in 0.19s
-  18:52:10 | INFO: Data are loaded, start creating Blender stuff
-  18:52:10 | INFO: Blender create Mesh node Cube.003
-  18:52:10 | INFO: glTF import finished in 0.15s
-  18:52:10 | INFO: Data are loaded, start creating Blender stuff
-  18:52:10 | INFO: Blender create Mesh node Cylinder
-  18:52:10 | INFO: glTF import finished in 0.19s
+  00:24:19 | INFO: Data are loaded, start creating Blender stuff
+  00:24:19 | INFO: Blender create Mesh node DiameterSmall.012
+  00:24:19 | INFO: Blender create Mesh node Cylinder.014
+  00:24:19 | INFO: Blender create Mesh node Plane.006
+  00:24:19 | INFO: Blender create Mesh node DiameterSmall.004
+  00:24:19 | INFO: glTF import finished in 0.20s
+  00:24:19 | INFO: Data are loaded, start creating Blender stuff
+  00:24:19 | INFO: Blender create Mesh node Cube.005
+  00:24:19 | INFO: Blender create Mesh node Cube.020
+  00:24:19 | INFO: Blender create Mesh node Cube.001
+  00:24:20 | INFO: glTF import finished in 0.17s
+  00:24:20 | INFO: Data are loaded, start creating Blender stuff
+  00:24:20 | INFO: Blender create Mesh node Cube.006
+  00:24:20 | INFO: Blender create Mesh node Cube.008
+  00:24:20 | INFO: glTF import finished in 0.17s
+  00:24:20 | INFO: Data are loaded, start creating Blender stuff
+  00:24:20 | INFO: Blender create Mesh node Vert.001
+  00:24:20 | INFO: glTF import finished in 0.19s
+  00:24:20 | INFO: Data are loaded, start creating Blender stuff
+  00:24:20 | INFO: Blender create Mesh node Cylinder
+  00:24:20 | INFO: Blender create Mesh node Plane
+  00:24:21 | INFO: glTF import finished in 0.17s
+  00:24:21 | INFO: Data are loaded, start creating Blender stuff
+  00:24:21 | INFO: Blender create Mesh node wooden_step_ladder_02
+  00:24:21 | INFO: Blender create Mesh node wooden_step_ladder_01
+  00:24:21 | INFO: glTF import finished in 0.18s
+  00:24:21 | INFO: Data are loaded, start creating Blender stuff
+  00:24:21 | INFO: Blender create Mesh node Mesh
+  00:24:21 | INFO: Blender create Mesh node Mesh.016
+  00:24:21 | INFO: Blender create Mesh node Mesh.017
+  00:24:21 | INFO: glTF import finished in 0.23s
+  00:24:21 | INFO: Data are loaded, start creating Blender stuff
+  00:24:21 | INFO: Blender create Mesh node Cube.003
+  00:24:22 | INFO: glTF import finished in 0.15s
+  00:24:22 | INFO: Data are loaded, start creating Blender stuff
+  00:24:22 | INFO: Blender create Mesh node Cylinder
+  00:24:22 | INFO: glTF import finished in 0.16s
   BL: hybrid: aset terpakai ['model:jug_01', 'model:wicker_basket_01', 'model:wine_barrel_01', 'model:wooden_broom', 'model:wooden_bucket_01', 'model:wooden_crate_01', 'model:wooden_crate_02', 'model:wooden_ladder', 'model:wooden_table_02', 'sketchfab:55df0214', 'sketchfab:5fe4f1fd', 'tekstur:clay_roo
   BL: hdri noon: sun elevation 48 deg, sky 0.330
-  C:\Users\fauzi\kilas90menitupgrade\sz-look\blender\build.py:310: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  C:\Users\fauzi\kilas90menitupgrade\sz-look\blender\build.py:354: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
     wd = bpy.data.worlds.new('sky'); sc.world = wd; wd.use_nodes = True; nt = wd.node_tree; nt.nodes.clear()
-  C:\Users\fauzi\kilas90menitupgrade\sz-look\blender\build.py:369: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  C:\Users\fauzi\kilas90menitupgrade\sz-look\blender\build.py:438: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
     if not m.use_nodes: continue
   BL: window glow materials 46
-  C:\Users\fauzi\kilas90menitupgrade\sz-look\blender\build.py:458: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
-    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']
-  C:\Users\fauzi\kilas90menitupgrade\sz-look\blender\build.py:488: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
-    chrome = bpy.data.materials.new('chrome'); chrome.use_nodes = True; cb = chrome.node_tree.nodes['Principled BSDF']
-  C:\Users\fauzi\kilas90menitupgrade\sz-look\blender\build.py:490: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
-    red = bpy.data.materials.new('hand'); red.use_nodes = True; red.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.69, 0.04, 0.03, 1); red.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 0.35
-  C:\Users\fauzi\kilas90menitupgrade\sz-look\blender\build.py:491: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
-    dark = bpy.data.materials.new('cap'); dark.use_nodes = True; dark.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.03, 0.03, 0.035, 1)
-  BL: GPU: OPTIX ['NVIDIA GeForce RTX 4050 Laptop GPU']
-  BL: look AgX - Punchy
-  C:\Users\fauzi\kilas90menitupgrade\sz-look\blender\build.py:571: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
-    if not m.use_nodes or m.node_tree is None: continue
-  BL: ink AOV: on
-  C:\Users\fauzi\kilas90menitupgrade\sz-look\blender\build.py:587: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
-    ng = bpy.data.node_groups.new('comp', 'CompositorNodeTree'); sc.compositing_node_group = ng
-  BL: ink source: AOV
-  BL: ink dilate: on
-  BL: ink blur: on
-  BL: ink: on
-  BL: RAW: beauty pass straight to the output (no ink, haze, bloom, grade)
-  00:26.672  render           | Saved: 'C:\Users\fauzi\kilas90menitupgrade\sz-look\out\bl\frames\0005.png'
-  BL: frame 5 1 (10s)
-  00:35.000  render           | Saved: 'C:\Users\fauzi\kilas90menitupgrade\sz-look\out\bl\frames\0035.png'
-  BL: frame 35 2 (19s)
-  00:43.516  render           | Saved: 'C:\Users\fauzi\kilas90menitupgrade\sz-look\out\bl\frames\0065.png'
-  BL: frame 65 3 (27s)
-  00:51.094  render           | Saved: 'C:\Users\fauzi\kilas90menitupgrade\sz-look\out\bl\frames\0095.png'
-  BL: frame 95 4 (35s)
-  00:56.266  render           | Saved: 'C:\Users\fauzi\kilas90menitupgrade\sz-look\out\bl\frames\0126.png'
-  BL: frame 126 5 (40s)
-  01:04.313  render           | Saved: 'C:\Users\fauzi\kilas90menitupgrade\sz-look\out\bl\frames\0155.png'
-  BL: frame 155 6 (48s)
-  01:13.110  render           | Saved: 'C:\Users\fauzi\kilas90menitupgrade\sz-look\out\bl\frames\0185.png'
-  BL: frame 185 7 (57s)
-  01:17.578  render           | Saved: 'C:\Users\fauzi\kilas90menitupgrade\sz-look\out\bl\frames\0215.png'
-  BL: frame 215 8 (61s)
-  01:24.219  render           | Saved: 'C:\Users\fauzi\kilas90menitupgrade\sz-look\out\bl\frames\0245.png'
-  BL: frame 245 9 (68s)
-  01:32.641  render           | Saved: 'C:\Users\fauzi\kilas90menitupgrade\sz-look\out\bl\frames\0275.png'
-  BL: frame 275 10 (76s)
-  01:39.703  render           | Saved: 'C:\Users\fauzi\kilas90menitupgrade\sz-look\out\bl\frames\0305.png'
-  BL: frame 305 11 (83s)
-  01:44.922  render           | Saved: 'C:\Users\fauzi\kilas90menitupgrade\sz-look\out\bl\frames\0335.png'
-  BL: frame 335 12 (89s)
-  01:52.328  render           | Saved: 'C:\Users\fauzi\kilas90menitupgrade\sz-look\out\bl\frames\0365.png'
-  BL: frame 365 13 (96s)
-  02:00.875  render           | Saved: 'C:\Users\fauzi\kilas90menitupgrade\sz-look\out\bl\frames\0395.png'
-  BL: frame 395 14 (105s)
-  02:11.703  render           | Saved: 'C:\Users\fauzi\kilas90menitupgrade\sz-look\out\bl\frames\0425.png'
-  BL: frame 425 15 (115s)
-  BL: render selesai (115s)
+  Traceback (most recent call last):
+    File "C:\Users\fauzi\kilas90menitupgrade\sz-look\blender\build.py", line 508, in <module>
+      if len({tuple(round(x, 4) for x in v['pos']) + (round(v['ry'], 4),) for v in vals.values()}) < 2: continue   # never moves in this render
+                                                            ~^^^^^^
+  KeyError: 'ry'
   Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
   Blender quit
-blender selesai (134s), kode 0
-VRAM GPU: puncak 4701 MiB dari 6141 MiB (sebelum render 512 MiB)
-selesai C:\Users\fauzi\kilas90menitupgrade\sz-look\out\bl\storyboard.jpg
+blender selesai (23s), kode 0
+VRAM GPU: puncak 505 MiB dari 6141 MiB (sebelum render 505 MiB)
+frame hilang C:\Users\fauzi\kilas90menitupgrade\sz-look\out\bl\frames\0005.png
+frame hilang C:\Users\fauzi\kilas90menitupgrade\sz-look\out\bl\frames\0035.png
+frame hilang C:\Users\fauzi\kilas90menitupgrade\sz-look\out\bl\frames\0126.png
+frame hilang C:\Users\fauzi\kilas90menitupgrade\sz-look\out\bl\frames\0215.png
+frame hilang C:\Users\fauzi\kilas90menitupgrade\sz-look\out\bl\frames\0245.png
+frame hilang C:\Users\fauzi\kilas90menitupgrade\sz-look\out\bl\frames\0275.png
+frame hilang C:\Users\fauzi\kilas90menitupgrade\sz-look\out\bl\frames\0305.png
+frame hilang C:\Users\fauzi\kilas90menitupgrade\sz-look\out\bl\frames\0335.png
+frame hilang C:\Users\fauzi\kilas90menitupgrade\sz-look\out\bl\frames\0365.png
+frame hilang C:\Users\fauzi\kilas90menitupgrade\sz-look\out\bl\frames\0395.png
+frame hilang C:\Users\fauzi\kilas90menitupgrade\sz-look\out\bl\frames\0425.png
+frame hilang C:\Users\fauzi\kilas90menitupgrade\sz-look\out\bl\frames\0455.png
+frame hilang C:\Users\fauzi\kilas90menitupgrade\sz-look\out\bl\frames\0485.png
+frame hilang C:\Users\fauzi\kilas90menitupgrade\sz-look\out\bl\frames\0515.png
+frame hilang C:\Users\fauzi\kilas90menitupgrade\sz-look\out\bl\frames\0545.png
+frame hilang C:\Users\fauzi\kilas90menitupgrade\sz-look\out\bl\frames\0575.png
+frame hilang C:\Users\fauzi\kilas90menitupgrade\sz-look\out\bl\frames\0605.png
+frame hilang C:\Users\fauzi\kilas90menitupgrade\sz-look\out\bl\frames\0635.png
+frame hilang C:\Users\fauzi\kilas90menitupgrade\sz-look\out\bl\frames\0665.png
+frame hilang C:\Users\fauzi\kilas90menitupgrade\sz-look\out\bl\frames\0695.png
+frame hilang C:\Users\fauzi\kilas90menitupgrade\sz-look\out\bl\frames\0725.png
+frame hilang C:\Users\fauzi\kilas90menitupgrade\sz-look\out\bl\frames\0755.png
+frame hilang C:\Users\fauzi\kilas90menitupgrade\sz-look\out\bl\frames\0785.png
+frame hilang C:\Users\fauzi\kilas90menitupgrade\sz-look\out\bl\frames\0815.png
+frame hilang C:\Users\fauzi\kilas90menitupgrade\sz-look\out\bl\frames\0845.png
+frame hilang C:\Users\fauzi\kilas90menitupgrade\sz-look\out\bl\frames\0875.png
+frame hilang C:\Users\fauzi\kilas90menitupgrade\sz-look\out\bl\frames\0905.png
+frame hilang C:\Users\fauzi\kilas90menitupgrade\sz-look\out\bl\frames\0935.png
+GAGAL: Traceback (most recent call last):
+  File "C:\Users\fauzi\kilas90menitupgrade\sz-look\blender\run.py", line 187, in <module>
+    if '--export-only' not in sys.argv: blender(); finish(info, fs)
+                                                   ^^^^^^^^^^^^^^^^
+  File "C:\Users\fauzi\kilas90menitupgrade\sz-look\blender\run.py", line 170, in finish
+    fn = os.path.join(OUT, 'storyboard.jpg'); sheet.save(fn, quality=88); log('selesai', fn)
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\fauzi\AppData\Local\Programs\Python\Python311\Lib\site-packages\PIL\Image.py", line 2712, in save
+    save_handler(self, fp, filename)
+  File "C:\Users\fauzi\AppData\Local\Programs\Python\Python311\Lib\site-packages\PIL\JpegImagePlugin.py", line 871, in _save
+    ImageFile._save(
+  File "C:\Users\fauzi\AppData\Local\Programs\Python\Python311\Lib\site-packages\PIL\ImageFile.py", line 671, in _save
+    _encode_tile(im, fp, tile, bufsize, fh)
+  File "C:\Users\fauzi\AppData\Local\Programs\Python\Python311\Lib\site-packages\PIL\ImageFile.py", line 691, in _encode_tile
+    encoder.setimage(im.im, extents)
+ValueError: cannot write empty image
+
