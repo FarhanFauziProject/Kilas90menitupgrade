@@ -1,56 +1,24 @@
-﻿HarusJadiAnimasi - langkah: stills - 2026-12-07T15:30:55
-[15:30:55] == tarik repo HarusJadiAnimasi
+﻿HarusJadiAnimasi - langkah: stills - 2026-12-07T15:32:11
+[15:32:11] == tarik repo HarusJadiAnimasi
 From https://github.com/FarhanFauziProject/HarusJadiAnimasi
-   d739b92..e5d4413  main       -> origin/main
-Updating d739b92..e5d4413
+   e5d4413..6527041  main       -> origin/main
+Updating e5d4413..6527041
 Fast-forward
- studio/hja_job.json                             |   5 +
- studio/shorts/persebaya-persib/SCRIPT.md        |  61 ++
- studio/shorts/persebaya-persib/voice/voice.mp3  | Bin 0 -> 1099683 bytes
- studio/shorts/persebaya-persib/voice/words.json | 712 +++++++++++++++++++
- studio/src/Root.tsx                             |   2 +
- studio/src/videos/gbt/Bridge.tsx                | 119 ++++
- studio/src/videos/gbt/build.ts                  | 703 ++++++++++++++++++
- studio/src/videos/gbt/cardshade.ts              |  85 +++
- studio/src/videos/gbt/cast.ts                   | 520 ++++++++++++++
- studio/src/videos/gbt/grade.ts                  | 179 +++++
- studio/src/videos/gbt/ink.ts                    | 393 ++++++++++
- studio/src/videos/gbt/lensblur.ts               | 139 ++++
- studio/src/videos/gbt/lights.ts                 |  63 ++
- studio/src/videos/gbt/paint.ts                  | 720 +++++++++++++++++++
- studio/src/videos/gbt/shade.ts                  |  77 ++
- studio/src/videos/gbt/story.ts                  | 123 ++++
- studio/src/videos/gbt/toon.ts                   | 909 ++++++++++++++++++++++++
- studio/src/videos/gbt/world.ts                  | 527 ++++++++++++++
- 18 files changed, 5337 insertions(+)
- create mode 100644 studio/hja_job.json
- create mode 100644 studio/shorts/persebaya-persib/SCRIPT.md
- create mode 100644 studio/shorts/persebaya-persib/voice/voice.mp3
- create mode 100644 studio/shorts/persebaya-persib/voice/words.json
- create mode 100644 studio/src/videos/gbt/Bridge.tsx
- create mode 100644 studio/src/videos/gbt/build.ts
- create mode 100644 studio/src/videos/gbt/cardshade.ts
- create mode 100644 studio/src/videos/gbt/cast.ts
- create mode 100644 studio/src/videos/gbt/grade.ts
- create mode 100644 studio/src/videos/gbt/ink.ts
- create mode 100644 studio/src/videos/gbt/lensblur.ts
- create mode 100644 studio/src/videos/gbt/lights.ts
- create mode 100644 studio/src/videos/gbt/paint.ts
- create mode 100644 studio/src/videos/gbt/shade.ts
- create mode 100644 studio/src/videos/gbt/story.ts
- create mode 100644 studio/src/videos/gbt/toon.ts
- create mode 100644 studio/src/videos/gbt/world.ts
-[15:30:57]    OK dalam 2 detik
-[15:30:57] ffmpeg dari imageio-ffmpeg: C:\Users\fauzi\AppData\Local\Programs\Python\Python311\Lib\site-packages\imageio_ffmpeg\binaries\ffmpeg-win-x86_64-v9.0.2.exe
-[15:30:57] node v22.22.1
-[15:30:57] still: GbtLook frame 30,90,150,210
-[15:30:57] == render still GbtLook (GPU)
-still 30 2.7s
-still 90 2.6s
-still 150 2.4s
+ studio/src/videos/gbt/cast.ts  |  2 +-
+ studio/src/videos/gbt/story.ts |  6 +++---
+ studio/src/videos/gbt/world.ts | 11 ++++++-----
+ 3 files changed, 10 insertions(+), 9 deletions(-)
+[15:32:12]    OK dalam 1 detik
+[15:32:13] ffmpeg dari imageio-ffmpeg: C:\Users\fauzi\AppData\Local\Programs\Python\Python311\Lib\site-packages\imageio_ffmpeg\binaries\ffmpeg-win-x86_64-v9.0.2.exe
+[15:32:13] node v22.22.1
+[15:32:13] still: GbtLook frame 30,90,150,210
+[15:32:13] == render still GbtLook (GPU)
+still 30 2.5s
+still 90 2.7s
+still 150 2.5s
 still 210 2.6s
-[15:31:14]    OK dalam 17 detik
-[15:31:14] == lembar banding
+[15:32:29]    OK dalam 16 detik
+[15:32:29] == lembar banding
 C:\Users\fauzi\kilas90menitupgrade\qa\hja\gbt-banding.jpg (2200, 1296)
-[15:31:15]    OK dalam 0 detik
-[15:31:15] SELESAI
+[15:32:29]    OK dalam 0 detik
+[15:32:29] SELESAI
