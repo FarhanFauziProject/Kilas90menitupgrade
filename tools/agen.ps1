@@ -85,6 +85,10 @@ while ($true) {
         'sfget' { $dl = if ($j.daftar) { $j.daftar } else { 'ep-mu/sketchfab.json' }; python tools\sketchfab_get.py $dl; $ok = $?
                   Copy-Item out\sf_log.txt "$ROOT\qa\$tag-sf-log.txt" -Force -ErrorAction SilentlyContinue; $files = @("qa/$tag-sf-log.txt")
                   if (Test-Path out\sf_files.txt) { $files += @(Get-Content out\sf_files.txt | Where-Object { $_ }) } }
+        # HarusJadiAnimasi (three.js + Remotion, gaya Ricks Clips): {"job": "hja", "proyek": ".", "langkah": "semua" | "setup" | "stills" | "full"}
+        #   langkah tetap di tools\hja.ps1 (repo HJA di folder sebelah); hasil kecil + log ke qa/hja/
+        'hja'   { $lk = if ($j.langkah) { $j.langkah } else { 'semua' }; powershell -NoProfile -ExecutionPolicy Bypass -File "$ROOT\tools\hja.ps1" $lk; $ok = ($LASTEXITCODE -eq 0)
+                  $files = @(Get-ChildItem "$ROOT\qa\hja" -File -ErrorAction SilentlyContinue | ForEach-Object { "qa/hja/$($_.Name)" }) }
         'posting' { $prompt = 'Kerjakan tugas aktif di POSTING.md (bagian paling atas) persis seperti tertulis; Farhan sudah menyetujuinya untuk video itu (lihat catatan di POSTING.md). Jangan kerjakan tugas di bagian Arsip. Jangan ubah atau commit file apa pun. Di akhir, tulis ID/link jadwal keempat postingan, atau error-nya kalau gagal.'
                     claude -p $prompt --max-turns 60 --allowedTools 'Read' 'Glob' 'Grep' 'Bash(git pull:*)' 'Bash(ffprobe:*)' 'Bash(curl:*)' 'mcp__zernio1' 'mcp__zernio2' 2>&1 | Tee-Object -FilePath out\posting.log
                     $ok = ($LASTEXITCODE -eq 0); Copy-Item out\posting.log "$ROOT\qa\posting.txt" -Force -ErrorAction SilentlyContinue; $files = @("qa/posting.txt") }
