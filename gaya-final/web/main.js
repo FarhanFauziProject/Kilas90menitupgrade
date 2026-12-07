@@ -299,11 +299,12 @@ const ovScene = fs(new THREE.MeshBasicMaterial({ map: ovT, transparent: true, de
 // Kilas90Menit subtitles: big heavy capitals (like the "offside" videos), thick black outline and drop shadow, 1-2 words at a time,
 // the word being spoken in yellow; y ~1372 (text 1307-1437, above the bottom 25 %), below faces and hands (a shot may move it with subY)
 // R8 adaptive subtitle: a shot may place the words where its composition has room: sub = { y, x, k (scale) }
-function subtitleK(t, y = 1372, x0 = W / 2, kk = 1) {
+function subtitleK(t, y = 1372, x0 = W / 2, kk = 1, measure = false) {
   const i = SUBC.findIndex((c, k) => t >= c[0][1] - 0.06 && t < Math.min(c[c.length - 1][2] + 0.3, k + 1 < SUBC.length ? SUBC[k + 1][0][1] - 0.06 : 1e9)); if (i < 0) return;
   const c = SUBC[i], k0 = Math.min(1, (t - (c[0][1] - 0.06)) / 0.08), FS = 136 * kk;
   g.save(); g.font = `800 ${FS}px Manrope`; g.textBaseline = 'middle'; g.lineJoin = 'round';
   const gap = 30, ws = c.map((w) => g.measureText(w[0]).width), tot = ws.reduce((a, b) => a + b, 0) + gap * (c.length - 1), fit = Math.min(1, (Math.min(x0, W - x0) * 2 - 120) / tot), sc = (0.88 + 0.12 * k0) * fit;
+  if (measure) { g.restore(); const hw = tot * sc / 2, hh = FS * 0.42 * sc + 14; return [x0 - hw - 15, y - hh, x0 + hw + 15, y + hh + 10]; }
   g.translate(x0, y); g.scale(sc, sc); let x = -tot / 2;
   c.forEach((w, j) => { const on = t >= w[1] - 0.04 && t < (j + 1 < c.length ? c[j + 1][1] - 0.04 : w[2] + 0.3);
     g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 16; g.shadowOffsetY = 10; g.lineWidth = 30; g.strokeStyle = '#0d0b0c'; g.strokeText(w[0], x, 0);
@@ -349,6 +350,49 @@ function motionBlur(sh, t, st) {
   const px = Math.hypot(du * W, dv * H), shutter = (st.mb ?? 0.6) * Math.min(1, Math.max(0, (px - 2) / 6)); return shutter > 0.001 ? [du * shutter, dv * shutter] : null;   // R7b: fades in, no on/off judder
 }
 const CAMO = Q.get('cam') ? Q.get('cam').split(',').map(Number) : null;   // debug: fixed camera x,y,z,lx,ly,lz,fov for every frame
+// audit-glitch: steps the timeline without rendering and lists geometric problems (see skill audit-glitch-animasi)
+window.audit = (fps = 15, from = 0, to = 1e9) => {
+  const out = [], rc = new THREE.Raycaster(), add0 = (rc.camera = camera), add = (t, id, kind, who, info) => out.push({ t: +t.toFixed(2), shot: id, kind, who, info });
+  const solid = (o) => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return !o.userData.card && !o.userData.sky && !o.userData.fx && !o.userData.noAudit && (o.isMesh || o.isInstancedMesh) && !(o.material && o.material.transparent && !o.material.alphaTest); };
+  const hit = (orig, dir, far, set) => { rc.set(orig, dir); rc.near = 0; rc.far = far; rc.firstHitOnly = true; const h = rc.intersectObject(set, true).filter((x) => solid(x.object)); return h[0] || null; };
+  let prev = null;
+  for (let t = Math.max(0, from); t < Math.min(TOTAL, to); t += 1 / fps) {
+    const sh = shotAt(t), st = stAt(sh, t); if (st.black >= 1 || (st.title && !st.set)) { prev = null; continue; }
+    const { set, acts } = poseState(st, Math.round(t * 30)); set.updateMatrixWorld(true);
+    const cp = camera.position.clone(), fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
+    // camera inside an object / underground: a ray forward and up meets a back face first
+    for (const [nm, d] of [['maju', fwd], ['atas', new THREE.Vector3(0, 1, 0)]]) { const h = hit(cp, d, 400, set); if (h && h.face && h.face.normal.clone().transformDirection(h.object.matrixWorld).dot(d) > 0.2) add(t, sh.id, nm === 'atas' ? 'kamera di bawah/di dalam objek' : 'kamera di dalam objek', h.object.name || h.object.parent?.name || '?', h.distance.toFixed(2) + ' m'); }
+    { const look = new THREE.Vector3(...st.cam.look), dl = look.distanceTo(cp), h = hit(cp, fwd, dl, set); if (h && h.distance < Math.min(1.0, dl * 0.25)) add(t, sh.id, 'pandangan kamera ketutup', h.object.name || h.object.parent?.name || '?', h.distance.toFixed(2) + ' m'); }
+    const sb = !(st.ov || {}).noSub && SUBC ? (st.sub ? subtitleK(t, st.sub.y ?? 1372, st.sub.x ?? W / 2, st.sub.k ?? 1, true) : subtitleK(t, st.subY ?? 1372, W / 2, 1, true)) : null;
+    const faces = [];
+    for (const a of acts) { const T = TOONS[a.id]; if (!T || !T.root.visible) continue; T.me.updateMatrixWorld(true);
+      const c = a.crouch || 0, pc = T.spot(300, 240 + c), corners = [[190, 120 + c], [410, 360 + c]].map(([x, y]) => T.spot(x, y).project(camera));
+      const q = pc.clone().project(camera); if (q.z > 1 || q.z < -1 || [[190, 120 + c], [410, 360 + c]].some(([x, y]) => T.spot(x, y).applyMatrix4(camera.matrixWorldInverse).z > -camera.near)) continue;
+      const bx = [Math.min(...corners.map((v) => v.x)), Math.max(...corners.map((v) => v.x)), Math.min(...corners.map((v) => v.y)), Math.max(...corners.map((v) => v.y))].map((v, i) => i < 2 ? (v + 1) / 2 * W : (1 - v) / 2 * H);
+      const box = [bx[0], bx[3], bx[1], bx[2]], fw = box[2] - box[0];   // x0, y0, x1, y1 in px
+      if (box[2] < 0 || box[0] > W || box[3] < 0 || box[1] > H) continue;   // off screen: not in this shot's frame
+      faces.push({ id: a.id, box, fw });
+      if (box[0] < -0.25 * fw || box[2] > W + 0.25 * fw || box[1] < 0) add(t, sh.id, 'muka terpotong frame', a.id, box.map(Math.round).join(','));
+      if (sb && fw > 40) { const ox = Math.min(sb[2], box[2]) - Math.max(sb[0], box[0]), oy = Math.min(sb[3], box[3]) - Math.max(sb[1], box[1]); if (ox > 0.15 * fw && oy > 0.15 * fw) add(t, sh.id, 'subtitle nutup muka', a.id, 'muka ' + box.map(Math.round).join(',') + ' sub ' + sb.map(Math.round).join(',')); }
+      if (fw > 40 && box[0] < 1060 && box[2] > 560 && box[3] > 260 && box[1] < 330 && st.label !== false) add(t, sh.id, 'label nutup muka', a.id, '');
+      if (fw > 40 && box[0] < 180 && box[3] > 230 && box[1] < 380 && st.logo !== false) add(t, sh.id, 'logo nutup muka', a.id, '');
+      // face hidden behind an object
+      const d = pc.distanceTo(cp), h = hit(cp, pc.clone().sub(cp).normalize(), d - 0.25, set); if (h && fw > 30) add(t, sh.id, 'muka ketutup objek', a.id, [h.object, h.object.parent, h.object.parent?.parent].map((o) => o ? (o.name || o.type) : '').join('<') + ' ' + h.point.toArray().map((v) => v.toFixed(2)).join(',') + ' @' + h.distance.toFixed(2) + 'm');
+      // something inside the body column / feet into the floor
+      const top = new THREE.Vector3(a.x || 0, (a.y || 0) + T.h * (a.scale || 1) * 0.8, a.z || 0), hd = hit(top, new THREE.Vector3(0, -1, 0), 50, set);
+      if (hd) { const gy = top.y - hd.distance; if (gy > (a.y || 0) + 0.45) add(t, sh.id, 'karakter nembus objek', a.id, (hd.object.name || hd.object.parent?.name || '?') + ' y' + gy.toFixed(2));
+        else if (gy > (a.y || 0) + 0.06) add(t, sh.id, 'kaki masuk lantai', a.id, 'lantai y' + gy.toFixed(2) + ' kaki y' + (a.y || 0).toFixed(2));
+        else if (gy < (a.y || 0) - 0.25) add(t, sh.id, 'karakter melayang', a.id, 'lantai y' + gy.toFixed(2) + ' kaki y' + (a.y || 0).toFixed(2)); } }
+    for (let i = 0; i < acts.length; i++) for (let j = i + 1; j < acts.length; j++) { const A = acts[i], B = acts[j]; if (Math.hypot((A.x || 0) - (B.x || 0), (A.z || 0) - (B.z || 0)) < 0.32 && Math.abs((A.y || 0) - (B.y || 0)) < 0.5 && faces.find((f) => f.id === A.id) && faces.find((f) => f.id === B.id)) add(t, sh.id, 'karakter saling tembus', A.id + '+' + B.id, ''); }
+    for (const f of faces) for (const f2 of faces) if (f.id < f2.id) { const ox = Math.min(f.box[2], f2.box[2]) - Math.max(f.box[0], f2.box[0]), oy = Math.min(f.box[3], f2.box[3]) - Math.max(f.box[1], f2.box[1]); if (ox > 0.35 * Math.min(f.fw, f2.fw) && oy > 0.35 * Math.min(f.fw, f2.fw) && Math.min(f.fw, f2.fw) > 50) add(t, sh.id, 'muka numpuk muka', f.id + '+' + f2.id, ''); }
+    // jumps inside one cut
+    const cur = { id: sh.id, cp, acts: Object.fromEntries(acts.map((a) => [a.id, [a.x || 0, a.y || 0, a.z || 0]])) };
+    if (prev && prev.id === sh.id) { const dd = cp.distanceTo(prev.cp) * fps / 30, dl = new THREE.Vector3(...st.cam.look).distanceTo(cp); if (dd > Math.max(0.6, dl * 0.12)) add(t, sh.id, 'kamera loncat', '', dd.toFixed(2) + ' m/frame');
+      for (const k in cur.acts) if (prev.acts[k]) { const v = Math.hypot(cur.acts[k][0] - prev.acts[k][0], cur.acts[k][2] - prev.acts[k][2]); if (v * fps / 30 > 0.45) add(t, sh.id, 'karakter loncat', k, v.toFixed(2) + ' m/frame'); } }
+    prev = cur; if (window.__FACES) window.__FACES.push({ t: +t.toFixed(2), shot: sh.id, sub: sb && sb.map(Math.round), faces: faces.map((f) => [f.id, ...f.box.map(Math.round)]) });
+  }
+  return out;
+};
 window.renderAt = (t) => { const sh = shotAt(t), st = stAt(sh, t); if (CAMO) { st.cam = { pos: CAMO.slice(0, 3), look: CAMO.slice(3, 6), fov: CAMO[6] || 50 }; st.mb = 0; } const mb = motionBlur(sh, t, st); renderState(st, Math.round(t * 30), mb); drawOverlay(st, t); return sh.id; };
 
 async function boot() {
