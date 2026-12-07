@@ -1,24 +1,26 @@
-﻿HarusJadiAnimasi - langkah: stills - 2026-12-07T15:32:11
-[15:32:11] == tarik repo HarusJadiAnimasi
+﻿HarusJadiAnimasi - langkah: stills - 2026-12-07T15:36:29
+[15:36:29] == tarik repo HarusJadiAnimasi
 From https://github.com/FarhanFauziProject/HarusJadiAnimasi
-   e5d4413..6527041  main       -> origin/main
-Updating e5d4413..6527041
+   6527041..8427a0c  main       -> origin/main
+Updating 6527041..8427a0c
 Fast-forward
- studio/src/videos/gbt/cast.ts  |  2 +-
- studio/src/videos/gbt/story.ts |  6 +++---
- studio/src/videos/gbt/world.ts | 11 ++++++-----
- 3 files changed, 10 insertions(+), 9 deletions(-)
-[15:32:12]    OK dalam 1 detik
-[15:32:13] ffmpeg dari imageio-ffmpeg: C:\Users\fauzi\AppData\Local\Programs\Python\Python311\Lib\site-packages\imageio_ffmpeg\binaries\ffmpeg-win-x86_64-v9.0.2.exe
-[15:32:13] node v22.22.1
-[15:32:13] still: GbtLook frame 30,90,150,210
-[15:32:13] == render still GbtLook (GPU)
-still 30 2.5s
+ studio/hja_job.json            |  2 +-
+ studio/src/videos/gbt/cast.ts  | 20 ++++++++++++++++++++
+ studio/src/videos/gbt/story.ts | 15 +++++++++++----
+ studio/src/videos/gbt/world.ts | 40 +++++++++++++++++++++++++++++++++++++---
+ 4 files changed, 69 insertions(+), 8 deletions(-)
+[15:36:30]    OK dalam 1 detik
+[15:36:30] ffmpeg dari imageio-ffmpeg: C:\Users\fauzi\AppData\Local\Programs\Python\Python311\Lib\site-packages\imageio_ffmpeg\binaries\ffmpeg-win-x86_64-v9.0.2.exe
+[15:36:30] node v22.22.1
+[15:36:30] still: GbtLook frame 30,90,150,210,270
+[15:36:30] == render still GbtLook (GPU)
+still 30 2.6s
 still 90 2.7s
-still 150 2.5s
+still 150 3.9s
 still 210 2.6s
-[15:32:29]    OK dalam 16 detik
-[15:32:29] == lembar banding
+still 270 2.4s
+[15:36:50]    OK dalam 20 detik
+[15:36:50] == lembar banding
 C:\Users\fauzi\kilas90menitupgrade\qa\hja\gbt-banding.jpg (2200, 1296)
-[15:32:29]    OK dalam 0 detik
-[15:32:29] SELESAI
+[15:36:51]    OK dalam 0 detik
+[15:36:51] SELESAI
