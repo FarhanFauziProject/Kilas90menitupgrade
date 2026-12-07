@@ -1,24 +1,70 @@
-﻿HarusJadiAnimasi - langkah: stills - 2026-12-07T15:38:33
-[15:38:33] == tarik repo HarusJadiAnimasi
+﻿HarusJadiAnimasi - langkah: stills - 2026-12-07T15:56:38
+[15:56:38] == tarik repo HarusJadiAnimasi
 From https://github.com/FarhanFauziProject/HarusJadiAnimasi
-   8427a0c..c4523d2  main       -> origin/main
-Updating 8427a0c..c4523d2
+   c4523d2..6c826cb  main       -> origin/main
+Updating c4523d2..6c826cb
 Fast-forward
- studio/src/videos/gbt/story.ts | 6 +++---
- studio/src/videos/gbt/world.ts | 8 +++-----
- 2 files changed, 6 insertions(+), 8 deletions(-)
-[15:38:34]    OK dalam 1 detik
-[15:38:34] ffmpeg dari imageio-ffmpeg: C:\Users\fauzi\AppData\Local\Programs\Python\Python311\Lib\site-packages\imageio_ffmpeg\binaries\ffmpeg-win-x86_64-v9.0.2.exe
-[15:38:34] node v22.22.1
-[15:38:34] still: GbtLook frame 30,90,150,210,270
-[15:38:34] == render still GbtLook (GPU)
-still 30 2.6s
-still 90 2.7s
-still 150 3.5s
-still 210 2.6s
-still 270 2.4s
-[15:38:53]    OK dalam 19 detik
-[15:38:53] == lembar banding
-C:\Users\fauzi\kilas90menitupgrade\qa\hja\gbt-banding.jpg (2200, 1296)
-[15:38:54]    OK dalam 0 detik
-[15:38:54] SELESAI
+ studio/hja_job.json                       |   6 +-
+ studio/public/gbt/persebaya_logo.png      | Bin 0 -> 185569 bytes
+ studio/public/gbt/persib_logo.png         | Bin 0 -> 88694 bytes
+ studio/shorts/persebaya-persib/HANDOFF.md |  26 +
+ studio/src/Root.tsx                       |   2 +
+ studio/src/videos/persib/Bridge.tsx       | 119 ++++
+ studio/src/videos/persib/build.ts         | 703 +++++++++++++++++++++++
+ studio/src/videos/persib/cardshade.ts     |  85 +++
+ studio/src/videos/persib/cast.ts          | 599 ++++++++++++++++++++
+ studio/src/videos/persib/grade.ts         | 179 ++++++
+ studio/src/videos/persib/ink.ts           | 393 +++++++++++++
+ studio/src/videos/persib/lensblur.ts      | 139 +++++
+ studio/src/videos/persib/lights.ts        |  63 +++
+ studio/src/videos/persib/paint.ts         | 720 +++++++++++++++++++++++
+ studio/src/videos/persib/shade.ts         |  77 +++
+ studio/src/videos/persib/story.ts         | 186 ++++++
+ studio/src/videos/persib/toon.ts          | 909 ++++++++++++++++++++++++++++++
+ studio/src/videos/persib/world.ts         | 682 ++++++++++++++++++++++
+ 18 files changed, 4885 insertions(+), 3 deletions(-)
+ create mode 100644 studio/public/gbt/persebaya_logo.png
+ create mode 100644 studio/public/gbt/persib_logo.png
+ create mode 100644 studio/shorts/persebaya-persib/HANDOFF.md
+ create mode 100644 studio/src/videos/persib/Bridge.tsx
+ create mode 100644 studio/src/videos/persib/build.ts
+ create mode 100644 studio/src/videos/persib/cardshade.ts
+ create mode 100644 studio/src/videos/persib/cast.ts
+ create mode 100644 studio/src/videos/persib/grade.ts
+ create mode 100644 studio/src/videos/persib/ink.ts
+ create mode 100644 studio/src/videos/persib/lensblur.ts
+ create mode 100644 studio/src/videos/persib/lights.ts
+ create mode 100644 studio/src/videos/persib/paint.ts
+ create mode 100644 studio/src/videos/persib/shade.ts
+ create mode 100644 studio/src/videos/persib/story.ts
+ create mode 100644 studio/src/videos/persib/toon.ts
+ create mode 100644 studio/src/videos/persib/world.ts
+[15:56:41]    OK dalam 2 detik
+[15:56:41] ffmpeg dari imageio-ffmpeg: C:\Users\fauzi\AppData\Local\Programs\Python\Python311\Lib\site-packages\imageio_ffmpeg\binaries\ffmpeg-win-x86_64-v9.0.2.exe
+[15:56:41] node v22.22.1
+[15:56:41] still: PersebayaPersib frame 96,160,300,420,530,630,715,790,905,975,1080,1220,1310,1395,1480,1640,1800,1885,2010
+[15:56:41] == render still PersebayaPersib (GPU)
+still 96 2.6s
+still 160 2.6s
+still 300 2.9s
+still 420 3.3s
+still 530 2.6s
+still 630 3.1s
+still 715 2.6s
+still 790 2.7s
+still 905 2.7s
+still 975 2.7s
+still 1080 2.8s
+still 1220 2.7s
+still 1310 3.2s
+still 1395 2.8s
+still 1480 2.2s
+still 1640 2.7s
+still 1800 2.4s
+still 1885 2.4s
+still 2010 2.3s
+[15:57:38]    OK dalam 57 detik
+[15:57:38] == lembar banding
+C:\Users\fauzi\kilas90menitupgrade\qa\hja\pp-banding.jpg (6984, 1296)
+[15:57:39]    OK dalam 1 detik
+[15:57:39] SELESAI
