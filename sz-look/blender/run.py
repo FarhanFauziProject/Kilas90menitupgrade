@@ -48,6 +48,8 @@ def find_blender():
 
 
 def frames_for(shots, total):
+    if JOB.get('epvideo'):   # episode video: every frame of the VO
+        return list(range(round(total * FPS)))
     if JOB.get('motion'):   # Hybrid 4 motion preview: every frame of the clip
         return list(range(round(JOB['motion'].get('dur', 10) * FPS)))
     if MODE == 'cek' and JOB.get('pick'):
@@ -142,6 +144,16 @@ def blender():
 
 def finish(info, fs):
     from PIL import Image, ImageDraw, ImageFont
+    if JOB.get('epvideo'):   # episode video with the VO, + a contact sheet of one frame per second
+        mp4 = os.path.join(OUT, 'episode.mp4'); au = os.path.join(ROOT, 'audio', JOB.get('audio', 'vo.mp3'))
+        subprocess.check_call([ffmpeg(), '-v', 'error', '-y', '-framerate', str(FPS), '-i', os.path.join(OUT, 'frames', '%04d.png'), '-i', au, '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p',
+                               '-c:v', 'libx264', '-crf', '17', '-preset', 'medium', '-c:a', 'aac', '-b:a', '192k', '-shortest', mp4])
+        fl = sorted(glob.glob(os.path.join(OUT, 'frames', '*.png')))[::FPS]; tw, th, cols = 216, 384, 10
+        sheet = Image.new('RGB', (cols * tw, ((len(fl) + cols - 1) // cols) * th), '#111')
+        for k, fn in enumerate(fl): sheet.paste(Image.open(fn).convert('RGB').resize((tw, th)), ((k % cols) * tw, (k // cols) * th))
+        sheet.save(os.path.join(OUT, 'storyboard.jpg'), quality=85); log('selesai', mp4)
+        if JOB.get('tag'): kd = os.path.join(ROOT, 'out', 'keep', JOB['tag']); os.makedirs(kd, exist_ok=True); shutil.copy(mp4, kd)
+        return
     if JOB.get('motion'):   # Hybrid 4: motion preview -> mp4 + a contact sheet of every 10th frame (the sheet is what the agent sends back)
         mp4 = os.path.join(OUT, 'motion.mp4')
         subprocess.check_call([ffmpeg(), '-v', 'error', '-y', '-framerate', str(FPS), '-i', os.path.join(OUT, 'frames', '%04d.png'), '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p',
