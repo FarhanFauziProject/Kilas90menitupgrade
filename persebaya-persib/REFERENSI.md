@@ -10,11 +10,15 @@ Semua dunia dibangun pakai kode. Foto hanya jadi acuan bentuk dan warna, tidak d
 | 16' | Tembakan Yusuf Meilana, ditepis kiper Persib Teja Paku Alam |
 | 45+3' | **0-1** penalti Francisco Rivera (pelanggaran Loncar, dicek VAR dulu) |
 | babak 2 | Mutombo masuk menggantikan Marc Klok; Julio Cesar masuk menggantikan Loncar; Ragnar Oratmangoen masuk menggantikan Beckham Putra |
-| 48' | **1-1** sundulan Gabriel Mutombo (pemain pengganti), dari sundulan Julio Cesar hasil tendangan bebas Adam Alis |
+| 47'/48' | **1-1** sundulan Gabriel Mutombo (pemain pengganti), dari sundulan Julio Cesar hasil tendangan bebas Adam Alis |
 | 56' | Matheus Lagoa satu lawan satu dengan Teja, bola melambung di atas mistar |
 | 78' | **1-2** Balsa Sekulic, sontekan di tengah kerumunan bek |
 | 80' | **1-3** Luka Menalo, tembakan keras satu lawan satu dengan kiper Lutfi Masrohan, umpan terobosan William Barros |
 | setelah laga | Di area tunnel, Thom Haye, Fitrah Maulana dan Teja Paku Alam mengaku dipukul. Pelakunya **diduga** seorang pemain dan fisioterapis Persebaya. Igor Tolic (pelatih Persib) minta oknum itu disingkirkan dari sepak bola. |
+
+Catatan: persebaya.id menulis gol penyama di menit 47, media lain 48. Di naskah cukup sebut "awal babak kedua".
+
+Konteks: Persib datang sebagai **juara bertahan**. **Suporter tim tamu dilarang hadir** di GBT (keputusan panpel dan Polrestabes Surabaya), jadi tidak ada Bobotoh di tribun. Sebelum laga, Persebaya belum menang dalam 4 laga liga terakhir.
 
 Klasemen setelah pekan 12: Persib ke-5 dengan 22 poin (7M 1S 4K), Persija pemuncak dengan 26 poin, Persebaya ke-12 dengan 14 poin.
 
@@ -32,7 +36,7 @@ Sumber: viva.co.id, detik.com, antaranews (Jabar & Jatim), kompas.com, medcom.id
 
 ## Jersey 2026/27
 - **Persebaya (tuan rumah):** hijau (kandang). Sponsor baru Implora dengan aksen gambar kecup bibir. Apparel AZA.
-- **Persib (tamu):** jersey tandang. Warna laga ini **belum terkonfirmasi**; kemungkinan putih (jersey tandang ACL Two putih). Kandang biru dengan garis vertikal. Apparel Kelme.
+- **Persib (tamu):** **putih dengan aksen kuning dan hitam** (terkonfirmasi dari foto selebrasi laga ini, lintasbalikpapan.com). Apparel Kelme.
 - Kiper: Teja Paku Alam (Persib), Lutfi Masrohan (Persebaya). Warna jersey kiper juga belum terkonfirmasi.
 
 ## Logo (folder `ref/`)
