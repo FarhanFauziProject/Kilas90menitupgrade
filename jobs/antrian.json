@@ -1,11 +1,5 @@
 {
- "id": "ep-mu-sb26",
- "job": "gm",
- "proyek": "gaya-final",
- "dir": "ep-mu-sb26",
- "shotfile": "mu",
- "stills": [
-  "04=4.4",
-  "11=13.3"
- ]
+  "id": "sz-look-ep-prev",
+  "job": "blcek",
+  "proyek": "sz-look"
 }
