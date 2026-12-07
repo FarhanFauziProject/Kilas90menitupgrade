@@ -20,3 +20,9 @@ Cek kode tanpa render (cloud): /tmp boot test = buka index.html?shotfile=mu, ren
   bola 1,6x + jejak putih (C15); crane dari atas kepala penonton (C13); kabin menahan di pemain dulu (C27); judul klasemen & teks pencarian.
 ## Berikutnya
 - Audio: SFX (hujan, ketik, pesawat, sorak, peluit, jaring, kilat kamera) + musik berlisensi, hening 0,5–1 dtk sebelum "Lima kosong".
+
+## 7 Des 2026 — audit glitch + audio
+- Audit glitch per frame: `window.audit(fps, t0, t1)` di web/main.js (tanpa render). Semua glitch nyata 0; sisa catatan disengaja (OTS C03, pemain latar di tepi C01/C10/C11, keluar frame saat ikut bola C15, net gawang C15).
+- Storyboard disetujui Farhan: qa/ep-mu-storyboard-LENGKAP3.jpg.
+- Audio: SFX asli CC0 BigSoundBank (tools/realsfx.py), cue di ep-mu/audio/cues.json, mix `python tools/mixdown.py ep-mu/audio/cues.json <vo.wav> audio/mix_mu.m4a` -> audio/mix_mu.m4a (55,1 dtk, tanpa musik, hening sebelum "Lima kosong").
+- Render penuh nanti: job {"job":"full","proyek":"gaya-final","shotfile":"mu","audio":"audio/mix_mu.m4a"} — hanya setelah Farhan setuju.

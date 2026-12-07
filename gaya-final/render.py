@@ -102,7 +102,7 @@ def main():
             n = 0
             for f in range(round(t0s * FPS), round(t1s * FPS)): _, jpg = grab(page, f / FPS); ff.stdin.write(jpg); n += 1
             ff.stdin.close(); ff.wait()
-            mix = '' if os.environ.get('NOAUDIO') else os.path.join(ROOT, 'audio', JOBW['audio']) if JOBW.get('audio') else next((os.path.join(ROOT, 'audio', nm) for nm in ('mix.wav', 'mix.m4a') if os.path.exists(os.path.join(ROOT, 'audio', nm))), '')
+            mix = '' if os.environ.get('NOAUDIO') else os.path.join(ROOT, os.environ['AUDIO']) if os.environ.get('AUDIO') else os.path.join(ROOT, 'audio', JOBW['audio']) if JOBW.get('audio') else next((os.path.join(ROOT, 'audio', nm) for nm in ('mix.wav', 'mix.m4a') if os.path.exists(os.path.join(ROOT, 'audio', nm))), '')
             os.makedirs(os.path.dirname(out) or '.', exist_ok=True)
             if mix: subprocess.check_call([ffmpeg(), '-v', 'error', '-y', '-i', tmp, '-ss', str(t0s), '-t', str(t1s - t0s), '-i', mix, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', out])
             else: shutil.copy(tmp, out)
@@ -158,7 +158,7 @@ def main():
             lst = os.path.join(OUT, 'parts.txt'); open(lst, 'w').write(''.join(f"file '{os.path.basename(x)}'\n" for x in parts))
             silent = os.path.join(OUT, 'video_noaudio.mp4')
             subprocess.check_call([ffmpeg(), '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', lst, '-c', 'copy', silent])
-            mix = os.path.join(ROOT, 'audio', JOBW['audio']) if JOBW.get('audio') else next((os.path.join(ROOT, 'audio', n) for n in ('mix.wav', 'mix.m4a') if os.path.exists(os.path.join(ROOT, 'audio', n))), '')
+            mix = os.path.join(ROOT, os.environ['AUDIO']) if os.environ.get('AUDIO') else os.path.join(ROOT, 'audio', JOBW['audio']) if JOBW.get('audio') else next((os.path.join(ROOT, 'audio', n) for n in ('mix.wav', 'mix.m4a') if os.path.exists(os.path.join(ROOT, 'audio', n))), '')
             final = os.path.join(OUT, 'video.mp4')
             if mix:
                 subprocess.check_call([ffmpeg(), '-v', 'error', '-y', '-i', silent, '-i', mix, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', final])

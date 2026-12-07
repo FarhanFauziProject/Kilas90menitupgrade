@@ -98,13 +98,13 @@
   "bigsoundbank_id": "0541",
   "url": "https://bigsoundbank.com/UPLOAD/mp3/0541.mp3",
   "license": "CC0 1.0 (BigSoundBank, Joseph Sardin)",
-  "dipotong": "8.5–14.5 s"
+  "dipotong": "8.5\u201314.5 s"
  },
  "motor-starter": {
   "bigsoundbank_id": "0884",
   "url": "https://bigsoundbank.com/UPLOAD/mp3/0884.mp3",
   "license": "CC0 1.0 (BigSoundBank, Joseph Sardin)",
-  "dipotong": "0.4–8.4 s"
+  "dipotong": "0.4\u20138.4 s"
  },
  "motor-gas": {
   "bigsoundbank_id": "0603",
@@ -125,30 +125,140 @@
   "bigsoundbank_id": "0122",
   "url": "https://bigsoundbank.com/UPLOAD/mp3/0122.mp3",
   "license": "CC0 1.0 (BigSoundBank, Joseph Sardin)",
-  "dipotong": "0–12 s"
+  "dipotong": "0\u201312 s"
  },
  "pedesaan-siang": {
   "bigsoundbank_id": "0097",
   "url": "https://bigsoundbank.com/UPLOAD/mp3/0097.mp3",
   "license": "CC0 1.0 (BigSoundBank, Joseph Sardin)",
-  "dipotong": "0–14 s"
+  "dipotong": "0\u201314 s"
  },
  "langkah-beton": {
   "bigsoundbank_id": "0514",
   "url": "https://bigsoundbank.com/UPLOAD/mp3/0514.mp3",
   "license": "CC0 1.0 (BigSoundBank, Joseph Sardin)",
-  "dipotong": "0–4 s"
+  "dipotong": "0\u20134 s"
  },
  "langkah-cepat-beton": {
   "bigsoundbank_id": "1318",
   "url": "https://bigsoundbank.com/UPLOAD/mp3/1318.mp3",
   "license": "CC0 1.0 (BigSoundBank, Joseph Sardin)",
-  "dipotong": "0.5–4.5 s"
+  "dipotong": "0.5\u20134.5 s"
  },
  "diesel-besar": {
   "bigsoundbank_id": "0967",
   "url": "https://bigsoundbank.com/UPLOAD/mp3/0967.mp3",
   "license": "CC0 1.0 (BigSoundBank, Joseph Sardin)",
-  "dipotong": "1–9 s"
+  "dipotong": "1\u20139 s"
+ },
+ "pintu-loker": {
+  "bigsoundbank_id": "0616",
+  "url": "https://bigsoundbank.com/UPLOAD/mp3/0616.mp3",
+  "license": "CC0 1.0 (BigSoundBank, Joseph Sardin)"
+ },
+ "ketik-cepat": {
+  "bigsoundbank_id": "734",
+  "url": "https://bigsoundbank.com/UPLOAD/mp3/734.mp3",
+  "license": "CC0 1.0 (BigSoundBank, Joseph Sardin)"
+ },
+ "klik-mouse": {
+  "bigsoundbank_id": "742",
+  "url": "https://bigsoundbank.com/UPLOAD/mp3/742.mp3",
+  "license": "CC0 1.0 (BigSoundBank, Joseph Sardin)"
+ },
+ "jari-layar": {
+  "bigsoundbank_id": "650",
+  "url": "https://bigsoundbank.com/UPLOAD/mp3/650.mp3",
+  "license": "CC0 1.0 (BigSoundBank, Joseph Sardin)"
+ },
+ "koper-roda": {
+  "bigsoundbank_id": "802",
+  "url": "https://bigsoundbank.com/UPLOAD/mp3/802.mp3",
+  "license": "CC0 1.0 (BigSoundBank, Joseph Sardin)"
+ },
+ "tepuk-150": {
+  "bigsoundbank_id": "019",
+  "url": "https://bigsoundbank.com/UPLOAD/mp3/019.mp3",
+  "license": "CC0 1.0 (BigSoundBank, Joseph Sardin)"
+ },
+ "tepuk-600": {
+  "bigsoundbank_id": "021",
+  "url": "https://bigsoundbank.com/UPLOAD/mp3/021.mp3",
+  "license": "CC0 1.0 (BigSoundBank, Joseph Sardin)"
+ },
+ "penonton-spanyol": {
+  "bigsoundbank_id": "825",
+  "url": "https://bigsoundbank.com/UPLOAD/mp3/825.mp3",
+  "license": "CC0 1.0 (BigSoundBank, Joseph Sardin)"
+ },
+ "spidol-papan": {
+  "bigsoundbank_id": "7",
+  "url": "https://bigsoundbank.com/UPLOAD/mp3/7.mp3",
+  "license": "CC0 1.0 (BigSoundBank, Joseph Sardin)"
+ },
+ "bola-tendang": {
+  "bigsoundbank_id": "044",
+  "url": "https://bigsoundbank.com/UPLOAD/mp3/044.mp3",
+  "license": "CC0 1.0 (BigSoundBank, Joseph Sardin)"
+ },
+ "bola-pantul": {
+  "bigsoundbank_id": "045",
+  "url": "https://bigsoundbank.com/UPLOAD/mp3/045.mp3",
+  "license": "CC0 1.0 (BigSoundBank, Joseph Sardin)"
+ },
+ "peluit-kayu": {
+  "bigsoundbank_id": "196",
+  "url": "https://bigsoundbank.com/UPLOAD/mp3/196.mp3",
+  "license": "CC0 1.0 (BigSoundBank, Joseph Sardin)"
+ },
+ "kamera-jepret": {
+  "bigsoundbank_id": "307",
+  "url": "https://bigsoundbank.com/UPLOAD/mp3/307.mp3",
+  "license": "CC0 1.0 (BigSoundBank, Joseph Sardin)"
+ },
+ "kamera-jepret2": {
+  "bigsoundbank_id": "308",
+  "url": "https://bigsoundbank.com/UPLOAD/mp3/308.mp3",
+  "license": "CC0 1.0 (BigSoundBank, Joseph Sardin)"
+ },
+ "obrolan-ruang": {
+  "bigsoundbank_id": "542",
+  "url": "https://bigsoundbank.com/UPLOAD/mp3/542.mp3",
+  "license": "CC0 1.0 (BigSoundBank, Joseph Sardin)"
+ },
+ "dengung-kabin": {
+  "bigsoundbank_id": "032",
+  "url": "https://bigsoundbank.com/UPLOAD/mp3/032.mp3",
+  "license": "CC0 1.0 (BigSoundBank, Joseph Sardin)"
+ },
+ "pesawat-baling": {
+  "bigsoundbank_id": "478",
+  "url": "https://bigsoundbank.com/UPLOAD/mp3/478.mp3",
+  "license": "CC0 1.0 (BigSoundBank, Joseph Sardin)"
+ },
+ "pedesaan": {
+  "bigsoundbank_id": "097",
+  "url": "https://bigsoundbank.com/UPLOAD/mp3/097.mp3",
+  "license": "CC0 1.0 (BigSoundBank, Joseph Sardin)"
+ },
+ "langkah-cepat2": {
+  "bigsoundbank_id": "18",
+  "url": "https://bigsoundbank.com/UPLOAD/mp3/18.mp3",
+  "license": "CC0 1.0 (BigSoundBank, Joseph Sardin)"
+ },
+ "koper-kerja": {
+  "bigsoundbank_id": "803",
+  "url": "https://bigsoundbank.com/UPLOAD/mp3/803.mp3",
+  "license": "CC0 1.0 (BigSoundBank, Joseph Sardin)"
+ },
+ "klik-pen": {
+  "bigsoundbank_id": "613",
+  "url": "https://bigsoundbank.com/UPLOAD/mp3/613.mp3",
+  "license": "CC0 1.0 (BigSoundBank, Joseph Sardin)"
+ },
+ "angin-kencang": {
+  "bigsoundbank_id": "595",
+  "url": "https://bigsoundbank.com/UPLOAD/mp3/595.mp3",
+  "license": "CC0 1.0 (BigSoundBank, Joseph Sardin)"
  }
 }

@@ -58,7 +58,7 @@ while ($true) {
       switch ($j.job) {
         'cek'   { python render.py sheet --gpu; $ok = $?; if ($ok) { Copy-Item out\storyboard.jpg "$ROOT\qa\$tag-storyboard.jpg" -Force; $files = @("qa/$tag-storyboard.jpg") } }
         'detik' { python render.py contact --gpu; $ok = $?; if ($ok) { Copy-Item out\contact.jpg "$ROOT\qa\$tag-contact.jpg" -Force; $files = @("qa/$tag-contact.jpg") } }
-        'full'  { if (Test-Path tools\mix.py) { python tools\mix.py }; python render.py video --gpu --fps 60; $ok = $?; if ($ok) { python "$ROOT\kecilkan.py" out\video.mp4 "$ROOT\qa\$tag-video_kecil.mp4"; $ok = $?; $files = @("qa/$tag-video_kecil.mp4") } }
+        'full'  { if (Test-Path tools\mix.py) { python tools\mix.py }; $env:SHOTFILE = $j.shotfile; $env:AUDIO = $j.audio; python render.py video --gpu --fps 60; $ok = $?; $env:SHOTFILE = $null; $env:AUDIO = $null; if ($ok) { python "$ROOT\kecilkan.py" out\video.mp4 "$ROOT\qa\$tag-video_kecil.mp4"; $ok = $?; $files = @("qa/$tag-video_kecil.mp4") } }
         # Blender: web engine exports the scene, Blender (Cycles, GPU) renders it, the log always comes back to qa/
         'blcek'  { python blender\run.py cek; $ok = $?; Copy-Item out\bl\run.log "$ROOT\qa\$tag-bl-log.txt" -Force -ErrorAction SilentlyContinue; $files = @("qa/$tag-bl-log.txt")
                    if ($ok) { Copy-Item out\bl\storyboard.jpg "$ROOT\qa\$tag-bl-storyboard.jpg" -Force; $files += "qa/$tag-bl-storyboard.jpg" } }
@@ -79,7 +79,7 @@ while ($true) {
         'gmclip' { $d = if ($j.dir) { $j.dir } else { "$tag-gm" }; $n = if ($j.nama) { $j.nama } else { 'clip' }; $env:SHOTFILE = $j.shotfile; $env:SLOW = $j.slow; $env:LOOK = $j.look; python render.py clip --gpu --fps 30 --only $j.only; $ok = $?; $env:SHOTFILE = $null; $env:SLOW = $null; $env:LOOK = $null
                    if ($ok) { New-Item -ItemType Directory -Force "$ROOT\qa\$d" | Out-Null; python "$ROOT\kecilkan.py" out\clip.mp4 "$ROOT\qa\$d\$n.mp4"; $ok = $?; Copy-Item out\clip-log.txt "$ROOT\qa\$d\$n-log.txt" -Force; $files = @("qa/$d/$n.mp4", "qa/$d/$n-log.txt") } }
         # R10: native excerpt with final audio: {"job": "seq", "proyek": "gaya-final", "dir": "...", "nama": "seq", "t0": 24.4, "t1": 41.0, "look": "C"}
-        'seq' { $d = $j.dir; $env:LOOK = $j.look; $env:SHOTFILE = $j.shotfile; $env:NOAUDIO = $j.noaudio; New-Item -ItemType Directory -Force "$ROOT\qa\$d" | Out-Null; python render.py seq "$ROOT\qa\$d\$($j.nama).mp4" $j.t0 $j.t1 --gpu --fps 30; $ok = $?; $env:LOOK = $null; $env:SHOTFILE = $null; $env:NOAUDIO = $null
+        'seq' { $d = $j.dir; $env:LOOK = $j.look; $env:SHOTFILE = $j.shotfile; $env:NOAUDIO = $j.noaudio; $env:AUDIO = $j.audio; New-Item -ItemType Directory -Force "$ROOT\qa\$d" | Out-Null; python render.py seq "$ROOT\qa\$d\$($j.nama).mp4" $j.t0 $j.t1 --gpu --fps 30; $ok = $?; $env:LOOK = $null; $env:SHOTFILE = $null; $env:NOAUDIO = $null
                 $files = @("qa/$d/$($j.nama).mp4", "qa/$d/$($j.nama).mp4.log.txt") }
         # ep-mu: unduh model Sketchfab (CC0/CC-BY) dengan token di laptop: {"job": "sfget", "proyek": "gaya-final", "daftar": "ep-mu/sketchfab.json"}
         'sfget' { $dl = if ($j.daftar) { $j.daftar } else { 'ep-mu/sketchfab.json' }; python tools\sketchfab_get.py $dl; $ok = $?
