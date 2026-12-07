@@ -9,17 +9,17 @@ $HJA = Join-Path (Split-Path $ROOT -Parent) 'HarusJadiAnimasi'
 $QA = Join-Path $ROOT 'qa\hja'
 New-Item -ItemType Directory -Force $QA | Out-Null
 $LOG = Join-Path $QA 'log.txt'
-function Log($m) { $l = '[{0}] {1}' -f (Get-Date -Format 'HH:mm:ss'), $m; Write-Host $l; Add-Content -Path $LOG -Value $l }
+function Log($m) { $l = '[{0}] {1}' -f (Get-Date -Format 'HH:mm:ss'), $m; Write-Host $l; Add-Content -Path $LOG -Value $l -Encoding UTF8 }
 function Jalan($nama, [scriptblock]$b) {
   Log "== $nama"
   $t0 = Get-Date
   $global:LASTEXITCODE = 0
-  & $b *>&1 | ForEach-Object { "$_" } | Tee-Object -FilePath $LOG -Append | Out-Host
+  & $b *>&1 | ForEach-Object { "$_" } | ForEach-Object { Write-Host $_; Add-Content -Path $LOG -Value $_ -Encoding UTF8 }
   $ok = $?; if ($LASTEXITCODE -and $LASTEXITCODE -ne 0) { $ok = $false }
   Log ("   {0} dalam {1:n0} detik" -f ($(if ($ok) { 'OK' } else { "GAGAL (exit $LASTEXITCODE)" }), ((Get-Date) - $t0).TotalSeconds))
   if (-not $ok) { exit 1 }
 }
-Set-Content -Path $LOG -Value "HarusJadiAnimasi - langkah: $langkah - $(Get-Date -Format s)"
+Set-Content -Path $LOG -Encoding UTF8 -Value "HarusJadiAnimasi - langkah: $langkah - $(Get-Date -Format s)"
 
 # 1. repo HJA
 Jalan 'tarik repo HarusJadiAnimasi' {
@@ -64,7 +64,7 @@ if ($langkah -in 'semua', 'stills') {
 }
 # 4. video penuh BridgeShort (tanpa suara: stem audio contoh tidak ikut di repo)
 if ($langkah -in 'semua', 'full') {
-  Jalan 'render video penuh BridgeShort (GPU, 1080x1920 30 fps)' { npx remotion render src/index.ts BridgeShort out/bridge.mp4 --gl=angle }
+  Jalan 'render video penuh BridgeShort (GPU, 1080x1920 30 fps, 2 tab, timeout 180 dtk)' { npx remotion render src/index.ts BridgeShort out/bridge.mp4 --gl=angle --concurrency=2 --timeout=180000 }
   Jalan 'kecilkan untuk GitHub' { python (Join-Path $ROOT 'kecilkan.py') out\bridge.mp4 (Join-Path $QA 'bridge_kecil.mp4') }
   Log "Video penuh di laptop: $studio\out\bridge.mp4"
 }
