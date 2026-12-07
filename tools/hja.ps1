@@ -53,14 +53,19 @@ $tmp = [Environment]::GetEnvironmentVariable('REMOTION_TMP', 'User'); if ($tmp) 
 Push-Location $studio
 # 3. still + lembar banding (baris atas: kita, baris bawah: referensi)
 if ($langkah -in 'semua', 'stills') {
-  $frames = '150,500,900,1300,1700,1950'
+  # komposisi + frame dari studio\hja_job.json kalau ada (diisi Claude), selain itu contoh jembatan
+  $comp = 'BridgeShort'; $frames = '150,500,900,1300,1700,1950'; $name = 'bridge'
+  $cfg = Join-Path $studio 'hja_job.json'
+  if (Test-Path $cfg) { $j = Get-Content $cfg -Raw | ConvertFrom-Json; $comp = $j.komposisi; $frames = $j.frames; $name = $j.nama }
+  Log "still: $comp frame $frames"
   Remove-Item out\st -Recurse -Force -ErrorAction SilentlyContinue
-  Jalan 'render 6 still BridgeShort (GPU)' { node scripts/bridge-stills.mjs out/st/f $frames 0.5 }
+  Jalan "render still $comp (GPU)" { node scripts/bridge-stills.mjs out/st/f $frames 0.5 $comp }
   $ours = $frames.Split(',') | ForEach-Object { "out/st/f$_.jpg" }
   $all = Get-ChildItem (Join-Path $HJA 'references\frames') -Filter *.jpg | Sort-Object Name
   $ref = for ($i = 0; $i -lt 6 -and $all.Count; $i++) { $all[[math]::Floor($i * $all.Count / 6)].FullName }
-  Jalan 'lembar banding' { python scripts/sbs_sheet.py (Join-Path $QA 'banding.jpg') --ours @ours --ref @ref --h 640 }
-  foreach ($o in $ours) { Copy-Item $o (Join-Path $QA (Split-Path $o -Leaf)) -Force }
+  Get-ChildItem $QA -Filter "$name-*.jpg" -ErrorAction SilentlyContinue | Remove-Item -Force
+  Jalan 'lembar banding' { python scripts/sbs_sheet.py (Join-Path $QA "$name-banding.jpg") --ours @ours --ref @ref --h 640 }
+  foreach ($o in $ours) { Copy-Item $o (Join-Path $QA ("$name-" + (Split-Path $o -Leaf))) -Force }
 }
 # 4. video penuh BridgeShort (tanpa suara: stem audio contoh tidak ikut di repo)
 if ($langkah -in 'semua', 'full') {
