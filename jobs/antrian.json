@@ -1,14 +1,7 @@
 {
- "id": "ep-mu-sb29",
- "job": "gm",
+ "id": "ep-mu-full1",
+ "job": "full",
  "proyek": "gaya-final",
- "dir": "ep-mu-sb29",
  "shotfile": "mu",
- "stills": [
-  "06-C04-4.25=4.25",
-  "07-C04-4.60=4.6",
-  "22-C11-13.60=13.6",
-  "62-C37-46.15=46.15",
-  "62b-C37-45.5=45.5"
- ]
+ "audio": "audio/mix_mu.m4a"
 }
