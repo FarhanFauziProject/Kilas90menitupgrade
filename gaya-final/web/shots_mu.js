@@ -104,7 +104,7 @@ function cast(t) {
   // the dream: the No.10 on the podium, trophy over his head
   else if (t >= SH.C10 && t < SH.C12) {
     const up = sm(11.7, 12.3, t), I = idle(t, 0.4, 0.8);
-    A.push({ id: 'muA', rig: 'C', x: 0, z: 0, y: 0.4, face: 0, ex: 'laugh', medal: 1, hands: { L: lerp([-80, 600, 120], [-58, 1000, 30], up), R: lerp([80, 600, 120], [58, 1000, 30], up) }, hand: { L: 'fist', R: 'fist' }, headNod: -10 * up, sq: I.sq, look: [0, 0.4] });
+    A.push({ id: 'muA', rig: 'C', x: 0, z: 0, y: 0.4, face: 0, ex: 'laugh', medal: 1, hands: { L: lerp([-80, 420, 120], [-58, 1000, 30], up), R: lerp([80, 420, 120], [58, 1000, 30], up) }, hand: { L: 'fist', R: 'fist' }, headNod: -10 * up, sq: I.sq, look: [0, 0.4] });
     A.push({ id: 'muB', rig: 'C', x: -1.6, z: -0.6, y: 0.4, face: 20, ex: 'laugh', hands: { L: [-90, 900, 60], R: [90, 900, 60] }, hand: { L: 'open', R: 'open' }, sq: idle(t, 1.3, 1).sq });
     A.push({ id: 'muC', rig: 'C', x: 1.6, z: -0.5, y: 0.4, face: -20, ex: 'happy', hands: { L: [-100, 700, 80], R: [110, 920, 40] }, hand: { L: 'mitten', R: 'thumb' }, sq: idle(t, 2.1, 1).sq });
   }
@@ -228,7 +228,7 @@ export function buildShots() {
     S('C09', (u, lf, t) => { const k = sm(10.55, 10.85, t), d = (t - 8.6) * 0.55; return { set: 'bandara', bags: [[-1.4, -3.0 + d, 0.2], [1.35, -2.9 + d, -0.2]], trophy: { p: [0.82, 0.72, -3.2 + d + 0.32] }, mb: 0,
       cam: cam(lerp([-0.05, 1.22, -2.6 + d + 1.35], [0.6, 1.45, -3.2 + d + 2.2], k), lerp([-0.1, 1.22, -2.6 + d], [0.8, 1.25, -3.2 + d], k), 36), dof: { cinf: 6, focus: 0.95 }, shadow: { ext: 4 } }; }),
     // C10 the dream: on a golden podium, the trophy goes up, confetti; a heroic orbit from below
-    S('C10', (u, lf, t) => { const k = E.io(u), up = sm(11.7, 12.3, t); return { set: 'fantasi', trophy: { p: [0, 0.4 + lerp(1.05, 1.82, up), 0.05] }, confetti: clamp((t - 11.9) / 2.0), table: false, mb: 0.2,
+    S('C10', (u, lf, t) => { const k = E.io(u), up = sm(11.7, 12.3, t); return { set: 'fantasi', trophy: { p: [0, 0.4 + lerp(0.72, 1.82, up), 0.05] }, confetti: clamp((t - 11.9) / 2.0), table: false, mb: 0.2,
       cam: cam([3.2 * Math.sin(lerp(-0.5, 0.25, k)), lerp(0.8, 1.0, k), 3.2 * Math.cos(lerp(-0.5, 0.25, k))], [0, 1.7, 0], 44), dof: { cinf: 2 }, shadow: { ext: 6 } }; }),
     // C11 the dream table: Man United first by a mile; a push-in on the board
     S('C11', (u, lf, t) => { const k = E.io(u); return { set: 'fantasi', trophy: { p: [0, 2.22, 0.05] }, confetti: 1, mb: 0, cam: cam(lerp([0.6, 2.4, 3.2], [1.15, 2.45, 2.4], k), lerp([3.0, 2.7, -2.5], [3.22, 2.75, -2.5], k), 40), dof: { cinf: 0 } }; }),
