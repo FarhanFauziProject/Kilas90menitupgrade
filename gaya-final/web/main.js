@@ -361,7 +361,7 @@ window.audit = (fps = 15, from = 0, to = 1e9) => {
     const { set, acts } = poseState(st, Math.round(t * 30)); set.updateMatrixWorld(true);
     const cp = camera.position.clone(), fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
     // camera inside an object / underground: a ray forward and up meets a back face first
-    for (const [nm, d] of [['maju', fwd], ['atas', new THREE.Vector3(0, 1, 0)]]) { const h = hit(cp, d, 400, set); if (h && h.face && h.face.normal.clone().transformDirection(h.object.matrixWorld).dot(d) > 0.2) add(t, sh.id, nm === 'atas' ? 'kamera di bawah/di dalam objek' : 'kamera di dalam objek', h.object.name || h.object.parent?.name || '?', h.distance.toFixed(2) + ' m'); }
+    for (const [nm, d] of [['maju', fwd], ['atas', new THREE.Vector3(0, 1, 0)]]) { const h = hit(cp, d, 400, set); if (h && h.face && h.face.normal.clone().transformDirection(h.object.matrixWorld).dot(d) > 0.2) add(t, sh.id, nm === 'atas' ? 'kamera di bawah/di dalam objek' : 'kamera di dalam objek', [h.object, h.object.parent].map((o) => o ? (o.name || o.type) : '').join('<') + ' ' + h.point.toArray().map((v) => v.toFixed(1)).join(','), h.distance.toFixed(2) + ' m'); }
     { const look = new THREE.Vector3(...st.cam.look), dl = look.distanceTo(cp), h = hit(cp, fwd, dl, set); if (h && h.distance < Math.min(1.0, dl * 0.25)) add(t, sh.id, 'pandangan kamera ketutup', h.object.name || h.object.parent?.name || '?', h.distance.toFixed(2) + ' m'); }
     const sb = !(st.ov || {}).noSub && SUBC ? (st.sub ? subtitleK(t, st.sub.y ?? 1372, st.sub.x ?? W / 2, st.sub.k ?? 1, true) : subtitleK(t, st.subY ?? 1372, W / 2, 1, true)) : null;
     const faces = [];

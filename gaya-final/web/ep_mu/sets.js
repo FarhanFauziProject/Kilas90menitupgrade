@@ -38,7 +38,13 @@ export async function loadEp() {
     const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height; const g = cv.getContext('2d'); g.drawImage(img, 0, 0); const D = g.getImageData(0, 0, cv.width, cv.height), d = D.data;
     for (let i = 0; i < d.length; i += 4) { const r = d[i], gg = d[i + 1], b = d[i + 2], L = (r + gg + b) / 3;
       if (nm.startsWith('Cylinder01')) { if ((b - r > 35 && L < 130) || gg - r > 45) { d[i] = 222; d[i + 1] = 222; d[i + 2] = 222; } }   // the name and registration -> skin grey
-      else if (L > 236) { d[i] = 22; d[i + 1] = 30; d[i + 2] = 92; } }   // the tail's white numbers -> the tail navy
+    }
+    if (nm.startsWith('Cylinder02')) {   // the tail's light numbers sit inside the navy fin: light areas not connected to the texture's border become navy
+      const W2 = cv.width, H2 = cv.height, lt = (q) => d[q * 4] + d[q * 4 + 1] + d[q * 4 + 2] >= 330, seen = new Uint8Array(W2 * H2), st = [];
+      for (let x = 0; x < W2; x++) for (const y of [0, H2 - 1]) st.push(y * W2 + x); for (let y = 0; y < H2; y++) for (const x of [0, W2 - 1]) st.push(y * W2 + x);
+      while (st.length) { const q = st.pop(); if (seen[q] || !lt(q)) continue; seen[q] = 1; const x = q % W2, y = (q - x) / W2;
+        if (x > 0) st.push(q - 1); if (x < W2 - 1) st.push(q + 1); if (y > 0) st.push(q - W2); if (y < H2 - 1) st.push(q + W2); }
+      for (let q = 0; q < W2 * H2; q++) if (lt(q) && !seen[q]) { d[q * 4] = 14; d[q * 4 + 1] = 22; d[q * 4 + 2] = 78; } }
     g.putImageData(D, 0, 0); const T = new THREE.CanvasTexture(cv); T.flipY = o.material.map.flipY; T.colorSpace = o.material.map.colorSpace; T.wrapS = o.material.map.wrapS; T.wrapT = o.material.map.wrapT;
     o.material = o.material.clone(); o.material.map = T; o.material.needsUpdate = true; });
   for (const k of ['mu', 'persib', 'persebaya', 'baliutd']) IMG[k] = await img(`assets/klub/${k}.svg`);
@@ -99,7 +105,7 @@ export function drawSearch(g, w, h, k = 1, res = 0) {
   g.fillStyle = '#f6f7f9'; g.fillRect(0, 0, w, h); g.fillStyle = '#e3e6ea'; g.fillRect(0, 0, w, h * 0.09);
   g.fillStyle = '#ffffff'; g.strokeStyle = '#b9bec7'; g.lineWidth = 4; g.beginPath(); g.roundRect(w * 0.06, h * 0.16, w * 0.88, h * 0.14, h * 0.07); g.fill(); g.stroke();
   const q = 'liga paling mudah di dunia', n = Math.round(q.length * Math.max(0, Math.min(1, k)));
-  g.fillStyle = '#202124'; g.font = `800 ${h * 0.068}px Manrope`; { const mw = g.measureText(q + '|').width; if (mw > w * 0.8) g.font = `800 ${h * 0.068 * w * 0.8 / mw}px Manrope`; } g.textBaseline = 'middle'; g.fillText(q.slice(0, n) + (k < 1 ? '|' : ''), w * 0.1, h * 0.23);
+  g.fillStyle = '#202124'; g.font = `800 ${h * 0.068}px Manrope`; { const mw = g.measureText(q + '|').width; if (mw > w * 0.62) g.font = `800 ${h * 0.068 * w * 0.62 / mw}px Manrope`; } g.textBaseline = 'middle'; g.fillText(q.slice(0, n) + (k < 1 ? '|' : ''), w * 0.1, h * 0.23);
   if (res > 0) { g.globalAlpha = Math.min(1, res); const rows = [['Liga Indonesia', '"kompetisi paling mudah dimenangkan"?', true], ['Liga Inggris', 'terlalu sulit', false], ['Liga Spanyol', 'terlalu sulit', false]];
     rows.forEach(([a, b, hi], i) => { const y = h * (0.42 + i * 0.18); if (hi) { g.fillStyle = '#fff3b0'; g.fillRect(w * 0.05, y - h * 0.07, w * 0.9, h * 0.16); }
       g.fillStyle = '#1a47b8'; g.font = `800 ${h * 0.07}px Manrope`; g.fillText(a, w * 0.08, y - h * 0.015); g.fillStyle = '#4d5156'; g.font = `700 ${h * 0.045}px Manrope`; g.fillText(b, w * 0.08, y + h * 0.05); });

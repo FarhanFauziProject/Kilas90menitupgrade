@@ -213,7 +213,7 @@ export function buildShots() {
     // C04 punch-in on the screen: the results, Indonesia highlighted
     S('C04', (u, lf, t) => { const k = E.snap(clamp(u * 3)); return { set: 'kantor', type: 1, res: clamp((t - 3.85) / 0.3), mb: 0, cam: cam(lerp([0.36, 0.95, -0.62], [0.36, 0.93, -0.72], k), [0.36, 0.89, -1.27], 30), dof: { cinf: 0 }, shadow: { ext: 3 } }; }),
     // C05 a player at the wall map jabs Indonesia, eyes wide (the "solution"); a quick comic punch-in on the jab
-    S('C05', (u, lf, t) => { const k = sm(5.25, 5.4, t); return { set: 'kantor', type: 1, res: 1, pin: clamp((t - 5.25) / 0.2), mb: 0.3, sub: { y: 520 }, cam: cam(lerp([-1.85, 1.22, 0.5], [-2.4, 1.25, -0.15], k), lerp([-3.5, 1.38, -1.2], [-3.6, 1.45, -1.32], k), lerp(46, 40, k)), dof: { cinf: 3 }, shadow: { ext: 5 } }; }),
+    S('C05', (u, lf, t) => { const k = sm(5.25, 5.4, t); return { set: 'kantor', type: 1, res: 1, pin: clamp((t - 5.25) / 0.2), mb: 0.3, sub: { y: 520 }, cam: cam(lerp([-1.85, 1.22, 0.5], [-2.4, 1.25, -0.15], k), lerp([-3.5, 1.38, -1.2], [-3.66, 1.45, -1.25], k), lerp(46, 40, k)), dof: { cinf: 3 }, shadow: { ext: 5 } }; }),
     // C06 the globe: the camera swings from Europe to Asia as the arc draws from Manchester to Jakarta, the plane at its head
     S('C06', (u, lf, t) => { const k = E.io(u); return { set: 'globe', arc: clamp((t - 6.15) / 1.15), spin: 0, mb: 0, cam: cam(gdir(lerp(38, 12, k), lerp(25, 95, k), 21), [0, 0, 0], 40), dof: { cinf: 0 }, logo: true }; }),
     // C07 above the clouds: the airliner cruising past, tracked from the side, a slight bank
@@ -227,7 +227,7 @@ export function buildShots() {
     S('C10', (u, lf, t) => { const k = E.io(u), up = sm(11.25, 11.6, t); return { set: 'fantasi', trophy: { p: [0, 0.4 + lerp(1.05, 1.82, up), 0.05] }, confetti: clamp((t - 11.3) / 1.2), table: false, mb: 0.2,
       cam: cam([3.2 * Math.sin(lerp(-0.5, 0.25, k)), lerp(0.8, 1.0, k), 3.2 * Math.cos(lerp(-0.5, 0.25, k))], [0, 1.7, 0], 44), dof: { cinf: 2 }, shadow: { ext: 6 } }; }),
     // C11 the dream table: Man United first by a mile; a push-in on the board
-    S('C11', (u, lf, t) => { const k = E.io(u); return { set: 'fantasi', trophy: { p: [0, 2.22, 0.05] }, confetti: 1, mb: 0, cam: cam(lerp([0.6, 2.4, 3.2], [1.3, 2.45, 2.2], k), lerp([3.0, 2.7, -2.5], [3.35, 2.7, -2.5], k), 40), dof: { cinf: 0 } }; }),
+    S('C11', (u, lf, t) => { const k = E.io(u); return { set: 'fantasi', trophy: { p: [0, 2.22, 0.05] }, confetti: 1, mb: 0, cam: cam(lerp([0.6, 2.4, 3.2], [1.15, 2.45, 2.4], k), lerp([3.0, 2.7, -2.5], [3.15, 2.75, -2.5], k), 40), dof: { cinf: 0 } }; }),
     // C12 the tactics board: DATANG -> MENANG -> JUARA, the coach taps it, proud; dramatic push-in
     S('C12', (u, lf, t) => { const k = E.io(u); return { set: 'taktik', sub: { y: 1560 }, wb: 'DATANG\n↓\nMENANG\n↓\nJUARA', mb: 0, cam: cam(lerp([-0.5, 1.45, 2.7], [-0.3, 1.6, 1.4], k), [-0.15, 1.6, -3.3], 40), dof: { cinf: 2 }, shadow: { ext: 5 } }; }),
     // C13 Bandung: a high reveal over the blue stand, the koreo PERSIB, down to the pitch
@@ -265,7 +265,7 @@ export function buildShots() {
       return { set: 'papua', plane: { p: P0, ry: Math.PI / 2, rz: 0.06 }, mb: 0, cam: cam(cp, [P0[0] + lerp(40, 5, k), P0[1] + lerp(4, 40, k), P0[2] + lerp(70, 700, k)], lerp(36, 42, k), { near: 1 }), dof: { cinf: 0 }, shadow: { ext: 3000, c: [P0[0], P0[2] + 1500] } }; }),
     // C29 the valley floor: the team bus on the road among the gardens and the honai, tracked from the air
     S('C29', (u, lf, t) => { const k = E.io(u), tt = t - SH.C29, bx = -1840 + 13 * tt, bz = 650; const hb = heightAt(bx, bz);
-      return { set: 'papua', bus: [bx, bz, Math.PI / 2], mb: 0, cam: cam([bx - 16, hb + lerp(10, 8, k), bz - 24], [bx + 8, hb + 1.5, bz + 22], 40, { near: 0.3 }), dof: { cinf: 0 }, shadow: { ext: 120, c: [-1790, 690] } }; }),
+      return { set: 'papua', bus: [bx, bz, Math.PI / 2], mb: 0, cam: cam([bx - 20, hb + lerp(14, 11, k), bz - 34], [bx + 9, hb + 1.5, bz + 24], 40, { near: 0.3 }), dof: { cinf: 0 }, shadow: { ext: 120, c: [-1790, 690] } }; }),
     // C30 at the stadium: the bus rolls along the road by the wall, mountains behind (low tracking)
     S('C30', (u, lf, t) => { const tt = t - SH.C30, bz = 110 - 9 * tt; return { set: 'pendidikan', bus: [62, bz, Math.PI], mb: 0.2, cam: cam([52, 1.7, bz - 30], [61, 3.5, bz + 6], 34), dof: { cinf: 0 }, shadow: { ext: 60, c: [60, bz] } }; }),
     // C31 Stadion Pendidikan from above the corner, the green bowl small under the mountains; a slow push-in
@@ -280,7 +280,7 @@ export function buildShots() {
     // C35 "Lima kosong.": hard cut, the board: PERSIWA WAMENA 5–0 MANCHESTER UNITED
     S('C35', (u) => ({ set: 'skor', ov: { noSub: true }, skor: { home: 'PERSIWA', away: 'MAN UNITED', hs: 5, as: 0, hl: 'persiwa', al: 'mu' }, mb: 0, cam: cam([0, 2.6, lerp(7.2, 6.8, u)], [0, 2.6, 0], 40), dof: { cinf: 0 }, logo: true })),
     // C35b the strategy board now reads "???", the coach staring (silent)
-    S('C35b', (u) => { const k = E.io(u); return { set: 'taktik', wbSub: 'STRATEGI', wb: '???', ov: { noSub: true }, mb: 0, cam: cam(lerp([-0.4, 1.5, 2.6], [-0.3, 1.55, 2.2], k), [-0.6, 1.55, -3.3], 40), dof: { cinf: 2 }, shadow: { ext: 5 } }; }),
+    S('C35b', (u) => { const k = E.io(u); return { set: 'taktik', wbSub: 'STRATEGI', wb: '???', ov: { noSub: true }, mb: 0, cam: cam(lerp([-0.45, 1.5, 2.7], [-0.4, 1.55, 2.35], k), [-0.45, 1.55, -3.3], 46), dof: { cinf: 2 }, shadow: { ext: 5 } }; }),
     // C36 the next day: the scout sprints along the touchline with the contract, the manager behind him with the case
     S('C36', (u, lf, t) => { const d = (t - SH.C36) * 3.2, d2 = (t - SH.C36) * 2.2; return { set: 'pendidikan', paper: { p: [36.3, 1.4, 20 - d - 0.45], rx: -0.3 }, cash: { p: [34.95, 0.62, 23 - d2 - 0.25], ry: Math.PI / 2 }, mb: 0.3,
       cam: cam([33.4, 1.3, 20 - d - 3.6], [36.0, 1.25, 20 - d + 0.6], 46), dof: { cinf: 2 }, shadow: { ext: 10, c: [35, 18 - d] } }; }),
@@ -288,7 +288,7 @@ export function buildShots() {
     S('C36b', (u) => { const k = E.io(u); return { set: 'pendidikan', cash: { p: [30.66, 0.88, 10.62], ry: -1.1 }, mb: 0, cam: cam(lerp([27.2, 1.4, 13.6], [27.8, 1.35, 12.9], k), [30.6, 1.15, 10.4], 42), dof: { cinf: 3 }, shadow: { ext: 6, c: [30.5, 10.5] } }; }),
     // C37 the contract: £80.000.000, the signature writes itself, a camera flash
     S('C37', (u, lf, t) => { const sg = clamp((t - 45.6) / 0.8); return { set: 'kontrak', sign: sg, pen: [0.03 + 0.12 * sg, 0.83, 0.33 - 0.01 * Math.sin(sg * 18)], flash: Math.exp(-Math.pow((t - 46.75) / 0.06, 2)), mb: 0,
-      cam: cam([lerp(0.15, 0.06, E.io(u)), lerp(1.45, 1.3, E.io(u)), 0.5], [0, 0.8, 0.12], 36), dof: { cinf: 2, focus: 0.7 }, shadow: { ext: 2 } }; }),
+      cam: cam([lerp(0.2, 0.12, E.io(u)), lerp(1.45, 1.32, E.io(u)), 0.62], [0.06, 0.8, 0.12], 36), dof: { cinf: 2, focus: 0.7 }, shadow: { ext: 2 } }; }),
     // C37b match cut to Old Trafford: the No.80 presented to a red stand, arms up, the squad clapping
     S('C37b', (u, lf, t) => { const k = E.io(u); return { set: 'ot', sub: { y: 1720 }, flash: 0.6 * Math.exp(-Math.pow((t - 46.95) / 0.07, 2)), mb: 0.1, cam: cam([lerp(0.5, 0.2, k), lerp(0.8, 0.95, k), lerp(23.6, 23.0, k)], [0, 1.6, 19.6], 46), dof: { cinf: 2 }, shadow: { ext: 8, c: [0, 20] } }; }),
     // C38 the statement: the coach at the top table, serious; a slow push; TRUST THE PROCESS.; hard cut to black
