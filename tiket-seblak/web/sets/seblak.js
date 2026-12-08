@@ -133,20 +133,20 @@ export function seblak(S) {
     // the phone, face up beside the ticket (prop 'hp')
     const ph = new THREE.Group(); ph.position.set(0.02, 0.762, -0.66); ph.rotation.y = -0.2; ST.add(ph); box(ph, 0.085, 0.01, 0.17, mat('#1c1c20', { roughness: 0.3 }), 0, 0, 0);
     const scr = textPlane(0.077, 0.158, () => {}, { pw: 360, emissive: '#ffffff', ei: 0.9, rough: 0.2 }); scr.rotation.x = -Math.PI / 2; scr.position.y = 0.006; ph.add(scr);
-    let hk = ''; ph.userData.update = (p) => { const key = JSON.stringify(p); if (key !== hk) { hk = key; redraw(scr, hpDraw(p)); } }; ph.userData.update({ k: 0 }); P.hp = ph; }
+    const ph0 = { p: ph.position.clone(), r: ph.rotation.clone() }; let hk = ''; ph.userData.update = (p) => { if (p.pos) { ph.position.set(...p.pos); ph.rotation.set(Math.PI / 2 - 0.15, p.yaw ?? 0, 0, 'YXZ'); ph.scale.setScalar(p.scale ?? 1); } else { ph.position.copy(ph0.p); ph.rotation.copy(ph0.r); ph.scale.setScalar(1); } const key = JSON.stringify({ k: p.k }); if (key !== hk) { hk = key; redraw(scr, hpDraw(p)); } }; ph.userData.update({ k: 0 }); P.hp = ph; }
   // the receipt (grows out of the printer upward, curling a little)
-  { const n = textPlane(0.11, 0.42, () => {}, { pw: 300, double: true, rough: 0.7 }); n.position.set(-1.23, 1.25, -0.28); n.rotation.y = Math.PI / 2 + 0.25; n.rotation.x = -0.12; ST.add(n);
+  { const n = textPlane(0.14, 0.52, () => {}, { pw: 340, double: true, rough: 0.7 }); n.position.set(-1.23, 1.3, -0.28); n.rotation.y = Math.PI / 2 - 0.45; n.rotation.x = -0.1; ST.add(n);
     let nk = ''; n.userData.update = (p) => { const key = JSON.stringify(p); if (key !== nk) { nk = key; redraw(n, notaDraw(p)); } }; n.userData.update({ which: 1, k: 1 }); P.nota = n; }
   // the menu board on the shop's back wall, right behind Ujang (prop 'menu')
-  { const E = new THREE.Group(); E.position.set(-2.47, 0, -1.0); E.rotation.y = Math.PI / 2; ST.add(E); box(E, 1.18, 1.32, 0.04, mat('#8a5a32', { roughness: 0.7 }), 0, 2.02, -0.02);
-    const mb = textPlane(1.08, 1.22, () => {}, { pw: 1100, rough: 0.5 }); mb.position.set(0, 2.02, 0.002); E.add(mb);
+  { const E = new THREE.Group(); E.position.set(-2.47, 0, -1.0); E.rotation.y = Math.PI / 2; ST.add(E); box(E, 1.18, 1.32, 0.04, mat('#8a5a32', { roughness: 0.7 }), 0, 2.3, -0.02);
+    const mb = textPlane(1.08, 1.22, () => {}, { pw: 1100, rough: 0.5 }); mb.position.set(0, 2.3, 0.002); E.add(mb);
     let mk = ''; mb.userData.update = (p) => { const key = JSON.stringify(p); if (key !== mk) { mk = key; redraw(mb, menuDraw(p)); } }; mb.userData.update({ mode: 'hook' }); P.menu = mb; }
   // the tally sign on a pole behind the table (prop 'tally'), high enough to stay above the bowls
   { const T = new THREE.Group(); T.position.set(0.9, 0, -3.4); ST.add(T); cyl(T, 0.04, 0.04, 3.4, mat('#5a5f66', { metalness: 0.5, roughness: 0.4 }), 0, 1.7, 0, 10);
     const ts = textPlane(1.7, 0.9, () => {}, { pw: 1300, double: true, rough: 0.6 }); ts.position.set(0, 3.55, 0.05); ts.rotation.y = -0.2; T.add(ts); box(T, 1.78, 0.98, 0.04, mat('#7a2a18'), 0, 3.55, 0.0).rotation.y = -0.2;
     let tk = ''; ts.userData.update = (p) => { const key = JSON.stringify(p); if (key !== tk) { tk = key; redraw(ts, tallyDraw(p)); } }; ts.userData.update({ n: 0, year: 2026 }); P.tally = ts; }
   // the TV on the shop wall (prop 'tv')
-  { const tv = new THREE.Group(); tv.position.set(-2.44, 2.2, -4.35); tv.rotation.y = Math.PI / 2; S.add(tv); box(tv, 0.96, 0.6, 0.05, mat('#141416', { roughness: 0.3 }), 0, 0, 0);
+  { const tv = new THREE.Group(); tv.position.set(-1.9, 2.55, -4.0); tv.rotation.y = Math.PI / 2 - 0.15; cyl(S, 0.015, 0.015, 0.6, mat('#2b2b30'), -1.9, 3.15, -4.0, 6); S.add(tv); box(tv, 0.96, 0.6, 0.05, mat('#141416', { roughness: 0.3 }), 0, 0, 0);
     const sc = textPlane(0.9, 0.53, () => {}, { pw: 900, emissive: '#ffffff', ei: 0.85, rough: 0.2 }); sc.position.z = 0.03; tv.add(sc); box(tv, 0.04, 0.3, 0.2, mat('#2b2b30'), 0, 0.0, -0.12);
     let vk = ''; tv.userData.update = (p) => { const key = JSON.stringify(p); if (key !== vk) { vk = key; redraw(sc, tvDraw(p)); } }; tv.userData.update({ k: 0 }); P.tv = tv; }
   // a string of plastic sachets (kerupuk, chips) hanging from the awning front, a banner on the awning edge
@@ -179,16 +179,16 @@ export function seblak(S) {
     const L = Math.max(lw, la); body.visible = L > 0.05; if (body.visible) { const z0 = Math.min(front, 1.3) + 0.1, z1 = la > 0.05 ? -34 : -5.4, d = z0 - z1, hgt = Math.max(0.01, L - 0.03);
       body.scale.set(1, hgt, d); body.position.set(0, hgt / 2, (z0 + z1) / 2); stackT.repeat.set(12, Math.max(1, hgt * 6)); }
     IB.visible = IF.visible = L > 0.02; sea.visible = (p.sea ?? 0) > 0; if (sea.visible) { sea.scale.setScalar(Math.max(0.01, p.sea)); }
-    banner.visible = (p.banner ?? 0) > 0; if (banner.visible) banner.scale.setScalar(Math.min(1, p.banner)); };
+    banner.visible = (p.banner ?? 0) > 0; if (banner.visible) banner.scale.setScalar(0.72 * Math.min(1, p.banner)); };
   S.add(heap); P.bowls = heap;
   // the sea of bowls over the kampung (drone shot): a printed plane at roof height, grows out from the alley
   const seaT = canvasTex(512, 512, (g, w, h) => { const r = rng(12); g.fillStyle = '#b5341c'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 24) for (let x = (y / 24) % 2 ? -12 : 0; x < w; x += 24) { const cx = x + 12 + (r() - 0.5) * 4, cy = y + 12 + (r() - 0.5) * 4;
       g.fillStyle = '#f4efe4'; g.beginPath(); g.arc(cx, cy, 11.5, 0, 7); g.fill(); g.fillStyle = ['#e0582a', '#d24a22', '#e86a32'][(x + y) % 3]; g.beginPath(); g.arc(cx, cy, 8.5, 0, 7); g.fill(); g.fillStyle = '#f2d27a'; g.fillRect(cx - 3, cy - 4, 5, 3); } }, { repeat: [60, 60] });
-  const sea = mesh(new THREE.CircleGeometry(220, 64), new THREE.MeshStandardMaterial({ map: seaT, roughness: 0.6 }), 0, 4.6, -12); sea.rotation.x = -Math.PI / 2; sea.castShadow = false; sea.visible = false; S.add(sea);
+  const sea = mesh(new THREE.CircleGeometry(220, 64), new THREE.MeshStandardMaterial({ map: seaT, roughness: 0.6, fog: false }), 0, 4.6, -12); sea.rotation.x = -Math.PI / 2; sea.castShadow = false; sea.visible = false; S.add(sea);
   // the banner floating on the sea: the count, readable from the drone
   const banner = textPlane(26, 9, (g, w, h) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); g.strokeStyle = '#c8231a'; g.lineWidth = 30; g.strokeRect(15, 15, w - 30, h - 30);
     MK(g, '1.095.811 MANGKUK', w / 2, h * 0.36, h * 0.3, '#c8231a', 0, w * 0.9); MK(g, '= 3.000 TAHUN MAKAN SEBLAK', w / 2, h * 0.74, h * 0.16, '#1a1a1a', 0, w * 0.9); }, { pw: 2048 });
-  banner.rotation.x = -Math.PI / 2 + 0.55; banner.position.set(0, 9.5, -38); banner.visible = false; S.add(banner);
+  banner.material.fog = false; banner.rotation.x = -Math.PI / 2 + 0.75; banner.position.set(0, 8.0, -19); banner.visible = false; S.add(banner);
   heap.userData.update({ w: 0, a: 0 });
   return S;
 }

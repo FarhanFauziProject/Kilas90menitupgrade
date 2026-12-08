@@ -25,7 +25,8 @@ const B1 = { x: 1.2, z: -0.95 };          // the boss at the end of the table
 const BB = { x: -1.45, z: 0.35 };         // the boss beside the cart's front corner, presenting the poll (the board over his shoulder)
 const UQ = { x: -0.6, z: 0.15 };          // Ujang storming in at the end ("BOS!")
 const U_B = hd(U0, B1), B_U = hd(B1, U0);
-const BOARD = [-2.45, 2.02, -1.0], TALLY = [0.9, 3.55, -3.35], NOTA = [-1.23, 1.25, -0.28], TV = [-2.4, 2.2, -4.35], PHONE = [0.02, 0.77, -0.66], TICKET = [0.62, 0.77, -0.72], BOWL = [0.3, 0.86, -0.85];
+const HPP = [-1.5, 4.4, -0.55];   // where the phone is held up during the close (S22, on top of the heap)
+const BOARD = [-2.45, 2.3, -1.0], TALLY = [0.9, 3.55, -3.35], NOTA = [-1.23, 1.25, -0.28], TV = [-1.9, 2.55, -4.0], PHONE = [0.02, 0.77, -0.66], TICKET = [0.62, 0.77, -0.72], BOWL = [0.3, 0.86, -0.85];
 
 // ---------- speech ----------
 const SP = {}; for (const k in VO) { const w = VO[k].words; SP[k] = { ...VO[k], lip: lipsync(w), span: [w[0].s - 0.06, w[w.length - 1].e + 0.1] }; }
@@ -69,7 +70,7 @@ function props(t) {
   const menu = t < T.l02 ? { mode: 'hook' } : t < T.l11 ? { mode: 'cta', k: +ramp(t, wt('l02', 10) - 0.1, wt('l02', 12, 1)).toFixed(2) }
     : { mode: 'poll', k: t < POLL.A ? 0 : t < POLL.B ? 1 : t < POLL.C ? 2 : 3, pick: t < POLL.A ? -1 : t < POLL.B ? 0 : t < POLL.C ? 1 : 2 };
   const nota = t < SH.S16 ? { which: 1, k: +ramp(t, SH.S08 + 0.15, SH.S08 + 1.9, (x) => x).toFixed(2) } : { which: 2, k: +ramp(t, SH.S16 + 0.1, SH.S16 + 1.8, (x) => x).toFixed(2) };
-  return { menu, nota, tally: { n: Math.round(n), year: Math.round(year) }, bowls: level(t), tv: { k: +(0.5 + 0.5 * Math.sin(t * 9)).toFixed(1) }, hp: { k: t < wt('l10', 8) ? 0.2 : t < wt('l10', 10) ? 0.5 : 1 }, ticket: {}, tableBowl: {} };
+  return { menu, nota, tally: { n: Math.round(n), year: Math.round(year) }, bowls: level(t), tv: { k: +(0.5 + 0.5 * Math.sin(t * 9)).toFixed(1) }, hp: { k: t < wt('l10', 8) ? 0.2 : t < wt('l10', 10) ? 0.5 : 1, ...(t >= SH.S22 && t < SH.S23 ? { pos: [HPP[0], HPP[1] + 0.01 * Math.sin(t * 7), HPP[2]], yaw: 0.05, scale: 2.4 } : {}) }, ticket: {}, tableBowl: {} };
 }
 
 // ---------- Ujang ----------
@@ -79,7 +80,7 @@ function ujang(t) {
   const base = { id: 'ujangR', x: U0.x, z: U0.z, y, face: 90, ex: 'happy', sq: id.sq, capLag: id.capLag, head: id.head * 0.4, scale: SC, blink: blinkAt(t, [1.9, 6.1, 11.3, 15.2, 21.9, 27.1, 33.0, 38.0, 43.5, 50.1]), ...sp };
   // 1. the hook: to us, a steaming bowl held up beside his face ("kalau dibeliin seblak"), a nod on "mangkuk?"
   if (t < T.l02) { const up = ramp(t, 0.0, 0.35, E.out);
-    return { ...base, face: 0, cheatB: 0.2, ex: 'talk', eyes: 'dot', brows: { tilt: -0.2, raise: 0.6 + 0.3 * pulse(t, wt('l01', 10), 0.2) }, hands: { L: HIP.L, R: lerp(REST.R, [170, 600, 130], up) }, hand: { L: 'fist', R: 'open' }, handDir: { R: -90 },
+    return { ...base, face: 0, cheatB: 0.2, ex: 'talk', eyes: 'dot', brows: { tilt: -0.2, raise: 0.6 + 0.3 * pulse(t, wt('l01', 10), 0.2) }, hands: { L: HIP.L, R: lerp(REST.R, [210, 500, 130], up) }, hand: { L: 'fist', R: 'open' }, handDir: { R: -90 },
       tool: 'bowl', toolHand: 'R', toolAng: 0, toolScale: 0.95, headNod: -5 * pulse(t, wt('l01', 10), 0.15), leanF: 3 }; }
   // 2. "Tebak dulu": jabs a finger at us per option, then points down at the comments
   if (t < T.l03) { const jab = pulse(t, wt('l02', 2), 0.08) + pulse(t, wt('l02', 4), 0.08) + pulse(t, wt('l02', 7), 0.08), down = ramp(t, wt('l02', 10) - 0.1, wt('l02', 10) + 0.15);
@@ -171,24 +172,24 @@ export function buildShots() {
   const list = [
     // S01 COVER/hook: low across the table, the golden ticket and a steaming bowl in front, Ujang behind the cart holding a bowl up,
     //     the menu board "1 TIKET FINAL = ? MANGKUK" over his shoulder. A slow push in.
-    S('S01', (u, lf, t) => { const k = io(u); return { ...scene(t), mb: 0.4, fx: [{ key: 'steam', kind: 'steam', p: [BOWL[0], 0.86, BOWL[2]], size: 0.5, aspect: 0.8, k: (t * 0.45) % 1, s: 1 }],
-      cam: cam(L([1.05, 1.32, 0.55], [0.85, 1.3, 0.3], k), L([-1.55, 1.45, -1.05], [-1.6, 1.5, -1.05], k), 50), dof: { cinf: 4, focus: 2.4 }, shadow: { ext: 6 } }; }),
+    S('S01', (u, lf, t) => { const k = io(u); return { ...only(scene(t), 'ujangR'), mb: 0.4, fx: [{ key: 'steam', kind: 'steam', p: [BOWL[0], 0.86, BOWL[2]], size: 0.5, aspect: 0.8, k: (t * 0.45) % 1, s: 1 }],
+      cam: cam(L([0.45, 1.75, 0.95], [0.3, 1.75, 0.7], k), L([-1.9, 1.62, -1.0], [-1.95, 1.65, -1.0], k), 50), dof: { cinf: 4 }, shadow: { ext: 6 } }; }),
     // S02 "kalau dibeliin seblak": the bowl on the table close, steam, a push down; the ticket slides into frame edge
     S('S02', (u, lf, t) => { const k = io(u); return { ...scene(t), actors: [], mb: 0.4, fx: [{ key: 'steam', kind: 'steam', p: [BOWL[0], 0.9, BOWL[2]], size: 0.45, aspect: 0.8, k: (t * 0.5) % 1, s: 1 }],
       cam: cam(L([0.75, 1.25, -0.25], [0.6, 1.1, -0.42], k), [0.42, 0.8, -0.82], 42), dof: { cinf: 6 }, shadow: { ext: 3 }, subY: 1460 }; }),
     // S03 Ujang to us: "Tebak dulu: enam ratus..." a push with a small arc
-    S('S03', (u, lf, t) => { const k = io(u), a = L(-8, 6, k) * Math.PI / 180, d = L(2.4, 2.0, k); return { ...only(scene(t), 'ujangR'), mb: 0.4, kick: kick(wt('l02', 0), 0.012),
-      cam: cam([U0.x + Math.cos(a) * d, L(1.55, 1.6, k), U0.z + Math.sin(a) * d * 0.0 + 0.15], UH(-0.15), 44), dof: { cinf: 6 }, shadow: { ext: 5 } }; }),
+    S('S03', (u, lf, t) => { const k = io(u), a = L(-3, 10, k) * Math.PI / 180, d = L(3.3, 2.9, k); return { ...only(scene(t), 'ujangR'), mb: 0.4, kick: kick(wt('l02', 0), 0.012),
+      cam: cam([U0.x + Math.sin(a) * d, 1.68, U0.z + Math.cos(a) * d], UH(0.02), 44), dof: { cinf: 6 }, shadow: { ext: 5 } }; }),
     // S04 the menu board: A 600 / B 6.000 / C 60.000 (a drift across it)
-    S('S04', (u, lf, t) => { const k = io(u); return { ...scene(t), actors: [], mb: 0.4, cam: cam(L([-0.85, 2.05, -0.6], [-0.85, 2.0, -1.35], k), [BOARD[0], BOARD[1] - 0.05, BOARD[2]], 46), dof: { cinf: 3 }, shadow: { ext: 4 } }; }),
+    S('S04', (u, lf, t) => { const k = io(u); return { ...scene(t), actors: [], mb: 0.4, cam: cam(L([0.05, 2.25, -0.7], [-0.15, 2.3, -1.1], k), [BOARD[0], BOARD[1] - 0.04, BOARD[2]], 48), dof: { cinf: 3 }, shadow: { ext: 4 } }; }),
     // S05 "Tulis di komentar!": Ujang points down at us, the camera tilts down after his finger
-    S('S05', (u, lf, t) => { const k = io(u); return { ...only(scene(t), 'ujangR'), mb: 0.4, cam: cam(L([-0.6, 1.65, -0.95], [-0.7, 1.5, -0.95], k), L(UH(-0.1), UH(-0.3), k), 44), dof: { cinf: 6 }, shadow: { ext: 4 } }; }),
+    S('S05', (u, lf, t) => { const k = io(u); return { ...only(scene(t), 'ujangR'), mb: 0.4, cam: cam(L([-1.85, 1.75, 1.45], [-1.9, 1.6, 1.2], k), L(UH(0.0), UH(-0.2), k), 44), dof: { cinf: 6 }, shadow: { ext: 4 } }; }),
     // S06 the boss at the table: "Halah, paling seratus mangkuk" (a push from behind Ujang's shoulder)
     S('S06', (u, lf, t) => { const k = io(u); return { ...scene(t, { ujangR: { cheat: 0.1, cheatB: 0 } }), mb: 0.4, cam: cam(L([-2.4, 1.75, -0.35], [-2.2, 1.7, -0.5], k), BH(B1, -0.1), 40), dof: { cinf: 6 }, shadow: { ext: 6 } }; }),
     // S07 "Tiket paling murahnya aja...": Ujang medium over the boss's shoulder
     S('S07', (u, lf, t) => { const k = io(u); return { ...only(scene(t), 'ujangR'), mb: 0.4, cam: cam(L([2.2, 1.75, -0.55], [1.95, 1.72, -0.7], k), UH(-0.2), 38), dof: { cinf: 6 }, shadow: { ext: 6 } }; }),
     // S08 the receipt prints: US$4.185 = Rp77 JUTA = 7.707 MANGKUK (close, a tilt up the paper as it grows)
-    S('S08', (u, lf, t) => { const k = io(u); return { ...scene(t), actors: [], mb: 0.3, cam: cam(L([-0.65, 1.15, -0.05], [-0.68, 1.4, -0.1], k), [NOTA[0], L(1.12, 1.32, k), NOTA[2]], 36), dof: { cinf: 4 }, shadow: { ext: 2 }, subY: 1500 }; }),
+    S('S08', (u, lf, t) => { const k = io(u); return { ...scene(t), actors: [], mb: 0.3, cam: cam(L([-0.62, 1.42, 0.22], [-0.66, 1.5, 0.12], k), [NOTA[0], L(1.2, 1.36, k), NOTA[2]], 38), dof: { cinf: 4 }, shadow: { ext: 2 }, subY: 1500 }; }),
     // S09 "77 JUTA?!": the boss close, he jumps (flash + kick on JUTA)
     S('S09', (u, lf, t) => { const k = io(u); return { ...scene(t), mb: 0.5, flash: 0.6 * pulse(t, wt('l05', 3), 0.05), kick: kick(wt('l05', 3), 0.03), cam: cam(L([1.0, 1.3, 1.3], [1.05, 1.35, 0.9], k), BH(B1, 0.06), 44), dof: { cinf: 8 }, shadow: { ext: 4 } }; }),
     // S10 "7.700 mangkuk": wide two-shot as the bowls pour in around the stall (a quick push, whip in)
@@ -196,15 +197,15 @@ export function buildShots() {
     // S11 the tally sign: 7.707 MANGKUK, counting up; a crane up from the knee-deep bowls
     S('S11', (u, lf, t) => { const k = io(u); return { ...only(scene(t)), mb: 0.4, cam: cam(L([1.6, 1.1, 0.4], [1.5, 2.4, 0.2], k), L([0.9, 1.4, -3.3], TALLY, k), 46), dof: { cinf: 3 }, shadow: { ext: 8 }, subY: 1450 }; }),
     // S12 "habisnya dua puluh satu tahun": the tally's year flips 2026 -> 2047 (close on the sign)
-    S('S12', (u, lf, t) => { const k = io(u); return { ...scene(t), actors: [], mb: 0.3, cam: cam(L([1.35, 3.35, -1.6], [1.4, 3.5, -1.9], k), [TALLY[0] + 0.45, TALLY[1] - 0.05, TALLY[2]], 40), dof: { cinf: 3 }, shadow: { ext: 4 }, subY: 1400 }; }),
+    S('S12', (u, lf, t) => { const k = io(u); return { ...scene(t), actors: [], mb: 0.3, cam: cam(L([1.95, 3.45, 0.1], [2.05, 3.55, -0.25], k), [TALLY[0] + 0.1, TALLY[1], TALLY[2]], 40), dof: { cinf: 3 }, shadow: { ext: 4 }, subY: 1450 }; }),
     // S13 "Ah, itu mah...": the boss, relaxed again, fanning himself
     S('S13', (u, lf, t) => { const k = io(u); return { ...scene(t), mb: 0.4, cam: cam(L([0.55, 1.45, 0.85], [0.6, 1.5, 0.55], k), BH(B1, -0.1), 42), dof: { cinf: 7 }, shadow: { ext: 4 } }; }),
     // S14 "kursi paling belakang": the TV on the wall, the seat circled at the very top of the stand (a push in)
-    S('S14', (u, lf, t) => { const k = io(u); return { ...scene(t), actors: [], mb: 0.3, cam: cam(L([-1.0, 2.15, -3.4], [-1.45, 2.18, -3.85], k), TV, 40), dof: { cinf: 3 }, shadow: { ext: 4 }, subY: 1450 }; }),
+    S('S14', (u, lf, t) => { const k = io(u); return { ...scene(t), actors: [], mb: 0.3, cam: cam(L([0.55, 2.4, -3.35], [0.2, 2.48, -3.55], k), TV, 40), dof: { cinf: 3 }, shadow: { ext: 4 }, subY: 1650 }; }),
     // S15 "Kursi depan, FIFA jual...": Ujang leans in, a push from below
-    S('S15', (u, lf, t) => { const k = io(u); return { ...scene(t), mb: 0.4, cam: cam(L([-0.55, 1.25, -0.25], [-0.75, 1.3, -0.45], k), UH(-0.05), 40), dof: { cinf: 7 }, shadow: { ext: 4 } }; }),
+    S('S15', (u, lf, t) => { const k = io(u); return { ...only(scene(t), 'ujangR'), mb: 0.4, cam: cam(L([-1.55, 1.7, 1.75], [-1.7, 1.68, 1.4], k), UH(0.02), 42), dof: { cinf: 7 }, shadow: { ext: 4 } }; }),
     // S16 the second receipt, longer: US$32.970 = Rp607 JUTA = 60.720 MANGKUK
-    S('S16', (u, lf, t) => { const k = io(u); return { ...scene(t), actors: [], mb: 0.3, cam: cam(L([-0.62, 1.2, 0.0], [-0.66, 1.45, -0.06], k), [NOTA[0], L(1.15, 1.35, k), NOTA[2]], 36), dof: { cinf: 4 }, shadow: { ext: 2 }, subY: 1500 }; }),
+    S('S16', (u, lf, t) => { const k = io(u); return { ...scene(t), actors: [], mb: 0.3, cam: cam(L([-0.6, 1.45, 0.25], [-0.64, 1.52, 0.15], k), [NOTA[0], L(1.22, 1.38, k), NOTA[2]], 38), dof: { cinf: 4 }, shadow: { ext: 2 }, subY: 1500 }; }),
     // S17 "60 ribu mangkuk": a crane up the alley as the bowls rise to the roofs (whip in)
     S('S17', (u, lf, t) => { const k = io(u); return { ...scene(t), actors: [], mb: 0.5, cam: cam(L([0.3, 1.8, 6.5], [0.5, 7.5, 9.0], k), L([0, 1.6, -6], [0, 2.5, -10], k), 52), dof: { cinf: 1 }, shadow: { ext: 16 } }; }),
     // S18 "seratus enam puluh enam tahun!": the tally above the sea of bowls, the year spins to 2192; Ujang on top of the heap, arms up
@@ -214,15 +215,15 @@ export function buildShots() {
     // S20 "sampai cucu saya punya cucu": two-shot on the heap, the alley of bowls behind them (a sideways drift)
     S('S20', (u, lf, t) => { const k = io(u); return { ...only(scene(t), 'bosR'), mb: 0.4, cam: cam(L([-0.6, 4.6, 3.2], [0.2, 4.6, 3.2], k), [-0.4, 4.1, -1.0], 54), dof: { cinf: 3 }, shadow: { ext: 8 } }; }),
     // S21 "Belum, Bos.": Ujang holds the phone up to us (push in)
-    S('S21', (u, lf, t) => { const k = io(u); return { ...scene(t), mb: 0.4, cam: cam(L([-0.4, 4.55, -0.55], [-0.65, 4.5, -0.75], k), UH(-0.1, t), 42), dof: { cinf: 7 }, shadow: { ext: 4 } }; }),
+    S('S21', (u, lf, t) => { const k = io(u); return { ...only(scene(t), 'ujangR'), mb: 0.4, cam: cam(L([-1.6, 4.75, 1.9], [-1.75, 4.7, 1.55], k), UH(0.02, t), 42), dof: { cinf: 7 }, shadow: { ext: 4 } }; }),
     // S22 the phone close: US$595.000 ≈ Rp10,96 MILIAR = 1.095.811 MANGKUK (the listing scrolls in); the boss's eyes pop
-    S('S22', (u, lf, t) => { const k = io(u); return { ...scene(t), mb: 0.4, cam: cam(L([-1.15, 4.75, -0.7], [-1.25, 4.7, -0.78], k), [U0.x + 0.1, onTop(t) + 1.43, U0.z + 0.05], 30), dof: { cinf: 4 }, shadow: { ext: 3 }, subY: 1550 }; }),
+    S('S22', (u, lf, t) => { const k = io(u); return { ...scene(t), actors: [], mb: 0.4, cam: cam(L([-1.45, 4.55, 0.55], [-1.48, 4.5, 0.4], k), [HPP[0], HPP[1] + 0.02, HPP[2]], 36), dof: { cinf: 4 }, shadow: { ext: 3 }, subY: 1600 }; }),
     // S23 "Sejuta mangkuk. Tiga ribu tahun.": the drone rises over the kampung, the sea of bowls spreads, the banner (whip)
-    S('S23', (u, lf, t) => { const k = u * u * (3 - 2 * u); return { ...only(scene(t)), mb: 0.5, cam: cam(L([0.5, 8, 6], [1.5, 26, 18], k), L([0, 3.5, -8], [0, 4, -26], k), L(50, 56, k)), dof: { cinf: 0 }, shadow: { ext: 40 }, subY: 1550 }; }),
+    S('S23', (u, lf, t) => { const k = u * u * (3 - 2 * u); return { ...only(scene(t)), mb: 0.5, cam: cam(L([0.5, 7, 6], [1.5, 17, 11], k), L([0, 3.5, -8], [0, 5.5, -19], k), L(50, 64, k)), dof: { cinf: 0 }, shadow: { ext: 40 }, subY: 1550 }; }),
     // S24 the snap back to the plain stall; the poll: the boss beside the board, "A, nonton final 90 menit"
     S('S24', (u, lf, t) => { const k = io(u); return { ...scene(t), mb: 0.4, flash: 0.7 * pulse(t, T.l11 + 0.03, 0.06), cam: cam(L([0.6, 1.65, 2.9], [0.45, 1.65, 2.55], k), [-1.65, 1.75, -0.4], 44), dof: { cinf: 4 }, shadow: { ext: 6 }, subY: 1460 }; }),
     // S25 the board close: B lights up ("seblak tiga ribu tahun")
-    S('S25', (u, lf, t) => { const k = io(u); return { ...scene(t), actors: [], mb: 0.4, cam: cam(L([-0.9, 2.05, -0.45], [-0.9, 2.05, -0.75], k), [BOARD[0], BOARD[1], BOARD[2] + 0.02], 46), dof: { cinf: 3 }, shadow: { ext: 4 } }; }),
+    S('S25', (u, lf, t) => { const k = io(u); return { ...scene(t), actors: [], mb: 0.4, cam: cam(L([0.0, 2.3, -1.3], [-0.2, 2.3, -0.95], k), [BOARD[0], BOARD[1] - 0.04, BOARD[2]], 48), dof: { cinf: 3 }, shadow: { ext: 4 } }; }),
     // S26 the boss close: "C, dua-duanya... ditraktir Ujang?" a sly grin (push from the side, C lit behind him)
     S('S26', (u, lf, t) => { const k = io(u); return { ...only(scene(t), 'bosR'), mb: 0.4, cam: cam(L([0.1, 1.6, 1.5], [-0.1, 1.62, 1.2], k), [BB.x - 0.1, MH(734) - 0.1, BB.z - 0.2], 42), dof: { cinf: 6 }, shadow: { ext: 4 } }; }),
     // S27 "BOS!": Ujang storms in, the boss flinches; crane back to the stall, the poll card (frame 0 composition again: loop)
