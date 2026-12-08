@@ -26,7 +26,7 @@ const BB = { x: -1.45, z: 0.35 };         // the boss beside the cart's front co
 const UQ = { x: -0.6, z: 0.15 };          // Ujang storming in at the end ("BOS!")
 const U_B = hd(U0, B1), B_U = hd(B1, U0);
 const HPP = [-1.5, 4.4, -0.55];   // where the phone is held up during the close (S22, on top of the heap)
-const BOARD = [-2.45, 2.3, -1.0], TALLY = [0.9, 3.55, -3.35], NOTA = [-1.23, 1.25, -0.28], TV = [-1.9, 2.55, -4.0], PHONE = [0.02, 0.77, -0.66], TICKET = [0.62, 0.77, -0.72], BOWL = [0.3, 0.86, -0.85];
+const BOARD = [-2.45, 2.3, -1.0], TALLY = [0.9, 3.55, -3.35], NOTA = [-1.23, 1.25, -0.28], TV = [-1.9, 2.25, -4.0], PHONE = [0.02, 0.77, -0.66], TICKET = [0.62, 0.77, -0.72], BOWL = [0.3, 0.86, -0.85];
 
 // ---------- speech ----------
 const SP = {}; for (const k in VO) { const w = VO[k].words; SP[k] = { ...VO[k], lip: lipsync(w), span: [w[0].s - 0.06, w[w.length - 1].e + 0.1] }; }
@@ -195,13 +195,13 @@ export function buildShots() {
     // S10 "7.700 mangkuk": wide two-shot as the bowls pour in around the stall (a quick push, whip in)
     S('S10', (u, lf, t) => { const k = io(u); return { ...scene(t), mb: 0.5, kick: kick(wt('l06', 5), 0.015), cam: cam(L([0.2, 2.1, 3.4], [0.1, 1.95, 2.8], k), [-0.4, 1.0, -1.2], 50), dof: { cinf: 2 }, shadow: { ext: 8 } }; }),
     // S11 the tally sign: 7.707 MANGKUK, counting up; a crane up from the knee-deep bowls
-    S('S11', (u, lf, t) => { const k = io(u); return { ...only(scene(t)), mb: 0.4, cam: cam(L([1.6, 1.1, 0.4], [1.5, 2.4, 0.2], k), L([0.9, 1.4, -3.3], TALLY, k), 46), dof: { cinf: 3 }, shadow: { ext: 8 }, subY: 1450 }; }),
+    S('S11', (u, lf, t) => { const k = io(u); return { ...only(scene(t)), mb: 0.4, cam: cam(L([1.6, 1.2, 0.6], [1.5, 2.45, 0.2], k), L([0.5, 0.55, -1.9], TALLY, k), 48), dof: { cinf: 3 }, shadow: { ext: 8 }, subY: 1450 }; }),
     // S12 "habisnya dua puluh satu tahun": the tally's year flips 2026 -> 2047 (close on the sign)
     S('S12', (u, lf, t) => { const k = io(u); return { ...scene(t), actors: [], mb: 0.3, cam: cam(L([1.95, 3.45, 0.1], [2.05, 3.55, -0.25], k), [TALLY[0] + 0.1, TALLY[1], TALLY[2]], 40), dof: { cinf: 3 }, shadow: { ext: 4 }, subY: 1450 }; }),
     // S13 "Ah, itu mah...": the boss, relaxed again, fanning himself
-    S('S13', (u, lf, t) => { const k = io(u); return { ...scene(t), mb: 0.4, cam: cam(L([0.55, 1.45, 0.85], [0.6, 1.5, 0.55], k), BH(B1, -0.1), 42), dof: { cinf: 7 }, shadow: { ext: 4 } }; }),
+    S('S13', (u, lf, t) => { const k = io(u); return { ...scene(t), mb: 0.4, cam: cam(L([0.25, 1.62, 1.45], [0.35, 1.64, 1.15], k), BH(B1, 0.06), 42), dof: { cinf: 7 }, shadow: { ext: 4 } }; }),
     // S14 "kursi paling belakang": the TV on the wall, the seat circled at the very top of the stand (a push in)
-    S('S14', (u, lf, t) => { const k = io(u); return { ...scene(t), actors: [], mb: 0.3, cam: cam(L([0.55, 2.4, -3.35], [0.2, 2.48, -3.55], k), TV, 40), dof: { cinf: 3 }, shadow: { ext: 4 }, subY: 1650 }; }),
+    S('S14', (u, lf, t) => { const k = io(u); return { ...scene(t), actors: [], mb: 0.3, cam: cam(L([-0.1, 2.2, -3.7], [-0.35, 2.24, -3.82], k), TV, 50), dof: { cinf: 3 }, shadow: { ext: 4 }, subY: 1650 }; }),
     // S15 "Kursi depan, FIFA jual...": Ujang leans in, a push from below
     S('S15', (u, lf, t) => { const k = io(u); return { ...only(scene(t), 'ujangR'), mb: 0.4, cam: cam(L([-1.55, 1.7, 1.75], [-1.7, 1.68, 1.4], k), UH(0.02), 42), dof: { cinf: 7 }, shadow: { ext: 4 } }; }),
     // S16 the second receipt, longer: US$32.970 = Rp607 JUTA = 60.720 MANGKUK

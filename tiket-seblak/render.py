@@ -17,6 +17,7 @@ _JOB = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'blender', 'job.
 JOBW = json.load(open(_JOB)) if os.path.exists(_JOB) else {}
 if JOBW.get('shots') and not os.environ.get('SHOTS'): os.environ['SHOTS'] = JOBW['shots']
 GPU = '--gpu' in ARGS
+if GPU and not os.environ.get('SS'): os.environ['SS'] = '3'   # quality: 3x supersampling on the laptop GPU (cloud CPU stays at 2)
 FPS = int(ARGS[ARGS.index('--fps') + 1]) if '--fps' in ARGS else 30
 ARGS = [a for i, a in enumerate(ARGS) if a not in ('--gpu', '--fps') and not (i > 0 and ARGS[i - 1] == '--fps')]
 MODE = ARGS[0] if ARGS else 'sheet'
@@ -28,7 +29,7 @@ handler.log_message = lambda *a: None
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler)
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 URL = f'http://127.0.0.1:{srv.server_address[1]}/index.html?fps={FPS}' + (f"&layer={os.environ['LAYER']}" if os.environ.get('LAYER') else '') + (f"&ss={os.environ['SS']}" if os.environ.get('SS') else '') + (f"&cam={os.environ['CAM']}" if os.environ.get('CAM') else '') + ('&model=1' if os.environ.get('MODEL') else '') + ('&sprites=1' if os.environ.get('SPRITES') else '') + (f"&boneka={os.environ['BONEKA']}" if os.environ.get('BONEKA') else '') + (f"&shots={os.environ['SHOTS']}" if os.environ.get('SHOTS') else '')
-GRAB = "(t)=>{const id=window.renderAt(t);return [id, document.getElementById('c').toDataURL('image/jpeg',0.93)]}"
+GRAB = "(t)=>{const id=window.renderAt(t);return [id, document.getElementById('c').toDataURL('image/jpeg',0.97)]}"
 
 
 def ffmpeg():
@@ -101,7 +102,7 @@ def main():
                 if ONLY is not None and s['id'] not in ONLY and os.path.exists(part):
                     parts.append(part); continue
                 ff = subprocess.Popen([ffmpeg(), '-v', 'error', '-y', '-f', 'image2pipe', '-framerate', str(FPS), '-c:v', 'mjpeg', '-i', '-',
-                                       '-c:v', 'libx264', '-crf', '16', '-preset', 'medium' if GPU else 'veryfast', '-pix_fmt', 'yuv420p', '-r', str(FPS), tmp], stdin=subprocess.PIPE)
+                                       '-c:v', 'libx264', '-crf', '13' if GPU else '16', '-preset', 'slow' if GPU else 'veryfast', '-pix_fmt', 'yuv420p', '-r', str(FPS), tmp], stdin=subprocess.PIPE)
                 t0 = time.time()
                 for f in range(n0, n1):
                     _, jpg = grab(page, f / FPS); ff.stdin.write(jpg)

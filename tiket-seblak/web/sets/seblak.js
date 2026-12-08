@@ -90,7 +90,7 @@ function tvDraw(p) { return (g, w, h) => { const k = p.k ?? 0; const sky = g.cre
   for (let r = 0; r < 14; r++) { g.fillStyle = r % 2 ? '#8a5a4a' : '#9a6a56'; const y = h * (0.3 + r * 0.03); g.fillRect(0, y, w, h * 0.02); }
   g.fillStyle = '#3a8a3a'; g.beginPath(); g.ellipse(w / 2, h * 0.8, w * 0.42, h * 0.12, 0, 0, 7); g.fill(); g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 2; g.beginPath(); g.ellipse(w / 2, h * 0.8, w * 0.42, h * 0.12, 0, 0, 7); g.stroke();
   for (let i = 0; i < 22; i++) { g.fillStyle = i % 2 ? '#ffffff' : '#ffd84a'; g.beginPath(); g.arc(w * 0.3 + (i % 11) * w * 0.04, h * (0.78 + (i > 10 ? 0.04 : 0)), 3, 0, 7); g.fill(); }
-  g.strokeStyle = '#ff3a2a'; g.lineWidth = 8; g.beginPath(); g.arc(w * 0.17, h * 0.31, 20 + 6 * k, 0, 7); g.stroke();
+  g.strokeStyle = '#ff3a2a'; g.lineWidth = 12; g.beginPath(); g.arc(w * 0.2, h * 0.31, 34 + 10 * k, 0, 7); g.stroke(); g.font = SANS(900, h * 0.1); g.textAlign = 'left'; { const tx = w * 0.2 + 64, tw = g.measureText('← Rp77 JUTA').width; g.fillStyle = '#c8231a'; g.fillRect(tx - 14, h * 0.31 - h * 0.075, tw + 28, h * 0.13); g.fillStyle = '#ffffff'; g.fillText('← Rp77 JUTA', tx, h * 0.31 + h * 0.035); }
   g.fillStyle = 'rgba(0,0,0,.65)'; g.fillRect(0, h * 0.86, w, h * 0.14); MK(g, 'KURSI PALING BELAKANG', w / 2, h * 0.93, h * 0.08, '#ffffff', 0, w * 0.9); }; }
 
 // ---------------- builders ----------------
@@ -146,7 +146,7 @@ export function seblak(S) {
     const ts = textPlane(1.7, 0.9, () => {}, { pw: 1300, double: true, rough: 0.6 }); ts.position.set(0, 3.55, 0.05); ts.rotation.y = -0.2; T.add(ts); box(T, 1.78, 0.98, 0.04, mat('#7a2a18'), 0, 3.55, 0.0).rotation.y = -0.2;
     let tk = ''; ts.userData.update = (p) => { const key = JSON.stringify(p); if (key !== tk) { tk = key; redraw(ts, tallyDraw(p)); } }; ts.userData.update({ n: 0, year: 2026 }); P.tally = ts; }
   // the TV on the shop wall (prop 'tv')
-  { const tv = new THREE.Group(); tv.position.set(-1.9, 2.55, -4.0); tv.rotation.y = Math.PI / 2 - 0.15; cyl(S, 0.015, 0.015, 0.6, mat('#2b2b30'), -1.9, 3.15, -4.0, 6); S.add(tv); box(tv, 0.96, 0.6, 0.05, mat('#141416', { roughness: 0.3 }), 0, 0, 0);
+  { const tv = new THREE.Group(); tv.position.set(-1.9, 2.25, -4.0); tv.rotation.y = Math.PI / 2 - 0.15; tv.scale.setScalar(1.3); cyl(S, 0.015, 0.015, 0.9, mat('#2b2b30'), -1.9, 3.05, -4.0, 6); S.add(tv); box(tv, 0.96, 0.6, 0.05, mat('#141416', { roughness: 0.3 }), 0, 0, 0);
     const sc = textPlane(0.9, 0.53, () => {}, { pw: 900, emissive: '#ffffff', ei: 0.85, rough: 0.2 }); sc.position.z = 0.03; tv.add(sc); box(tv, 0.04, 0.3, 0.2, mat('#2b2b30'), 0, 0.0, -0.12);
     let vk = ''; tv.userData.update = (p) => { const key = JSON.stringify(p); if (key !== vk) { vk = key; redraw(sc, tvDraw(p)); } }; tv.userData.update({ k: 0 }); P.tv = tv; }
   // a string of plastic sachets (kerupuk, chips) hanging from the awning front, a banner on the awning edge
