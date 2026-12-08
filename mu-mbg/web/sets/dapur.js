@@ -11,8 +11,8 @@ import { pbr, box, cyl } from './gang.js';
 
 const SANS = (w, px) => `${w} ${Math.round(px)}px Manrope, sans-serif`, MONT = (w, px) => `${w} ${Math.round(px)}px Montserrat, sans-serif`;
 const fmt = (n) => Math.round(n).toLocaleString('id-ID');
-const steel = () => new THREE.MeshStandardMaterial({ color: '#d9dde2', metalness: 0.92, roughness: 0.24 });
-const brushed = () => new THREE.MeshStandardMaterial({ color: '#c9ced4', metalness: 0.85, roughness: 0.38 });
+const steel = () => new THREE.MeshStandardMaterial({ color: '#e4e6e8', metalness: 0.6, roughness: 0.3 });
+const brushed = () => new THREE.MeshStandardMaterial({ color: '#d6d9dc', metalness: 0.55, roughness: 0.42 });
 
 // ---------- the ompreng (a stainless five-compartment food tray, 36 x 27 cm) and its food, as a top texture ----------
 export function foodTex(seed = 3) { return canvasTex(512, 384, (g, w, h) => { const r = rng(seed);
@@ -29,12 +29,28 @@ export function foodTex(seed = 3) { return canvasTex(512, 384, (g, w, h) => { co
 }); }
 const TRAY_G = (() => { const g = new THREE.BoxGeometry(0.36, 0.035, 0.27); g.translate(0, 0.0175, 0); return g; })();
 const FOOD_G = (() => { const g = new THREE.PlaneGeometry(0.35, 0.26); g.rotateX(-Math.PI / 2); g.translate(0, 0.0362, 0); return g; })();
-const RICE_G = (() => { const g = new THREE.SphereGeometry(0.07, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2); g.scale(0.9, 0.42, 1.3); g.translate(-0.075, 0.034, 0); return g; })();
+const RICE_G = (() => { const g = new THREE.SphereGeometry(0.07, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2); const P = g.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); const n = 1 + 0.05 * Math.sin(v.x * 300) * Math.sin(v.z * 260 + 1) + 0.03 * Math.sin(v.y * 500); P.setXYZ(i, v.x * n, v.y * n, v.z * n); } g.computeVertexNormals(); g.scale(0.9, 0.55, 1.3); g.translate(-0.075, 0.034, 0); return g; })();
 // a set of instanced ompreng (tray + food top + a rice dome), placed by matrices
-export function trays(mats, o = {}) { const G = new THREE.Group(); const n = mats.length, tm = new THREE.MeshStandardMaterial({ color: '#dfe3e7', metalness: 0.9, roughness: 0.22 });
-  const fm = new THREE.MeshStandardMaterial({ map: foodTex(o.seed || 3), roughness: 0.55 }), rm = new THREE.MeshStandardMaterial({ color: '#f7f4ec', roughness: 0.7 });
+export function trays(mats, o = {}) { const G = new THREE.Group(); const n = mats.length, tm = new THREE.MeshStandardMaterial({ color: '#e6e8ea', metalness: 0.6, roughness: 0.28 });
+  const fm = new THREE.MeshStandardMaterial({ map: foodTex(o.seed || 3), roughness: 0.55 }), rm = new THREE.MeshStandardMaterial({ color: '#fbf8ef', roughness: 0.6, bumpMap: o.rich ? riceBump() : null, bumpScale: 3 });
   for (const [geo, m, food] of [[TRAY_G, tm, 0], [FOOD_G, fm, 1], [RICE_G, rm, 1]]) { if (food && o.empty) continue; const I = new THREE.InstancedMesh(geo, m, n); for (let i = 0; i < n; i++) I.setMatrixAt(i, mats[i]); I.castShadow = !o.noShadow; I.receiveShadow = true; G.add(I); }
+  if (o.rich) { const r = rng(o.seed || 3), add = (geo, m, f) => { const I = new THREE.InstancedMesh(geo, m, n * f.length); let k = 0; for (let i = 0; i < n; i++) for (const q of f) { const M = new THREE.Matrix4().compose(new THREE.Vector3(...q.p), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, (q.ry || 0) + (r() - 0.5) * 0.5, 0)), new THREE.Vector3(1, 1, 1)); I.setMatrixAt(k++, mats[i].clone().multiply(M)); } I.castShadow = true; I.receiveShadow = true; G.add(I); };
+    add(CHICK_G, CHICK_M, [{ p: [0.06, 0.036, -0.075] }, { p: [0.13, 0.036, -0.06], ry: 1.2 }]);
+    add(TEMPE_G, new THREE.MeshStandardMaterial({ color: '#c99a55', roughness: 0.8, bumpMap: crumbTex(), bumpScale: 2 }), [{ p: [0.135, 0.036, 0.035] }, { p: [0.135, 0.036, 0.075] }]);
+    const leaves = []; for (let j = 0; j < 9; j++) leaves.push({ p: [-0.005 + (j % 3) * 0.028 + (r() - 0.5) * 0.01, 0.038 + (j % 2) * 0.006, 0.03 + Math.floor(j / 3) * 0.03], ry: j * 1.7 });
+    add(LEAF_G, new THREE.MeshStandardMaterial({ color: '#3f8f2a', roughness: 0.45 }), leaves); add(LEAF_G, new THREE.MeshStandardMaterial({ color: '#7ab83e', roughness: 0.5 }), leaves.slice(0, 5).map((q) => ({ p: [q.p[0] + 0.012, q.p[1] + 0.008, q.p[2] - 0.01], ry: q.ry + 1 })));
+    add(CARROT_G, new THREE.MeshStandardMaterial({ color: '#e8722a', roughness: 0.5 }), [0, 1, 2, 3].map((j) => ({ p: [0.0 + j * 0.022, 0.05, 0.045 + (j % 2) * 0.025], ry: j })));
+    add(BAN_G, new THREE.MeshStandardMaterial({ color: '#f2d24e', roughness: 0.5 }), [{ p: [0.13, 0.05, 0.1], ry: 0.2 }]); }
   G.userData.inst = G.children; return G; }
+function riceBump() { const t = canvasTex(256, 256, (g, w, h) => { const r = rng(8); g.fillStyle = '#606060'; g.fillRect(0, 0, w, h); for (let i = 0; i < 1800; i++) { g.save(); g.translate(r() * w, r() * h); g.rotate(r() * 3.14); g.fillStyle = r() < 0.5 ? '#ffffff' : '#c8c8c8'; g.beginPath(); g.ellipse(0, 0, 5, 2.2, 0, 0, 7); g.fill(); g.restore(); } }); t.colorSpace = THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 3); return t; }
+function crumbTex() { const t = canvasTex(256, 256, (g, w, h) => { const r = rng(4); g.fillStyle = '#808080'; g.fillRect(0, 0, w, h); for (let i = 0; i < 2600; i++) { const v = Math.floor(r() * 255); g.fillStyle = `rgb(${v},${v},${v})`; g.beginPath(); g.arc(r() * w, r() * h, 1 + r() * 4, 0, 7); g.fill(); } }); t.colorSpace = THREE.NoColorSpace; return t; }
+// fried chicken: a lumpy ellipsoid with a crumb crust; tempe slices; a vegetable mound; a banana
+const CHICK_G = (() => { const g = new THREE.SphereGeometry(0.045, 20, 14); const P = g.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); const n = 1 + 0.12 * Math.sin(v.x * 140) * Math.sin(v.y * 160 + 1) * Math.sin(v.z * 120 + 2); P.setXYZ(i, v.x * 1.3 * n, Math.max(0, v.y) * 0.75 * n, v.z * 0.9 * n); } g.computeVertexNormals(); return g; })();
+const CHICK_M = new THREE.MeshStandardMaterial({ color: '#c47a2a', roughness: 0.38, bumpScale: 7 });
+const TEMPE_G = (() => { const g = new THREE.BoxGeometry(0.07, 0.016, 0.03); g.translate(0, 0.008, 0); return g; })();
+const LEAF_G = (() => { const g = new THREE.SphereGeometry(0.018, 10, 6); g.scale(1.3, 0.35, 0.8); return g; })(), CARROT_G = (() => { const g = new THREE.BoxGeometry(0.012, 0.006, 0.012); return g; })();
+const VEG_G = (() => { const g = new THREE.SphereGeometry(0.045, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2); g.scale(1, 0.4, 1.3); return g; })();
+const BAN_G = (() => { const g = new THREE.CapsuleGeometry(0.014, 0.08, 4, 10); g.rotateZ(Math.PI / 2); g.scale(1, 1, 1); return g; })();
 const M4 = (x, y, z, ry = 0, s = 1) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, 0)), new THREE.Vector3(s, s, s));
 
 // ---------- wall tiles (20 x 20 cm, white, grey grout) with a bump ----------
@@ -88,7 +104,7 @@ export function dapur() {
     box(G, L, 0.04, D, sm, 0, 0.9, 0); box(G, L, 0.12, 0.03, sm, 0, 0.84, D / 2 - 0.015); box(G, L - 0.1, 0.02, D - 0.1, bm, 0, 0.18, 0);
     for (const [a, b] of [[-L / 2 + 0.05, -D / 2 + 0.05], [L / 2 - 0.05, -D / 2 + 0.05], [-L / 2 + 0.05, D / 2 - 0.05], [L / 2 - 0.05, D / 2 - 0.05]]) cyl(G, 0.02, 0.02, 0.88, bm, a, 0.44, b, 10); return G; };
   table(0.2, -1.4, 2.6);
-  { const m = []; for (let i = 0; i < 6; i++) for (let j = 0; j < 2; j++) m.push(M4(-0.85 + i * 0.4 + 0.2, 0.92, -1.58 + j * 0.34, 0, 1)); S.add(trays(m, { seed: 3 })); }
+  { const m = []; for (let i = 0; i < 6; i++) for (let j = 0; j < 2; j++) m.push(M4(-0.85 + i * 0.4 + 0.2, 0.92, -1.58 + j * 0.34, 0, 1)); CHICK_M.bumpMap = crumbTex(); S.add(trays(m, { seed: 3, rich: true })); }
   // pans of food on table 1 (rice, chicken, vegetables) for the line
   const pan = (x, z, col) => { box(S, 0.5, 0.1, 0.32, steel(), x, 0.97, z); box(S, 0.46, 0.02, 0.28, mat(col, { roughness: 0.6 }), x, 1.01, z); };
   pan(-0.95, -1.1, '#f2eee4'); pan(-0.4, -1.1, '#8a5a2a'); pan(0.15, -1.1, '#3f7a2a');
@@ -165,7 +181,7 @@ export function kota() {
 
 // ================= the stadium in red (no club marks) =================
 function seatTex(col = '#b3121b') { return canvasTex(512, 256, (g, w, h) => { g.fillStyle = '#5b5f66'; g.fillRect(0, 0, w, h); for (let r = 0; r < 8; r++) for (let i = 0; i < 32; i++) { const x = i * 16, y = r * 32; g.fillStyle = col; g.fillRect(x + 2, y + 6, 12, 14); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x + 2, y + 18, 12, 4); } }, { repeat: [1, 1] }); }
-function stand(len, rows, rowD, rowH, col, label) {   // a stand along x, rising toward -z; seats as a texture on stepped tiers; a cantilever roof with white trusses
+function stand(len, rows, rowD, rowH, col, label, kids) {   // a stand along x, rising toward -z; seats as a texture on stepped tiers; a cantilever roof with white trusses
   const G = new THREE.Group(); const st = seatTex(col); st.wrapS = st.wrapT = THREE.RepeatWrapping; st.repeat.set(len / 8, 1);
   const tierM = new THREE.MeshStandardMaterial({ map: st, roughness: 0.6 }), concrete = pbr('concrete', [len / 6, 1], { color: '#b9b7b0' });
   for (let r = 0; r < rows; r++) { const tier = mesh(new THREE.BoxGeometry(len, rowH, rowD), concrete, 0, rowH / 2 + r * rowH, -r * rowD); G.add(tier);
@@ -175,25 +191,72 @@ function stand(len, rows, rowD, rowH, col, label) {   // a stand along x, rising
   const truss = mat('#f4f4f4', { roughness: 0.4 }); for (let x = -len / 2; x <= len / 2; x += 12) { const b = mesh(new THREE.BoxGeometry(0.5, 0.9, rows * rowD + 10), truss, x, top + 9.6, back / 2 + 2); G.add(b); }
   if (label) { const t = textPlane(len * 0.6, rows * rowD * 0.3, (g, w, h) => { g.fillStyle = '#ffffff'; g.font = MONT(900, h * 0.8); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(label, w / 2, h * 0.55); }, { pw: 2048 });
     t.position.set(0, top * 0.55 + 0.4, back * 0.55); t.rotation.x = -Math.atan2(rowH, rowD); G.add(t); }
+  if (kids) { const per = [], r = rng(len + rows); for (let row = 0; row < rows; row++) for (let x = -len / 2 + 0.4; x < len / 2 - 0.4; x += 0.55) per.push([x + (r() - 0.5) * 0.08, (row + 1) * rowH + 0.01, -row * rowD - rowD * 0.15, r()]);
+    const n = per.length, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), S1 = new THREE.Vector3(1, 1, 1), K = new THREE.Group(); K.visible = false;
+    const part = (geo, m, f) => { const I = new THREE.InstancedMesh(geo, m, n); per.forEach(([x, y, z, q], i) => { const [dx, dy, dz, sc] = f(q); I.setMatrixAt(i, M.compose(V.set(x + dx, y + dy, z + dz), Q, S1.setScalar(sc))); }); I.castShadow = false; I.receiveShadow = true; K.add(I); return I; };
+    part(KID.shirt, mat('#f4f4f2', { roughness: 0.8 }), (q) => [0, 0.36 + q * 0.04, 0, 1 + q * 0.12]);
+    part(KID.shorts, mat('#b3121b', { roughness: 0.8 }), (q) => [0, 0.12, 0.08, 1 + q * 0.12]);
+    const hd = part(KID.head, mat('#ffffff', { roughness: 0.7 }), (q) => [0, 0.64 + q * 0.06, 0, 1 + q * 0.1]); const skins = ['#c68a5e', '#d9a57a', '#b87a50', '#e0b48a'].map((c) => new THREE.Color(c)); per.forEach((_, i) => hd.setColorAt(i, skins[i % 4]));
+    part(KID.hair, mat('#17120f', { roughness: 0.9 }), (q) => [0, 0.67 + q * 0.06, -0.01, 1 + q * 0.1]);
+    part(KID.tray, mat('#dfe3e7', { metalness: 0.85, roughness: 0.25 }), (q) => [0, 0.3 + q * 0.04, 0.17, 1]);
+    G.add(K); G.userData.kids = K; }
   return G; }
-export function stadionBuild() {
+const KID = { shirt: (() => { const g = new THREE.CapsuleGeometry(0.13, 0.18, 4, 10); g.scale(1.15, 1, 0.8); return g; })(), shorts: new THREE.BoxGeometry(0.3, 0.14, 0.3), head: new THREE.SphereGeometry(0.12, 14, 10),
+  hair: new THREE.SphereGeometry(0.125, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.45), tray: new THREE.BoxGeometry(0.34, 0.03, 0.24) };
+// a footballer in a red home kit (no badge): ~1.8 m, standing, arms down; faces +z
+function player(seed) { const G = new THREE.Group(), r = rng(seed), skin = mat(['#e3b48c', '#8a5a3a', '#c68a5e', '#f0c8a0'][seed % 4], { roughness: 0.6 });
+  const shirt = mat('#c4101c', { roughness: 0.55 }), white = mat('#f4f4f2', { roughness: 0.7 }), black = mat('#151515', { roughness: 0.7 });
+  const cap = (rad, len, m, x, y, z) => { const o = new THREE.Mesh(new THREE.CapsuleGeometry(rad, len, 4, 10), m); o.position.set(x, y, z); o.castShadow = true; G.add(o); return o; };
+  for (const sx of [-1, 1]) { cap(0.075, 0.38, black, sx * 0.11, 0.3, 0); cap(0.085, 0.2, white, sx * 0.11, 0.78, 0); cap(0.05, 0.42, shirt, sx * 0.3, 1.2, 0).rotation.z = sx * 0.12; const h = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), skin); h.position.set(sx * 0.33, 0.94, 0); G.add(h);
+    const b = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.07, 0.26), black); b.position.set(sx * 0.11, 0.035, 0.05); G.add(b); }
+  const t = cap(0.2, 0.36, shirt, 0, 1.22, 0); t.scale.set(1.05, 1, 0.7); const sh = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.22, 0.26), white); sh.position.y = 0.9; G.add(sh);
+  const nk = cap(0.06, 0.06, skin, 0, 1.55, 0); const hd = new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 12), skin); hd.position.y = 1.7; hd.castShadow = true; G.add(hd);
+  const hr = new THREE.Mesh(new THREE.SphereGeometry(0.125, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.5), mat(r() < 0.5 ? '#141010' : '#5a3a20', { roughness: 0.9 })); hr.position.y = 1.72; G.add(hr);
+  const num = textPlane(0.26, 0.26, (g, w, h) => { g.fillStyle = '#ffffff'; g.font = MONT(900, h * 0.8); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(seed + 1), w / 2, h * 0.55); }, { pw: 128 }); num.position.set(0, 1.28, -0.15); num.rotation.y = Math.PI; G.add(num);
+  return G; }
+// a bundle of Rp100.000 notes (side and top), for the money cube
+function cashTex(top) { return canvasTex(512, 512, (g, w, h) => { const r = rng(top ? 31 : 37);
+  if (top) { for (let y = 0; y < 8; y++) for (let x = 0; x < 3; x++) { const X = x * w / 3, Y = y * h / 8; g.fillStyle = r() < 0.5 ? '#e2566a' : '#d94458'; g.fillRect(X + 2, Y + 2, w / 3 - 4, h / 8 - 4); g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(X + w / 6 - 8, Y + 2, 16, h / 8 - 4);
+      g.fillStyle = '#7a1424'; g.font = MONT(900, h / 22); g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText('100000', X + 10, Y + 8); g.fillStyle = '#f2b8c0'; g.beginPath(); g.ellipse(X + w / 3 - 40, Y + h / 16, 22, 16, 0, 0, 7); g.fill(); } return; }
+  for (let y = 0; y < h; y += 2) { const v = r(); g.fillStyle = v < 0.7 ? '#e0566a' : v < 0.9 ? '#f3c2c8' : '#b52a40'; g.fillRect(0, y, w, 2); }
+  for (let y = 0; y < 4; y++) for (let x = 0; x < 3; x++) { g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(x * w / 3, 0, 3, h); g.fillRect(0, y * h / 4, w, 3); g.fillStyle = '#f5efe0'; g.fillRect(x * w / 3 + w / 6 - 10, y * h / 4 + 3, 20, h / 4 - 3); } }, { repeat: [1, 1] }); }
+export function stadionBuild(o = {}) {
   const G = new THREE.Group();
   const grass = canvasTex(512, 512, (g, w, h) => { for (let i = 0; i < 16; i++) { g.fillStyle = i % 2 ? '#3d8a3a' : '#46983f'; g.fillRect(0, i * h / 16, w, h / 16); } const r = rng(9); for (let i = 0; i < 6000; i++) { g.fillStyle = r() < 0.5 ? 'rgba(255,255,255,.04)' : 'rgba(0,0,0,.05)'; g.fillRect(r() * w, r() * h, 2, 2); } });
   const pitch = mesh(new THREE.PlaneGeometry(76, 114), new THREE.MeshStandardMaterial({ map: grass, roughness: 0.92 }), 0, 0, 0); pitch.rotation.x = -Math.PI / 2; G.add(pitch);
   const lines = textPlane(68, 105, (g, w, h) => { g.strokeStyle = '#ffffff'; g.lineWidth = 5; g.strokeRect(3, 3, w - 6, h - 6); g.beginPath(); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke(); g.beginPath(); g.arc(w / 2, h / 2, w * 0.134, 0, 7); g.stroke();
     for (const sd of [0, 1]) { g.strokeRect(w * 0.205, sd ? h - h * 0.157 : 3, w * 0.59, h * 0.157); g.strokeRect(w * 0.365, sd ? h - h * 0.052 : 3, w * 0.27, h * 0.052); } }, { pw: 1024 });
   lines.rotation.x = -Math.PI / 2; lines.position.y = 0.02; G.add(lines);
-  const s1 = stand(110, 34, 0.8, 0.42, '#b3121b', 'STRETFORD END'); s1.position.set(0, 0, -62); G.add(s1);
-  const s2 = stand(110, 34, 0.8, 0.42, '#b3121b', ''); s2.position.set(0, 0, 62); s2.rotation.y = Math.PI; G.add(s2);
-  const s3 = stand(130, 40, 0.8, 0.45, '#b3121b', ''); s3.position.set(-44, 0, 0); s3.rotation.y = Math.PI / 2; G.add(s3);
-  const s4 = stand(130, 40, 0.8, 0.45, '#b3121b', ''); s4.position.set(44, 0, 0); s4.rotation.y = -Math.PI / 2; G.add(s4);
+  const s1 = stand(110, 34, 0.8, 0.42, '#b3121b', 'STRETFORD END', o.kids); s1.position.set(0, 0, -62); G.add(s1);
+  const s2 = stand(110, 34, 0.8, 0.42, '#b3121b', '', o.kids); s2.position.set(0, 0, 62); s2.rotation.y = Math.PI; G.add(s2);
+  const s3 = stand(130, 40, 0.8, 0.45, '#b3121b', '', o.kids); s3.position.set(-44, 0, 0); s3.rotation.y = Math.PI / 2; G.add(s3);
+  const s4 = stand(130, 40, 0.8, 0.45, '#b3121b', '', o.kids); s4.position.set(44, 0, 0); s4.rotation.y = -Math.PI / 2; G.add(s4);
   for (const [x, z] of [[-44, -62], [44, -62], [-44, 62], [44, 62]]) { const c = mesh(new THREE.CylinderGeometry(14, 14, 24, 24, 1, false, 0, Math.PI / 2), pbr('concrete', [4, 2], { color: '#c7c3bb' }), x, 12, z); c.rotation.y = x < 0 ? (z < 0 ? Math.PI : Math.PI / 2) : (z < 0 ? -Math.PI / 2 : 0); G.add(c); }
+  G.userData.kids = [s1, s2, s3, s4].map((x) => x.userData.kids).filter(Boolean);
   return G; }
 export function stadion() {
   const S = new THREE.Group(); S.name = 'stadion'; const P = S.userData.props = {};
   const ground = mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.MeshStandardMaterial({ color: '#7d8a63', roughness: 0.95 }), 0, -0.05, 0); ground.rotation.x = -Math.PI / 2; ground.castShadow = false; S.add(ground);
   const park = mesh(new THREE.PlaneGeometry(520, 260), new THREE.MeshStandardMaterial({ color: '#a4a39e', roughness: 0.9 }), 85, -0.03, 0); park.rotation.x = -Math.PI / 2; park.castShadow = false; S.add(park);
-  const A = stadionBuild(); S.add(A);
+  const A = stadionBuild({ kids: true }); S.add(A);
+  const KG = { userData: { update: () => {} }, set visible(v) { for (const k of A.userData.kids) k.visible = v; }, get visible() { return A.userData.kids[0].visible; } }; P.kids = KG;
+  // the sale banner hung from the Stretford End roof: DIJUAL CEPAT (the way an Indonesian house is sold)
+  const ban = textPlane(72, 13, (g, w, h) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); g.strokeStyle = '#c4101c'; g.lineWidth = h * 0.05; g.strokeRect(h * 0.05, h * 0.05, w - h * 0.1, h - h * 0.1); g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#c4101c'; g.font = MONT(900, h * 0.56); g.fillText('DIJUAL CEPAT', w / 2, h * 0.4); g.fillStyle = '#1a1a1a'; g.font = MONT(900, h * 0.2); g.fillText('NEGO · TANPA PERANTARA · HUB. BOS', w / 2, h * 0.8); }, { pw: 2048 });
+  ban.material.side = THREE.DoubleSide; ban.position.set(0, 16.8, -55.4); S.add(ban);
+  for (const x of [-35, 35]) box(S, 0.15, 10, 0.15, mat('#333'), x, 18.5, -55.5);
+  // the money cube (prop 'cash': k 0..1 rises): Rp132,6 T in Rp100.000 notes = 1,3 miliar lembar ≈ an 11 m cube, on the centre circle
+  { const side = cashTex(false), top = cashTex(true); side.wrapS = side.wrapT = top.wrapS = top.wrapT = THREE.RepeatWrapping; side.repeat.set(4, 6); top.repeat.set(4, 4);
+    const sm = new THREE.MeshStandardMaterial({ map: side, roughness: 0.75 }), tm = new THREE.MeshStandardMaterial({ map: top, roughness: 0.7 });
+    const cube = new THREE.Mesh(new THREE.BoxGeometry(11, 11, 11), [sm, sm, tm, sm, sm, sm]); cube.castShadow = cube.receiveShadow = true; cube.geometry.translate(0, 5.5, 0);
+    const CG = new THREE.Group(); CG.add(cube); const r = rng(41), loose = new THREE.InstancedMesh(new THREE.BoxGeometry(0.151 * 4, 0.011 * 10, 0.065 * 4), tm, 160);
+    for (let i = 0; i < 160; i++) { const a = r() * 6.28, d = 6.2 + r() * 2.5; loose.setMatrixAt(i, new THREE.Matrix4().compose(new THREE.Vector3(Math.cos(a) * d, 0.06 + Math.floor(r() * 3) * 0.11, Math.sin(a) * d), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, r() * 6.28, 0)), new THREE.Vector3(1, 1, 1))); }
+    loose.castShadow = true; CG.add(loose);
+    const lab = textPlane(26, 7, (g, w, h) => { g.fillStyle = 'rgba(12,12,16,0.9)'; g.fillRect(0, 0, w, h); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#ffd84a'; g.font = MONT(900, h * 0.4); g.fillText('Rp132,6 TRILIUN', w / 2, h * 0.32);
+      g.fillStyle = '#ffffff'; g.font = MONT(900, h * 0.2); g.fillText('= 1,3 MILIAR LEMBAR Rp100.000', w / 2, h * 0.75); }, { pw: 2048, emissive: '#ffffff', ei: 0.8 }); lab.position.set(0, 16, 0); CG.add(lab); S.add(CG);
+    CG.userData.update = (p) => { const k = p.k ?? 0; cube.scale.y = Math.max(0.001, k); cube.visible = k > 0.005; loose.visible = k > 0.05; lab.visible = k > 0.6; lab.scale.setScalar(Math.min(1, Math.max(0.01, (k - 0.6) / 0.3))); lab.position.y = 11 * k + 6; if (p.face != null) lab.rotation.y = p.face; }; P.cash = CG; }
+  // eleven players in the red home kit, in a loose ring on the centre circle (prop 'players')
+  { const PG = new THREE.Group(); for (let i = 0; i < 11; i++) { const a = (i / 11) * 6.28 + 0.3, d = 10 + (i % 3) * 1.2, pl = player(i); pl.position.set(Math.cos(a) * d, 0, Math.sin(a) * d); pl.rotation.y = Math.atan2(-Math.cos(a), -Math.sin(a)); PG.add(pl); } S.add(PG); PG.userData.update = () => {}; P.players = PG; }
   // the second stadium (prop 'twin': k 0..1 rises out of the ground; ghosted until whole) beside the first: 240,2 T = 1,8 x MU
   const B = stadionBuild(); B.position.set(170, 0, 0); S.add(B); const bmat = []; B.traverse((o) => { if (o.material) bmat.push(o); });
   const tag = textPlane(150, 34, (g, w, h) => { g.fillStyle = 'rgba(12,12,16,0.92)'; g.fillRect(0, 0, w, h); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#ffd84a'; g.font = MONT(900, h * 0.36); g.fillText('MBG 2027: Rp240 T', w / 2, h * 0.32); g.fillStyle = '#ffffff'; g.font = MONT(900, h * 0.3); g.fillText('= 1,8 × KLUB MU', w / 2, h * 0.74); }, { pw: 2048, emissive: '#ffffff', ei: 0.85 });

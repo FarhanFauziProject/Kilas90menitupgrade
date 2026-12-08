@@ -21,6 +21,7 @@ FX += [fx(C['shock'] + 0.27, 'jatuh-berat', 0.55, 0.5)]                         
 FX += [fx(t, 'whoosh-a', 0.3, 0.6, 0.02, 0.2) for t in C['whip']]
 def pour(a, b, n, g):                                                                                          # trays clatter in, thicker then thinning
     return [fx(a + (b - a) * (r / n) ** 1.4, 'koin', g, 0.35, 0.003, 0.15) for r in range(n)]
+FX += pour(*C['cash'], 12, 0.22) + [fx(C['cash'][0], 'whoosh-c', 0.3, 1.6, 0.05, 0.6), fx(C['cash'][0], 'koran-halaman', 0.3, 1.2, 0.02, 0.4)]   # the money cube rises
 FX += [fx(C['grow'][0], 'whoosh-c', 0.3, 2.0, 0.05, 0.8), fx(C['grow'][0] + 0.3, 'angin', 0.3, 3.0, 0.3, 0.8, ss=1.0)]   # the field of kitchens
 FX += pour(*C['fill'], 16, 0.24) + [fx(C['fill'][0], 'whoosh-c', 0.3, 2.0, 0.05, 0.8)]
 FX += [fx(C['days'][1], 'ting', 0.35, 0.9, 0.002, 0.5)]

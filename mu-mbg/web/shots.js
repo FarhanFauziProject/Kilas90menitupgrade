@@ -15,8 +15,8 @@ const SC = 1.22, MH = (y) => y / 1000 * 1.72 * SC;
 // ---------- timeline ----------
 export const T = { l01: 0.06, l02: 4.86, l03: 9.6, l04: 13.66, l05: 19.64, l06: 21.79, l07: 27.65, l08: 30.99, l09: 38.45, l10: 41.9, l11: 49.47, l12: 58.0, end: 59.25 };
 const wt = (k, i, e = 0) => T[k] + VO[k].words[i][e ? 'e' : 's'];
-const SH = { S01: 0, S02: 2.4, S03: 4.86, S04: 6.45, S05: 8.55, S06: 9.6, S07: 11.95, S08: 13.66, S09: 15.7, S10: 19.64, S11: 21.79, S12: 23.3, S13: 24.55, S14: 26.4,
-  S15: 27.65, S16: 29.35, S17: 30.99, S18: 32.55, S19: 34.45, S20: 36.6, S21: 38.45, S22: 41.9, S23: 43.3, S24: 46.5, S25: 49.47, S26: 52.4, S27: 55.2, S28: 57.85 };
+const SH = { S01: 0, S02: 2.1, S03: 3.5, S04: 4.86, S05: 6.45, S06: 8.55, S07: 9.6, S08: 11.95, S09: 13.66, S10: 15.7, S11: 17.15, S12: 19.64, S13: 21.79, S14: 23.3, S15: 24.55, S16: 26.4,
+  S17: 27.65, S18: 29.35, S19: 30.99, S20: 32.55, S21: 34.45, S22: 36.6, S23: 38.45, S24: 41.9, S25: 43.3, S26: 46.5, S27: 49.47, S28: 52.4, S29: 55.2, S30: 57.85 };
 
 // ---------- places (dapur set, metres) ----------
 const hd = (a, b) => Math.atan2(b.x - a.x, b.z - a.z) * 180 / Math.PI;
@@ -62,10 +62,11 @@ const POLL = { A: wt('l11', 2), B: wt('l11', 5), C: wt('l11', 12) };
 const GROW = { a: wt('l06', 8) - 0.6, b: wt('l06', 12, 1) + 0.4 };                // the field of kitchens grows 1 -> 29.467
 const FILL = { a: wt('l08', 4) - 0.2, b: wt('l08', 7, 1) + 0.6 };                // the pitch fills with ompreng
 const DAYS = { a: wt('l08', 14) - 0.1, b: wt('l08', 18, 1) };                      // the screen's days 0 -> 189
+const CASH = { a: wt('l04', 9) - 0.1, b: wt('l04', 13, 1) + 0.2 }, KIDS = wt('l08', 8) - 0.3;          // the money cube rises; the kids fill the stands
 const TWIN = { a: wt('l10', 6) - 0.2, b: wt('l10', 14, 1) };                       // the second stadium rises (0 -> 0.8)
 function props(t) {
-  const board = t < T.l02 ? { mode: 'hook' } : t < SH.S11 ? { mode: 'cta', k: +ramp(t, wt('l02', 10) - 0.1, wt('l02', 12, 1)).toFixed(2) }
-    : t < T.l11 ? { mode: 'sum', k: +clamp((t - SH.S12 + 0.1) / 1.0).toFixed(2) }
+  const board = t < T.l02 ? { mode: 'hook' } : t < SH.S13 ? { mode: 'cta', k: +ramp(t, wt('l02', 10) - 0.1, wt('l02', 12, 1)).toFixed(2) }
+    : t < T.l11 ? { mode: 'sum', k: +clamp((t - SH.S14 + 0.1) / 1.0).toFixed(2) }
     : { mode: 'poll', n: t < POLL.A ? 0 : t < POLL.B ? 1 : t < POLL.C ? 2 : 3, pick: t < POLL.A ? -1 : t < POLL.B ? 0 : t < POLL.C ? 1 : 2 };
   // the calculator: 7.200.000.000 typed while "tujuh koma dua miliar dolar", then the result in rupiah from "Seratus"
   const typ = clamp((t - wt('l04', 3)) / 1.3), usd = '7.200.000.000'.slice(0, Math.max(1, Math.round(typ * 13)));
@@ -73,7 +74,10 @@ function props(t) {
   const field = { n: Math.round(1 + (29466) * Math.pow(ramp(t, GROW.a, GROW.b, (x) => x), 2.2)) };
   const heapL = 3.2 * ramp(t, FILL.a, FILL.b);
   const screen = t >= TWIN.a - 1.0 ? { mode: 'mbg' } : { n: Math.round(13260240000 * ramp(t, FILL.a, FILL.b, (x) => x)), days: Math.round(189 * ramp(t, DAYS.a, DAYS.b, (x) => x)) };
-  return { board, calc, field, count: { n: field.n }, heap: { level: +heapL.toFixed(3) }, screen, twin: { k: +(0.8 * ramp(t, TWIN.a, TWIN.b)).toFixed(3) } };
+  const P = { board, calc, field, count: { n: field.n }, heap: { level: +heapL.toFixed(3) }, screen, twin: { k: +(0.8 * ramp(t, TWIN.a, TWIN.b)).toFixed(3) } };
+  if (t < SH.S12) { P.players = {}; P.cash = { k: +ramp(t, CASH.a, CASH.b).toFixed(3), face: 0.6 }; }
+  if (t >= KIDS) P.kids = { on: 1 };
+  return P;
 }
 
 // ---------- Ujang ----------
@@ -114,7 +118,7 @@ function ujang(t) {
     return { ...base, face: lerp(U_B, 20, 0.4), cheat: 0.6, cheatB: 0.4, ex: 'happy', eyes: talking('l10', t) ? 'dot' : 'happy', brows: { tilt: -0.5, raise: 0.8 },
       hands: { L: REST.L, R: lerp([150, 560, 150], [170, 760, 150], two) }, hand: { L: 'mitten', R: two > 0.5 ? 'point' : 'open' }, handDir: { R: two > 0.5 ? -95 : -70 } }; }
   // 11. the poll: wiping the table (mostly out of frame); "BOS!": storms in, pointing
-  if (t < SH.S28) return { ...base, face: U_B, cheat: 0.4, ex: 'confused', hands: { L: REST.L, R: [150, 470, 200 + 30 * Math.sin(2 * Math.PI * 2 * t)] }, hand: { L: 'mitten', R: 'open' } };
+  if (t < SH.S30) return { ...base, face: U_B, cheat: 0.4, ex: 'confused', hands: { L: REST.L, R: [150, 470, 200 + 30 * Math.sin(2 * Math.PI * 2 * t)] }, hand: { L: 'mitten', R: 'open' } };
   const H = hop(t, wt('l12', 0) - 0.08, { h: 0.1, dur: 0.3, pre: 0.06 });
   return { ...base, x: UQ.x, z: UQ.z, y: H.y, face: hd(UQ, BB), cheat: 0.7, cheatB: 0.5, ex: 'angry', sq: H.sq, crouch: H.crouch * 0.4, hands: { L: HIP.L, R: [220, 640, 140] }, hand: { L: 'fist', R: 'point' }, handDir: { R: 170 }, leanF: 8 };
 }
@@ -158,7 +162,7 @@ function bos(t) {
 
 // ---------- sound cues (for tools/mixdown.py) ----------
 export const CUE = { calcType: [wt('l04', 3), wt('l04', 3) + 1.3], calcEq: wt('l04', 9) - 0.1, shock: wt('l05', 4), grow: [GROW.a, GROW.b], fill: [FILL.a, FILL.b], days: [DAYS.a, DAYS.b], twin: [TWIN.a, TWIN.b],
-  pollA: POLL.A, pollB: POLL.B, pollC: POLL.C, bos: wt('l12', 0), whip: [SH.S13, SH.S18, SH.S23], end: T.end };
+  pollA: POLL.A, pollB: POLL.B, pollC: POLL.C, bos: wt('l12', 0), whip: [SH.S11, SH.S15, SH.S20, SH.S25], cash: [CASH.a, CASH.b], end: T.end };
 
 // ---------- shots ----------
 export function buildShots() {
@@ -171,63 +175,67 @@ export function buildShots() {
   const UH = (dy = 0) => [U0.x, MH(732) + dy, U0.z], BH = (p = B1, dy = 0) => [p.x, MH(734) + dy, p.z];
   const S = (id, fn) => ({ id, fn });
   const list = [
-    // S01 COVER: Ujang holds an ompreng up to us; the table of filled trays, the whiteboard "1 KLUB MU = ? DAPUR MBG" behind, steam off the woks
-    S('S01', (u, lf, t) => { const k = io(u); return { ...only(kit(t), 'ujangR'), mb: 0.4, cam: cam(L([-1.75, 1.6, 1.95], [-1.85, 1.6, 1.6], k), L([-2.3, 1.5, -1.4], [-2.3, 1.52, -1.5], k), 46), dof: { cinf: 4 }, shadow: { ext: 6 } }; }),
-    // S02 the trays close: a slow dolly along table 1 (rice, chicken, vegetables, tempe, banana)
-    S('S02', (u, lf, t) => { const k = sm(u); return { ...kit(t), actors: [], mb: 0.3, cam: cam(L([-0.9, 1.55, -0.6], [0.6, 1.52, -0.6], k), L([-0.6, 0.9, -1.45], [0.9, 0.9, -1.45], k), 42), dof: { cinf: 7 }, shadow: { ext: 3 }, subY: 1500 }; }),
-    // S03 Ujang to us: "Tebak dulu" (front medium, a small arc)
-    S('S03', (u, lf, t) => { const k = io(u), a = L(-6, 8, k) * Math.PI / 180, d = L(3.0, 2.6, k); return { ...only(kit(t), 'ujangR'), mb: 0.4, kick: kick(wt('l02', 0), 0.012),
+    // S01 COVER: the red stadium, a sale banner hung from the roof ("DIJUAL CEPAT"), the team in red on the centre circle (a slow drone push)
+    S('S01', (u, lf, t) => { const k = io(u); return { ...out('stadion', t), mb: 0.12, cam: cam(L([0, 33, 50], [0, 29, 38], k), [0, 14, -55], 60), dof: { cinf: 0 }, shadow: { ext: 110, c: [0, -10] }, subY: 1550 }; }),
+    // S02 Ujang: Ujang holds an ompreng up to us; the table of filled trays, the whiteboard "1 KLUB MU = ? DAPUR MBG" behind, steam off the woks
+    S('S02', (u, lf, t) => { const k = io(u); return { ...only(kit(t), 'ujangR'), mb: 0.3, cam: cam(L([-1.75, 1.6, 1.95], [-1.85, 1.6, 1.6], k), L([-2.3, 1.5, -1.4], [-2.3, 1.52, -1.5], k), 46), dof: { cinf: 4 }, shadow: { ext: 6 } }; }),
+    // S03 the trays close: a slow dolly along table 1 (rice, chicken, vegetables, tempe, banana)
+    S('S03', (u, lf, t) => { const k = sm(u), K = kit(t); return { ...K, actors: [],  mb: 0.3, cam: cam(L([-0.6, 1.4, -2.08], [0.4, 1.38, -2.08], k), L([-0.45, 0.93, -1.45], [0.55, 0.93, -1.45], k), 40), dof: { cinf: 9 }, shadow: { ext: 3 }, subY: 1500 }; }),
+    // S04 Ujang to us: "Tebak dulu" (front medium, a small arc)
+    S('S04', (u, lf, t) => { const k = io(u), a = L(-6, 8, k) * Math.PI / 180, d = L(3.0, 2.6, k); return { ...only(kit(t), 'ujangR'), mb: 0.4, kick: kick(wt('l02', 0), 0.012),
       cam: cam([U0.x + Math.sin(a) * d + 0.6, 1.66, U0.z + Math.cos(a) * d], UH(0.02), 44), dof: { cinf: 6 }, shadow: { ext: 5 } }; }),
-    // S04 the whiteboard: A 300 / B 3.000 / C 30.000
-    S('S04', (u, lf, t) => { const k = io(u); return { ...kit(t), actors: [], mb: 0.4, cam: cam(L([-1.5, 1.78, -2.7], [-1.58, 1.76, -3.0], k), BOARD, 50), dof: { cinf: 3 }, shadow: { ext: 4 } }; }),
-    // S05 "Tulis di komentar!": Ujang points down at us
-    S('S05', (u, lf, t) => { const k = io(u); return { ...only(kit(t), 'ujangR'), mb: 0.4, cam: cam(L([-1.9, 1.75, 1.35], [-1.95, 1.6, 1.1], k), L(UH(0.0), UH(-0.2), k), 44), dof: { cinf: 6 }, shadow: { ext: 4 } }; }),
-    // S06 the boss between the tables: "Halah, MU mah klub bola" (push over Ujang's shoulder)
-    S('S06', (u, lf, t) => { const k = io(u); return { ...kit(t, { ujangR: { cheat: 0.1, cheatB: 0 } }), mb: 0.4, cam: cam(L([-2.9, 1.8, 0.4], [-2.7, 1.75, 0.2], k), BH(B1, -0.05), 36), dof: { cinf: 6 }, shadow: { ext: 6 } }; }),
-    // S07 "Paling seratus dapur": the boss medium, trays in the foreground
-    S('S07', (u, lf, t) => { const k = io(u); return { ...only(kit(t), 'bosR'), mb: 0.4, cam: cam(L([1.1, 1.45, 0.5], [1.0, 1.5, 0.2], k), BH(B1, 0.02), 42), dof: { cinf: 6 }, shadow: { ext: 4 } }; }),
-    // S08 "Forbes taksir MU...": Ujang medium over the boss's shoulder
-    S('S08', (u, lf, t) => { const k = io(u); return { ...only(kit(t), 'ujangR'), mb: 0.4, cam: cam(L([0.2, 1.7, -2.6], [-0.05, 1.68, -2.45], k), UH(0.0), 40), dof: { cinf: 6 }, shadow: { ext: 6 } }; }),
-    // S09 the desk calculator: 7.200.000.000 typed, then = 132.602.400.000.000 (close, a slow push)
-    S('S09', (u, lf, t) => { const k = io(u); return { ...kit(t), actors: [], mb: 0.3, cam: cam(L([0.55, 1.25, -0.55], [0.68, 1.15, -0.72], k), [CALC[0], 0.96, CALC[2] - 0.05], 34), dof: { cinf: 4 }, shadow: { ext: 2 }, subY: 1550 }; }),
-    // S10 "TRILIUN?!": the boss close, he jumps (flash + kick)
-    S('S10', (u, lf, t) => { const k = io(u); return { ...only(kit(t), 'bosR'), mb: 0.5, flash: 0.6 * pulse(t, wt('l05', 4), 0.05), kick: kick(wt('l05', 4), 0.03), cam: cam(L([1.05, 1.5, 0.2], [1.0, 1.52, -0.15], k), BH(B1, 0.06), 44), dof: { cinf: 8 }, shadow: { ext: 4 } }; }),
-    // S11 "Satu dapur kayak gini": the whole kitchen, wide, a crane up from behind the trays
-    S('S11', (u, lf, t) => { const k = io(u); return { ...kit(t), mb: 0.4, cam: cam(L([3.6, 1.6, 2.4], [3.4, 2.6, 2.2], k), [-0.6, 1.1, -2.6], 56), dof: { cinf: 2 }, shadow: { ext: 8 } }; }),
-    // S12 the whiteboard writes the sum: US$7,2 M = Rp132,6 T; 1 dapur = Rp4,5 M = 29.467 dapur
-    S('S12', (u, lf, t) => { const k = io(u); return { ...kit(t), actors: [], mb: 0.3, cam: cam(L([-1.5, 1.78, -2.7], [-1.58, 1.76, -3.0], k), BOARD, 50), dof: { cinf: 3 }, shadow: { ext: 4 } }; }),
-    // S13 "Jadi... 29 ribu dapur!": out over the fields; kitchen buildings appear outward from the first one (low, rising)
-    S('S13', (u, lf, t) => { const k = io(u); return { ...out('kota', t), mb: 0.12, cam: cam(L([36, 28, 62], [50, 52, 96], k), L([0, 4, -20], [0, 0, -50], k), 52), dof: { cinf: 0 }, shadow: { ext: 160, c: [0, -40] }, subY: 1550 }; }),
-    // S14 the billboard over the field: 29.467 DAPUR, the field to the horizon
-    S('S14', (u, lf, t) => { const k = io(u); return { ...out('kota', t), mb: 0.12, cam: cam(L([34, 32, 48], [28, 33, 42], k), [0, 23, -30], 48), dof: { cinf: 0 }, shadow: { ext: 160, c: [0, -60] }, subY: 1600 }; }),
-    // S15 "Wih...": the boss amazed, looking up (kitchen)
-    S('S15', (u, lf, t) => { const k = io(u); return { ...only(kit(t), 'bosR'), mb: 0.4, cam: cam(L([0.7, 1.05, -0.3], [0.75, 1.1, -0.6], k), BH(B1, 0.1), 42), dof: { cinf: 7 }, shadow: { ext: 4 } }; }),
-    // S16 "satu Indonesia kebagian dapur": the drone very high, the field of kitchens to the horizon
-    S('S16', (u, lf, t) => { const k = sm(u); return { ...out('kota', t), mb: 0.1, cam: cam(L([150, 240, 300], [180, 270, 280], k), [0, 0, -260], 50), dof: { cinf: 0 }, shadow: { ext: 600, c: [0, -300] }, subY: 1600 }; }),
-    // S17 "Atau langsung jadi makanan": Ujang with the ompreng (kitchen, front)
-    S('S17', (u, lf, t) => { const k = io(u); return { ...only(kit(t), 'ujangR'), mb: 0.4, cam: cam(L([-1.5, 1.7, 2.1], [-1.65, 1.68, 1.75], k), UH(0.02), 42), dof: { cinf: 7 }, shadow: { ext: 4 } }; }),
-    // S18 "13 miliar ompreng": the red stadium, the pitch fills with trays (a crane over the Stretford-side stand)
-    S('S18', (u, lf, t) => { const k = io(u); return { ...out('stadion', t), mb: 0.12, cam: cam(L([22, 20, 46], [28, 32, 58], k), [0, 1, -22], 54), dof: { cinf: 0 }, shadow: { ext: 120, c: [0, 0] }, subY: 1550 }; }),
-    // S19 the screen: the tray count runs, "70 JUTA ANAK", the days begin
-    S('S19', (u, lf, t) => { const k = io(u); return { ...out('stadion', t), mb: 0.12, cam: cam(L([-4, 32, 8], [-8, 32, 0], k), [-30, 30, -70], 40), dof: { cinf: 0 }, shadow: { ext: 80, c: [-20, -40] }, subY: 1650 }; }),
-    // S20 "189 hari!": low over the heap of trays toward the screen
-    S('S20', (u, lf, t) => { const k = io(u); return { ...out('stadion', t), mb: 0.12, cam: cam(L([10, 5.2, 30], [6, 5.6, 18], k), [-28, 26, -68], 50), dof: { cinf: 0 }, shadow: { ext: 80, c: [0, -10] }, subY: 1650 }; }),
-    // S21 "Berarti MU lebih kaya dari MBG dong?": the boss, smug (kitchen)
-    S('S21', (u, lf, t) => { const k = io(u); return { ...only(kit(t), 'bosR'), mb: 0.4, cam: cam(L([1.2, 1.6, 0.6], [1.1, 1.62, 0.25], k), BH(B1, 0.04), 42), dof: { cinf: 7 }, shadow: { ext: 4 } }; }),
-    // S22 "Belum, Bos.": Ujang teasing (front)
-    S('S22', (u, lf, t) => { const k = io(u); return { ...only(kit(t), 'ujangR'), mb: 0.4, cam: cam(L([-1.3, 1.7, 1.9], [-1.5, 1.7, 1.55], k), UH(0.02), 42), dof: { cinf: 7 }, shadow: { ext: 4 } }; }),
-    // S23 "anggaran MBG tahun depan 240 triliun": the stadium from high, the screen flips, a second stadium rises beside it
-    S('S23', (u, lf, t) => { const k = io(u); return { ...out('stadion', t), mb: 0, cam: cam(L([40, 230, 430], [70, 260, 420], k), [85, 10, -20], 58), dof: { cinf: 0 }, shadow: { ext: 300, c: [85, 0] }, subY: 1600 }; }),
-    // S24 "hampir dua MU... habis setahun": low wide past the first stand to the rising twin
-    S('S24', (u, lf, t) => { const k = io(u); return { ...out('stadion', t), mb: 0, cam: cam(L([-40, 85, 330], [-10, 95, 350], k), [115, 20, -20], 60), dof: { cinf: 0 }, shadow: { ext: 260, c: [85, 0] }, subY: 1600 }; }),
-    // S25 the poll: the boss beside the whiteboard, "A, beli MU"
-    S('S25', (u, lf, t) => { const k = io(u); return { ...only(kit(t), 'bosR'), mb: 0.4, cam: cam(L([0.1, 1.7, -1.3], [-0.05, 1.7, -1.6], k), [-0.75, 1.5, -5.8], 48), dof: { cinf: 4 }, shadow: { ext: 6 } }; }),
-    // S26 the board close: B lights up
-    S('S26', (u, lf, t) => { const k = io(u); return { ...kit(t), actors: [], mb: 0.4, cam: cam(L([-1.5, 1.78, -2.7], [-1.58, 1.76, -3.0], k), BOARD, 50), dof: { cinf: 3 }, shadow: { ext: 4 } }; }),
-    // S27 "C... MU-nya disuruh masak di dapur Ujang?": the boss close, sly
-    S('S27', (u, lf, t) => { const k = io(u); return { ...only(kit(t), 'bosR'), mb: 0.4, cam: cam(L([0.5, 1.62, -3.6], [0.3, 1.64, -3.9], k), [BB.x - 0.05, MH(734) - 0.05, BB.z], 42), dof: { cinf: 6 }, shadow: { ext: 4 } }; }),
-    // S28 "BOS!": Ujang storms in, the boss flinches; crane back, the poll card (loop to the cover)
-    S('S28', (u, lf, t) => { const k = io(u); return { ...kit(t), mb: 0.4, kick: kick(wt('l12', 0), 0.015), ov: { poll: clamp((t - SH.S28 - 0.5) / 0.3), noSub: t > 58.75 },
+    // S05 the whiteboard: A 300 / B 3.000 / C 30.000
+    S('S05', (u, lf, t) => { const k = io(u); return { ...kit(t), actors: [], mb: 0.4, cam: cam(L([-1.5, 1.78, -2.7], [-1.58, 1.76, -3.0], k), BOARD, 50), dof: { cinf: 3 }, shadow: { ext: 4 } }; }),
+    // S06 "Tulis di komentar!": Ujang points down at us
+    S('S06', (u, lf, t) => { const k = io(u); return { ...only(kit(t), 'ujangR'), mb: 0.4, cam: cam(L([-1.9, 1.75, 1.35], [-1.95, 1.6, 1.1], k), L(UH(0.0), UH(-0.2), k), 44), dof: { cinf: 6 }, shadow: { ext: 4 } }; }),
+    // S07 the boss between the tables: "Halah, MU mah klub bola" (push over Ujang's shoulder)
+    S('S07', (u, lf, t) => { const k = io(u); return { ...kit(t, { ujangR: { cheat: 0.1, cheatB: 0 } }), mb: 0.4, cam: cam(L([-2.9, 1.8, 0.4], [-2.7, 1.75, 0.2], k), BH(B1, -0.05), 36), dof: { cinf: 6 }, shadow: { ext: 6 } }; }),
+    // S08 "Paling seratus dapur": the boss medium, trays in the foreground
+    S('S08', (u, lf, t) => { const k = io(u); return { ...only(kit(t), 'bosR'), mb: 0.4, cam: cam(L([1.1, 1.45, 0.5], [1.0, 1.5, 0.2], k), BH(B1, 0.02), 42), dof: { cinf: 6 }, shadow: { ext: 4 } }; }),
+    // S09 "Forbes taksir MU...": Ujang medium over the boss's shoulder
+    S('S09', (u, lf, t) => { const k = io(u); return { ...only(kit(t), 'ujangR'), mb: 0.4, cam: cam(L([0.2, 1.7, -2.6], [-0.05, 1.68, -2.45], k), UH(0.0), 40), dof: { cinf: 6 }, shadow: { ext: 6 } }; }),
+    // S10 the desk calculator: 7.200.000.000 typed, then = 132.602.400.000.000 (close, a slow push)
+    S('S10', (u, lf, t) => { const k = io(u); return { ...kit(t), actors: [], mb: 0.3, cam: cam(L([0.55, 1.25, -0.55], [0.68, 1.15, -0.72], k), [CALC[0], 0.96, CALC[2] - 0.05], 34), dof: { cinf: 4 }, shadow: { ext: 2 }, subY: 1550 }; }),
+    // S11 "Seratus tiga puluh dua triliun rupiah": the money rises on the centre circle, an 11 m cube of Rp100.000 bundles, the team looking up (low on the pitch)
+    S('S11', (u, lf, t) => { const k = io(u); return { ...out('stadion', t), mb: 0.15, cam: cam(L([30, 5, 44], [25, 6.5, 37], k), [0, 9.5, 0], 54), dof: { cinf: 0 }, shadow: { ext: 60, c: [0, -10] }, subY: 1600 }; }),
+    // S12 "TRILIUN?!": the boss close, he jumps (flash + kick)
+    S('S12', (u, lf, t) => { const k = io(u); return { ...only(kit(t), 'bosR'), mb: 0.5, flash: 0.6 * pulse(t, wt('l05', 4), 0.05), kick: kick(wt('l05', 4), 0.03), cam: cam(L([1.05, 1.5, 0.2], [1.0, 1.52, -0.15], k), BH(B1, 0.06), 44), dof: { cinf: 8 }, shadow: { ext: 4 } }; }),
+    // S13 "Satu dapur kayak gini": the whole kitchen, wide, a crane up from behind the trays
+    S('S13', (u, lf, t) => { const k = io(u); return { ...kit(t), mb: 0.4, cam: cam(L([3.6, 1.6, 2.4], [3.4, 2.6, 2.2], k), [-0.6, 1.1, -2.6], 56), dof: { cinf: 2 }, shadow: { ext: 8 } }; }),
+    // S14 the whiteboard writes the sum: US$7,2 M = Rp132,6 T; 1 dapur = Rp4,5 M = 29.467 dapur
+    S('S14', (u, lf, t) => { const k = io(u); return { ...kit(t), actors: [], mb: 0.3, cam: cam(L([-1.5, 1.78, -2.7], [-1.58, 1.76, -3.0], k), BOARD, 50), dof: { cinf: 3 }, shadow: { ext: 4 } }; }),
+    // S15 "Jadi... 29 ribu dapur!": out over the fields; kitchen buildings appear outward from the first one (low, rising)
+    S('S15', (u, lf, t) => { const k = io(u); return { ...out('kota', t), mb: 0.12, cam: cam(L([36, 28, 62], [50, 52, 96], k), L([0, 4, -20], [0, 0, -50], k), 52), dof: { cinf: 0 }, shadow: { ext: 160, c: [0, -40] }, subY: 1550 }; }),
+    // S16 the billboard over the field: 29.467 DAPUR, the field to the horizon
+    S('S16', (u, lf, t) => { const k = io(u); return { ...out('kota', t), mb: 0.12, cam: cam(L([34, 32, 48], [28, 33, 42], k), [0, 23, -30], 48), dof: { cinf: 0 }, shadow: { ext: 160, c: [0, -60] }, subY: 1600 }; }),
+    // S17 "Wih...": the boss amazed, looking up (kitchen)
+    S('S17', (u, lf, t) => { const k = io(u); return { ...only(kit(t), 'bosR'), mb: 0.4, cam: cam(L([0.7, 1.05, -0.3], [0.75, 1.1, -0.6], k), BH(B1, 0.1), 42), dof: { cinf: 7 }, shadow: { ext: 4 } }; }),
+    // S18 "satu Indonesia kebagian dapur": the drone very high, the field of kitchens to the horizon
+    S('S18', (u, lf, t) => { const k = sm(u); return { ...out('kota', t), mb: 0.1, cam: cam(L([150, 240, 300], [180, 270, 280], k), [0, 0, -260], 50), dof: { cinf: 0 }, shadow: { ext: 600, c: [0, -300] }, subY: 1600 }; }),
+    // S19 "Atau langsung jadi makanan": Ujang with the ompreng (kitchen, front)
+    S('S19', (u, lf, t) => { const k = io(u); return { ...only(kit(t), 'ujangR'), mb: 0.4, cam: cam(L([-1.5, 1.7, 2.1], [-1.65, 1.68, 1.75], k), UH(0.02), 42), dof: { cinf: 7 }, shadow: { ext: 4 } }; }),
+    // S20 "13 miliar ompreng": the red stadium, the pitch fills with trays (a crane over the Stretford-side stand)
+    S('S20', (u, lf, t) => { const k = io(u); return { ...out('stadion', t), mb: 0.12, cam: cam(L([22, 20, 46], [28, 32, 58], k), [0, 1, -22], 54), dof: { cinf: 0 }, shadow: { ext: 120, c: [0, 0] }, subY: 1550 }; }),
+    // S21 the screen: the tray count runs, "70 JUTA ANAK", the days begin
+    S('S21', (u, lf, t) => { const k = io(u); return { ...out('stadion', t), mb: 0.12, cam: cam(L([-33, 5.2, 8], [-35, 5.4, 4], k), [-47, 4.2, -3], 46), dof: { cinf: 0 }, shadow: { ext: 80, c: [-20, -40] }, subY: 1650 }; }),
+    // S22 "189 hari!": low over the heap of trays toward the screen
+    S('S22', (u, lf, t) => { const k = io(u); return { ...out('stadion', t), mb: 0.12, cam: cam(L([10, 5.2, 30], [6, 5.6, 18], k), [-28, 26, -68], 50), dof: { cinf: 0 }, shadow: { ext: 80, c: [0, -10] }, subY: 1650 }; }),
+    // S23 "Berarti MU lebih kaya dari MBG dong?": the boss, smug (kitchen)
+    S('S23', (u, lf, t) => { const k = io(u); return { ...only(kit(t), 'bosR'), mb: 0.4, cam: cam(L([1.2, 1.6, 0.6], [1.1, 1.62, 0.25], k), BH(B1, 0.04), 42), dof: { cinf: 7 }, shadow: { ext: 4 } }; }),
+    // S24 "Belum, Bos.": Ujang teasing (front)
+    S('S24', (u, lf, t) => { const k = io(u); return { ...only(kit(t), 'ujangR'), mb: 0.4, cam: cam(L([-1.3, 1.7, 1.9], [-1.5, 1.7, 1.55], k), UH(0.02), 42), dof: { cinf: 7 }, shadow: { ext: 4 } }; }),
+    // S25 "anggaran MBG tahun depan 240 triliun": the stadium from high, the screen flips, a second stadium rises beside it
+    S('S25', (u, lf, t) => { const k = io(u); return { ...out('stadion', t), mb: 0, cam: cam(L([40, 230, 430], [70, 260, 420], k), [85, 10, -20], 58), dof: { cinf: 0 }, shadow: { ext: 300, c: [85, 0] }, subY: 1600 }; }),
+    // S26 "hampir dua MU... habis setahun": low wide past the first stand to the rising twin
+    S('S26', (u, lf, t) => { const k = io(u); return { ...out('stadion', t), mb: 0, cam: cam(L([-40, 85, 330], [-10, 95, 350], k), [115, 20, -20], 60), dof: { cinf: 0 }, shadow: { ext: 260, c: [85, 0] }, subY: 1600 }; }),
+    // S27 the poll: the boss beside the whiteboard, "A, beli MU"
+    S('S27', (u, lf, t) => { const k = io(u); return { ...only(kit(t), 'bosR'), mb: 0.4, cam: cam(L([0.1, 1.7, -1.3], [-0.05, 1.7, -1.6], k), [-0.75, 1.5, -5.8], 48), dof: { cinf: 4 }, shadow: { ext: 6 } }; }),
+    // S28 the board close: B lights up
+    S('S28', (u, lf, t) => { const k = io(u); return { ...kit(t), actors: [], mb: 0.4, cam: cam(L([-1.5, 1.78, -2.7], [-1.58, 1.76, -3.0], k), BOARD, 50), dof: { cinf: 3 }, shadow: { ext: 4 } }; }),
+    // S29 "C... MU-nya disuruh masak di dapur Ujang?": the boss close, sly
+    S('S29', (u, lf, t) => { const k = io(u); return { ...only(kit(t), 'bosR'), mb: 0.4, cam: cam(L([0.5, 1.62, -3.6], [0.3, 1.64, -3.9], k), [BB.x - 0.05, MH(734) - 0.05, BB.z], 42), dof: { cinf: 6 }, shadow: { ext: 4 } }; }),
+    // S30 "BOS!": Ujang storms in, the boss flinches; crane back, the poll card (loop to the cover)
+    S('S30', (u, lf, t) => { const k = io(u); return { ...kit(t), mb: 0.4, kick: kick(wt('l12', 0), 0.015), ov: { poll: clamp((t - SH.S30 - 0.5) / 0.3), noSub: t > 58.75 },
       cam: cam(L([0.9, 1.7, -0.6], [1.1, 2.1, -0.2], k), [-0.95, 1.3, -4.7], L(54, 58, k)), dof: { cinf: 3 }, shadow: { ext: 8 } }; }),
   ];
   const ids = Object.keys(SH); return list.map((s, i) => ({ ...s, dur: (i + 1 < ids.length ? SH[ids[i + 1]] : T.end) - SH[ids[i]] }));
