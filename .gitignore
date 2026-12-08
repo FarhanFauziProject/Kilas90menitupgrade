@@ -8,3 +8,7 @@ audio/*.wav
 
 # Megascans (Fab Standard License): hanya di laptop, jangan di-push (repo publik)
 gaya-final/web/models/mega/
+
+# aset3d: Sketchfab Standard / Fab assets stay on the laptop (licence: use in videos, no redistribution); raw downloads too
+aset3d/lokal/
+aset3d/**/_raw/
