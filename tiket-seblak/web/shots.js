@@ -213,7 +213,7 @@ export function buildShots() {
     // S19 "Hadeuh...": the boss on top of the bowls, slumped, the roofs around (a slow push)
     S('S19', (u, lf, t) => { const k = io(u); return { ...scene(t), mb: 0.4, cam: cam(L([1.75, 4.35, 0.85], [1.6, 4.4, 0.45], k), BH(B1, -0.1, t), 42), dof: { cinf: 7 }, shadow: { ext: 5 } }; }),
     // S20 "sampai cucu saya punya cucu": two-shot on the heap, the alley of bowls behind them (a sideways drift)
-    S('S20', (u, lf, t) => { const k = io(u); return { ...only(scene(t), 'bosR'), mb: 0.4, cam: cam(L([-0.6, 4.6, 3.2], [0.2, 4.6, 3.2], k), [-0.4, 4.1, -1.0], 54), dof: { cinf: 3 }, shadow: { ext: 8 } }; }),
+    S('S20', (u, lf, t) => { const k = io(u); return { ...only(scene(t), 'bosR'), mb: 0.4, cam: cam(L([-0.6, 4.6, 3.2], [0.2, 4.6, 3.2], k), [0.9, 4.2, -0.95], 50), dof: { cinf: 3 }, shadow: { ext: 8 } }; }),
     // S21 "Belum, Bos.": Ujang holds the phone up to us (push in)
     S('S21', (u, lf, t) => { const k = io(u); return { ...only(scene(t), 'ujangR'), mb: 0.4, cam: cam(L([-1.6, 4.75, 1.9], [-1.75, 4.7, 1.55], k), UH(0.02, t), 42), dof: { cinf: 7 }, shadow: { ext: 4 } }; }),
     // S22 the phone close: US$595.000 ≈ Rp10,96 MILIAR = 1.095.811 MANGKUK (the listing scrolls in); the boss's eyes pop
