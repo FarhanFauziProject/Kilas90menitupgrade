@@ -142,7 +142,7 @@ export function dapur() {
   for (const [x, z] of [[0.95, Z0 + 1.15], [1.4, Z0 + 1.2], [4.35, Z0 + 1.15]]) put(S, 'small_lpg_tank', { h: 0.62, x, z, ry: x * 2, mat: lpg });
   put(S, 'steel_frame_shelves_03', { h: 1.9, x: -3.2, z: Z1 - 0.45, ry: Math.PI, tint: '#d8d8d8' });
   for (const [x, y] of [[-3.8, 0.26], [-3.2, 0.26], [-2.7, 0.26], [-3.5, 1.0], [-2.9, 1.0]]) put(S, 'plastic_container', { w: 0.5, x, y, z: Z1 - 0.45, ry: Math.PI });
-  put(S, 'industrial_storage_cart', { h: 0.95, x: 3.1, z: -1.2, ry: -Math.PI / 2, mat: (m) => { const c = m.clone(); c.color.set('#c9ccd0'); c.metalness = 0.8; c.roughness = 0.35; return c; } });
+  put(S, 'industrial_storage_cart', { h: 0.95, x: 3.1, z: -1.2, ry: -Math.PI / 2, mat: (m) => { const c = m.clone(); c.color.set('#c9ccd0'); c.map = null; c.metalness = 0.8; c.roughness = 0.35; return c; } });
   put(S, 'metal_trash_can', { h: 0.7, x: -4.45, z: -1.0, ry: 0.3 });
   put(S, 'WetFloorSign_01', { h: 0.62, x: 2.3, z: 1.6, ry: -0.6 });
   put(S, 'pot_enamel_01', { h: 0.4, x: 3.95, y: 0.92, z: -1.2, mat: (m) => { const c = m.clone(); c.color.set('#e8eaec'); c.map = null; c.metalness = 1; c.roughness = 0.25; return c; } });
@@ -151,6 +151,28 @@ export function dapur() {
   { const st = (m) => { const c = steelMat({ rough: 0.3, rep: [4, 30] }); return c; };
     put(S, 'lemari_stainless', { d: 4.4, x: X0 + 0.35, z: -1.4, mat: st });
     put(S, 'kitchen_set_resto', { w: 2.2, x: X0 + 0.4, y: 0.92, z: -1.6, ry: Math.PI / 2 }); }
+  // the ceiling: a long exhaust duct over the range and table 2
+  { const dm = steelMat({ rough: 0.35, rep: [2, 20] }); const d1 = box(S, 0.5, 0.4, 0.5, dm, 2.6, H - 0.2, Z0 + 0.45); d1.castShadow = false; const d2 = box(S, 6.5, 0.36, 0.42, dm, -0.6, H - 0.22, Z0 + 0.5); d2.castShadow = false;
+    for (let x = -3.6; x <= 2.4; x += 1.2) box(S, 0.03, 0.42, 0.48, dm, x, H - 0.22, Z0 + 0.5).castShadow = false; }
+  // big stock pots on the floor by the range, a stack of rice sacks with printed labels, crates of vegetables
+  const potM = (m) => { const c = m.clone(); c.color.set('#e4e7ea'); c.map = null; c.metalness = 1; c.roughness = 0.28; return c; };
+  for (const [x, z, h] of [[-0.2, Z0 + 0.75, 0.55], [0.45, Z0 + 0.8, 0.45], [-0.75, Z0 + 1.35, 0.38]]) put(S, 'pot_enamel_01', { h, x, z, ry: x * 3, mat: potM });
+  { const sack = textPlane(0.42, 0.62, (g, w, h) => { g.fillStyle = '#f1ede2'; g.fillRect(0, 0, w, h); g.fillStyle = '#1f6b3a'; g.textAlign = 'center'; g.font = MONT(900, h * 0.14); g.fillText('BERAS', w / 2, h * 0.36); g.font = SANS(800, h * 0.06); g.fillText('PREMIUM · 25 KG', w / 2, h * 0.5); g.fillStyle = '#c23b2a'; g.fillRect(w * 0.1, h * 0.62, w * 0.8, h * 0.06); }, { pw: 400, rough: 0.95 });
+    for (let i = 0; i < 6; i++) { const sx = -3.9 + (i % 3) * 0.5, sy = 0.11 + Math.floor(i / 3) * 0.22; const sb = box(S, 0.44, 0.2, 0.64, mat('#ece7da', { roughness: 0.95 }), sx, sy, Z0 + 0.55); sb.rotation.y = (i % 2 - 0.5) * 0.08;
+      const lb = sack.clone(); lb.rotation.x = -Math.PI / 2; lb.scale.set(0.95, 0.95, 1); lb.position.set(sx, sy + 0.102, Z0 + 0.55); S.add(lb); } }
+  { const vegM = [mat('#3f8f2a', { roughness: 0.6 }), mat('#e8722a', { roughness: 0.5 }), mat('#7ab83e', { roughness: 0.6 })];
+    for (let i = 0; i < 4; i++) { const x = X1 - 1.3 - (i % 2) * 0.62, z = -4.9 + Math.floor(i / 2) * 0.46; put(S, 'plastic_crate_01', { w: 0.6, x, z, ry: Math.PI / 2 });
+      const r = rng(40 + i); for (let k = 0; k < 26; k++) { const v = mesh(new THREE.SphereGeometry(0.045, 10, 8), vegM[i % 3], x + (r() - 0.5) * 0.42, 0.24 + r() * 0.05, z + (r() - 0.5) * 0.3); v.scale.set(1, 0.8, i % 3 === 1 ? 1.8 : 1); S.add(v); } } }
+  // wall details: a clock, the SOP hygiene poster, an electrical panel, a wall exhaust fan
+  { const clk = textPlane(0.34, 0.34, (g, w, h) => { g.fillStyle = '#fff'; g.beginPath(); g.arc(w / 2, h / 2, w * 0.48, 0, 7); g.fill(); g.lineWidth = w * 0.04; g.strokeStyle = '#222'; g.stroke(); g.fillStyle = '#222';
+      for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; g.fillRect(w / 2 + Math.sin(a) * w * 0.4 - 2, h / 2 - Math.cos(a) * h * 0.4 - 6, 4, 12); } g.lineCap = 'round'; g.lineWidth = w * 0.03; g.beginPath(); g.moveTo(w / 2, h / 2); g.lineTo(w / 2 + w * 0.2, h / 2 - h * 0.12); g.moveTo(w / 2, h / 2); g.lineTo(w / 2 - w * 0.05, h / 2 - h * 0.33); g.stroke(); }, { pw: 400 });
+    clk.position.set(0.9, 2.95, Z0 + 0.03); S.add(clk);
+    const sop = textPlane(0.6, 0.85, (g, w, h) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); g.fillStyle = '#1f6b3a'; g.fillRect(0, 0, w, h * 0.16); g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = MONT(900, h * 0.07); g.fillText('SOP HIGIENE', w / 2, h * 0.1);
+      g.fillStyle = '#222'; g.textAlign = 'left'; g.font = SANS(700, h * 0.045); ['1. Cuci tangan 20 detik', '2. Pakai masker & topi', '3. Sarung tangan saat porsi', '4. Suhu nasi > 60°C', '5. Ompreng dicuci & dikeringkan', '6. Sampel makanan disimpan'].forEach((t, i) => g.fillText(t, w * 0.07, h * (0.27 + i * 0.11))); }, { pw: 600, rough: 0.6 });
+    sop.position.set(X1 - 0.02, 1.5, -2.9); sop.rotation.y = -Math.PI / 2; S.add(sop);
+    box(S, 0.5, 0.7, 0.14, mat('#d9dcd8', { roughness: 0.5, metalness: 0.3 }), -4.0, 1.95, Z0 + 0.08);
+    const fan = new THREE.Group(); fan.position.set(-3.7, 2.75, Z0 + 0.04); S.add(fan); box(fan, 0.5, 0.5, 0.06, mat('#d8d8d4', { roughness: 0.5 }), 0, 0, 0); cyl(fan, 0.2, 0.2, 0.02, mat('#333', { roughness: 0.6 }), 0, 0, 0.035, 24).rotation.x = Math.PI / 2;
+    for (let i = 0; i < 5; i++) { const bl = box(fan, 0.36, 0.06, 0.01, mat('#9aa0a6', { metalness: 0.5, roughness: 0.4 }), 0, 0, 0.05); bl.rotation.z = i / 5 * Math.PI; } }
   // ---- shelves of empty ompreng stacks on the right wall ----
   { const G = new THREE.Group(); G.position.set(X1 - 0.35, 0, -1.5); S.add(G); const sm = brushed(); for (const y of [0.4, 1.0, 1.6]) box(G, 0.5, 0.03, 2.4, sm, 0, y, 0); for (const z of [-1.18, 1.18]) for (const x of [-0.23, 0.23]) cyl(G, 0.015, 0.015, 1.8, sm, x, 0.9, z, 8);
     const m = []; for (const y of [0.415, 1.015, 1.615]) for (let i = 0; i < 6; i++) for (let s = 0; s < 8; s++) m.push(M4(0, y + s * 0.012, -1.0 + i * 0.4, Math.PI / 2, 1)); G.add(trays(m, { empty: true, noShadow: true })); }

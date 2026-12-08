@@ -201,7 +201,7 @@ export function buildShots() {
     // S12 "TRILIUN?!": the boss close, he jumps (flash + kick)
     S('S12', (u, lf, t) => { const k = io(u); return { ...only(kit(t), 'bosR'), mb: 0.5, flash: 0.6 * pulse(t, wt('l05', 4), 0.05), kick: kick(wt('l05', 4), 0.03), cam: cam(L([1.05, 1.5, 0.2], [1.0, 1.52, -0.15], k), BH(B1, 0.06), 44), dof: { cinf: 8 }, shadow: { ext: 4 } }; }),
     // S13 "Satu dapur kayak gini": the whole kitchen, wide, a crane up from behind the trays
-    S('S13', (u, lf, t) => { const k = io(u); return { ...kit(t), mb: 0.4, cam: cam(L([3.6, 1.6, 2.4], [3.4, 2.6, 2.2], k), [-0.6, 1.1, -2.6], 56), dof: { cinf: 2 }, shadow: { ext: 8 } }; }),
+    S('S13', (u, lf, t) => { const k = io(u); return { ...kit(t), mb: 0.4, cam: cam(L([3.9, 1.45, 1.9], [3.6, 2.4, 1.7], k), [-0.2, 1.1, -3.4], 60), dof: { cinf: 2 }, shadow: { ext: 8 } }; }),
     // S14 the whiteboard writes the sum: US$7,2 M = Rp132,6 T; 1 dapur = Rp4,5 M = 29.467 dapur
     S('S14', (u, lf, t) => { const k = io(u); return { ...kit(t), actors: [], mb: 0.3, cam: cam(L([-1.5, 1.78, -2.7], [-1.58, 1.76, -3.0], k), BOARD, 50), dof: { cinf: 3 }, shadow: { ext: 4 } }; }),
     // S15 "Jadi... 29 ribu dapur!": out over the fields; kitchen buildings appear outward from the first one (low, rising)
