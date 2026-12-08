@@ -1,23 +1,158 @@
 [
- {"nama": "old_trafford", "uid": "3d7a4e909f464884a903b6834900c66d", "untuk": "Old Trafford exterior/interior wide (photogrammetry, Sketchfab Standard: laptop only)", "teks": 4096},
- {"nama": "old_trafford_b", "uid": "037303d1456e4a7dbab111aab32494de", "untuk": "Old Trafford backup (CC-BY photogrammetry with surroundings)", "teks": 2048},
- {"nama": "stadion_euro_arena", "uid": "282713cea55a4289a946ada0dd3d0cd9", "untuk": "stadium interior close-ups (seats recoloured red)", "teks": 2048},
- {"nama": "pemain_kaos_merah", "uid": "4c7133dbb06e4136891d59231372d818", "untuk": "footballer in a red shirt (generic, no badge)", "teks": 1024},
- {"nama": "anak_bola_lowpoly", "uid": "6c8024d0c1d4481b8c32d5f4cd8d2292", "untuk": "kid figure for the stands (recoloured SD uniform)", "teks": 512},
- {"nama": "kerumunan_lowpoly", "uid": "4fe76fdec12d456f9b0db06b45cc53d6", "untuk": "crowd variation", "teks": 512},
- {"nama": "ayam_goreng_scan", "uid": "486c17037e7e41aa95044411bb77887c", "untuk": "fried chicken in the MBG tray (hero)", "teks": 2048},
- {"nama": "tempe_scan", "uid": "da4c55409f0348a48b49ac6ec70ad5d1", "untuk": "tempeh slices in the MBG tray", "teks": 2048},
- {"nama": "pisang_scan", "uid": "c4f9b194abca4db7b4cd0ec6270f9d60", "untuk": "banana in the MBG tray", "teks": 1024},
- {"nama": "sayur_scan", "uid": "2f7a01f17d9a44cfbc03fa0a111f3a05", "untuk": "vegetable reference/garnish", "teks": 1024},
- {"nama": "nasi_kari_scan", "uid": "26768946304e4d5091c1b78e78b57545", "untuk": "rice-mound texture reference", "teks": 2048},
- {"nama": "kalkulator_meja", "uid": "054be0c3f09143f38c4d8038eb2588c6", "untuk": "desk calculator (hero close-up)", "teks": 2048},
- {"nama": "kalkulator_meja_b", "uid": "c78f13f842714863800899014754392a", "untuk": "desk calculator backup", "teks": 2048},
- {"nama": "dapur_bun_counter", "uid": "50a9dc05104048ffba83eca72a003873", "untuk": "industrial kitchen counter", "teks": 2048},
- {"nama": "wastafel_komersial", "uid": "2d0cade455614fd989b2e81878fd7764", "untuk": "commercial sink", "teks": 1024},
- {"nama": "panci_besar", "uid": "b2d0d9af055b4366a21486ab86f84602", "untuk": "stock pot on the burners", "teks": 1024},
- {"nama": "lemari_stainless", "uid": "a23753fc573346cdb72f6709e974b798", "untuk": "stainless cupboards along the kitchen wall", "teks": 2048},
- {"nama": "gudang_putih", "uid": "e6e105d35b3f486292c42ffa52f363c0", "untuk": "kitchen buildings in the aerial field", "teks": 1024},
- {"nama": "gudang_b", "uid": "08a4f422bc634033b8023d53beaf8242", "untuk": "kitchen building variation", "teks": 1024},
- {"nama": "rumah_toko_asia", "uid": "903e7b4e587041d380140546d1a73fa9", "untuk": "kitchen building variation (shop-house)", "teks": 1024},
- {"nama": "nampan_logam", "uid": "8981052059c1482786b34240115d5c35", "untuk": "metal tray reference (ompreng is modelled in-house)", "teks": 1024}
+ {
+  "nama": "old_trafford",
+  "uid": "3d7a4e909f464884a903b6834900c66d",
+  "untuk": "Old Trafford exterior/interior wide (photogrammetry, Sketchfab Standard: laptop only)",
+  "teks": 4096
+ },
+ {
+  "nama": "old_trafford_b",
+  "uid": "037303d1456e4a7dbab111aab32494de",
+  "untuk": "Old Trafford backup (CC-BY photogrammetry with surroundings)",
+  "teks": 2048
+ },
+ {
+  "nama": "stadion_euro_arena",
+  "uid": "282713cea55a4289a946ada0dd3d0cd9",
+  "untuk": "stadium interior close-ups (seats recoloured red)",
+  "teks": 2048
+ },
+ {
+  "nama": "pemain_kaos_merah",
+  "uid": "4c7133dbb06e4136891d59231372d818",
+  "untuk": "footballer in a red shirt (generic, no badge)",
+  "teks": 1024
+ },
+ {
+  "nama": "anak_bola_lowpoly",
+  "uid": "6c8024d0c1d4481b8c32d5f4cd8d2292",
+  "untuk": "kid figure for the stands (recoloured SD uniform)",
+  "teks": 512
+ },
+ {
+  "nama": "kerumunan_lowpoly",
+  "uid": "4fe76fdec12d456f9b0db06b45cc53d6",
+  "untuk": "crowd variation",
+  "teks": 512
+ },
+ {
+  "nama": "ayam_goreng_scan",
+  "uid": "486c17037e7e41aa95044411bb77887c",
+  "untuk": "fried chicken in the MBG tray (hero)",
+  "teks": 2048
+ },
+ {
+  "nama": "tempe_scan",
+  "uid": "da4c55409f0348a48b49ac6ec70ad5d1",
+  "untuk": "tempeh slices in the MBG tray",
+  "teks": 2048
+ },
+ {
+  "nama": "pisang_scan",
+  "uid": "c4f9b194abca4db7b4cd0ec6270f9d60",
+  "untuk": "banana in the MBG tray",
+  "teks": 1024
+ },
+ {
+  "nama": "sayur_scan",
+  "uid": "2f7a01f17d9a44cfbc03fa0a111f3a05",
+  "untuk": "vegetable reference/garnish",
+  "teks": 1024
+ },
+ {
+  "nama": "nasi_kari_scan",
+  "uid": "26768946304e4d5091c1b78e78b57545",
+  "untuk": "rice-mound texture reference",
+  "teks": 2048
+ },
+ {
+  "nama": "kalkulator_meja",
+  "uid": "054be0c3f09143f38c4d8038eb2588c6",
+  "untuk": "desk calculator (hero close-up)",
+  "teks": 2048
+ },
+ {
+  "nama": "kalkulator_meja_b",
+  "uid": "c78f13f842714863800899014754392a",
+  "untuk": "desk calculator backup",
+  "teks": 2048
+ },
+ {
+  "nama": "dapur_bun_counter",
+  "uid": "50a9dc05104048ffba83eca72a003873",
+  "untuk": "industrial kitchen counter",
+  "teks": 2048
+ },
+ {
+  "nama": "wastafel_komersial",
+  "uid": "2d0cade455614fd989b2e81878fd7764",
+  "untuk": "commercial sink",
+  "teks": 1024
+ },
+ {
+  "nama": "panci_besar",
+  "uid": "b2d0d9af055b4366a21486ab86f84602",
+  "untuk": "stock pot on the burners",
+  "teks": 1024
+ },
+ {
+  "nama": "lemari_stainless",
+  "uid": "a23753fc573346cdb72f6709e974b798",
+  "untuk": "stainless cupboards along the kitchen wall",
+  "teks": 2048
+ },
+ {
+  "nama": "gudang_putih",
+  "uid": "e6e105d35b3f486292c42ffa52f363c0",
+  "untuk": "kitchen buildings in the aerial field",
+  "teks": 1024
+ },
+ {
+  "nama": "gudang_b",
+  "uid": "08a4f422bc634033b8023d53beaf8242",
+  "untuk": "kitchen building variation",
+  "teks": 1024
+ },
+ {
+  "nama": "rumah_toko_asia",
+  "uid": "903e7b4e587041d380140546d1a73fa9",
+  "untuk": "kitchen building variation (shop-house)",
+  "teks": 1024
+ },
+ {
+  "nama": "nampan_logam",
+  "uid": "8981052059c1482786b34240115d5c35",
+  "untuk": "metal tray reference (ompreng is modelled in-house)",
+  "teks": 1024
+ },
+ {
+  "nama": "ayam_goreng_paha",
+  "uid": "426df8949d354a1495ac40a1bf76c1b7",
+  "untuk": "fried chicken leg in the MBG tray (hero)",
+  "teks": 2048
+ },
+ {
+  "nama": "tahu_goreng",
+  "uid": "3957003879744813acc3f38fcbc8c76f",
+  "untuk": "fried tofu in the MBG tray (stand-in for tempe until the tempe scan is downloaded)",
+  "teks": 2048
+ },
+ {
+  "nama": "anak_lowpoly",
+  "uid": "a1255ac402cc4b5b92b26515def82070",
+  "untuk": "kid figure, instanced in the stands (recoloured SD uniform)",
+  "teks": 512
+ },
+ {
+  "nama": "anak_karakter",
+  "uid": "ba6358fba7f04d47b137b6bea0a58715",
+  "untuk": "kid figure for the front rows",
+  "teks": 1024
+ },
+ {
+  "nama": "tudung_asap",
+  "uid": "e846cb48e88446808af55976ff76b1da",
+  "untuk": "stainless range hood over the burners",
+  "teks": 1024
+ }
 ]

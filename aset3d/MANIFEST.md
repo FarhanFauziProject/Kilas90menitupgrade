@@ -6,6 +6,9 @@ Satu baris per aset: sumber, pembuat, lisensi, lokasi, kegunaan. CC-BY wajib dic
 | nama | judul | pembuat | lisensi | path | dipakai untuk | sumber |
 |---|---|---|---|---|---|---|
 | WetFloorSign_01 | Wet Floor Sign 01 | Fran Calvente | CC0 | aset3d/ph/WetFloorSign_01/WetFloorSign_01_1k.gltf | kitchen floor sign | https://polyhaven.com/a/WetFloorSign_01 |
+| anak_karakter | Kid Character | deepanshu.zhakaas (deepanshu.zhakaas) | CC Attribution | aset3d/sf/anak_karakter/anak_karakter.glb | kid figure for the front rows | https://sketchfab.com/3d-models/kid-character-ba6358fba7f04d47b137b6bea0a58715 |
+| anak_lowpoly | Low Poly Little Child | micaelsampaio (micaelsampaio) | CC Attribution | aset3d/sf/anak_lowpoly/anak_lowpoly.glb | kid figure, instanced in the stands (recoloured SD uniform) | https://sketchfab.com/3d-models/low-poly-little-child-a1255ac402cc4b5b92b26515def82070 |
+| ayam_goreng_paha | Fried Chicken Leg | JarnoVR (JarnoVR) | CC Attribution | aset3d/sf/ayam_goreng_paha/ayam_goreng_paha.glb | fried chicken leg in the MBG tray (hero) | https://sketchfab.com/3d-models/fried-chicken-leg-426df8949d354a1495ac40a1bf76c1b7 |
 | bananas | Bananas | Alexander Shulha | CC0 | aset3d/ph/bananas/bananas_1k.gltf | banana in the MBG tray | https://polyhaven.com/a/bananas |
 | cement_bag | Cement Bag | PierreB3D | CC0 | aset3d/ph/cement_bag/cement_bag_1k.gltf | rice sacks (recoloured white) | https://polyhaven.com/a/cement_bag |
 | dapur_bun_counter | Industrial Kitchen - Bun Counter | siyarasm (siyarasm) | CC Attribution | aset3d/sf/dapur_bun_counter/dapur_bun_counter.glb | industrial kitchen counter | https://sketchfab.com/3d-models/industrial-kitchen-bun-counter-50a9dc05104048ffba83eca72a003873 |
@@ -51,4 +54,6 @@ Satu baris per aset: sumber, pembuat, lisensi, lokasi, kegunaan. CC-BY wajib dic
 | steel_frame_shelves_01 | Steel Frame Shelves 01 | James Ray Cock | CC0 | aset3d/ph/steel_frame_shelves_01/steel_frame_shelves_01_1k.gltf | kitchen storage shelves | https://polyhaven.com/a/steel_frame_shelves_01 |
 | steel_frame_shelves_03 | Steel Frame Shelves 03 | Ulan Cabanilla | CC0 | aset3d/ph/steel_frame_shelves_03/steel_frame_shelves_03_1k.gltf | kitchen storage shelves | https://polyhaven.com/a/steel_frame_shelves_03 |
 | street_lamp_01 | Street Lamp 01 | Josh Dean | CC0 | aset3d/ph/street_lamp_01/street_lamp_01_1k.gltf | streets between kitchen buildings | https://polyhaven.com/a/street_lamp_01 |
+| tahu_goreng | Thick fried tofu | Jingbari (Jingbari) | CC Attribution | aset3d/sf/tahu_goreng/tahu_goreng.glb | fried tofu in the MBG tray (stand-in for tempe until the tempe scan is downloaded) | https://sketchfab.com/3d-models/thick-fried-tofu-3957003879744813acc3f38fcbc8c76f |
+| tudung_asap | Range Hood (Kitchen Hood) | govindu94 (govindu94) | CC Attribution | aset3d/sf/tudung_asap/tudung_asap.glb | stainless range hood over the burners | https://sketchfab.com/3d-models/range-hood-kitchen-hood-e846cb48e88446808af55976ff76b1da |
 | wooden_cutting_board | Wooden Cutting Board | Kuutti Siitonen | CC0 | aset3d/ph/wooden_cutting_board/wooden_cutting_board_1k.gltf | prep table | https://polyhaven.com/a/wooden_cutting_board |

@@ -441,5 +441,60 @@
   "face": 3248,
   "mb": 0.5,
   "sumber": "Sketchfab (via arsip Objaverse)"
+ },
+ "ayam_goreng_paha": {
+  "judul": "Fried Chicken Leg",
+  "pembuat": "JarnoVR (JarnoVR)",
+  "lisensi": "CC Attribution",
+  "url": "https://sketchfab.com/3d-models/fried-chicken-leg-426df8949d354a1495ac40a1bf76c1b7",
+  "path": "aset3d/sf/ayam_goreng_paha/ayam_goreng_paha.glb",
+  "untuk": "fried chicken leg in the MBG tray (hero)",
+  "face": 347918,
+  "mb": 11.3,
+  "sumber": "Sketchfab (via arsip Objaverse)"
+ },
+ "tahu_goreng": {
+  "judul": "Thick fried tofu",
+  "pembuat": "Jingbari (Jingbari)",
+  "lisensi": "CC Attribution",
+  "url": "https://sketchfab.com/3d-models/thick-fried-tofu-3957003879744813acc3f38fcbc8c76f",
+  "path": "aset3d/sf/tahu_goreng/tahu_goreng.glb",
+  "untuk": "fried tofu in the MBG tray (stand-in for tempe until the tempe scan is downloaded)",
+  "face": 159967,
+  "mb": 3.2,
+  "sumber": "Sketchfab (via arsip Objaverse)"
+ },
+ "anak_lowpoly": {
+  "judul": "Low Poly Little Child",
+  "pembuat": "micaelsampaio (micaelsampaio)",
+  "lisensi": "CC Attribution",
+  "url": "https://sketchfab.com/3d-models/low-poly-little-child-a1255ac402cc4b5b92b26515def82070",
+  "path": "aset3d/sf/anak_lowpoly/anak_lowpoly.glb",
+  "untuk": "kid figure, instanced in the stands (recoloured SD uniform)",
+  "face": 1214,
+  "mb": 0.1,
+  "sumber": "Sketchfab (via arsip Objaverse)"
+ },
+ "anak_karakter": {
+  "judul": "Kid Character",
+  "pembuat": "deepanshu.zhakaas (deepanshu.zhakaas)",
+  "lisensi": "CC Attribution",
+  "url": "https://sketchfab.com/3d-models/kid-character-ba6358fba7f04d47b137b6bea0a58715",
+  "path": "aset3d/sf/anak_karakter/anak_karakter.glb",
+  "untuk": "kid figure for the front rows",
+  "face": 25618,
+  "mb": 0.9,
+  "sumber": "Sketchfab (via arsip Objaverse)"
+ },
+ "tudung_asap": {
+  "judul": "Range Hood (Kitchen Hood)",
+  "pembuat": "govindu94 (govindu94)",
+  "lisensi": "CC Attribution",
+  "url": "https://sketchfab.com/3d-models/range-hood-kitchen-hood-e846cb48e88446808af55976ff76b1da",
+  "path": "aset3d/sf/tudung_asap/tudung_asap.glb",
+  "untuk": "stainless range hood over the burners",
+  "face": 8336,
+  "mb": 0.2,
+  "sumber": "Sketchfab (via arsip Objaverse)"
  }
 }
