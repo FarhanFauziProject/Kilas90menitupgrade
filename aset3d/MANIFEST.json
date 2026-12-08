@@ -496,5 +496,27 @@
   "face": 8336,
   "mb": 0.2,
   "sumber": "Sketchfab (via arsip Objaverse)"
+ },
+ "kursi_stadion_merah": {
+  "judul": "Low poly stadium/sports arena seats",
+  "pembuat": "anDDDres (anDDDres)",
+  "lisensi": "CC Attribution",
+  "url": "https://sketchfab.com/3d-models/low-poly-stadiumsports-arena-seats-6bbe4c85d2a4489dbe5918831be5d886",
+  "path": "aset3d/sf/kursi_stadion_merah/kursi_stadion_merah.glb",
+  "untuk": "kursi tribun Old Trafford (instancing)",
+  "face": 3880,
+  "mb": 0.1,
+  "sumber": "Sketchfab (via arsip Objaverse)"
+ },
+ "kitchen_set_resto": {
+  "judul": "Restaurant Kitchen Set - Part 1",
+  "pembuat": "soidev (soidev)",
+  "lisensi": "CC Attribution",
+  "url": "https://sketchfab.com/3d-models/restaurant-kitchen-set-part-1-129dd2f84879477ea261b422d21491f4",
+  "path": "aset3d/sf/kitchen_set_resto/kitchen_set_resto.glb",
+  "untuk": "interior dapur komersial",
+  "face": 32825,
+  "mb": 2.9,
+  "sumber": "Sketchfab (via arsip Objaverse)"
  }
 }

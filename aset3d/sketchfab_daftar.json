@@ -154,5 +154,59 @@
   "uid": "e846cb48e88446808af55976ff76b1da",
   "untuk": "stainless range hood over the burners",
   "teks": 1024
+ },
+ {
+  "nama": "nasi_mangkuk",
+  "uid": "67c7c7d2fd0b4e0487ad4f689335d61a",
+  "untuk": "nasi di ompreng (hero)",
+  "teks": 2048
+ },
+ {
+  "nama": "kursi_stadion_merah",
+  "uid": "6bbe4c85d2a4489dbe5918831be5d886",
+  "untuk": "kursi tribun Old Trafford (instancing)",
+  "teks": 2048
+ },
+ {
+  "nama": "ruko_indonesia",
+  "uid": "ea79a679c6794b46a8e6ba86751317c2",
+  "untuk": "deretan gedung dapur MBG (aerial)",
+  "teks": 2048
+ },
+ {
+  "nama": "gudang_kecil",
+  "uid": "c7f4c017c20943cb9e9e559822a5c402",
+  "untuk": "gedung dapur MBG variasi",
+  "teks": 2048
+ },
+ {
+  "nama": "wastafel_stainless",
+  "uid": "2fcaa9c1452248b4bcf186b003b5476f",
+  "untuk": "dapur komersial",
+  "teks": 2048
+ },
+ {
+  "nama": "dandang_bakso",
+  "uid": "7a495d8d87c244579367235754679903",
+  "untuk": "panci besar dapur MBG",
+  "teks": 2048
+ },
+ {
+  "nama": "kitchen_set_resto",
+  "uid": "129dd2f84879477ea261b422d21491f4",
+  "untuk": "interior dapur komersial",
+  "teks": 2048
+ },
+ {
+  "nama": "rak_stainless",
+  "uid": "01addf6c21304a26a9634cbf725230ef",
+  "untuk": "dapur komersial",
+  "teks": 2048
+ },
+ {
+  "nama": "kompor_stock_pot",
+  "uid": "8d64956f6b284dab9a114396d8223faf",
+  "untuk": "kompor besar dapur MBG",
+  "teks": 2048
  }
 ]
