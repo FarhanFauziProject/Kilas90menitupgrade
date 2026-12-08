@@ -1,5 +1,6 @@
 {
- "id": "mm-full-1",
- "job": "full",
- "proyek": "mu-mbg"
+ "id": "aset-sf-1",
+ "job": "sfget",
+ "proyek": ".",
+ "daftar": "aset3d/sketchfab_daftar.json"
 }
