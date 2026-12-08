@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>aset3d preview</title>
+<style>body{margin:0;background:#222}canvas{display:block}</style></head>
+<body><canvas id="c"></canvas>
+<script type="module">
+// Kilas90Menit asset library: contact sheet of every model in MANIFEST.json, lit by an HDRI.
+// Served from the repo root: /aset3d/preview.html?hdri=newman_cafeteria&cols=6&only=a,b
+import * as THREE from '../mu-mbg/web/lib/three.module.js';
+import { GLTFLoader } from '../mu-mbg/web/lib/GLTFLoader.js';
+import { HDRLoader } from '../mu-mbg/web/lib/HDRLoader.js';
+const q = new URLSearchParams(location.search), COLS = +(q.get('cols') || 6), TW = 360, TH = 360;
+const man = await (await fetch('MANIFEST.json')).json();
+const only = q.get('only') ? q.get('only').split(',') : null;
+const keys = Object.keys(man).filter((k) => /\.(glb|gltf)$/.test(man[k].path) && (!only || only.includes(k)));
+const rows = Math.ceil(keys.length / COLS), cv = document.getElementById('c');
+const r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true });
+r.setSize(COLS * TW, rows * TH); r.toneMapping = THREE.ACESFilmicToneMapping; r.outputColorSpace = THREE.SRGBColorSpace; r.setScissorTest(true);
+const hdr = await new HDRLoader().loadAsync(`hdri/${q.get('hdri') || 'newman_cafeteria'}_2k.hdr`); hdr.mapping = THREE.EquirectangularReflectionMapping;
+const env = new THREE.PMREMGenerator(r).fromEquirectangular(hdr).texture;
+const L = new GLTFLoader(), out = [];
+for (const [i, k] of keys.entries()) {
+  const sc = new THREE.Scene(); sc.environment = env; sc.background = new THREE.Color('#3a3a3a');
+  let info = '';
+  try {
+    const g = await L.loadAsync('../' + man[k].path); const o = g.scene;
+    o.updateMatrixWorld(true); const bx = []; o.traverse((n) => { if (n.isMesh) bx.push([n, new THREE.Box3().setFromObject(n, true)]); });
+    const dims = bx.map(([, bb]) => bb.getSize(new THREE.Vector3()).length()).sort((a, b) => a - b), med = dims[dims.length >> 1] || 1;
+    const b = new THREE.Box3(); let hid = 0; for (const [n, bb] of bx) { if (bx.length > 3 && bb.getSize(new THREE.Vector3()).length() > 60 * med) { n.visible = false; hid++; } else b.union(bb); }
+    const s = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3());
+    const m = Math.max(s.x, s.y, s.z) || 1; o.position.sub(c).multiplyScalar(1 / m); o.scale.setScalar(1 / m); sc.add(o);
+    let tri = 0; o.traverse((n) => { if (n.isMesh) tri += (n.geometry.index ? n.geometry.index.count : n.geometry.attributes.position.count) / 3; });
+    info = `${s.x.toFixed(2)}×${s.y.toFixed(2)}×${s.z.toFixed(2)} m · ${(tri / 1000).toFixed(0)}k tri` + (hid ? ` · ${hid} mesh raksasa disembunyikan` : '');
+  } catch (e) { info = 'ERR ' + e.message; }
+  const cam = new THREE.PerspectiveCamera(32, TW / TH, 0.01, 100); cam.position.set(1.35, 0.95, 1.6); cam.lookAt(0, 0, 0);
+  const x = (i % COLS) * TW, y = (rows - 1 - Math.floor(i / COLS)) * TH;
+  r.setViewport(x, y, TW, TH); r.setScissor(x, y, TW, TH); r.render(sc, cam); out.push([k, info]);
+}
+// labels on a 2D canvas over the GL one
+const c2 = document.createElement('canvas'); c2.width = cv.width; c2.height = cv.height; const g2 = c2.getContext('2d');
+g2.drawImage(cv, 0, 0); g2.font = 'bold 17px sans-serif';
+out.forEach(([k, info], i) => { const x = (i % COLS) * TW, y = Math.floor(i / COLS) * TH;
+  g2.fillStyle = 'rgba(0,0,0,.6)'; g2.fillRect(x, y + TH - 46, TW, 46); g2.fillStyle = '#fff'; g2.fillText(k, x + 8, y + TH - 26);
+  g2.font = '14px sans-serif'; g2.fillStyle = '#ccc'; g2.fillText(`${man[k].lisensi} · ${info}`, x + 8, y + TH - 8); g2.font = 'bold 17px sans-serif';
+  g2.strokeStyle = '#111'; g2.strokeRect(x, y, TW, TH); });
+window.sheet = c2.toDataURL('image/jpeg', 0.9); window.ready = true;
+</script></body></html>
