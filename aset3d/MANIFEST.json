@@ -518,5 +518,14 @@
   "face": 32825,
   "mb": 2.9,
   "sumber": "Sketchfab (via arsip Objaverse)"
+ },
+ "logo_bgn_2024": {
+  "judul": "Logo Badan Gizi Nasional (2024)",
+  "pembuat": "Badan Gizi Nasional",
+  "lisensi": "Public domain (Wikimedia Commons), insignia: memuat Garuda Pancasila (UU 24/2009)",
+  "url": "https://commons.wikimedia.org/wiki/File:Logo_Badan_Gizi_Nasional_(2024).png",
+  "path": "aset3d/logo/bgn_2024.png",
+  "untuk": "papan SPPG / dapur MBG (hanya kalau Farhan setuju)",
+  "sumber": "Wikimedia Commons"
  }
 }
