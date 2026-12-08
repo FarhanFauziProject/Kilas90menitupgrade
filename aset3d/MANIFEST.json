@@ -1,0 +1,445 @@
+{
+ "bananas": {
+  "judul": "Bananas",
+  "pembuat": "Alexander Shulha",
+  "lisensi": "CC0",
+  "url": "https://polyhaven.com/a/bananas",
+  "path": "aset3d/ph/bananas/bananas_1k.gltf",
+  "untuk": "banana in the MBG tray",
+  "sumber": "Poly Haven"
+ },
+ "steel_frame_shelves_01": {
+  "judul": "Steel Frame Shelves 01",
+  "pembuat": "James Ray Cock",
+  "lisensi": "CC0",
+  "url": "https://polyhaven.com/a/steel_frame_shelves_01",
+  "path": "aset3d/ph/steel_frame_shelves_01/steel_frame_shelves_01_1k.gltf",
+  "untuk": "kitchen storage shelves",
+  "sumber": "Poly Haven"
+ },
+ "steel_frame_shelves_03": {
+  "judul": "Steel Frame Shelves 03",
+  "pembuat": "Ulan Cabanilla",
+  "lisensi": "CC0",
+  "url": "https://polyhaven.com/a/steel_frame_shelves_03",
+  "path": "aset3d/ph/steel_frame_shelves_03/steel_frame_shelves_03_1k.gltf",
+  "untuk": "kitchen storage shelves",
+  "sumber": "Poly Haven"
+ },
+ "cement_bag": {
+  "judul": "Cement Bag",
+  "pembuat": "PierreB3D",
+  "lisensi": "CC0",
+  "url": "https://polyhaven.com/a/cement_bag",
+  "path": "aset3d/ph/cement_bag/cement_bag_1k.gltf",
+  "untuk": "rice sacks (recoloured white)",
+  "sumber": "Poly Haven"
+ },
+ "plastic_crate_01": {
+  "judul": "Plastic Crate 01",
+  "pembuat": "PierreB3D",
+  "lisensi": "CC0",
+  "url": "https://polyhaven.com/a/plastic_crate_01",
+  "path": "aset3d/ph/plastic_crate_01/plastic_crate_01_1k.gltf",
+  "untuk": "vegetable crates",
+  "sumber": "Poly Haven"
+ },
+ "plastic_crate_03": {
+  "judul": "Plastic Crate 03",
+  "pembuat": "Pacific Penguin",
+  "lisensi": "CC0",
+  "url": "https://polyhaven.com/a/plastic_crate_03",
+  "path": "aset3d/ph/plastic_crate_03/plastic_crate_03_1k.gltf",
+  "untuk": "vegetable crates",
+  "sumber": "Poly Haven"
+ },
+ "small_lpg_tank": {
+  "judul": "Small Lpg Tank",
+  "pembuat": "Ulan Cabanilla",
+  "lisensi": "CC0",
+  "url": "https://polyhaven.com/a/small_lpg_tank",
+  "path": "aset3d/ph/small_lpg_tank/small_lpg_tank_1k.gltf",
+  "untuk": "LPG cylinder by the burners",
+  "sumber": "Poly Haven"
+ },
+ "pot_enamel_01": {
+  "judul": "Pot Enamel 01",
+  "pembuat": "Kuutti Siitonen",
+  "lisensi": "CC0",
+  "url": "https://polyhaven.com/a/pot_enamel_01",
+  "path": "aset3d/ph/pot_enamel_01/pot_enamel_01_1k.gltf",
+  "untuk": "cooking pot",
+  "sumber": "Poly Haven"
+ },
+ "metal_jug": {
+  "judul": "Metal Jug",
+  "pembuat": "Anzor Lezhava",
+  "lisensi": "CC0",
+  "url": "https://polyhaven.com/a/metal_jug",
+  "path": "aset3d/ph/metal_jug/metal_jug_1k.gltf",
+  "untuk": "kitchen jug",
+  "sumber": "Poly Haven"
+ },
+ "mounted_fluorescent_lights": {
+  "judul": "Mounted Fluorescent Lights",
+  "pembuat": "Ulan Cabanilla",
+  "lisensi": "CC0",
+  "url": "https://polyhaven.com/a/mounted_fluorescent_lights",
+  "path": "aset3d/ph/mounted_fluorescent_lights/mounted_fluorescent_lights_1k.gltf",
+  "untuk": "kitchen ceiling lights",
+  "sumber": "Poly Haven"
+ },
+ "hanging_industrial_lamp": {
+  "judul": "Hanging Industrial Lamp",
+  "pembuat": "Kuutti Siitonen",
+  "lisensi": "CC0",
+  "url": "https://polyhaven.com/a/hanging_industrial_lamp",
+  "path": "aset3d/ph/hanging_industrial_lamp/hanging_industrial_lamp_1k.gltf",
+  "untuk": "kitchen lamps",
+  "sumber": "Poly Haven"
+ },
+ "modular_airduct_rectangular_01": {
+  "judul": "Modular Airduct Rectangular 01",
+  "pembuat": "James Ray Cock",
+  "lisensi": "CC0",
+  "url": "https://polyhaven.com/a/modular_airduct_rectangular_01",
+  "path": "aset3d/ph/modular_airduct_rectangular_01/modular_airduct_rectangular_01_1k.gltf",
+  "untuk": "exhaust hood duct",
+  "sumber": "Poly Haven"
+ },
+ "industrial_storage_cart": {
+  "judul": "Industrial Storage Cart",
+  "pembuat": "Jule Bielitz",
+  "lisensi": "CC0",
+  "url": "https://polyhaven.com/a/industrial_storage_cart",
+  "path": "aset3d/ph/industrial_storage_cart/industrial_storage_cart_1k.gltf",
+  "untuk": "tray trolley",
+  "sumber": "Poly Haven"
+ },
+ "WetFloorSign_01": {
+  "judul": "Wet Floor Sign 01",
+  "pembuat": "Fran Calvente",
+  "lisensi": "CC0",
+  "url": "https://polyhaven.com/a/WetFloorSign_01",
+  "path": "aset3d/ph/WetFloorSign_01/WetFloorSign_01_1k.gltf",
+  "untuk": "kitchen floor sign",
+  "sumber": "Poly Haven"
+ },
+ "metal_trash_can": {
+  "judul": "Metal Trash Can",
+  "pembuat": "GurJas Studios",
+  "lisensi": "CC0",
+  "url": "https://polyhaven.com/a/metal_trash_can",
+  "path": "aset3d/ph/metal_trash_can/metal_trash_can_1k.gltf",
+  "untuk": "kitchen bin",
+  "sumber": "Poly Haven"
+ },
+ "plastic_container": {
+  "judul": "Plastic Container",
+  "pembuat": "PierreB3D",
+  "lisensi": "CC0",
+  "url": "https://polyhaven.com/a/plastic_container",
+  "path": "aset3d/ph/plastic_container/plastic_container_1k.gltf",
+  "untuk": "food containers",
+  "sumber": "Poly Haven"
+ },
+ "rollershutter_door": {
+  "judul": "Rollershutter Door",
+  "pembuat": "MP",
+  "lisensi": "CC0",
+  "url": "https://polyhaven.com/a/rollershutter_door",
+  "path": "aset3d/ph/rollershutter_door/rollershutter_door_1k.gltf",
+  "untuk": "kitchen building door",
+  "sumber": "Poly Haven"
+ },
+ "modular_factory_facade": {
+  "judul": "Modular Factory Facade",
+  "pembuat": "James Ray Cock",
+  "lisensi": "CC0",
+  "url": "https://polyhaven.com/a/modular_factory_facade",
+  "path": "aset3d/ph/modular_factory_facade/modular_factory_facade_1k.gltf",
+  "untuk": "kitchen building facade",
+  "sumber": "Poly Haven"
+ },
+ "exterior_aircon_unit": {
+  "judul": "Exterior Aircon Unit",
+  "pembuat": "Monsta3D",
+  "lisensi": "CC0",
+  "url": "https://polyhaven.com/a/exterior_aircon_unit",
+  "path": "aset3d/ph/exterior_aircon_unit/exterior_aircon_unit_1k.gltf",
+  "untuk": "building detail",
+  "sumber": "Poly Haven"
+ },
+ "wooden_cutting_board": {
+  "judul": "Wooden Cutting Board",
+  "pembuat": "Kuutti Siitonen",
+  "lisensi": "CC0",
+  "url": "https://polyhaven.com/a/wooden_cutting_board",
+  "path": "aset3d/ph/wooden_cutting_board/wooden_cutting_board_1k.gltf",
+  "untuk": "prep table",
+  "sumber": "Poly Haven"
+ },
+ "flood_lights": {
+  "judul": "Flood Lights",
+  "pembuat": "James Ray Cock",
+  "lisensi": "CC0",
+  "url": "https://polyhaven.com/a/flood_lights",
+  "path": "aset3d/ph/flood_lights/flood_lights_1k.gltf",
+  "untuk": "stadium floodlights",
+  "sumber": "Poly Haven"
+ },
+ "street_lamp_01": {
+  "judul": "Street Lamp 01",
+  "pembuat": "Josh Dean",
+  "lisensi": "CC0",
+  "url": "https://polyhaven.com/a/street_lamp_01",
+  "path": "aset3d/ph/street_lamp_01/street_lamp_01_1k.gltf",
+  "untuk": "streets between kitchen buildings",
+  "sumber": "Poly Haven"
+ },
+ "hdri_newman_cafeteria": {
+  "judul": "Newman Cafeteria",
+  "pembuat": "Savva Zakharov",
+  "lisensi": "CC0",
+  "url": "https://polyhaven.com/a/newman_cafeteria",
+  "path": "aset3d/hdri/newman_cafeteria_2k.hdr",
+  "untuk": "kitchen interior lighting and reflections",
+  "sumber": "Poly Haven"
+ },
+ "hdri_empty_warehouse_01": {
+  "judul": "Empty Warehouse 01",
+  "pembuat": "Sergej Majboroda",
+  "lisensi": "CC0",
+  "url": "https://polyhaven.com/a/empty_warehouse_01",
+  "path": "aset3d/hdri/empty_warehouse_01_2k.hdr",
+  "untuk": "kitchen alt",
+  "sumber": "Poly Haven"
+ },
+ "hdri_kloofendal_48d_partly_cloudy_puresky": {
+  "judul": "Kloofendal 48d Partly Cloudy (Pure Sky)",
+  "pembuat": "Greg Zaal, Jarod Guest",
+  "lisensi": "CC0",
+  "url": "https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky",
+  "path": "aset3d/hdri/kloofendal_48d_partly_cloudy_puresky_2k.hdr",
+  "untuk": "stadium and aerial sky",
+  "sumber": "Poly Haven"
+ },
+ "hdri_kloofendal_overcast_puresky": {
+  "judul": "Kloofendal Overcast (Pure Sky)",
+  "pembuat": "Greg Zaal",
+  "lisensi": "CC0",
+  "url": "https://polyhaven.com/a/kloofendal_overcast_puresky",
+  "path": "aset3d/hdri/kloofendal_overcast_puresky_2k.hdr",
+  "untuk": "Manchester overcast sky",
+  "sumber": "Poly Haven"
+ },
+ "pht_long_white_tiles": {
+  "judul": "Long White Tiles",
+  "pembuat": "Jenelle van Heerden, Sergej Majboroda",
+  "lisensi": "CC0",
+  "url": "https://polyhaven.com/a/long_white_tiles",
+  "path": "aset3d/pht/long_white_tiles/",
+  "untuk": "kitchen wall tiles",
+  "sumber": "Poly Haven"
+ },
+ "pht_anti_skid_tiles": {
+  "judul": "Anti Skid Tiles",
+  "pembuat": "Amal Kumar",
+  "lisensi": "CC0",
+  "url": "https://polyhaven.com/a/anti_skid_tiles",
+  "path": "aset3d/pht/anti_skid_tiles/",
+  "untuk": "kitchen floor",
+  "sumber": "Poly Haven"
+ },
+ "pht_concrete_floor_painted": {
+  "judul": "Concrete Floor Painted",
+  "pembuat": "Rob Tuytel",
+  "lisensi": "CC0",
+  "url": "https://polyhaven.com/a/concrete_floor_painted",
+  "path": "aset3d/pht/concrete_floor_painted/",
+  "untuk": "kitchen floor alt",
+  "sumber": "Poly Haven"
+ },
+ "pht_white_plaster_02": {
+  "judul": "White Plaster 02",
+  "pembuat": "Rob Tuytel",
+  "lisensi": "CC0",
+  "url": "https://polyhaven.com/a/white_plaster_02",
+  "path": "aset3d/pht/white_plaster_02/",
+  "untuk": "kitchen upper wall",
+  "sumber": "Poly Haven"
+ },
+ "pht_metal_plate": {
+  "judul": "Metal Plate",
+  "pembuat": "Rob Tuytel",
+  "lisensi": "CC0",
+  "url": "https://polyhaven.com/a/metal_plate",
+  "path": "aset3d/pht/metal_plate/",
+  "untuk": "stainless base (tables, hood)",
+  "sumber": "Poly Haven"
+ },
+ "pht_corrugated_iron_02": {
+  "judul": "Corrugated Iron 02",
+  "pembuat": "Jenelle van Heerden, Sergej Majboroda",
+  "lisensi": "CC0",
+  "url": "https://polyhaven.com/a/corrugated_iron_02",
+  "path": "aset3d/pht/corrugated_iron_02/",
+  "untuk": "building roofs",
+  "sumber": "Poly Haven"
+ },
+ "pht_box_profile_metal_sheet": {
+  "judul": "Box Profile Metal Sheet",
+  "pembuat": "Amal Kumar",
+  "lisensi": "CC0",
+  "url": "https://polyhaven.com/a/box_profile_metal_sheet",
+  "path": "aset3d/pht/box_profile_metal_sheet/",
+  "untuk": "building cladding",
+  "sumber": "Poly Haven"
+ },
+ "pht_asphalt_02": {
+  "judul": "Asphalt 02",
+  "pembuat": "Rob Tuytel",
+  "lisensi": "CC0",
+  "url": "https://polyhaven.com/a/asphalt_02",
+  "path": "aset3d/pht/asphalt_02/",
+  "untuk": "roads",
+  "sumber": "Poly Haven"
+ },
+ "pht_aerial_grass_rock": {
+  "judul": "Aerial Grass Rock",
+  "pembuat": "Rob Tuytel",
+  "lisensi": "CC0",
+  "url": "https://polyhaven.com/a/aerial_grass_rock",
+  "path": "aset3d/pht/aerial_grass_rock/",
+  "untuk": "fields between kitchens (aerial)",
+  "sumber": "Poly Haven"
+ },
+ "pht_concrete_floor_01": {
+  "judul": "Concrete Floor 01",
+  "pembuat": "Rob Tuytel",
+  "lisensi": "CC0",
+  "url": "https://polyhaven.com/a/concrete_floor_01",
+  "path": "aset3d/pht/concrete_floor_01/",
+  "untuk": "plaza / stadium concourse",
+  "sumber": "Poly Haven"
+ },
+ "pht_factory_brick": {
+  "judul": "Factory Brick",
+  "pembuat": "Rob Tuytel",
+  "lisensi": "CC0",
+  "url": "https://polyhaven.com/a/factory_brick",
+  "path": "aset3d/pht/factory_brick/",
+  "untuk": "stadium brick base",
+  "sumber": "Poly Haven"
+ },
+ "stadion_euro_arena": {
+  "judul": "Euro Arena Soccer Stadium (Euro 2020)",
+  "pembuat": "alplaleli (alplaleli)",
+  "lisensi": "CC Attribution",
+  "url": "https://sketchfab.com/3d-models/euro-arena-soccer-stadium-euro-2020-282713cea55a4289a946ada0dd3d0cd9",
+  "path": "aset3d/sf/stadion_euro_arena/stadion_euro_arena.glb",
+  "untuk": "stadium interior close-ups (seats recoloured red)",
+  "face": 1108642,
+  "mb": 42.9,
+  "sumber": "Sketchfab (via arsip Objaverse)"
+ },
+ "pemain_kaos_merah": {
+  "judul": "Man Player",
+  "pembuat": "RiverofCreative (RiverofCreative)",
+  "lisensi": "CC Attribution",
+  "url": "https://sketchfab.com/3d-models/man-player-4c7133dbb06e4136891d59231372d818",
+  "path": "aset3d/sf/pemain_kaos_merah/pemain_kaos_merah.glb",
+  "untuk": "footballer in a red shirt (generic, no badge)",
+  "face": 44612,
+  "mb": 3.7,
+  "sumber": "Sketchfab (via arsip Objaverse)"
+ },
+ "pisang_scan": {
+  "judul": "Banana 3D scan",
+  "pembuat": "grafi (zdenkoroman)",
+  "lisensi": "CC Attribution",
+  "url": "https://sketchfab.com/3d-models/banana-3d-scan-c4f9b194abca4db7b4cd0ec6270f9d60",
+  "path": "aset3d/sf/pisang_scan/pisang_scan.glb",
+  "untuk": "banana in the MBG tray",
+  "face": 30000,
+  "mb": 1.0,
+  "sumber": "Sketchfab (via arsip Objaverse)"
+ },
+ "nasi_kari_scan": {
+  "judul": "Wagamama chicken raisukaree",
+  "pembuat": "alban (alban)",
+  "lisensi": "CC Attribution",
+  "url": "https://sketchfab.com/3d-models/wagamama-chicken-raisukaree-26768946304e4d5091c1b78e78b57545",
+  "path": "aset3d/sf/nasi_kari_scan/nasi_kari_scan.glb",
+  "untuk": "rice-mound texture reference",
+  "face": 310606,
+  "mb": 7.9,
+  "sumber": "Sketchfab (via arsip Objaverse)"
+ },
+ "kalkulator_meja": {
+  "judul": "Calculator",
+  "pembuat": "Yanez Designs (Yanez-Designs)",
+  "lisensi": "CC Attribution",
+  "url": "https://sketchfab.com/3d-models/calculator-054be0c3f09143f38c4d8038eb2588c6",
+  "path": "aset3d/sf/kalkulator_meja/kalkulator_meja.glb",
+  "untuk": "desk calculator (hero close-up)",
+  "face": 764,
+  "mb": 0.1,
+  "sumber": "Sketchfab (via arsip Objaverse)"
+ },
+ "kalkulator_meja_b": {
+  "judul": "Calculator",
+  "pembuat": "re1monsen (re1monsen)",
+  "lisensi": "CC Attribution",
+  "url": "https://sketchfab.com/3d-models/calculator-c78f13f842714863800899014754392a",
+  "path": "aset3d/sf/kalkulator_meja_b/kalkulator_meja_b.glb",
+  "untuk": "desk calculator backup",
+  "face": 12634,
+  "mb": 0.7,
+  "sumber": "Sketchfab (via arsip Objaverse)"
+ },
+ "dapur_bun_counter": {
+  "judul": "Industrial Kitchen - Bun Counter",
+  "pembuat": "siyarasm (siyarasm)",
+  "lisensi": "CC Attribution",
+  "url": "https://sketchfab.com/3d-models/industrial-kitchen-bun-counter-50a9dc05104048ffba83eca72a003873",
+  "path": "aset3d/sf/dapur_bun_counter/dapur_bun_counter.glb",
+  "untuk": "industrial kitchen counter",
+  "face": 24698,
+  "mb": 0.9,
+  "sumber": "Sketchfab (via arsip Objaverse)"
+ },
+ "lemari_stainless": {
+  "judul": "Stainless Steel Cupboards for Commercial Kitchen",
+  "pembuat": "mdv_mlhtr_dev_ (mdv_mlhtr_dev_)",
+  "lisensi": "CC Attribution",
+  "url": "https://sketchfab.com/3d-models/stainless-steel-cupboards-for-commercial-kitchen-a23753fc573346cdb72f6709e974b798",
+  "path": "aset3d/sf/lemari_stainless/lemari_stainless.glb",
+  "untuk": "stainless cupboards along the kitchen wall",
+  "face": 27040,
+  "mb": 0.9,
+  "sumber": "Sketchfab (via arsip Objaverse)"
+ },
+ "gudang_putih": {
+  "judul": "Warehouses",
+  "pembuat": "99.Miles (99.Miles)",
+  "lisensi": "CC Attribution",
+  "url": "https://sketchfab.com/3d-models/warehouses-e6e105d35b3f486292c42ffa52f363c0",
+  "path": "aset3d/sf/gudang_putih/gudang_putih.glb",
+  "untuk": "kitchen buildings in the aerial field",
+  "face": 1930,
+  "mb": 0.4,
+  "sumber": "Sketchfab (via arsip Objaverse)"
+ },
+ "gudang_b": {
+  "judul": "Warehouse Building",
+  "pembuat": "rajibkc (rajibkc)",
+  "lisensi": "CC Attribution",
+  "url": "https://sketchfab.com/3d-models/warehouse-building-08a4f422bc634033b8023d53beaf8242",
+  "path": "aset3d/sf/gudang_b/gudang_b.glb",
+  "untuk": "kitchen building variation",
+  "face": 3248,
+  "mb": 0.5,
+  "sumber": "Sketchfab (via arsip Objaverse)"
+ }
+}

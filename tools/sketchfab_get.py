@@ -6,7 +6,9 @@ List entries: {"nama": "...", "uid": "...", "untuk": "...", "teks": 2048}.
   - Sketchfab Standard / Free Std  -> aset3d/lokal/<nama>/<nama>.glb  (laptop only, gitignored: licence allows use in videos, not redistribution)
   - anything else (NC, ND, SA, Editorial) is refused.
 Each download is packed to one GLB with WebP textures (gltf-transform through npx, max 'teks' px); if that fails the raw glTF is kept.
-Writes aset3d/MANIFEST.json + MANIFEST.md, out/sf_files.txt (files for the agent to commit) and out/sf_log.txt."""
+Writes aset3d/MANIFEST.json + MANIFEST.md, out/sf_files.txt (files for the agent to commit) and out/sf_log.txt.
+Without a token (cloud): python tools/sketchfab_get.py <list> --objaverse  takes the same models from the Objaverse archive of Sketchfab
+(allenai/objaverse on HuggingFace, 2023 snapshot); licence is still checked live on Sketchfab, only CC0 / CC-BY are taken."""
 import io, json, os, shutil, subprocess, sys, time, urllib.request, zipfile
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
@@ -62,6 +64,41 @@ def write_md(man):
     open(os.path.join(LIB, 'MANIFEST.md'), 'w', encoding='utf-8').write('\n'.join(L) + '\n')
 
 
+OBJV = 'https://huggingface.co/datasets/allenai/objaverse/resolve/main/'
+
+
+def objv_paths():
+    import gzip
+    p = os.path.join(os.path.expanduser('~'), '.objv', 'object-paths.json.gz')
+    if not os.path.exists(p): os.makedirs(os.path.dirname(p), exist_ok=True); open(p, 'wb').write(get(OBJV + 'object-paths.json.gz', raw=True))
+    return json.load(gzip.open(p))
+
+
+def main_objv(listfile):
+    paths = objv_paths(); items = json.load(open(listfile, encoding='utf-8')); log = []
+    mp = os.path.join(LIB, 'MANIFEST.json'); man = json.load(open(mp, encoding='utf-8')) if os.path.exists(mp) else {}
+    for it in items:
+        nama, uid, size = it['nama'], it['uid'], int(it.get('teks', 2048))
+        try:
+            if uid not in paths: raise RuntimeError('tidak ada di arsip Objaverse (perlu token Sketchfab di laptop)')
+            m = get(API + uid); lic = (m.get('license') or {}).get('label', '')
+            if lic not in OPEN: raise RuntimeError('lisensi ' + repr(lic) + ' (arsip hanya untuk CC0/CC-BY)')
+            d = os.path.join(LIB, 'sf', nama); glb = os.path.join(d, nama + '.glb'); os.makedirs(d, exist_ok=True)
+            if not os.path.exists(glb):
+                raw = os.path.join(d, '_raw.glb'); open(raw, 'wb').write(get(OBJV + paths[uid], raw=True))
+                cmd = f'npx --yes @gltf-transform/cli@4 optimize "{raw}" "{glb}" --compress false --texture-compress webp --texture-size {size} --simplify false'
+                r = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=1800)
+                if r.returncode != 0 or not os.path.exists(glb): shutil.move(raw, glb); log.append(f'{nama}: optimasi gagal, GLB asli dipakai ({(r.stderr or "")[-160:]})')
+                else: os.remove(raw)
+            mb = os.path.getsize(glb) / 1e6
+            man[nama] = {'judul': m['name'], 'pembuat': f"{m['user']['displayName']} ({m['user']['username']})", 'lisensi': lic, 'url': m['viewerUrl'],
+                         'path': os.path.relpath(glb, ROOT).replace(os.sep, '/'), 'untuk': it.get('untuk', ''), 'face': m.get('faceCount'), 'mb': round(mb, 1), 'sumber': 'Sketchfab (via arsip Objaverse)'}
+            log.append(f'ok {nama}: {lic} {mb:.1f} MB')
+        except Exception as e: log.append(f'GAGAL {nama}: {e}')
+        print(log[-1], flush=True)
+    json.dump(man, open(mp, 'w', encoding='utf-8'), indent=1, ensure_ascii=False); write_md(man)
+
+
 def main(listfile):
     os.makedirs(OUTD, exist_ok=True); tok = token(); items = json.load(open(listfile, encoding='utf-8'))
     log, files = [], []
@@ -105,4 +142,5 @@ def main(listfile):
 
 
 if __name__ == '__main__':
-    sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else os.path.join(LIB, 'sketchfab_daftar.json')))
+    a = [x for x in sys.argv[1:] if not x.startswith('--')]; lf = a[0] if a else os.path.join(LIB, 'sketchfab_daftar.json')
+    sys.exit(main_objv(lf) if '--objaverse' in sys.argv else main(lf))
