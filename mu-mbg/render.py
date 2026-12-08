@@ -24,7 +24,17 @@ MODE = ARGS[0] if ARGS else 'sheet'
 ONLY = set(sys.argv[sys.argv.index('--only') + 1].split(',')) if '--only' in sys.argv else None
 ARGS = [a for a in ARGS if a != '--only' and not (ONLY and a == ','.join(sorted(ONLY))) and not (ONLY and set(a.split(',')) == ONLY)]
 
-handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=WEB)
+ASET = os.path.normpath(os.path.join(ROOT, '..', 'aset3d'))   # the shared asset library, served at /aset3d/
+
+
+class Handler(http.server.SimpleHTTPRequestHandler):
+    def translate_path(self, path):
+        p = path.split('?', 1)[0].split('#', 1)[0]
+        if p.startswith('/aset3d/'): return os.path.join(ASET, *[x for x in p[len('/aset3d/'):].split('/') if x not in ('', '.', '..')])
+        return super().translate_path(path)
+
+
+handler = functools.partial(Handler, directory=WEB)
 handler.log_message = lambda *a: None
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler)
 threading.Thread(target=srv.serve_forever, daemon=True).start()

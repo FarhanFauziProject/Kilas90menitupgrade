@@ -8,11 +8,13 @@
 import * as THREE from '../lib/three.module.js';
 import { mat, mesh, canvasTex, textPlane, redraw, sun, rng } from './util.js';
 import { pbr, box, cyl } from './gang.js';
+import { omprengGeo, steelMat, riceGrains } from './ompreng.js';
+import { put, inst, pbrA, hasAset } from './aset.js';
 
 const SANS = (w, px) => `${w} ${Math.round(px)}px Manrope, sans-serif`, MONT = (w, px) => `${w} ${Math.round(px)}px Montserrat, sans-serif`;
 const fmt = (n) => Math.round(n).toLocaleString('id-ID');
-const steel = () => new THREE.MeshStandardMaterial({ color: '#e4e6e8', metalness: 0.6, roughness: 0.3 });
-const brushed = () => new THREE.MeshStandardMaterial({ color: '#d6d9dc', metalness: 0.55, roughness: 0.42 });
+const steel = () => steelMat({ rough: 0.3, rep: [6, 60] });
+const brushed = () => steelMat({ color: '#d3d7db', rough: 0.42, rep: [6, 60] });
 
 // ---------- the ompreng (a stainless five-compartment food tray, 36 x 27 cm) and its food, as a top texture ----------
 export function foodTex(seed = 3) { return canvasTex(512, 384, (g, w, h) => { const r = rng(seed);
@@ -31,22 +33,31 @@ const TRAY_G = (() => { const g = new THREE.BoxGeometry(0.36, 0.035, 0.27); g.tr
 const FOOD_G = (() => { const g = new THREE.PlaneGeometry(0.35, 0.26); g.rotateX(-Math.PI / 2); g.translate(0, 0.0362, 0); return g; })();
 const RICE_G = (() => { const g = new THREE.SphereGeometry(0.07, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2); const P = g.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); const n = 1 + 0.05 * Math.sin(v.x * 300) * Math.sin(v.z * 260 + 1) + 0.03 * Math.sin(v.y * 500); P.setXYZ(i, v.x * n, v.y * n, v.z * n); } g.computeVertexNormals(); g.scale(0.9, 0.55, 1.3); g.translate(-0.075, 0.034, 0); return g; })();
 // a set of instanced ompreng (tray + food top + a rice dome), placed by matrices
-export function trays(mats, o = {}) { const G = new THREE.Group(); const n = mats.length, tm = new THREE.MeshStandardMaterial({ color: '#e6e8ea', metalness: 0.6, roughness: 0.28 });
-  const fm = new THREE.MeshStandardMaterial({ map: foodTex(o.seed || 3), roughness: 0.55 }), rm = new THREE.MeshStandardMaterial({ color: '#fbf8ef', roughness: 0.6, bumpMap: o.rich ? riceBump() : null, bumpScale: 3 });
-  for (const [geo, m, food] of [[TRAY_G, tm, 0], [FOOD_G, fm, 1], [RICE_G, rm, 1]]) { if (food && o.empty) continue; const I = new THREE.InstancedMesh(geo, m, n); for (let i = 0; i < n; i++) I.setMatrixAt(i, mats[i]); I.castShadow = !o.noShadow; I.receiveShadow = true; G.add(I); }
-  if (o.rich) { const r = rng(o.seed || 3), add = (geo, m, f) => { const I = new THREE.InstancedMesh(geo, m, n * f.length); let k = 0; for (let i = 0; i < n; i++) for (const q of f) { const M = new THREE.Matrix4().compose(new THREE.Vector3(...q.p), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, (q.ry || 0) + (r() - 0.5) * 0.5, 0)), new THREE.Vector3(1, 1, 1)); I.setMatrixAt(k++, mats[i].clone().multiply(M)); } I.castShadow = true; I.receiveShadow = true; G.add(I); };
-    add(CHICK_G, CHICK_M, [{ p: [0.06, 0.036, -0.075] }, { p: [0.13, 0.036, -0.06], ry: 1.2 }]);
-    add(TEMPE_G, new THREE.MeshStandardMaterial({ color: '#c99a55', roughness: 0.8, bumpMap: crumbTex(), bumpScale: 2 }), [{ p: [0.135, 0.036, 0.035] }, { p: [0.135, 0.036, 0.075] }]);
-    const leaves = []; for (let j = 0; j < 9; j++) leaves.push({ p: [-0.005 + (j % 3) * 0.028 + (r() - 0.5) * 0.01, 0.038 + (j % 2) * 0.006, 0.03 + Math.floor(j / 3) * 0.03], ry: j * 1.7 });
-    add(LEAF_G, new THREE.MeshStandardMaterial({ color: '#3f8f2a', roughness: 0.45 }), leaves); add(LEAF_G, new THREE.MeshStandardMaterial({ color: '#7ab83e', roughness: 0.5 }), leaves.slice(0, 5).map((q) => ({ p: [q.p[0] + 0.012, q.p[1] + 0.008, q.p[2] - 0.01], ry: q.ry + 1 })));
-    add(CARROT_G, new THREE.MeshStandardMaterial({ color: '#e8722a', roughness: 0.5 }), [0, 1, 2, 3].map((j) => ({ p: [0.0 + j * 0.022, 0.05, 0.045 + (j % 2) * 0.025], ry: j })));
-    add(BAN_G, new THREE.MeshStandardMaterial({ color: '#f2d24e', roughness: 0.5 }), [{ p: [0.13, 0.05, 0.1], ry: 0.2 }]); }
+export function trays(mats, o = {}) { const G = new THREE.Group(), n = mats.length, lod = o.lod || 'mid';
+  const add = (geo, m, list) => { const I = new THREE.InstancedMesh(geo, m, list.length); list.forEach((M, i) => I.setMatrixAt(i, M)); I.castShadow = !o.noShadow; I.receiveShadow = true; G.add(I); return I; };
+  if (lod === 'lo') {   // far away (the heap on the pitch): a box with the food painted on top
+    const tm = new THREE.MeshStandardMaterial({ color: '#e6e8ea', metalness: 0.6, roughness: 0.28 }), fm = new THREE.MeshStandardMaterial({ map: foodTex(o.seed || 3), roughness: 0.55 });
+    add(TRAY_G, tm, mats); if (!o.empty) add(FOOD_G, fm, mats); G.userData.inst = G.children; return G; }
+  const OG = omprengGeo(lod === 'hero' ? 200 : 56);
+  add(OG.tray, steelMat(), mats); if (o.empty) { G.userData.inst = G.children; return G; }
+  add(OG.food, new THREE.MeshStandardMaterial({ map: foodTex(o.seed || 3), roughness: 0.62, bumpMap: crumbTex(), bumpScale: 0.6 }), mats);
+  if (o.rich) { const r = rng(o.seed || 3), each = (geo, m, f) => { const L = []; for (let i = 0; i < n; i++) for (const q of f) L.push(mats[i].clone().multiply(new THREE.Matrix4().compose(new THREE.Vector3(...q.p), new THREE.Quaternion().setFromEuler(new THREE.Euler(q.rx || 0, (q.ry || 0) + (r() - 0.5) * 0.5, q.rz || 0)), new THREE.Vector3(...(q.s || [1, 1, 1]))))); return add(geo, m, L); };
+    each(CHICK_G, CHICK_M, [{ p: [0.06, 0.013, -0.072] }, { p: [0.125, 0.013, -0.058], ry: 1.2 }]);
+    each(TEMPE_G, new THREE.MeshStandardMaterial({ color: '#c99a55', roughness: 0.8, bumpMap: crumbTex(), bumpScale: 2 }), [{ p: [0.131, 0.012, 0.018] }, { p: [0.131, 0.014, 0.044], rz: 0.08 }]);
+    const leaves = []; for (let j = 0; j < 12; j++) leaves.push({ p: [0.02 + (j % 3) * 0.026 + (r() - 0.5) * 0.01, 0.02 + (j % 2) * 0.005, 0.022 + Math.floor(j / 3) * 0.026], ry: j * 1.7 });
+    each(LEAF_G, new THREE.MeshStandardMaterial({ color: '#3f8f2a', roughness: 0.45 }), leaves); each(LEAF_G, new THREE.MeshStandardMaterial({ color: '#7ab83e', roughness: 0.5 }), leaves.slice(0, 6).map((q) => ({ p: [q.p[0] + 0.01, q.p[1] + 0.006, q.p[2] - 0.01], ry: q.ry + 1 })));
+    each(CARROT_G, new THREE.MeshStandardMaterial({ color: '#e8722a', roughness: 0.5 }), [0, 1, 2, 3, 4].map((j) => ({ p: [0.024 + j * 0.013, 0.028, 0.04 + (j % 2) * 0.03], ry: j })));
+    if (hasAset('pisang_scan')) { const L = []; for (let i = 0; i < n; i++) L.push(mats[i].clone().multiply(M4(0.131, 0.006, 0.096, 0.25 + (r() - 0.5) * 0.2, 1))); G.add(inst(new THREE.Group(), 'pisang_scan', L, { w: 0.1 })); }
+    else each(BAN_G, new THREE.MeshStandardMaterial({ color: '#f2d24e', roughness: 0.5 }), [{ p: [0.131, 0.02, 0.096], ry: 0.2 }]);
+    if (lod === 'hero') { const L = []; for (let i = 0; i < n; i++) for (const g of riceGrains(2600, i + 1)) L.push(mats[i].clone().multiply(new THREE.Matrix4().compose(new THREE.Vector3(g[0], g[1], g[2]), new THREE.Quaternion().setFromEuler(new THREE.Euler(g[4], g[3], g[5])), new THREE.Vector3(1, 1, 1))));
+      const gr = add(GRAIN_G, new THREE.MeshStandardMaterial({ color: '#fbf8f0', roughness: 0.42 }), L); gr.castShadow = false; } }
   G.userData.inst = G.children; return G; }
+const GRAIN_G = (() => { const g = new THREE.CapsuleGeometry(0.0011, 0.0042, 2, 6); g.rotateZ(Math.PI / 2); return g; })();
 function riceBump() { const t = canvasTex(256, 256, (g, w, h) => { const r = rng(8); g.fillStyle = '#606060'; g.fillRect(0, 0, w, h); for (let i = 0; i < 1800; i++) { g.save(); g.translate(r() * w, r() * h); g.rotate(r() * 3.14); g.fillStyle = r() < 0.5 ? '#ffffff' : '#c8c8c8'; g.beginPath(); g.ellipse(0, 0, 5, 2.2, 0, 0, 7); g.fill(); g.restore(); } }); t.colorSpace = THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 3); return t; }
 function crumbTex() { const t = canvasTex(256, 256, (g, w, h) => { const r = rng(4); g.fillStyle = '#808080'; g.fillRect(0, 0, w, h); for (let i = 0; i < 2600; i++) { const v = Math.floor(r() * 255); g.fillStyle = `rgb(${v},${v},${v})`; g.beginPath(); g.arc(r() * w, r() * h, 1 + r() * 4, 0, 7); g.fill(); } }); t.colorSpace = THREE.NoColorSpace; return t; }
 // fried chicken: a lumpy ellipsoid with a crumb crust; tempe slices; a vegetable mound; a banana
 const CHICK_G = (() => { const g = new THREE.SphereGeometry(0.045, 20, 14); const P = g.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); const n = 1 + 0.12 * Math.sin(v.x * 140) * Math.sin(v.y * 160 + 1) * Math.sin(v.z * 120 + 2); P.setXYZ(i, v.x * 1.3 * n, Math.max(0, v.y) * 0.75 * n, v.z * 0.9 * n); } g.computeVertexNormals(); return g; })();
-const CHICK_M = new THREE.MeshStandardMaterial({ color: '#c47a2a', roughness: 0.38, bumpScale: 7 });
+const CHICK_M = new THREE.MeshStandardMaterial({ color: '#9c5a1e', roughness: 0.5, bumpScale: 12 });
 const TEMPE_G = (() => { const g = new THREE.BoxGeometry(0.07, 0.016, 0.03); g.translate(0, 0.008, 0); return g; })();
 const LEAF_G = (() => { const g = new THREE.SphereGeometry(0.018, 10, 6); g.scale(1.3, 0.35, 0.8); return g; })(), CARROT_G = (() => { const g = new THREE.BoxGeometry(0.012, 0.006, 0.012); return g; })();
 const VEG_G = (() => { const g = new THREE.SphereGeometry(0.045, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2); g.scale(1, 0.4, 1.3); return g; })();
@@ -81,12 +92,15 @@ function calcDraw(p) { return (g, w, h) => { g.fillStyle = '#b9c4a8'; g.fillRect
 function signDraw(g, w, h) { g.fillStyle = '#1d5a3a'; g.fillRect(0, 0, w, h); g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = MONT(900, h * 0.42); g.fillText('DAPUR MBG', w / 2, h * 0.4); g.font = SANS(800, h * 0.2); g.fillText('3.000 PORSI / HARI · BANDUNG', w / 2, h * 0.78); }
 
 // ================= the kitchen =================
+export const ASET_MODELS = ['lemari_stainless', 'kitchen_set_resto', 'pisang_scan', 'plastic_crate_01', 'plastic_crate_03', 'small_lpg_tank', 'steel_frame_shelves_03', 'plastic_container', 'industrial_storage_cart', 'metal_trash_can', 'WetFloorSign_01', 'pot_enamel_01', 'metal_jug'];
+export const ASET_TEX = ['anti_skid_tiles', 'long_white_tiles', 'white_plaster_02'];
+export const ASET_HDRI = ['newman_cafeteria', 'empty_warehouse_01'];
 export function dapur() {
   const S = new THREE.Group(); S.name = 'dapur'; const P = S.userData.props = {}; S.userData.tags = {};
   const X0 = -5, X1 = 5, Z0 = -6.4, Z1 = 3, H = 3.6;
   // floor: grey epoxy with a soft sheen; walls: tiles to 1.8 m, painted plaster above; ceiling
-  const floor = mesh(new THREE.PlaneGeometry(X1 - X0, Z1 - Z0), pbr('concrete', [5, 5], { color: '#9aa3a6', rough: 0.55 }), 0, 0, (Z0 + Z1) / 2); floor.rotation.x = -Math.PI / 2; S.add(floor);
-  const wallT = (w, rep) => tileMat(rep), plaster = pbr('white_plaster_02', [3, 1], { color: '#eef0ea' });
+  const floor = mesh(new THREE.PlaneGeometry(X1 - X0, Z1 - Z0), pbrA('anti_skid_tiles', [(X1 - X0) / 2, (Z1 - Z0) / 2], { color: '#b9bcbf', rough: 0.9, ns: 0.8 }), 0, 0, (Z0 + Z1) / 2); floor.rotation.x = -Math.PI / 2; S.add(floor);
+  const wallT = (w, rep) => pbrA('long_white_tiles', [w / 0.9, 1.8 / 0.9], { color: '#ffffff', rough: 0.5 }), plaster = pbrA('white_plaster_02', [3, 1], { color: '#ffffff' });
   const wall = (w, x, z, ry) => { const G = new THREE.Group(); G.position.set(x, 0, z); G.rotation.y = ry; S.add(G);
     G.add(mesh(new THREE.PlaneGeometry(w, 1.8), wallT(w, [w / 0.8, 1.8 / 0.8]), 0, 0.9, 0)); G.add(mesh(new THREE.PlaneGeometry(w, H - 1.8), plaster, 0, 1.8 + (H - 1.8) / 2, 0));
     G.add(mesh(new THREE.BoxGeometry(w, 0.04, 0.02), mat('#2f7a4a', { roughness: 0.4 }), 0, 1.8, 0.01)); return G; };
@@ -104,7 +118,7 @@ export function dapur() {
     box(G, L, 0.04, D, sm, 0, 0.9, 0); box(G, L, 0.12, 0.03, sm, 0, 0.84, D / 2 - 0.015); box(G, L - 0.1, 0.02, D - 0.1, bm, 0, 0.18, 0);
     for (const [a, b] of [[-L / 2 + 0.05, -D / 2 + 0.05], [L / 2 - 0.05, -D / 2 + 0.05], [-L / 2 + 0.05, D / 2 - 0.05], [L / 2 - 0.05, D / 2 - 0.05]]) cyl(G, 0.02, 0.02, 0.88, bm, a, 0.44, b, 10); return G; };
   table(0.2, -1.4, 2.6);
-  { const m = []; for (let i = 0; i < 6; i++) for (let j = 0; j < 2; j++) m.push(M4(-0.85 + i * 0.4 + 0.2, 0.92, -1.58 + j * 0.34, 0, 1)); CHICK_M.bumpMap = crumbTex(); S.add(trays(m, { seed: 3, rich: true })); }
+  { const m = []; for (let i = 0; i < 6; i++) for (let j = 0; j < 2; j++) m.push(M4(-0.85 + i * 0.4 + 0.2, 0.92, -1.58 + j * 0.34, 0, 1)); CHICK_M.bumpMap = crumbTex(); S.add(trays(m, { seed: 3, rich: true, lod: 'hero' })); }
   // pans of food on table 1 (rice, chicken, vegetables) for the line
   const pan = (x, z, col) => { box(S, 0.5, 0.1, 0.32, steel(), x, 0.97, z); box(S, 0.46, 0.02, 0.28, mat(col, { roughness: 0.6 }), x, 1.01, z); };
   pan(-0.95, -1.1, '#f2eee4'); pan(-0.4, -1.1, '#8a5a2a'); pan(0.15, -1.1, '#3f7a2a');
@@ -121,8 +135,22 @@ export function dapur() {
   // ---- rice steamer cabinet (back left), sacks of rice, blue delivery crates ----
   { const G = new THREE.Group(); G.position.set(-4.3, 0, Z0 + 0.55); S.add(G); box(G, 0.8, 1.8, 0.7, steel(), 0, 0.9, 0); for (let i = 0; i < 6; i++) box(G, 0.7, 0.24, 0.02, brushed(), 0, 0.22 + i * 0.28, 0.36); box(G, 0.5, 0.06, 0.04, mat('#222'), 0, 1.65, 0.37); }
   for (let i = 0; i < 4; i++) { const s = box(S, 0.5, 0.22, 0.75, mat(i % 2 ? '#eae2cc' : '#e4dbc2', { roughness: 0.95 }), -3.1 + (i % 2) * 0.05, 0.11 + Math.floor(i / 2) * 0.22, Z0 + 0.6 + (i % 2) * 0.55); s.rotation.y = 0.1 * i; }
-  const crate = mat('#1f5fc0', { roughness: 0.45 });
-  for (let i = 0; i < 9; i++) box(S, 0.6, 0.32, 0.42, crate, X1 - 0.5, 0.17 + (i % 5) * 0.33, -4.4 + Math.floor(i / 5) * 0.5);
+  if (hasAset('plastic_crate_01')) { for (let i = 0; i < 9; i++) put(S, i % 3 ? 'plastic_crate_01' : 'plastic_crate_03', { w: 0.6, x: X1 - 0.45, y: (i % 4) * 0.33, z: -4.4 + Math.floor(i / 4) * 0.5, ry: Math.PI / 2 + (i % 2) * 0.05 }); }
+  else { const crate = mat('#1f5fc0', { roughness: 0.45 }); for (let i = 0; i < 9; i++) box(S, 0.6, 0.32, 0.42, crate, X1 - 0.5, 0.17 + (i % 5) * 0.33, -4.4 + Math.floor(i / 5) * 0.5); }
+  // ---- the real-world clutter of a working SPPG kitchen (aset3d, CC0 Poly Haven / CC-BY Sketchfab) ----
+  const lpg = (m) => { const c = m.clone(); c.color.set('#2f62b8'); c.map = null; c.roughness = 0.42; c.metalness = 0.35; return c; };
+  for (const [x, z] of [[0.95, Z0 + 1.15], [1.4, Z0 + 1.2], [4.35, Z0 + 1.15]]) put(S, 'small_lpg_tank', { h: 0.62, x, z, ry: x * 2, mat: lpg });
+  put(S, 'steel_frame_shelves_03', { h: 1.9, x: -3.2, z: Z1 - 0.45, ry: Math.PI, tint: '#d8d8d8' });
+  for (const [x, y] of [[-3.8, 0.26], [-3.2, 0.26], [-2.7, 0.26], [-3.5, 1.0], [-2.9, 1.0]]) put(S, 'plastic_container', { w: 0.5, x, y, z: Z1 - 0.45, ry: Math.PI });
+  put(S, 'industrial_storage_cart', { h: 0.95, x: 3.1, z: -1.2, ry: -Math.PI / 2, mat: (m) => { const c = m.clone(); c.color.set('#c9ccd0'); c.metalness = 0.8; c.roughness = 0.35; return c; } });
+  put(S, 'metal_trash_can', { h: 0.7, x: -4.45, z: -1.0, ry: 0.3 });
+  put(S, 'WetFloorSign_01', { h: 0.62, x: 2.3, z: 1.6, ry: -0.6 });
+  put(S, 'pot_enamel_01', { h: 0.4, x: 3.95, y: 0.92, z: -1.2, mat: (m) => { const c = m.clone(); c.color.set('#e8eaec'); c.map = null; c.metalness = 1; c.roughness = 0.25; return c; } });
+  put(S, 'metal_jug', { h: 0.3, x: 3.6, y: 0.92, z: -1.0 });
+  // left wall under the windows: a long stainless counter with the cookware set on it
+  { const st = (m) => { const c = steelMat({ rough: 0.3, rep: [4, 30] }); return c; };
+    put(S, 'lemari_stainless', { d: 4.4, x: X0 + 0.35, z: -1.4, mat: st });
+    put(S, 'kitchen_set_resto', { w: 2.2, x: X0 + 0.4, y: 0.92, z: -1.6, ry: Math.PI / 2 }); }
   // ---- shelves of empty ompreng stacks on the right wall ----
   { const G = new THREE.Group(); G.position.set(X1 - 0.35, 0, -1.5); S.add(G); const sm = brushed(); for (const y of [0.4, 1.0, 1.6]) box(G, 0.5, 0.03, 2.4, sm, 0, y, 0); for (const z of [-1.18, 1.18]) for (const x of [-0.23, 0.23]) cyl(G, 0.015, 0.015, 1.8, sm, x, 0.9, z, 8);
     const m = []; for (const y of [0.415, 1.015, 1.615]) for (let i = 0; i < 6; i++) for (let s = 0; s < 8; s++) m.push(M4(0, y + s * 0.012, -1.0 + i * 0.4, Math.PI / 2, 1)); G.add(trays(m, { empty: true, noShadow: true })); }
@@ -139,9 +167,9 @@ export function dapur() {
     let ck = ''; G.userData.update = (p) => { const key = JSON.stringify(p); if (key !== ck) { ck = key; redraw(lcd, calcDraw(p)); } }; G.userData.update({ v: '0' }); P.calc = G; }
   // ---- a stack of filled ompreng on table 1 (the one Ujang holds up is drawn on his card) and a ladle ----
   cyl(S, 0.012, 0.012, 0.5, brushed(), -1.25, 0.95, -1.25, 6).rotation.z = 1.2;
-  sun(S, [-30, 22, 6], 9, { color: '#ffe2bb', i: 2.2, map: 4096 });
-  S.userData.look = { sky: true, skyCols: [[0.8, 0.88, 0.97], [0.4, 0.6, 0.9]], clouds: 0.5, env: true, hemi: ['#f4f6ff', '#b8b0a4', 1.55], fog: ['#e9e6e0', 30, 200],
-    sat: 1.02, expo: 1.15, bloom: 0.22, ink: 1.4, inkMix: 0.1, ao: 0.55, tone: 1, gain: '#fffaf2', inkFar: 40, curve: 0.03, glow: 0.06, lift: 0.012, liftCol: '#5a5550' };
+  sun(S, [-30, 22, 6], 9, { color: '#fff3e2', i: 2.2, map: 4096 });
+  S.userData.look = { sky: true, skyCols: [[0.8, 0.88, 0.97], [0.4, 0.6, 0.9]], clouds: 0.5, env: true, hdri: 'empty_warehouse_01', hemi: ['#f4f6ff', '#b8b0a4', 1.55], fog: ['#e9e6e0', 30, 200],
+    sat: 0.98, expo: 1.15, bloom: 0.22, ink: 1.4, inkMix: 0.1, ao: 0.55, tone: 1, gain: '#f6f9ff', inkFar: 40, curve: 0.03, glow: 0.06, lift: 0.012, liftCol: '#5a5550' };
   return S;
 }
 
@@ -264,7 +292,7 @@ export function stadion() {
   B.userData.update = (p) => { const k = p.k ?? 0; B.scale.set(1, Math.max(0.001, k), 1); tag.visible = k > 0.15; const z = Math.min(1, Math.max(0.01, (k - 0.15) / 0.25)); tag.scale.setScalar(z); tag.position.y = 40 + 40 * k; }; P.twin = B;
   // the heap of ompreng on the pitch (prop 'heap': level in metres): instanced trays at a slight random tilt on top of a solid body with a tray texture
   const heap = new THREE.Group(); S.add(heap); { const r = rng(13), m = []; for (let x = -36; x <= 36; x += 0.4) for (let z = -54; z <= 54; z += 0.3) if (r() < 0.55) m.push(new THREE.Matrix4().compose(new THREE.Vector3(x + (r() - 0.5) * 0.2, 0, z + (r() - 0.5) * 0.2), new THREE.Quaternion().setFromEuler(new THREE.Euler((r() - 0.5) * 0.5, r() * 6, (r() - 0.5) * 0.5)), new THREE.Vector3(1, 1, 1)));
-    const top = trays(m, { seed: 17, noShadow: true }); heap.add(top); const bodyT = foodTex(19); bodyT.wrapS = bodyT.wrapT = THREE.RepeatWrapping; bodyT.repeat.set(60, 80);
+    const top = trays(m, { seed: 17, noShadow: true, lod: 'lo' }); heap.add(top); const bodyT = foodTex(19); bodyT.wrapS = bodyT.wrapT = THREE.RepeatWrapping; bodyT.repeat.set(60, 80);
     const body = mesh(new THREE.BoxGeometry(76, 1, 114), new THREE.MeshStandardMaterial({ color: '#d0d4d8', metalness: 0.6, roughness: 0.35, map: bodyT }), 0, -0.5, 0); body.castShadow = false; heap.add(body); heap.userData.top = top; heap.userData.body = body; }
   heap.userData.update = (p) => { const L = p.level || 0; heap.visible = L > 0.01; heap.userData.top.position.y = L; heap.userData.body.scale.y = Math.max(0.01, L); heap.userData.body.position.y = L / 2; }; P.heap = heap;
   // the big screen on the corner (prop 'screen'): ompreng count, days

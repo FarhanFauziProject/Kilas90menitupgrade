@@ -1,7 +1,8 @@
 // "Klub MU = Berapa Dapur MBG?" (Kilas90Menit, gaya terkunci, engine of gaji-umr) — 1080x1920. three.js world + 2D cartoon cards + ink/grade/DOF/bloom/motion-blur post.
 import * as THREE from './lib/three.module.js';
 import { preloadTex, gang } from './sets/gang.js';
-import { dapur, kota, stadion } from './sets/dapur.js';
+import { dapur, kota, stadion, ASET_MODELS, ASET_TEX, ASET_HDRI } from './sets/dapur.js';
+import { loadAset, hdri } from './sets/aset.js';
 import { Toon, Fx } from './sz/cards.js';
 const SHOTMOD = await import('./shots.js');
 const { buildShots, SUBS, END } = SHOTMOD, SUBC = SHOTMOD.SUBC || null;
@@ -127,6 +128,7 @@ const ENV = {}; let pmrem = null, envScene = null;
 function envFor(key, L) {
   if (ENV[key]) return ENV[key];
   if (!pmrem) { pmrem = new THREE.PMREMGenerator(renderer); envScene = new THREE.Scene(); envScene.add(new THREE.Mesh(sky.geometry, sky.material)); }
+  if (L.hdri && hdri(L.hdri)) return (ENV[key] = pmrem.fromEquirectangular(hdri(L.hdri)).texture);   // a real HDRI from the asset library (aset3d/hdri)
   const sc = L.envCols || L.skyCols || SKY0; skyU.a.value.set(...sc[0]); skyU.b.value.set(...sc[1]); skyU.cov.value = L.sky ? (L.clouds ?? 1.0) : 1.0;
   ENV[key] = pmrem.fromScene(envScene, 0.04, 1, 40000).texture; return ENV[key];
 }
@@ -345,7 +347,7 @@ window.renderAt = (t) => { const sh = shotAt(t), st = stAt(sh, t); const mb = mo
 
 async function boot() {
   await fonts(); LOGO = await img('assets/logo_kilas.png'); LOG('fonts, logo');
-  await preloadTex(); LOG('textures'); const t0 = performance.now(); SETS = { dapur: dapur(), kota: kota(), stadion: stadion() }; LOG('sets built in ' + ((performance.now() - t0) / 1000).toFixed(1) + 's');
+  await preloadTex(); await loadAset(ASET_MODELS, ASET_TEX, ASET_HDRI); LOG('textures, aset3d'); const t0 = performance.now(); SETS = { dapur: dapur(), kota: kota(), stadion: stadion() }; LOG('sets built in ' + ((performance.now() - t0) / 1000).toFixed(1) + 's');
   for (const k in SETS) { SETS[k].visible = false; scene.add(SETS[k]); }
   hemi = new THREE.HemisphereLight('#ffffff', '#444444', 1); scene.add(hemi);
   scene.fog = new THREE.Fog('#c9b9a6', 22, 70);
