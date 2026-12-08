@@ -89,7 +89,15 @@ export function boardDraw(p) { return (g, w, h) => { g.fillStyle = '#fbfbf8'; g.
 function calcDraw(p) { return (g, w, h) => { g.fillStyle = '#b9c4a8'; g.fillRect(0, 0, w, h); const s = String(p.v ?? '0'); g.fillStyle = '#20261c'; let fs = h * 0.6; g.font = `700 ${fs}px "Courier New", monospace`; const tw = g.measureText(s).width; if (tw > w * 0.92) { fs *= w * 0.92 / tw; g.font = `700 ${fs}px "Courier New", monospace`; } g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillText(s, w * 0.96, h * 0.56);
   g.font = `700 ${h * 0.16}px Manrope`; g.textAlign = 'left'; g.fillText(p.unit || '', w * 0.04, h * 0.16); }; }
 // the wall sign
-function signDraw(g, w, h) { g.fillStyle = '#1d5a3a'; g.fillRect(0, 0, w, h); g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = MONT(900, h * 0.42); g.fillText('DAPUR MBG', w / 2, h * 0.4); g.font = SANS(800, h * 0.2); g.fillText('3.000 PORSI / HARI · BANDUNG', w / 2, h * 0.78); }
+function signDraw(g, w, h) {   // SPPG-style signboard (navy + gold, like the real ones) with our own leaf emblem: no state emblem / Garuda
+  g.fillStyle = '#0f2347'; g.fillRect(0, 0, w, h); g.strokeStyle = '#c9a24a'; g.lineWidth = h * 0.05; g.strokeRect(h * 0.05, h * 0.05, w - h * 0.1, h - h * 0.1);
+  const cx = h * 0.62, cy = h / 2, R = h * 0.36; g.fillStyle = '#cfe6ef'; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.fill(); g.lineWidth = h * 0.035; g.strokeStyle = '#c9a24a'; g.stroke();
+  g.fillStyle = '#0f2347'; g.beginPath(); g.arc(cx, cy, R * 0.74, 0, 7); g.fill();
+  g.fillStyle = '#c9a24a'; g.beginPath(); g.ellipse(cx, cy + R * 0.18, R * 0.46, R * 0.2, 0, 0, Math.PI); g.fill(); g.fillRect(cx - R * 0.5, cy + R * 0.14, R, R * 0.06);
+  for (const sd of [-1, 1]) { g.fillStyle = sd < 0 ? '#5fae3f' : '#7cc24f'; g.save(); g.translate(cx + sd * R * 0.06, cy + R * 0.08); g.rotate(sd * 0.7); g.beginPath(); g.ellipse(0, -R * 0.26, R * 0.13, R * 0.3, 0, 0, 7); g.fill(); g.restore(); }
+  const x0 = h * 1.12; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = '#ffffff'; g.font = MONT(900, h * 0.34); g.fillText('DAPUR MBG', x0, h * 0.34);
+  g.fillStyle = '#e3c06a'; g.font = SANS(800, h * 0.12); g.fillText('SATUAN PELAYANAN PEMENUHAN GIZI · BANDUNG', x0, h * 0.62);
+  g.fillStyle = '#cfe6ef'; g.font = SANS(700, h * 0.1); g.fillText('3.000 PORSI / HARI', x0, h * 0.8); }
 
 // ================= the kitchen =================
 export const ASET_MODELS = ['lemari_stainless', 'kitchen_set_resto', 'pisang_scan', 'plastic_crate_01', 'plastic_crate_03', 'small_lpg_tank', 'steel_frame_shelves_03', 'plastic_container', 'industrial_storage_cart', 'metal_trash_can', 'WetFloorSign_01', 'pot_enamel_01', 'metal_jug'];
@@ -180,7 +188,7 @@ export function dapur() {
   { const G = new THREE.Group(); G.position.set(-1.6, 1.75, Z0 + 0.03); S.add(G); box(G, 1.86, 1.16, 0.03, mat('#9aa0a6', { metalness: 0.5, roughness: 0.35 }), 0, 0, 0);
     const b = textPlane(1.8, 1.1, () => {}, { pw: 1400, rough: 0.25 }); b.position.z = 0.02; G.add(b); box(G, 1.6, 0.03, 0.08, mat('#9aa0a6'), 0, -0.6, 0.05);
     let bk = ''; G.userData.update = (p) => { const key = JSON.stringify(p); if (key !== bk) { bk = key; redraw(b, boardDraw(p)); } }; G.userData.update({ mode: 'hook' }); P.board = G; }
-  { const sg = textPlane(2.4, 0.5, signDraw, { pw: 1200, rough: 0.5 }); sg.position.set(-1.6, 2.95, Z0 + 0.03); S.add(sg); }
+  { const sg = textPlane(2.6, 0.62, signDraw, { pw: 1600, rough: 0.5 }); sg.position.set(-1.6, 2.95, Z0 + 0.03); S.add(sg); }
   // ---- the desk calculator on table 1 (prop 'calc') ----
   { const G = new THREE.Group(); G.position.set(0.85, 0.92, -1.05); G.rotation.y = -0.35; S.add(G); const body = mat('#2a2c30', { roughness: 0.45 });
     box(G, 0.2, 0.03, 0.26, body, 0, 0.015, 0); const top = box(G, 0.2, 0.02, 0.09, body, 0, 0.04, -0.085); top.rotation.x = 0.35;
