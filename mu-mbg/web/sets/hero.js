@@ -54,7 +54,7 @@ export async function heroDapur(S) {
 
 // ---- the receipt (thermal paper, 57 mm) from the desk calculator, snaking over the table edge, across the floor and out of the door ----
 function struk(path, o = {}) {
-  const curve = new THREE.CatmullRomCurve3(path.map((p) => new THREE.Vector3(...p)), false, 'centripetal', 0.4), N = Math.max(40, Math.round(curve.getLength() * 40)), W = 0.057;
+  const curve = new THREE.CatmullRomCurve3(path.map((p) => new THREE.Vector3(...p)), false, 'centripetal', 0.4), N = Math.max(40, Math.round(curve.getLength() * 40)), W = o.w || 0.057;
   const pos = [], uv = [], idx = [], L = curve.getLength(), up = new THREE.Vector3(0, 1, 0);
   for (let i = 0; i <= N; i++) { const u = i / N, p = curve.getPointAt(u), t = curve.getTangentAt(u), side = new THREE.Vector3().crossVectors(t, up); if (side.lengthSq() < 1e-6) side.set(1, 0, 0); side.normalize();
     const curl = Math.sin(u * 37) * 0.25 * (p.y < 0.05 ? 1 : 0);   // the paper curls a little where it lies on the floor
@@ -86,6 +86,14 @@ export async function heroDapur2(S) {
     [1.9, 0.003, -0.05], [2.25, 0.003, 0.35], [2.7, 0.003, 0.55], [3.2, 0.003, 0.75], [3.6, 0.003, 1.1], [4.1, 0.003, 1.25], [4.6, 0.003, 1.42], [5.4, 0.003, 1.45]]));
     // k 0..1: how much of the paper has run out of the calculator (default: all of it)
     const me = G.children[0], nI = me.geometry.index.count; G.userData.update = (p) => { const k = p.k ?? 1; me.geometry.setDrawRange(0, Math.max(0, Math.floor(nI * k / 6) * 6)); }; P.struk = G; }
+  // H2 v2: the absurd receipt: out of the calculator, coiling on the floor, up through the boss's hands (he reads it), down again and out of the door
+  { const G = new THREE.Group(); S.add(G); G.add(struk([[0.85, 0.96, -1.1], [1.0, 0.95, -0.95], [1.1, 0.55, -0.85], [1.25, 0.003, -0.6], [1.9, 0.003, -0.75], [2.2, 0.003, -0.3], [1.6, 0.003, -0.1],
+      [1.75, 0.003, 0.4], [2.2, 0.003, 0.55], [2.45, 0.4, 1.1], [2.59, 1.04, 1.06], [2.82, 1.08, 0.87], [3.05, 1.02, 0.68], [3.2, 0.45, 0.75], [3.35, 0.003, 1.0],
+      [3.0, 0.003, 1.45], [3.45, 0.003, 1.75], [3.8, 0.003, 1.4], [3.55, 0.003, 1.1], [3.2, 0.003, 1.75], [3.6, 0.003, 2.4], [4.4, 0.003, 3.2]], { w: 0.08 }));
+    // the heap in front of the lens: loose loops of paper piled on the floor
+    { const pts = []; for (let i = 0; i <= 64; i++) { const a = i * 0.42, r = 0.22 + 0.12 * Math.sin(i * 0.9); pts.push([2.95 + r * Math.cos(a) + i * 0.004, 0.004 + 0.07 * Math.abs(Math.sin(i * 0.37)), 2.05 + r * 0.8 * Math.sin(a)]); }
+      const h = struk(pts, { w: 0.08 }); h.name = 'tumpuk'; G.add(h); }
+    const me = G.children[0], nI = me.geometry.index.count; G.userData.update = (p) => { const k = p.k ?? 1; me.geometry.setDrawRange(0, Math.max(0, Math.floor(nI * k / 6) * 6)); G.children[1].visible = k > 0.85; }; P.struk2 = G; }
   // H6: the kitchen in chaos (C: "MU-nya disuruh masak"): burnt rice in the woks, trays and chicken on the floor, a red alarm light
   { const G = new THREE.Group(); S.add(G); const burnt = mat('#1b1512', { roughness: 0.9 });
     for (const x of [1.55, 2.6, 3.65]) { const d = mesh(new THREE.CircleGeometry(0.34, 24), burnt, x, 1.0, -5.9); d.rotation.x = -Math.PI / 2; G.add(d); }
@@ -196,6 +204,6 @@ export async function heroChaos(S) { const P = S.userData.props;
   put(ru, 'plastic_broom', { h: 1.3, x: 2.0, y: 0.03, z: 1.3, rx: Math.PI / 2, ry: 0.4 });
   put(ru, 'WetFloorSign_01', { h: 0.62, x: 3.65, z: -3.25, ry: -0.5 });
   put(ru, 'fire_alarm', { h: 0.18, x: 0.5, y: 2.75, z: -6.36 });
-  S.traverse((o) => { if (o !== S && o.parent === S && Math.abs(o.position.x - 3.1) < 0.01 && Math.abs(o.position.z + 1.2) < 0.01) o.position.set(4.45, o.position.y, 0.9); });
+  S.traverse((o) => { if (o !== S && o.parent === S && Math.abs(o.position.x - 3.1) < 0.01 && Math.abs(o.position.z + 1.2) < 0.01) o.position.set(4.45, o.position.y, -2.7); });
   ru.userData.update = () => {}; P.rusuh = ru;
 }

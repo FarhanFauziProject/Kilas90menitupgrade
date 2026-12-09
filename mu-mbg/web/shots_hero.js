@@ -39,13 +39,15 @@ export function buildShots() {
     // TV: the live broadcast picture for the boss's phone (cropped 16:9 from the middle of this frame into tex/hp_stadion.jpg)
     S('TV', 1, () => ({ set: 'stadion', props: { players: {} }, actors: [], mb: 0, cam: cam([-58, 24, 6], [6, 2, -2], 30), dof: { cinf: 0 }, shadow: { ext: 110, c: [0, 0] }, ov: { noSub: true, noLogo: true } })),
     // H2 = S10: low on the floor: the receipt runs past the boss's shoes and out of the bright door; Ujang at the calculator behind
-    S('H2', 1, () => ({ set: 'dapur', sun: [-30, 22, 6], sunI: 2.2, mb: 0, cam: cam([-0.3, 2.9, -1.6], [3.4, 0.0, 1.1], 50), dof: { cinf: 0 },
-      props: { struk: {}, calc: { v: '132.602.400.000.000', unit: 'Rp' } },
+    S('H2', 1, () => ({ set: 'dapur', sun: [-30, 22, 6], sunI: 3.2, sunCol: '#ffd6a0', mb: 0, look: KLOOK, vig: 0.5,
+      cam: cam([3.4, 0.5, 3.1], [2.05, 0.85, -0.6], 62), dof: { cinf: 10, focus: 2.65, cmax: 8 },
+      props: { struk2: {}, calc: { v: '132.602.400.000.000', unit: 'Rp' }, beams: {} },
       actors: [
-        { id: 'bosR', x: 3.35, z: 0.55, scale: SC, face: hd([3.35, 0.55], [-0.3, -1.6]) + 20, cheat: 0.4, ex: 'confused', eyes: 'wide', headNod: 22, look: [-0.3, 0.9], brows: { tilt: -0.3, raise: 0.8 }, hands: { L: [-124, 440, 6], R: [140, 560, 150] }, hand: { L: 'fist', R: 'open' }, handDir: { R: -40 }, sweat: true },
-        { id: 'ujangR', x: 0.45, z: -0.55, scale: SC, face: 140, cheat: 0.5, ex: 'smug', hands: { L: [-60, 520, 220], R: [80, 520, 230] }, hand: { L: 'poke', R: 'poke' }, headNod: 14 },
-        { id: 'petugasR1', x: -1.2, z: -3.0, scale: SC, face: 150, ex: 'happy', hands: { L: [-90, 470, 200], R: [90, 470, 200] }, hand: { L: 'grip', R: 'grip' } } ],
-      fx: steam(0), subY: 1650 })),
+        { id: 'bosR', x: 2.6, z: 0.6, scale: SC, face: hd([2.6, 0.6], [3.9, 2.2]), cheat: 0.3, ex: 'shock', eyes: 'wide', sweat: true, headNod: 24, look: [0, 0.85], brows: { tilt: -0.4, raise: 1 },
+          leanF: 10, hands: { L: [-170, 505, 190], R: [170, 510, 190] }, hand: { L: 'grip', R: 'grip' } },
+        { id: 'ujangR', x: 0.45, z: -1.85, scale: SC, face: hd([0.45, -1.85], [3.4, 3.1]) + 15, cheat: 0.4, ex: 'smug', eyes: 'half', hands: { L: [-60, 520, 220], R: [80, 540, 230] }, hand: { L: 'poke', R: 'poke' }, headNod: 12 },
+        { id: 'petugasR1', x: -1.2, z: -3.4, scale: SC, face: 150, ex: 'neutral', headNod: 18, hands: { L: [-90, 470, 200], R: [90, 470, 200] }, hand: { L: 'grip', R: 'grip' } } ],
+      fx: steam(0), subY: 1560 })),
     // H3 = S15: the crane has risen: 29.467 kitchens fill the fields to the hills, the first one (with its sign) in the foreground
     S('H3', 1, () => ({ set: 'kota', props: { field: { n: 29467 }, hills: {} }, actors: [], mb: 0, cam: cam([16, 24, 52], [-14, 0, -320], 50), dof: { cinf: 0 }, shadow: { ext: 220, c: [-20, -60] }, subY: 430 })),
     // H4 = S19: from the lower stand: ompreng rain down on the red stadium and pile up on the pitch, red seats in front
