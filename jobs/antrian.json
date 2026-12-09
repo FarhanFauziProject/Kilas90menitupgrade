@@ -1,6 +1,7 @@
 {
- "id": "mu-mbg-tes2-1",
- "job": "full",
- "proyek": "mu-mbg",
- "catatan": "BUKAN video penuh: tes animasi G4 A1 (hook) + A6 (dapur kacau), 7,9 dtk, lewat mu-mbg/blender/job.json (shots_tes2 + tes2.m4a). Hasil: qa/mu-mbg-video_kecil.mp4"
+ "id": "mu-mbg-sfget-g3r-2",
+ "job": "sfget",
+ "proyek": ".",
+ "daftar": "aset3d/sf_mu_mbg_g3r.json",
+ "catatan": "Unduh Old Trafford + makanan (CC-BY). Butuh token Sketchfab baru di Documents\\FortuneFolly\\sketchfab_token.txt. BUKAN render."
 }
