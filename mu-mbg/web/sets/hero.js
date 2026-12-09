@@ -84,7 +84,8 @@ export async function heroDapur2(S) {
   // H2: the receipt from the calculator on table 1 to the door
   { const G = new THREE.Group(); S.add(G); G.add(struk([[0.85, 0.96, -1.1], [0.95, 0.96, -0.95], [1.05, 0.9, -0.95], [1.1, 0.45, -0.88], [1.2, 0.003, -0.7], [1.45, 0.003, -0.35],
     [1.9, 0.003, -0.05], [2.25, 0.003, 0.35], [2.7, 0.003, 0.55], [3.2, 0.003, 0.75], [3.6, 0.003, 1.1], [4.1, 0.003, 1.25], [4.6, 0.003, 1.42], [5.4, 0.003, 1.45]]));
-    G.userData.update = () => {}; P.struk = G; }
+    // k 0..1: how much of the paper has run out of the calculator (default: all of it)
+    const me = G.children[0], nI = me.geometry.index.count; G.userData.update = (p) => { const k = p.k ?? 1; me.geometry.setDrawRange(0, Math.max(0, Math.floor(nI * k / 6) * 6)); }; P.struk = G; }
   // H6: the kitchen in chaos (C: "MU-nya disuruh masak"): burnt rice in the woks, trays and chicken on the floor, a red alarm light
   { const G = new THREE.Group(); S.add(G); const burnt = mat('#1b1512', { roughness: 0.9 });
     for (const x of [1.55, 2.6, 3.65]) { const d = mesh(new THREE.CircleGeometry(0.34, 24), burnt, x, 1.0, -5.9); d.rotation.x = -Math.PI / 2; G.add(d); }
@@ -103,7 +104,9 @@ export async function heroKota(S) { const P = S.userData.props;
   hills.userData.update = () => {}; P.hills = hills;
   // the hero frames never use the counter billboard: hide its pylon and backing board too (they stay visible when 'count' is off)
   S.traverse((o) => { if (o.isMesh && Math.abs(o.position.x) < 0.1 && o.position.z < -30.3 && o.position.z > -30.7) o.visible = false; });
-  S.userData.look.fog = ['#dfe4e8', 500, 4600]; }
+  S.userData.look.fog = ['#dfe4e8', 500, 4600];
+  // the field's instance count grows during a shot: its bounding sphere (taken at count 1) would cull the whole field
+  S.traverse((o) => { if (o.isInstancedMesh) o.frustumCulled = false; }); }
 
 // ---- H4 / H5: the stadium: ompreng raining onto the pitch, red seats in the foreground, the second stadium on scaffolding with a crane, Manchester terraces ----
 export async function heroStadion(S) { const P = S.userData.props; await loadAset(['kursi_stadion_merah'], ['factory_brick'], [], []);
