@@ -109,7 +109,13 @@ export async function heroKota(S) { const P = S.userData.props;
   S.traverse((o) => { if (o.isInstancedMesh) o.frustumCulled = false; }); }
 
 // ---- H4 / H5: the stadium: ompreng raining onto the pitch, red seats in the foreground, the second stadium on scaffolding with a crane, Manchester terraces ----
-export async function heroStadion(S) { const P = S.userData.props; await loadAset(['kursi_stadion_merah'], ['factory_brick'], [], []);
+export async function heroStadion(S) { const P = S.userData.props; await loadAset(['kursi_stadion_merah'], ['factory_brick'], ['kloofendal_48d_partly_cloudy_puresky'], []);
+  // H4: five hero ompreng (full food, fine geometry) tumbling close to the lens; p.list = [[x, y, z, rx, ry, rz], ...]
+  { const G = new THREE.Group(); S.add(G); const one = []; for (let i = 0; i < 5; i++) { const g = new THREE.Group(); g.add(trays([new THREE.Matrix4()], { seed: 3 + i, lod: 'hero', rich: true })); G.add(g); one.push(g); }
+    G.userData.update = (p) => { one.forEach((g, i) => { const q = (p.list || [])[i]; g.visible = !!q; if (q) { g.position.set(q[0], q[1], q[2]); g.rotation.set(q[3], q[4], q[5]); } }); }; P.omprengHero = G; }
+  // H4: a mid-distance rain (5 - 30 m from the low corner camera), real trays not confetti
+  { const r = rng(44), m = []; for (let i = 0; i < 320; i++) m.push(new THREE.Matrix4().compose(new THREE.Vector3(-47 + r() * 30, 3 + r() * 24, -16 + r() * 34), new THREE.Quaternion().setFromEuler(new THREE.Euler(r() * 6, r() * 6, r() * 6)), new THREE.Vector3(1, 1, 1)));
+    const G = new THREE.Group(); S.add(G); G.add(trays(m, { seed: 6, lod: 'mid', noShadow: true })); G.userData.update = () => {}; P.hujanMid = G; }
   { const r = rng(31), m = []; for (let i = 0; i < 1400; i++) m.push(new THREE.Matrix4().compose(new THREE.Vector3((r() - 0.5) * 70, 2 + r() * 34, (r() - 0.5) * 100), new THREE.Quaternion().setFromEuler(new THREE.Euler(r() * 6, r() * 6, r() * 6)), new THREE.Vector3(1, 1, 1)));
     const G = new THREE.Group(); S.add(G); G.add(trays(m, { seed: 9, lod: 'lo', noShadow: true })); G.userData.update = () => {}; P.rain = G; }
   { const G = new THREE.Group(); S.add(G); const ms = []; for (let row = 0; row < 3; row++) for (let i = 0; i < 9; i++) ms.push(new THREE.Matrix4().compose(new THREE.Vector3(-2 + i * 0.55, row * 0.42, row * 0.85), new THREE.Quaternion(), new THREE.Vector3(1, 1, 1)));

@@ -13,6 +13,10 @@ const W = (i, ...words) => words.map((w, k) => [w, i + 0.05 + 0.05 * k, i + 0.95
 export const SUBC = [W(0, 'DIJUAL...'), W(2, 'TRILIUN'), W(3, '29.000', 'DAPUR!'), W(4, 'OMPRENG.'), W(5, 'HAMPIR', 'DUA MU...'), W(6, 'DAPUR', 'UJANG?')];   // (the TV frame, t = 1, has noSub)
 
 export const KLOOK = { envI: 0.45, hemi: ['#a9bcd6', '#4a403a', 0.5], sat: 1.06, expo: 1.05, bloom: 0.38, curve: 0.22, lift: 0.03, liftCol: '#1d3640', gain: '#fff4e6', ao: 0.75, glow: 0.1 };
+// a point in front of a camera: dist along the view, x right, y up (metres), for props framed to the lens
+export const lensAt = (pos, look, dist, x, y) => { const d = look.map((v, i) => v - pos[i]), L = Math.hypot(...d), f = d.map((v) => v / L);
+  const r0 = [-f[2], 0, f[0]], rl = Math.hypot(...r0), r = r0.map((v) => v / rl), u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
+  return [0, 1, 2].map((i) => pos[i] + f[i] * dist + r[i] * x + u[i] * y); };
 const steam = (t) => [0, 1, 2].map((i) => ({ key: 'steam' + i, kind: 'steam', p: [[1.55, 1.25, -5.9], [2.6, 1.25, -5.9], [3.65, 1.25, -5.9]][i], size: 0.9, aspect: 0.7, k: (0.4 + i * 0.33) % 1, s: 1 }));
 
 export async function augment(SETS) { await heroDapur(SETS.dapur); await heroDapur2(SETS.dapur); await heroKota(SETS.kota); await heroStadion(SETS.stadion); heroLight(SETS.dapur); await heroChaos(SETS.dapur); }
@@ -45,8 +49,11 @@ export function buildShots() {
     // H3 = S15: the crane has risen: 29.467 kitchens fill the fields to the hills, the first one (with its sign) in the foreground
     S('H3', 1, () => ({ set: 'kota', props: { field: { n: 29467 }, hills: {} }, actors: [], mb: 0, cam: cam([16, 24, 52], [-14, 0, -320], 50), dof: { cinf: 0 }, shadow: { ext: 220, c: [-20, -60] }, subY: 430 })),
     // H4 = S19: from the lower stand: ompreng rain down on the red stadium and pile up on the pitch, red seats in front
-    S('H4', 1, () => ({ set: 'stadion', props: { heap: { level: 0.9 }, rain: {}, kursi: { p: [-49.4, 3.62, 1.5], ry: Math.PI / 2 } }, actors: [], mb: 0,
-      cam: cam([-51.5, 5.6, 4.5], [10, 15, -6], 58), dof: { cinf: 0 }, shadow: { ext: 120, c: [0, 0] }, subY: 1460 })),
+    S('H4', 1, () => { const CP = [-51.5, 5.0, 5.6], CL = [-30, 14, -4], A = (d, x, y, rx, ry, rz) => [...lensAt(CP, CL, d, x, y), rx, ry, rz];
+      return { set: 'stadion', props: { heap: { level: 1.1 }, rain: {}, hujanMid: {}, kursi: { p: [-49.4, 3.62, 1.5], ry: Math.PI / 2 },
+        omprengHero: { list: [A(1.5, -0.2, -0.32, -0.9, 0.5, 0.35), A(2.6, 0.22, 0.12, -1.15, -0.4, -0.2), A(4.2, -0.55, 0.95, -0.6, 1.3, 0.6), A(6.5, 0.85, 1.9, -1.4, 0.2, -0.8), A(9.5, -1.0, 3.4, -0.3, 2.4, 0.4)] } },
+      actors: [], mb: 0, look: { hdri: 'kloofendal_48d_partly_cloudy_puresky', envI: 1.1, bloom: 0.4, curve: 0.2, sat: 1.08 }, vig: 0.45,
+      cam: cam(CP, CL, 56), dof: { cinf: 6, focus: 2.6, cmax: 10 }, shadow: { ext: 120, c: [0, 0] }, subY: 1500 }; }),
     // H5 = S25: over the Manchester terraces: the red stadium and, beside it, the second one at 80 % on scaffolding with a tower crane
     S('H5', 1, () => ({ set: 'stadion', props: { twin: { k: 0.8 }, scaffold: {}, rumah: {} }, actors: [], mb: 0, cam: cam([70, 75, 340], [100, 12, 0], 36), dof: { cinf: 0 }, shadow: { ext: 260, c: [90, 40] }, subY: 430 })),
     // H6 = S29: the same kitchen, now a pitch: #4 fights a wok fire with the extinguisher (panic), #10 keeps a drumstick up like a ball (proud, oblivious),
