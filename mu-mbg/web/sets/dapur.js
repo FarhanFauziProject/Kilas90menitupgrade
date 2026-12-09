@@ -108,7 +108,7 @@ export function sppgFacade(g, w, h) {
 
 // ================= the kitchen =================
 export const ASET_MODELS = ['rollershutter_door', 'exterior_aircon_unit', 'lemari_stainless', 'kitchen_set_resto', 'pisang_scan', 'plastic_crate_01', 'plastic_crate_03', 'small_lpg_tank', 'steel_frame_shelves_03', 'plastic_container', 'industrial_storage_cart', 'metal_trash_can', 'WetFloorSign_01', 'pot_enamel_01', 'metal_jug'];
-export const ASET_TEX = ['anti_skid_tiles', 'long_white_tiles', 'white_plaster_02', 'box_profile_metal_sheet', 'concrete_floor_01'];
+export const ASET_TEX = ['factory_brick', 'anti_skid_tiles', 'long_white_tiles', 'white_plaster_02', 'box_profile_metal_sheet', 'concrete_floor_01'];
 export const ASET_HDRI = ['newman_cafeteria', 'empty_warehouse_01'];
 export function dapur() {
   const S = new THREE.Group(); S.name = 'dapur'; const P = S.userData.props = {}; S.userData.tags = {};
@@ -284,7 +284,10 @@ function stand(len, rows, rowD, rowH, col, label, kids) {   // a stand along x, 
   const tierM = new THREE.MeshStandardMaterial({ map: st, roughness: 0.6 }), concrete = pbr('concrete', [len / 6, 1], { color: '#b9b7b0' });
   for (let r = 0; r < rows; r++) { const tier = mesh(new THREE.BoxGeometry(len, rowH, rowD), concrete, 0, rowH / 2 + r * rowH, -r * rowD); G.add(tier);
     const seats = mesh(new THREE.PlaneGeometry(len, rowD * 0.9), tierM, 0, (r + 1) * rowH + 0.01, -r * rowD); seats.rotation.x = -Math.PI / 2 + 0.25; seats.castShadow = false; G.add(seats); }
-  const top = rows * rowH, back = -rows * rowD; G.add(mesh(new THREE.BoxGeometry(len, top + 6, 1), pbr('concrete', [len / 6, 3], { color: '#c7c3bb' }), 0, (top + 6) / 2, back - 0.5));
+  const top = rows * rowH, back = -rows * rowD; { const hb = Math.min(7, top * 0.45), hc = top + 6 - hb;   // outside: red brick plinth, light grey ribbed cladding above, a red band (the Old Trafford look)
+    G.add(mesh(new THREE.BoxGeometry(len, hb, 1), pbrA('factory_brick', [len / 3, hb / 3], { color: '#c98a7a' }), 0, hb / 2, back - 0.5));
+    G.add(mesh(new THREE.BoxGeometry(len, hc, 1), pbrA('box_profile_metal_sheet', [len / 4, hc / 4], { color: '#dfe3e8', flat: true, metal: 0.5, rough: 0.45 }), 0, hb + hc / 2, back - 0.5));
+    G.add(mesh(new THREE.BoxGeometry(len, 0.9, 1.1), mat('#c4101c', { roughness: 0.5 }), 0, hb + 0.45, back - 0.5)); G.add(mesh(new THREE.BoxGeometry(len, 0.6, 1.1), mat('#c4101c', { roughness: 0.5 }), 0, top + 5.7, back - 0.5)); }
   const roofM = new THREE.MeshStandardMaterial({ color: '#d9dde2', metalness: 0.3, roughness: 0.5, side: THREE.DoubleSide }); const roof = mesh(new THREE.PlaneGeometry(len, rows * rowD + 10), roofM, 0, top + 9, back / 2 + 2); roof.rotation.x = -Math.PI / 2 - 0.05; G.add(roof);
   const truss = mat('#f4f4f4', { roughness: 0.4 }); for (let x = -len / 2; x <= len / 2; x += 12) { const b = mesh(new THREE.BoxGeometry(0.5, 0.9, rows * rowD + 10), truss, x, top + 9.6, back / 2 + 2); G.add(b); }
   if (label) { const t = textPlane(len * 0.6, rows * rowD * 0.3, (g, w, h) => { g.fillStyle = '#ffffff'; g.font = MONT(900, h * 0.8); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(label, w / 2, h * 0.55); }, { pw: 2048 });
@@ -337,6 +340,13 @@ export function stadion() {
   const ground = mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.MeshStandardMaterial({ color: '#7d8a63', roughness: 0.95 }), 0, -0.05, 0); ground.rotation.x = -Math.PI / 2; ground.castShadow = false; S.add(ground);
   const park = mesh(new THREE.PlaneGeometry(520, 260), new THREE.MeshStandardMaterial({ color: '#a4a39e', roughness: 0.9 }), 85, -0.03, 0); park.rotation.x = -Math.PI / 2; park.castShadow = false; S.add(park);
   const A = stadionBuild({ kids: true }); S.add(A);
+  // the hook (S02): one SPPG kitchen outside the stadium, MU and MBG in one frame; tags only while prop 'vs' is on
+  { const sp = sppgBuilding(); sp.position.set(-10, 0, 116); sp.rotation.y = 0.12; S.add(sp);
+    const tag = (w, h, top, big, col) => textPlane(w, h, (g, W, H) => { g.fillStyle = 'rgba(12,14,20,0.9)'; g.beginPath(); g.roundRect(0, 0, W, H, H * 0.18); g.fill(); g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillStyle = '#ffffff'; g.font = MONT(900, H * 0.28); g.fillText(top, W / 2, H * 0.3); g.fillStyle = col; g.font = MONT(900, H * 0.36); g.fillText(big, W / 2, H * 0.68); }, { pw: 1400, emissive: '#ffffff', ei: 0.9 });
+    const V = new THREE.Group(); S.add(V); const a1 = tag(30, 11, '1 KLUB BOLA', 'MAN. UNITED', '#ff4a4a'); a1.position.set(-4, 33, 80); V.add(a1);
+    const a2 = tag(9.5, 3.6, '= ? DAPUR', 'MBG', '#ffd84a'); a2.position.set(-9, 16.5, 128); V.add(a2);
+    for (const o of [a1, a2]) o.material.fog = false; V.userData.update = (p, cam) => { for (const o of [a1, a2]) o.lookAt(cam.position); }; P.vs = V; }
   const KG = { userData: { update: () => {} }, set visible(v) { for (const k of A.userData.kids) k.visible = v; }, get visible() { return A.userData.kids[0].visible; } }; P.kids = KG;
   // the sale banner hung from the Stretford End roof: DIJUAL CEPAT (the way an Indonesian house is sold)
   const ban = textPlane(72, 13, (g, w, h) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); g.strokeStyle = '#c4101c'; g.lineWidth = h * 0.05; g.strokeRect(h * 0.05, h * 0.05, w - h * 0.1, h - h * 0.1); g.textAlign = 'center'; g.textBaseline = 'middle';

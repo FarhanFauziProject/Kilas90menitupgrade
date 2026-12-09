@@ -77,6 +77,7 @@ function props(t) {
   const P = { board, calc, field, count: { n: field.n }, heap: { level: +heapL.toFixed(3) }, screen, twin: { k: +(0.8 * ramp(t, TWIN.a, TWIN.b)).toFixed(3) } };
   if (t < SH.S12) { P.players = {}; P.cash = { k: +ramp(t, CASH.a, CASH.b).toFixed(3), face: 0.6 }; }
   if (t >= KIDS) P.kids = { on: 1 };
+  if (t >= SH.S02 && t < SH.S03) P.vs = {};
   return P;
 }
 
@@ -178,7 +179,8 @@ export function buildShots() {
     // S01 COVER: the red stadium, a sale banner hung from the roof ("DIJUAL CEPAT"), the team in red on the centre circle (a slow drone push)
     S('S01', (u, lf, t) => { const k = io(u); return { ...out('stadion', t), mb: 0.12, cam: cam(L([0, 33, 50], [0, 29, 38], k), [0, 14, -55], 60), dof: { cinf: 0 }, shadow: { ext: 110, c: [0, -10] }, subY: 1550 }; }),
     // S02 Ujang: Ujang holds an ompreng up to us; the table of filled trays, the whiteboard "1 KLUB MU = ? DAPUR MBG" behind, steam off the woks
-    S('S02', (u, lf, t) => { const k = io(u); return { ...only(kit(t), 'ujangR'), mb: 0.3, cam: cam(L([-1.75, 1.6, 1.95], [-1.85, 1.6, 1.6], k), L([-2.3, 1.5, -1.4], [-2.3, 1.52, -1.5], k), 46), dof: { cinf: 4 }, shadow: { ext: 6 } }; }),
+    S('S02', (u, lf, t) => { const k = io(u), K = kit(t), uj = K.actors.find((x) => x.id === 'ujangR'); return { ...out('stadion', t), actors: [], mb: 0.12,
+      cam: cam(L([-1, 24, 180], [-2, 25.5, 175], k), L([-7, 9, 70], [-7, 10, 68], k), 54), dof: { cinf: 0 }, shadow: { ext: 120, c: [-10, 80] }, subY: 790 }; }),
     // S03 the trays close: a slow dolly along table 1 (rice, chicken, vegetables, tempe, banana)
     S('S03', (u, lf, t) => { const k = sm(u), K = kit(t); return { ...K, actors: [],  mb: 0.3, cam: cam(L([-0.6, 1.4, -2.08], [0.4, 1.38, -2.08], k), L([-0.45, 0.93, -1.45], [0.55, 0.93, -1.45], k), 40), dof: { cinf: 9 }, shadow: { ext: 3 }, subY: 1500 }; }),
     // S04 Ujang to us: "Tebak dulu" (front medium, a small arc)
