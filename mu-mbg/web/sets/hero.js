@@ -91,8 +91,8 @@ export async function heroDapur2(S) {
     for (const x of [1.55, 2.6, 3.65]) { const d = mesh(new THREE.CircleGeometry(0.34, 24), burnt, x, 1.0, -5.9); d.rotation.x = -Math.PI / 2; G.add(d); }
     const r = rng(77), m = []; for (let i = 0; i < 14; i++) m.push(new THREE.Matrix4().compose(new THREE.Vector3(-1.5 + r() * 4, 0.01 + (i % 3) * 0.035, -0.8 + r() * 2.2), new THREE.Quaternion().setFromEuler(new THREE.Euler((r() - 0.5) * 0.3, r() * 6, i % 4 === 0 ? 2.9 : (r() - 0.5) * 0.3)), new THREE.Vector3(1, 1, 1)));
     G.add(trays(m, { seed: 5, lod: 'mid' }));
-    const al = mesh(new THREE.SphereGeometry(0.07, 16, 10), new THREE.MeshStandardMaterial({ color: '#ff2a1a', emissive: '#ff2a1a', emissiveIntensity: 6 }), 0.5, 3.55, -2.5); al.castShadow = false; G.add(al);
-    const pl = new THREE.PointLight('#ff3a20', 3, 7, 1.6); pl.position.set(0.5, 3.3, -2.5); G.add(pl);
+    const al = mesh(new THREE.SphereGeometry(0.07, 16, 10), new THREE.MeshStandardMaterial({ color: '#ff2a1a', emissive: '#ff2a1a', emissiveIntensity: 1.2 }), 0.5, 3.55, -2.5); al.castShadow = false; G.add(al);
+    const pl = new THREE.PointLight('#ff3a20', 1.5, 5, 1.8); pl.position.set(0.5, 3.3, -2.5); G.add(pl);
     G.userData.update = () => {}; P.kacau = G; }
 }
 
@@ -133,4 +133,63 @@ export async function heroStadion(S) { const P = S.userData.props; await loadAse
   // the second stadium's billboard tag ("MBG 2027") is a graphic: hidden in the reconstruction
   S.traverse((o) => { if (o.userData.text && Math.abs(o.position.x - 170) < 0.1 && o.position.y > 30) o.userData.forceHide = true; });
   const tw = P.twin, up0 = tw.userData.update; tw.userData.update = (p, c) => { up0(p, c); S.traverse((o) => { if (o.userData.forceHide) o.visible = false; }); };
+}
+
+// ---- cinematic pass (G3 ulang): light shafts from the louvred windows through the steam, a warm practical over the range ----
+// P.beams {k}: additive soft-edged volumes from the three left windows (X0 = -5) slanting down toward the tables, as the sun comes in
+export function heroLight(S) { const P = S.userData.props;
+  const tex = canvasTex(256, 512, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(255,236,205,0.9)'); gr.addColorStop(0.6, 'rgba(255,230,200,0.35)'); gr.addColorStop(1, 'rgba(255,230,200,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    const sg = g.createLinearGradient(0, 0, w, 0); sg.addColorStop(0, 'rgba(0,0,0,1)'); sg.addColorStop(0.25, 'rgba(0,0,0,0)'); sg.addColorStop(0.75, 'rgba(0,0,0,0)'); sg.addColorStop(1, 'rgba(0,0,0,1)'); g.globalCompositeOperation = 'destination-out'; g.fillStyle = sg; g.fillRect(0, 0, w, h);
+    g.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 7; i++) { g.fillStyle = 'rgba(0,0,0,0.55)'; g.fillRect(0, h * (0.04 + i * 0.075), w, h * 0.018); } });   // louvre slats cut stripes into the light
+  const G = new THREE.Group(); S.add(G); const mats = [];
+  // three shafts from the back-left window, crossing the room behind table 1 (where the H1/H6 cameras look), louvre-striped
+  for (const [x, z, w, ry] of [[-2.6, -4.3, 1.4, 0.35], [-1.7, -3.9, 1.0, 0.45], [-3.3, -1.6, 1.3, 0.3]]) {
+    const m = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }); mats.push(m);
+    const b = new THREE.Mesh(new THREE.PlaneGeometry(w, 4.4), m); b.castShadow = false; b.receiveShadow = false; b.position.set(x, 1.7, z); b.rotation.set(0, ry, 0.62); G.add(b); }
+  G.userData.update = (p) => { for (const m of mats) m.opacity = 0.22 * (p.k ?? 1); }; P.beams = G;
+
+}
+
+// ---- H6 (S29, "C... MU-nya disuruh masak"): the kitchen in physical chaos, every gag a football reflex in the wrong place ----
+// P.api {k}: flames on the middle wok + their flickering light; P.busa {k}: extinguisher foam from the nozzle into the wok;
+// P.terbang {p, r}: one ompreng flying (headed), rice bursting off it; P.ayamBola {p}: a drumstick juggled like a ball;
+// P.rusuh: a tipped monobloc chair, a broom on the floor, a second wet-floor sign, the fire alarm on the back wall
+export async function heroChaos(S) { const P = S.userData.props;
+  await loadAset(['plastic_monobloc_chair_01', 'plastic_broom', 'fire_alarm', 'WetFloorSign_01']);
+  // flames: soft teardrop sprites, additive, a few layers so they read as volume
+  const fT = canvasTex(256, 512, (g, w, h) => { for (let i = 0; i < 3; i++) { const cx = w * (0.5 + (i - 1) * 0.12), gr = g.createRadialGradient(cx, h * 0.72, 4, cx, h * 0.6, h * 0.42);
+      gr.addColorStop(0, 'rgba(255,250,210,1)'); gr.addColorStop(0.25, 'rgba(255,190,60,.95)'); gr.addColorStop(0.6, 'rgba(240,80,20,.55)'); gr.addColorStop(1, 'rgba(160,20,0,0)'); g.fillStyle = gr;
+      g.beginPath(); g.moveTo(cx, h * (0.06 + i * 0.08)); g.bezierCurveTo(cx + w * 0.34, h * 0.42, cx + w * 0.3, h * 0.95, cx, h * 0.97); g.bezierCurveTo(cx - w * 0.3, h * 0.95, cx - w * 0.34, h * 0.42, cx, h * (0.06 + i * 0.08)); g.fill(); } });
+  const api = new THREE.Group(); api.position.set(2.6, 1.0, -5.9); S.add(api); const fm = [];
+  for (let i = 0; i < 5; i++) { const m = new THREE.MeshBasicMaterial({ map: fT, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false }); fm.push(m);
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(0.85 - i * 0.08, 1.6 - i * 0.14), m); f.position.set((i - 2) * 0.1, 0.72 - i * 0.05, 0.06 * i); f.rotation.y = (i - 2) * 0.5; f.castShadow = false; api.add(f); }
+  const fl = new THREE.PointLight('#ff7a2a', 4, 4.5, 1.6); fl.position.set(0, 0.7, 0.4); api.add(fl);
+  api.userData.update = (p) => { const k = p.k ?? 1, t = p.t || 0; api.scale.set(1, k * (1 + 0.08 * Math.sin(t * 23)), 1); fl.intensity = 4 * k * (0.85 + 0.15 * Math.sin(t * 31)); for (const m of fm) m.opacity = Math.min(0.95, k); }; P.api = api;
+  // foam: a fan of white blobs from the nozzle into the wok, piling on the range
+  const foam = new THREE.Group(); S.add(foam); const fmM = new THREE.MeshStandardMaterial({ color: '#f7f7f3', roughness: 0.9 }), bG = new THREE.IcosahedronGeometry(1, 2);
+  const r = rng(31), fMs = []; for (let i = 0; i < 160; i++) { const u = r(), s = 0.03 + 0.06 * u + 0.03 * r(); fMs.push([u, (r() - 0.5) * 0.25 * u, (r() - 0.5) * 0.2 * u, s]); }
+  const fI = new THREE.InstancedMesh(bG, fmM, fMs.length); fI.castShadow = true; foam.add(fI);
+  foam.userData.update = (p) => { const a = new THREE.Vector3(...(p.a || [2.05, 1.45, -5.05])), b = new THREE.Vector3(...(p.b || [2.6, 1.08, -5.85])), m4 = new THREE.Matrix4(), k = p.k ?? 1;
+    fMs.forEach(([u, dx, dz, s], i) => { const uu = u * k, q = a.clone().lerp(b, uu); q.y += Math.sin(uu * Math.PI) * 0.12; m4.compose(q.add(new THREE.Vector3(dx, dx * 0.6, dz)), new THREE.Quaternion(), new THREE.Vector3(s, s * 0.8, s)); fI.setMatrixAt(i, m4); }); fI.instanceMatrix.needsUpdate = true; }; P.busa = foam;
+  // the flying ompreng and its rice burst
+  const fly = new THREE.Group(); S.add(fly); const tray = trays([new THREE.Matrix4()], { seed: 9, lod: 'hero', rich: true }); fly.add(tray);
+  const rice = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), new THREE.MeshStandardMaterial({ color: '#fbfaf3', roughness: 0.6 }), 220); rice.castShadow = false; fly.add(rice);
+  { const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), rr = rng(5); for (let i = 0; i < 220; i++) { const th = rr() * 6.28, ph = rr() * 1.3, d = 0.06 + rr() * 0.42, s = 0.006 + rr() * 0.01;
+      const big = i < 26, sz = big ? 0.02 + rr() * 0.03 : s;   // a few clumps among the grains
+      m4.compose(new THREE.Vector3(Math.cos(th) * Math.sin(ph) * d, 0.05 + Math.cos(ph) * d * 0.6, Math.sin(th) * Math.sin(ph) * d), q.setFromEuler(new THREE.Euler(rr() * 3, rr() * 3, 0)), new THREE.Vector3(sz * 1.6, sz, sz)); rice.setMatrixAt(i, m4); } }
+  fly.userData.update = (p) => { fly.position.set(...(p.p || [2.75, 2.0, -2.3])); fly.rotation.set(...(p.r || [0.7, 0.4, -0.5])); }; P.terbang = fly;
+  // a fried drumstick (placeholder until the scanned chicken arrives from the laptop): lathe body, crumb bump, bone end
+  const dk = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#808080'; g.fillRect(0, 0, w, h); const rr = rng(8); for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(${rr() < 0.5 ? 255 : 0},${rr() < 0.5 ? 255 : 0},0,.35)`.replace(/,0,/, ',0,'); const v = Math.round(90 + rr() * 120); g.fillStyle = `rgb(${v},${v},${v})`; g.beginPath(); g.arc(rr() * w, rr() * h, 2 + rr() * 5, 0, 7); g.fill(); } });
+  const prof = []; for (let i = 0; i <= 24; i++) { const y = i / 24; prof.push(new THREE.Vector2(y < 0.62 ? 0.045 * Math.sin(Math.PI * Math.min(1, (y + 0.08) / 0.75)) + 0.012 : 0.012 - 0.002 * (y - 0.62), y * 0.2)); }
+  const leg = new THREE.Group(), body = new THREE.Mesh(new THREE.LatheGeometry(prof, 24), new THREE.MeshStandardMaterial({ color: '#b5642a', roughness: 0.75, bumpMap: dk, bumpScale: 3 })); body.castShadow = true; leg.add(body);
+  const bone = new THREE.Mesh(new THREE.SphereGeometry(0.016, 12, 8), new THREE.MeshStandardMaterial({ color: '#f2ead8', roughness: 0.5 })); bone.position.y = 0.205; leg.add(bone); S.add(leg);
+  leg.userData.update = (p) => { leg.position.set(...(p.p || [0.5, 0.6, -0.3])); leg.rotation.set(...(p.r || [0.3, 0, 2.2])); }; P.ayamBola = leg;
+  // set dressing for the chaos
+  const ru = new THREE.Group(); S.add(ru);
+  put(ru, 'plastic_monobloc_chair_01', { h: 0.82, x: 3.85, y: 0.42, z: 0.4, rx: 0, ry: 0.6, rz: Math.PI / 2 * 0.98 });
+  put(ru, 'plastic_broom', { h: 1.3, x: 2.0, y: 0.03, z: 1.3, rx: Math.PI / 2, ry: 0.4 });
+  put(ru, 'WetFloorSign_01', { h: 0.62, x: 3.65, z: -3.25, ry: -0.5 });
+  put(ru, 'fire_alarm', { h: 0.18, x: 0.5, y: 2.75, z: -6.36 });
+  S.traverse((o) => { if (o !== S && o.parent === S && Math.abs(o.position.x - 3.1) < 0.01 && Math.abs(o.position.z + 1.2) < 0.01) o.position.set(4.45, o.position.y, 0.9); });
+  ru.userData.update = () => {}; P.rusuh = ru;
 }

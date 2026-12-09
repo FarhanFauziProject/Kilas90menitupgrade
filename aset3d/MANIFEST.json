@@ -527,5 +527,97 @@
   "path": "aset3d/logo/bgn_2024.png",
   "untuk": "papan SPPG / dapur MBG (hanya kalau Farhan setuju)",
   "sumber": "Wikimedia Commons"
+ },
+ "nasi_lemak": {
+  "judul": "Food (Delicious Nasi lemak)",
+  "pembuat": "SculptEon (SculptEon)",
+  "lisensi": "CC Attribution",
+  "url": "https://sketchfab.com/3d-models/food-delicious-nasi-lemak-4625dae3b0814c57bbc7ba24ce2bed95",
+  "path": "aset3d/sf/nasi_lemak/nasi_lemak.glb",
+  "untuk": "lauk/nasi di ompreng hero",
+  "face": 243361,
+  "mb": 9.3,
+  "sumber": "Sketchfab (via arsip Objaverse)"
+ },
+ "plastic_monobloc_chair_01": {
+  "judul": "Plastic Monobloc Chair 01",
+  "pembuat": "Kuutti Siitonen",
+  "lisensi": "CC0",
+  "url": "https://polyhaven.com/a/plastic_monobloc_chair_01",
+  "path": "aset3d/ph/plastic_monobloc_chair_01/plastic_monobloc_chair_01_1k.gltf",
+  "untuk": "",
+  "sumber": "Poly Haven"
+ },
+ "korean_fire_extinguisher_01": {
+  "judul": "Korean Fire Extinguisher 01",
+  "pembuat": "UM JOORIN",
+  "lisensi": "CC0",
+  "url": "https://polyhaven.com/a/korean_fire_extinguisher_01",
+  "path": "aset3d/ph/korean_fire_extinguisher_01/korean_fire_extinguisher_01_1k.gltf",
+  "untuk": "",
+  "sumber": "Poly Haven"
+ },
+ "fire_alarm": {
+  "judul": "Fire Alarm",
+  "pembuat": "Slinc",
+  "lisensi": "CC0",
+  "url": "https://polyhaven.com/a/fire_alarm",
+  "path": "aset3d/ph/fire_alarm/fire_alarm_1k.gltf",
+  "untuk": "",
+  "sumber": "Poly Haven"
+ },
+ "rubber_boots": {
+  "judul": "Rubber Boots",
+  "pembuat": "L",
+  "lisensi": "CC0",
+  "url": "https://polyhaven.com/a/rubber_boots",
+  "path": "aset3d/ph/rubber_boots/rubber_boots_1k.gltf",
+  "untuk": "",
+  "sumber": "Poly Haven"
+ },
+ "trashbag": {
+  "judul": "Trashbag",
+  "pembuat": "Benny Weimer",
+  "lisensi": "CC0",
+  "url": "https://polyhaven.com/a/trashbag",
+  "path": "aset3d/ph/trashbag/trashbag_1k.gltf",
+  "untuk": "",
+  "sumber": "Poly Haven"
+ },
+ "plastic_broom": {
+  "judul": "Plastic Broom",
+  "pembuat": "L",
+  "lisensi": "CC0",
+  "url": "https://polyhaven.com/a/plastic_broom",
+  "path": "aset3d/ph/plastic_broom/plastic_broom_1k.gltf",
+  "untuk": "",
+  "sumber": "Poly Haven"
+ },
+ "wall_clock": {
+  "judul": "Wall Clock",
+  "pembuat": "PierreB3D",
+  "lisensi": "CC0",
+  "url": "https://polyhaven.com/a/wall_clock",
+  "path": "aset3d/ph/wall_clock/wall_clock_1k.gltf",
+  "untuk": "",
+  "sumber": "Poly Haven"
+ },
+ "yellow_onion": {
+  "judul": "Yellow Onion",
+  "pembuat": "Kuutti Siitonen",
+  "lisensi": "CC0",
+  "url": "https://polyhaven.com/a/yellow_onion",
+  "path": "aset3d/ph/yellow_onion/yellow_onion_1k.gltf",
+  "untuk": "",
+  "sumber": "Poly Haven"
+ },
+ "plastic_jerrycan": {
+  "judul": "Plastic Jerrycan",
+  "pembuat": "Ulan Cabanilla",
+  "lisensi": "CC0",
+  "url": "https://polyhaven.com/a/plastic_jerrycan",
+  "path": "aset3d/ph/plastic_jerrycan/plastic_jerrycan_1k.gltf",
+  "untuk": "",
+  "sumber": "Poly Haven"
  }
 }

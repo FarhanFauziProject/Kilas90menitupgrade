@@ -227,6 +227,14 @@ export function tool(g, kind, at, ang, ghost) {
     g.fillStyle = '#c8231a'; g.font = '900 17px Montserrat'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('US$595.000', 0, -112); g.fillStyle = '#333'; g.font = '800 11px Manrope'; g.fillText('JUAL-ULANG', 0, -138);
     g.fillStyle = '#2fb24a'; g.beginPath(); g.roundRect(-28, -48, 56, 20, 8); g.fill(); }
   if (kind === 'marker') { inked(g, '#1d4fd0', 4.5, () => { g.beginPath(); g.roundRect(-9, -96, 18, 96, 6); }); inked(g, '#f4f4f4', 4, () => { g.beginPath(); g.roundRect(-9, -60, 18, 30, 3); }); inked(g, '#1d4fd0', 3.5, () => { g.beginPath(); g.moveTo(-6, -96); g.lineTo(0, -114); g.lineTo(6, -96); g.closePath(); }); }
+  if (kind === 'apar') {   // a red fire extinguisher held by its handle, body hanging below the hand, the black hose aimed up (spraying from -y)
+    inked(g, '#d0231c', 5, () => { g.beginPath(); g.roundRect(-30, 18, 60, 170, 22); }); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(-18, 34, 8, 130);
+    inked(g, '#f1f1ee', 3, () => { g.beginPath(); g.roundRect(-24, 82, 48, 44, 4); }); g.fillStyle = '#d0231c'; g.font = '900 14px sans-serif'; g.textAlign = 'center'; g.fillText('APAR', 0, 110);
+    inked(g, '#2a2a2c', 5, () => { g.beginPath(); g.roundRect(-14, -4, 28, 26, 5); }); inked(g, '#7a7f86', 4, () => { g.beginPath(); g.roundRect(-34, -14, 60, 12, 5); });
+    g.strokeStyle = '#1c1c1e'; g.lineWidth = 11; g.lineCap = 'round'; g.beginPath(); g.moveTo(10, 4); g.bezierCurveTo(60, 30, 70, -60, 20, -120); g.stroke();
+    inked(g, '#1c1c1e', 4, () => { g.beginPath(); g.moveTo(10, -112); g.lineTo(30, -128); g.lineTo(22, -160); g.lineTo(8, -158); g.closePath(); }); }
+  if (kind === 'sutil') {   // a long wok spatula (sodet)
+    inked(g, '#8a5a32', 5, () => { g.beginPath(); g.roundRect(-8, -120, 16, 120, 6); }); inked(g, '#c3c8ce', 5, () => { g.beginPath(); g.roundRect(-30, -200, 60, 80, 10); }); }
   if (kind === 'phone') { inked(g, '#2b2b30', 5, () => { g.beginPath(); g.roundRect(-20, -70, 40, 70, 8); }); g.fillStyle = '#6fb6ff'; g.fillRect(-13, -62, 26, 50); }
   g.restore();
 }
