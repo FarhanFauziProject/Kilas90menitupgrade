@@ -24,6 +24,12 @@ Push hasil cek dengan:
 - Farhan cukup klik dua kali `AGEN.bat` sekali dan biarkan jendelanya terbuka. Agen cek GitHub tiap 45 detik dan menjalankan tugas di `jobs/antrian.json` (cek = storyboard, detik = lembar per detik, full = render 60 fps + video kecil, posting = Claude Code di laptop menjalankan tugas aktif `POSTING.md` lewat MCP zernio1/zernio2, hasilnya di `qa/posting.txt`; hanya setelah Farhan bilang "posting" untuk video itu), lalu push hasilnya ke `qa/`.
 - Proyek kedua ada di folder `lari-persib/` ("1 Laga Persib = Lari Sampai Mana?"); perintah sama, jalankan dari folder itu.
 
+## Alur produksi (WAJIB, sejak Des 2026)
+- Setiap episode mengikuti `PRODUKSI.md`: gerbang G0–G7 dan tujuh skill sutradara di `.claude/skills/` (creative-director, comedy-director, visual-storyboard-director, cinematography-director, character-acting-director, world-asset-director, retention-director).
+- Jangan menulis kode adegan baru sebelum paket praproduksi (`<ep>/praproduksi/`, termasuk animatik) disetujui Farhan.
+- Jangan render video penuh sebelum tes animasi disetujui. Antrian agen (`jobs/antrian.json`) hanya diisi `full` setelah gerbang G4.
+- Kualitas visual dinilai dari perbandingan dengan referensi dan persetujuan Farhan, bukan dari metrik teknis.
+
 ## Aturan
 - Logo Kilas90Menit ada di `web/assets/brand/logo.png` (dari repo Kilas90Menit). Jangan diganti.
 - Jangan posting tanpa Farhan bilang "posting" untuk video ini.

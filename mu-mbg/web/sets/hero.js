@@ -1,0 +1,195 @@
+// Hero props for the reconstructed MU-MBG (praproduksi v1): the boss's phone with the stadium on screen and his hands around it,
+// the kerupuk jar. Added to the dapur set by shots_hero.js (augment); every prop is placed relative to the camera or the world by its update.
+import * as THREE from '../lib/three.module.js';
+import { mat, mesh, textPlane, canvasTex, rng } from './util.js';
+import { trays } from './dapur.js';
+import { loadAset, put, inst, pbrA } from './aset.js';
+
+const INK = '#1c1517', SKIN = '#fbf7f0', SUIT = '#e9dcc0';
+const ld = (src) => new Promise((ok) => new THREE.TextureLoader().load(src, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; ok(t); }, undefined, () => ok(null)));
+
+// an inked cartoon hand seen from the back, gripping a phone edge (drawn like the rig: cream cuff, gold watch on the left)
+function handDraw(side) { return (g, w, h) => {
+  g.lineJoin = 'round'; g.lineCap = 'round'; const s = side === 'L' ? 1 : -1; g.save(); if (s < 0) { g.translate(w, 0); g.scale(-1, 1); }
+  const ink = (fill, lw, path) => { path(); g.fillStyle = fill; g.fill(); g.lineWidth = lw; g.strokeStyle = INK; g.stroke(); };
+  ink(SUIT, 14, () => { g.beginPath(); g.moveTo(0, h * 0.62); g.quadraticCurveTo(w * 0.25, h * 0.5, w * 0.42, h * 0.55); g.lineTo(w * 0.42, h * 0.95); g.quadraticCurveTo(w * 0.2, h * 1.02, 0, h * 0.98); g.closePath(); });
+  ink('#ffffff', 10, () => { g.beginPath(); g.roundRect(w * 0.38, h * 0.52, w * 0.1, h * 0.44, 10); });
+  if (side === 'L') ink('#e8b830', 9, () => { g.beginPath(); g.roundRect(w * 0.47, h * 0.55, w * 0.07, h * 0.38, 8); });
+  // palm (back of the hand) and the four fingers wrapping over the phone's edge, the thumb on the screen side
+  ink(SKIN, 12, () => { g.beginPath(); g.ellipse(w * 0.68, h * 0.62, w * 0.2, h * 0.27, -0.2, 0, 7); });
+  for (let i = 0; i < 4; i++) ink(SKIN, 11, () => { g.beginPath(); g.roundRect(w * (0.8 + i * 0.012), h * (0.32 + i * 0.13), w * 0.19, h * 0.11, h * 0.055); });
+  g.fillStyle = 'rgba(0,0,0,.08)'; g.beginPath(); g.ellipse(w * 0.66, h * 0.7, w * 0.12, h * 0.14, -0.2, 0, 7); g.fill(); g.restore(); }; }
+
+export async function heroDapur(S) {
+  const P = S.userData.props;
+  // ---- the phone (landscape, held up to watch the match): rounded body, glossy screen with the stadium, two hands ----
+  { const G = new THREE.Group(); S.add(G); const PW = 0.165, PH = 0.078;
+    const sh = new THREE.Shape(); sh.moveTo(-PW / 2 + 0.01, -PH / 2); sh.lineTo(PW / 2 - 0.01, -PH / 2); sh.quadraticCurveTo(PW / 2, -PH / 2, PW / 2, -PH / 2 + 0.01); sh.lineTo(PW / 2, PH / 2 - 0.01);
+    sh.quadraticCurveTo(PW / 2, PH / 2, PW / 2 - 0.01, PH / 2); sh.lineTo(-PW / 2 + 0.01, PH / 2); sh.quadraticCurveTo(-PW / 2, PH / 2, -PW / 2, PH / 2 - 0.01); sh.lineTo(-PW / 2, -PH / 2 + 0.01); sh.quadraticCurveTo(-PW / 2, -PH / 2, -PW / 2 + 0.01, -PH / 2);
+    const body = mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.006, bevelEnabled: true, bevelThickness: 0.0015, bevelSize: 0.0015, bevelSegments: 3, curveSegments: 6 }), new THREE.MeshStandardMaterial({ color: '#1a1b1f', metalness: 0.6, roughness: 0.3 }), 0, 0, -0.006);
+    G.add(body);
+    const scrT = await ld('tex/hp_stadion.jpg');
+    const scr = mesh(new THREE.PlaneGeometry(PW - 0.008, PH - 0.008), new THREE.MeshStandardMaterial({ map: scrT, emissive: '#ffffff', emissiveMap: scrT, emissiveIntensity: 0.5, roughness: 0.12, metalness: 0 }), 0, 0, 0.0016);
+    scr.castShadow = false; G.add(scr);
+    // live-match bits on the screen: a red LIVE pill and the score bug (plain shapes, no club marks)
+    const bug = textPlane(PW - 0.01, PH - 0.01, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = '#e02424'; g.beginPath(); g.roundRect(w * 0.03, h * 0.05, w * 0.12, h * 0.13, h * 0.06); g.fill();
+      g.fillStyle = '#fff'; g.font = `900 ${h * 0.09}px Montserrat`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('LIVE', w * 0.09, h * 0.118);
+      g.fillStyle = 'rgba(10,10,14,.75)'; g.beginPath(); g.roundRect(w * 0.6, h * 0.05, w * 0.37, h * 0.13, h * 0.05); g.fill(); g.fillStyle = '#fff'; g.fillText('MUN 2 - 1  78\'', w * 0.785, h * 0.118);
+      g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(w * 0.05, h * 0.9, w * 0.9, h * 0.02); g.fillStyle = '#e02424'; g.fillRect(w * 0.05, h * 0.9, w * 0.62, h * 0.02); }, { pw: 960, emissive: '#ffffff', ei: 0.9 });
+    bug.position.z = 0.0022; bug.castShadow = false; G.add(bug);
+    for (const sd of ['L', 'R']) { const hd = textPlane(0.11, 0.12, handDraw(sd), { pw: 512 }); hd.position.set((sd === 'L' ? -1 : 1) * (PW / 2 + 0.01), -0.022, 0.004); G.add(hd); }
+    // update: cp = [right, up, distance] in front of the camera; tilt / roll in degrees
+    G.userData.update = (p, cam) => { const q = cam.quaternion, pos = cam.position.clone(), [r, u, d] = p.cp || [0, -0.05, 0.4];
+      pos.addScaledVector(new THREE.Vector3(0, 0, -1).applyQuaternion(q), d).addScaledVector(new THREE.Vector3(1, 0, 0).applyQuaternion(q), r).addScaledVector(new THREE.Vector3(0, 1, 0).applyQuaternion(q), u);
+      G.position.copy(pos); G.quaternion.copy(q); G.rotateX((p.tilt || 0) * Math.PI / 180); G.rotateZ((p.roll || 0) * Math.PI / 180); G.rotateY((p.yaw || 0) * Math.PI / 180); G.scale.setScalar(p.s || 1); };
+    P.hp = G; }
+  // ---- the kerupuk jar (the boss's snack): a clear plastic jar with a red lid, pale crackers inside ----
+  { const G = new THREE.Group(); S.add(G);
+    G.add(mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.3, 28, 1, true), new THREE.MeshPhysicalMaterial({ color: '#ffffff', transmission: 0.0, transparent: true, opacity: 0.28, roughness: 0.05, side: THREE.DoubleSide }), 0, 0.15, 0));
+    G.add(mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.04, 28), mat('#c4101c', { roughness: 0.35 }), 0, 0.32, 0));
+    const kr = mat('#f4e6c0', { roughness: 0.7 }); for (let i = 0; i < 14; i++) { const k = mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.012, 14), kr, Math.sin(i * 2.4) * 0.05, 0.03 + i * 0.018, Math.cos(i * 2.4) * 0.05); k.rotation.set(Math.sin(i) * 0.9, 0, Math.cos(i * 1.3) * 0.9); G.add(k); }
+    G.userData.update = (p) => { G.position.set(...(p.p || [0, 0.92, 0])); };
+    P.toples = G; }
+}
+
+// ---- the receipt (thermal paper, 57 mm) from the desk calculator, snaking over the table edge, across the floor and out of the door ----
+function struk(path, o = {}) {
+  const curve = new THREE.CatmullRomCurve3(path.map((p) => new THREE.Vector3(...p)), false, 'centripetal', 0.4), N = Math.max(40, Math.round(curve.getLength() * 40)), W = 0.057;
+  const pos = [], uv = [], idx = [], L = curve.getLength(), up = new THREE.Vector3(0, 1, 0);
+  for (let i = 0; i <= N; i++) { const u = i / N, p = curve.getPointAt(u), t = curve.getTangentAt(u), side = new THREE.Vector3().crossVectors(t, up); if (side.lengthSq() < 1e-6) side.set(1, 0, 0); side.normalize();
+    const curl = Math.sin(u * 37) * 0.25 * (p.y < 0.05 ? 1 : 0);   // the paper curls a little where it lies on the floor
+    const a = p.clone().addScaledVector(side, -W / 2), b = p.clone().addScaledVector(side, W / 2); a.y += Math.max(0, curl) * 0.01; b.y += Math.max(0, -curl) * 0.01;
+    pos.push(a.x, a.y + 0.002, a.z, b.x, b.y + 0.002, b.z); uv.push(0, u * L / W, 1, u * L / W); if (i < N) { const k = i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+  const lines = o.lines || ['7.200.000.000', 'x 18.417', '=', '132.602.400.000.000'];
+  const t = canvasTex(256, 1024, (c, w, h) => { c.fillStyle = '#fbf6e8'; c.fillRect(0, 0, w, h); c.fillStyle = '#2a2a2a'; c.font = `700 ${w * 0.11}px monospace`; c.textAlign = 'center';
+    for (let i = 0; i < 16; i++) { c.save(); c.translate(w / 2, h * (i + 0.6) / 16); c.fillText(lines[i % lines.length], 0, 0); c.restore(); } c.fillStyle = 'rgba(0,0,0,.05)'; c.fillRect(0, 0, w * 0.04, h); c.fillRect(w * 0.96, 0, w * 0.04, h); });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 1 / 16);
+  const me = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: t, roughness: 0.6, side: THREE.DoubleSide })); me.castShadow = true; me.receiveShadow = true; return me;
+}
+
+// the kitchen's side door (right wall, front): an opening with a steel frame and bright daylight beyond
+function door(S) { const G = new THREE.Group(); G.position.set(4.985, 0, 1.4); G.rotation.y = -Math.PI / 2; S.add(G);
+  const day = textPlane(1.1, 2.15, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#dff0ff'); gr.addColorStop(0.55, '#f6fbff'); gr.addColorStop(0.56, '#c9c6bd'); gr.addColorStop(1, '#a9a59a'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    g.fillStyle = 'rgba(120,150,90,.55)'; for (let i = 0; i < 9; i++) { g.beginPath(); g.arc(w * (i / 8), h * 0.53, w * 0.12, 0, 7); g.fill(); } }, { pw: 512, emissive: '#ffffff', ei: 1.4 });
+  day.position.set(0, 1.075, 0.005); G.add(day); const fm = mat('#b8bec4', { metalness: 0.6, roughness: 0.35 });
+  for (const x of [-0.6, 0.6]) G.add(mesh(new THREE.BoxGeometry(0.08, 2.25, 0.12), fm, x, 1.125, 0.03)); G.add(mesh(new THREE.BoxGeometry(1.28, 0.08, 0.12), fm, 0, 2.21, 0.03));
+  const leaf = mesh(new THREE.BoxGeometry(1.1, 2.1, 0.04), mat('#d7dbdf', { metalness: 0.4, roughness: 0.4 }), 0.55, 1.06, 0.55); leaf.rotation.y = -1.25; leaf.position.set(-0.55 + 0.55 * Math.cos(1.25), 1.06, 0.55 * Math.sin(1.25)); G.add(leaf);
+  return G; }
+
+export async function heroDapur2(S) {
+  const P = S.userData.props; door(S);
+  // move the wet-floor sign off the receipt's path (it stood at 2.3, 1.6 and blocked the low H2 view)
+  S.traverse((o) => { if (o !== S && Math.abs(o.position.x - 2.3) < 0.01 && Math.abs(o.position.z - 1.6) < 0.01) o.position.set(-3.6, o.position.y, 2.1); });
+  // H2: the receipt from the calculator on table 1 to the door
+  { const G = new THREE.Group(); S.add(G); G.add(struk([[0.85, 0.96, -1.1], [0.95, 0.96, -0.95], [1.05, 0.9, -0.95], [1.1, 0.45, -0.88], [1.2, 0.003, -0.7], [1.45, 0.003, -0.35],
+    [1.9, 0.003, -0.05], [2.25, 0.003, 0.35], [2.7, 0.003, 0.55], [3.2, 0.003, 0.75], [3.6, 0.003, 1.1], [4.1, 0.003, 1.25], [4.6, 0.003, 1.42], [5.4, 0.003, 1.45]]));
+    // k 0..1: how much of the paper has run out of the calculator (default: all of it)
+    const me = G.children[0], nI = me.geometry.index.count; G.userData.update = (p) => { const k = p.k ?? 1; me.geometry.setDrawRange(0, Math.max(0, Math.floor(nI * k / 6) * 6)); }; P.struk = G; }
+  // H6: the kitchen in chaos (C: "MU-nya disuruh masak"): burnt rice in the woks, trays and chicken on the floor, a red alarm light
+  { const G = new THREE.Group(); S.add(G); const burnt = mat('#1b1512', { roughness: 0.9 });
+    for (const x of [1.55, 2.6, 3.65]) { const d = mesh(new THREE.CircleGeometry(0.34, 24), burnt, x, 1.0, -5.9); d.rotation.x = -Math.PI / 2; G.add(d); }
+    const r = rng(77), m = []; for (let i = 0; i < 14; i++) m.push(new THREE.Matrix4().compose(new THREE.Vector3(-1.5 + r() * 4, 0.01 + (i % 3) * 0.035, -0.8 + r() * 2.2), new THREE.Quaternion().setFromEuler(new THREE.Euler((r() - 0.5) * 0.3, r() * 6, i % 4 === 0 ? 2.9 : (r() - 0.5) * 0.3)), new THREE.Vector3(1, 1, 1)));
+    G.add(trays(m, { seed: 5, lod: 'mid' }));
+    const al = mesh(new THREE.SphereGeometry(0.07, 16, 10), new THREE.MeshStandardMaterial({ color: '#ff2a1a', emissive: '#ff2a1a', emissiveIntensity: 1.2 }), 0.5, 3.55, -2.5); al.castShadow = false; G.add(al);
+    const pl = new THREE.PointLight('#ff3a20', 1.5, 5, 1.8); pl.position.set(0.5, 3.3, -2.5); G.add(pl);
+    G.userData.update = (p) => { const on = p.t == null || Math.sin(p.t * 2 * Math.PI * 2.2) > -0.2; al.material.emissiveIntensity = on ? 1.2 : 0.05; pl.intensity = on ? 1.5 : 0; }; P.kacau = G; }
+}
+
+// ---- H3: the field of kitchens: rice terraces and hills toward the horizon (the procedural field stays underneath) ----
+export async function heroKota(S) { const P = S.userData.props;
+  const hills = new THREE.Group(); S.add(hills); const hm = new THREE.MeshStandardMaterial({ color: '#4f7a3a', roughness: 1 }), fm = new THREE.MeshStandardMaterial({ color: '#6f8fa8', roughness: 1 });
+  const r = rng(12); for (let i = 0; i < 26; i++) { const a = (i / 26) * Math.PI * 2, d = 2600 + r() * 900, h = 220 + r() * 520, w = 700 + r() * 900;
+    const c = mesh(new THREE.ConeGeometry(w, h, 24, 1), d > 3000 ? fm : hm, Math.sin(a) * d, h / 2 - 5, Math.cos(a) * d, { cast: false }); c.scale.z = 0.6 + r() * 0.5; hills.add(c); }
+  hills.userData.update = () => {}; P.hills = hills;
+  // the hero frames never use the counter billboard: hide its pylon and backing board too (they stay visible when 'count' is off)
+  S.traverse((o) => { if (o.isMesh && Math.abs(o.position.x) < 0.1 && o.position.z < -30.3 && o.position.z > -30.7) o.visible = false; });
+  S.userData.look.fog = ['#dfe4e8', 500, 4600];
+  // the field's instance count grows during a shot: its bounding sphere (taken at count 1) would cull the whole field
+  S.traverse((o) => { if (o.isInstancedMesh) o.frustumCulled = false; }); }
+
+// ---- H4 / H5: the stadium: ompreng raining onto the pitch, red seats in the foreground, the second stadium on scaffolding with a crane, Manchester terraces ----
+export async function heroStadion(S) { const P = S.userData.props; await loadAset(['kursi_stadion_merah'], ['factory_brick'], [], []);
+  { const r = rng(31), m = []; for (let i = 0; i < 1400; i++) m.push(new THREE.Matrix4().compose(new THREE.Vector3((r() - 0.5) * 70, 2 + r() * 34, (r() - 0.5) * 100), new THREE.Quaternion().setFromEuler(new THREE.Euler(r() * 6, r() * 6, r() * 6)), new THREE.Vector3(1, 1, 1)));
+    const G = new THREE.Group(); S.add(G); G.add(trays(m, { seed: 9, lod: 'lo', noShadow: true })); G.userData.update = () => {}; P.rain = G; }
+  { const G = new THREE.Group(); S.add(G); const ms = []; for (let row = 0; row < 3; row++) for (let i = 0; i < 9; i++) ms.push(new THREE.Matrix4().compose(new THREE.Vector3(-2 + i * 0.55, row * 0.42, row * 0.85), new THREE.Quaternion(), new THREE.Vector3(1, 1, 1)));
+    inst(G, 'kursi_stadion_merah', ms, { h: 0.85 }); G.userData.update = (p) => { G.position.set(...(p.p || [0, 0, 0])); G.rotation.y = p.ry || 0; }; P.kursi = G; }
+  // scaffolding + a tower crane on the second stadium (x = 170): poles on the unfinished top rim
+  { const G = new THREE.Group(); S.add(G); const pm = mat('#c9cdd2', { metalness: 0.6, roughness: 0.4 }), ms = [];
+    for (const [cx, cz, lx, lz] of [[170, -62, 110, 0], [170, 62, 110, 0], [126, 0, 0, 130], [214, 0, 0, 130]]) { const n = Math.round((lx || lz) / 2.5);
+      for (let i = 0; i <= n; i++) for (let k = 0; k < 3; k++) ms.push(new THREE.Matrix4().compose(new THREE.Vector3(cx + (lx ? -lx / 2 + i * 2.5 : k * 1.6 - 1.6), 27 + 4, cz + (lz ? -lz / 2 + i * 2.5 : k * 1.6 - 1.6)), new THREE.Quaternion(), new THREE.Vector3(0.12, 10, 0.12))); }
+    const I = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), pm, ms.length); ms.forEach((m, i) => I.setMatrixAt(i, m)); G.add(I);
+    const yel = mat('#f2b21b', { roughness: 0.5, metalness: 0.2 }); const T = new THREE.Group(); T.position.set(200, 0, 40); G.add(T);
+    for (let y = 0; y < 70; y += 3) { for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) T.add(mesh(new THREE.BoxGeometry(0.25, 3, 0.25), yel, x, y + 1.5, z)); for (const a of [0, 1]) { const b = mesh(new THREE.BoxGeometry(2.8, 0.2, 0.2), yel, 0, y + 1.5, a ? 1 : -1); b.rotation.z = 0.8; T.add(b); } }
+    T.add(mesh(new THREE.BoxGeometry(60, 1.6, 1.6), yel, -18, 71, 0)); T.add(mesh(new THREE.BoxGeometry(6, 4, 4), mat('#d8d8d8'), 0, 74, 0)); T.add(mesh(new THREE.BoxGeometry(8, 3, 3), mat('#777'), 12, 70.5, 0));
+    T.add(mesh(new THREE.CylinderGeometry(0.06, 0.06, 30, 6), mat('#333'), -40, 56, 0)); T.rotation.y = 0.9;
+    G.userData.update = () => {}; P.scaffold = G; }
+  // Manchester terraced houses in the foreground of H5 (brick, slate roofs, chimneys), along streets south of the stadiums
+  { const G = new THREE.Group(); S.add(G); const brick = pbrA('factory_brick', [3, 1.5], { color: '#b8705c' }), slate = mat('#4a4f57', { roughness: 0.7 }), r = rng(5);
+    const bodyG = new THREE.BoxGeometry(5.5, 6, 9); bodyG.translate(0, 3, 0); const roofG = new THREE.CylinderGeometry(0.01, 3.4, 2.4, 4, 1); roofG.rotateY(Math.PI / 4); roofG.scale(1.15, 1, 1.9); roofG.translate(0, 7.2, 0);
+    const ms = []; for (let row = 0; row < 6; row++) for (let i = 0; i < 40; i++) ms.push(new THREE.Matrix4().compose(new THREE.Vector3(-20 + i * 5.6, 0, 130 + row * 26 + (row % 2) * 10), new THREE.Quaternion(), new THREE.Vector3(1, 0.9 + r() * 0.2, 1)));
+    for (const [geo, m] of [[bodyG, brick], [roofG, slate]]) { const I = new THREE.InstancedMesh(geo, m, ms.length); ms.forEach((x, i) => I.setMatrixAt(i, x)); I.castShadow = I.receiveShadow = true; G.add(I); }
+    G.userData.update = () => {}; P.rumah = G; }
+  // the second stadium's billboard tag ("MBG 2027") is a graphic: hidden in the reconstruction
+  S.traverse((o) => { if (o.userData.text && Math.abs(o.position.x - 170) < 0.1 && o.position.y > 30) o.userData.forceHide = true; });
+  const tw = P.twin, up0 = tw.userData.update; tw.userData.update = (p, c) => { up0(p, c); S.traverse((o) => { if (o.userData.forceHide) o.visible = false; }); };
+}
+
+// ---- cinematic pass (G3 ulang): light shafts from the louvred windows through the steam, a warm practical over the range ----
+// P.beams {k}: additive soft-edged volumes from the three left windows (X0 = -5) slanting down toward the tables, as the sun comes in
+export function heroLight(S) { const P = S.userData.props;
+  const tex = canvasTex(256, 512, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(255,236,205,0.9)'); gr.addColorStop(0.6, 'rgba(255,230,200,0.35)'); gr.addColorStop(1, 'rgba(255,230,200,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    const sg = g.createLinearGradient(0, 0, w, 0); sg.addColorStop(0, 'rgba(0,0,0,1)'); sg.addColorStop(0.25, 'rgba(0,0,0,0)'); sg.addColorStop(0.75, 'rgba(0,0,0,0)'); sg.addColorStop(1, 'rgba(0,0,0,1)'); g.globalCompositeOperation = 'destination-out'; g.fillStyle = sg; g.fillRect(0, 0, w, h);
+    g.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 7; i++) { g.fillStyle = 'rgba(0,0,0,0.55)'; g.fillRect(0, h * (0.04 + i * 0.075), w, h * 0.018); } });   // louvre slats cut stripes into the light
+  const G = new THREE.Group(); S.add(G); const mats = [];
+  // three shafts from the back-left window, crossing the room behind table 1 (where the H1/H6 cameras look), louvre-striped
+  for (const [x, z, w, ry] of [[-2.6, -4.3, 1.4, 0.35], [-1.7, -3.9, 1.0, 0.45], [-3.3, -1.6, 1.3, 0.3]]) {
+    const m = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }); mats.push(m);
+    const b = new THREE.Mesh(new THREE.PlaneGeometry(w, 4.4), m); b.castShadow = false; b.receiveShadow = false; b.position.set(x, 1.7, z); b.rotation.set(0, ry, 0.62); G.add(b); }
+  G.userData.update = (p) => { for (const m of mats) m.opacity = 0.22 * (p.k ?? 1); }; P.beams = G;
+
+}
+
+// ---- H6 (S29, "C... MU-nya disuruh masak"): the kitchen in physical chaos, every gag a football reflex in the wrong place ----
+// P.api {k}: flames on the middle wok + their flickering light; P.busa {k}: extinguisher foam from the nozzle into the wok;
+// P.terbang {p, r}: one ompreng flying (headed), rice bursting off it; P.ayamBola {p}: a drumstick juggled like a ball;
+// P.rusuh: a tipped monobloc chair, a broom on the floor, a second wet-floor sign, the fire alarm on the back wall
+export async function heroChaos(S) { const P = S.userData.props;
+  await loadAset(['plastic_monobloc_chair_01', 'plastic_broom', 'fire_alarm', 'WetFloorSign_01']);
+  // flames: soft teardrop sprites, additive, a few layers so they read as volume
+  const fT = canvasTex(256, 512, (g, w, h) => { for (let i = 0; i < 3; i++) { const cx = w * (0.5 + (i - 1) * 0.12), gr = g.createRadialGradient(cx, h * 0.72, 4, cx, h * 0.6, h * 0.42);
+      gr.addColorStop(0, 'rgba(255,250,210,1)'); gr.addColorStop(0.25, 'rgba(255,190,60,.95)'); gr.addColorStop(0.6, 'rgba(240,80,20,.55)'); gr.addColorStop(1, 'rgba(160,20,0,0)'); g.fillStyle = gr;
+      g.beginPath(); g.moveTo(cx, h * (0.06 + i * 0.08)); g.bezierCurveTo(cx + w * 0.34, h * 0.42, cx + w * 0.3, h * 0.95, cx, h * 0.97); g.bezierCurveTo(cx - w * 0.3, h * 0.95, cx - w * 0.34, h * 0.42, cx, h * (0.06 + i * 0.08)); g.fill(); } });
+  const api = new THREE.Group(); api.position.set(2.6, 1.0, -5.9); S.add(api); const fm = [];
+  for (let i = 0; i < 5; i++) { const m = new THREE.MeshBasicMaterial({ map: fT, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false }); fm.push(m);
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(0.85 - i * 0.08, 1.6 - i * 0.14), m); f.position.set((i - 2) * 0.1, 0.72 - i * 0.05, 0.06 * i); f.rotation.y = (i - 2) * 0.5; f.castShadow = false; api.add(f); }
+  const fl = new THREE.PointLight('#ff7a2a', 4, 4.5, 1.6); fl.position.set(0, 0.7, 0.4); api.add(fl);
+  api.userData.update = (p) => { const k = p.k ?? 1, t = p.t || 0; api.scale.set(1, k * (1 + 0.08 * Math.sin(t * 23)), 1); fl.intensity = 4 * k * (0.85 + 0.15 * Math.sin(t * 31)); for (const m of fm) m.opacity = Math.min(0.95, k); }; P.api = api;
+  // foam: a fan of white blobs from the nozzle into the wok, piling on the range
+  const foam = new THREE.Group(); S.add(foam); const fmM = new THREE.MeshStandardMaterial({ color: '#f7f7f3', roughness: 0.9 }), bG = new THREE.IcosahedronGeometry(1, 2);
+  const r = rng(31), fMs = []; for (let i = 0; i < 160; i++) { const u = r(), s = 0.03 + 0.06 * u + 0.03 * r(); fMs.push([u, (r() - 0.5) * 0.25 * u, (r() - 0.5) * 0.2 * u, s]); }
+  const fI = new THREE.InstancedMesh(bG, fmM, fMs.length); fI.castShadow = true; foam.add(fI);
+  foam.userData.update = (p) => { const a = new THREE.Vector3(...(p.a || [2.05, 1.45, -5.05])), b = new THREE.Vector3(...(p.b || [2.6, 1.08, -5.85])), m4 = new THREE.Matrix4(), k = p.k ?? 1;
+    fMs.forEach(([u, dx, dz, s], i) => { const uu = u * k, q = a.clone().lerp(b, uu); q.y += Math.sin(uu * Math.PI) * 0.12; m4.compose(q.add(new THREE.Vector3(dx, dx * 0.6, dz)), new THREE.Quaternion(), new THREE.Vector3(s, s * 0.8, s)); fI.setMatrixAt(i, m4); }); fI.instanceMatrix.needsUpdate = true; }; P.busa = foam;
+  // the flying ompreng and its rice burst
+  const fly = new THREE.Group(); S.add(fly); const tray = trays([new THREE.Matrix4()], { seed: 9, lod: 'hero', rich: true }); fly.add(tray);
+  const rice = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), new THREE.MeshStandardMaterial({ color: '#fbfaf3', roughness: 0.6 }), 220); rice.castShadow = false; fly.add(rice);
+  { const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), rr = rng(5); for (let i = 0; i < 220; i++) { const th = rr() * 6.28, ph = rr() * 1.3, d = 0.06 + rr() * 0.42, s = 0.006 + rr() * 0.01;
+      const big = i < 26, sz = big ? 0.02 + rr() * 0.03 : s;   // a few clumps among the grains
+      m4.compose(new THREE.Vector3(Math.cos(th) * Math.sin(ph) * d, 0.05 + Math.cos(ph) * d * 0.6, Math.sin(th) * Math.sin(ph) * d), q.setFromEuler(new THREE.Euler(rr() * 3, rr() * 3, 0)), new THREE.Vector3(sz * 1.6, sz, sz)); rice.setMatrixAt(i, m4); } }
+  fly.userData.update = (p) => { fly.position.set(...(p.p || [2.75, 2.0, -2.3])); fly.rotation.set(...(p.r || [0.7, 0.4, -0.5])); const b = p.b ?? 1; rice.visible = b > 0.01; rice.scale.setScalar(Math.max(0.001, b)); }; P.terbang = fly;
+  // a fried drumstick (placeholder until the scanned chicken arrives from the laptop): lathe body, crumb bump, bone end
+  const dk = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#808080'; g.fillRect(0, 0, w, h); const rr = rng(8); for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(${rr() < 0.5 ? 255 : 0},${rr() < 0.5 ? 255 : 0},0,.35)`.replace(/,0,/, ',0,'); const v = Math.round(90 + rr() * 120); g.fillStyle = `rgb(${v},${v},${v})`; g.beginPath(); g.arc(rr() * w, rr() * h, 2 + rr() * 5, 0, 7); g.fill(); } });
+  const prof = []; for (let i = 0; i <= 24; i++) { const y = i / 24; prof.push(new THREE.Vector2(y < 0.62 ? 0.045 * Math.sin(Math.PI * Math.min(1, (y + 0.08) / 0.75)) + 0.012 : 0.012 - 0.002 * (y - 0.62), y * 0.2)); }
+  const leg = new THREE.Group(), body = new THREE.Mesh(new THREE.LatheGeometry(prof, 24), new THREE.MeshStandardMaterial({ color: '#b5642a', roughness: 0.75, bumpMap: dk, bumpScale: 3 })); body.castShadow = true; leg.add(body);
+  const bone = new THREE.Mesh(new THREE.SphereGeometry(0.016, 12, 8), new THREE.MeshStandardMaterial({ color: '#f2ead8', roughness: 0.5 })); bone.position.y = 0.205; leg.add(bone); S.add(leg);
+  leg.userData.update = (p) => { leg.position.set(...(p.p || [0.5, 0.6, -0.3])); leg.rotation.set(...(p.r || [0.3, 0, 2.2])); }; P.ayamBola = leg;
+  // set dressing for the chaos
+  const ru = new THREE.Group(); S.add(ru);
+  put(ru, 'plastic_monobloc_chair_01', { h: 0.82, x: 3.85, y: 0.42, z: 0.4, rx: 0, ry: 0.6, rz: Math.PI / 2 * 0.98 });
+  put(ru, 'plastic_broom', { h: 1.3, x: 2.0, y: 0.03, z: 1.3, rx: Math.PI / 2, ry: 0.4 });
+  put(ru, 'WetFloorSign_01', { h: 0.62, x: 3.65, z: -3.25, ry: -0.5 });
+  put(ru, 'fire_alarm', { h: 0.18, x: 0.5, y: 2.75, z: -6.36 });
+  S.traverse((o) => { if (o !== S && o.parent === S && Math.abs(o.position.x - 3.1) < 0.01 && Math.abs(o.position.z + 1.2) < 0.01) o.position.set(4.45, o.position.y, 0.9); });
+  ru.userData.update = () => {}; P.rusuh = ru;
+}

@@ -4,7 +4,7 @@ import { preloadTex, gang } from './sets/gang.js';
 import { dapur, kota, stadion, ASET_MODELS, ASET_TEX, ASET_HDRI } from './sets/dapur.js';
 import { loadAset, hdri } from './sets/aset.js';
 import { Toon, Fx } from './sz/cards.js';
-const SHOTMOD = await import('./shots.js');
+const SHOTMOD = await import('./' + (new URLSearchParams(location.search).get('shots') || 'shots') + '.js');   // ?shots=shots_hero: the hero-frame stills
 const { buildShots, SUBS, END } = SHOTMOD, SUBC = SHOTMOD.SUBC || null;
 
 const W = 1080, H = 1920, Q = new URLSearchParams(location.search), FPS = +(Q.get('fps') || 30), LAYER = Q.get('layer') || 'full';
@@ -174,6 +174,7 @@ function poseState(st, f) {
   for (const k in SETS) SETS[k].visible = k === st.set;
   const set = SETS[st.set]; const L = lookOf(set, st);
   scene.environment = L.env === false ? null : envFor(st.set + ':' + JSON.stringify(st.look || {}) + ':' + LAYER, L);
+  scene.environmentIntensity = L.envI ?? 1;   // the HDRI's share of the light (lower = more contrast from the key)
   hemi.color.set(L.hemi[0]); hemi.groundColor.set(L.hemi[1]); hemi.intensity = L.hemi[2];
   scene.fog.color.set(L.fog[0]); scene.fog.near = L.fog[1]; scene.fog.far = L.fog[2]; sky.visible = !!L.sky;
   const sc = L.skyCols || SKY0; skyU.a.value.set(...sc[0]); skyU.b.value.set(...sc[1]); skyU.cov.value = L.clouds ?? 1.0;
@@ -201,7 +202,7 @@ function poseState(st, f) {
   // cheat (0..1): the head's drawn angle swings that much toward the camera (staging: a face stays readable while it looks past us);
   // cheatB: the same for the body
   for (const a0 of acts) { const a = a0.face === undefined ? a0 : faceYaw(a0, camera);
-    const t = toon(a.id); t.root.visible = true; t.draw(a); t.place(a.x, a.z, camera, a.y || 0); const k = a.scale || 1; t.root.scale.set(k * (a.sx || 1), k * (a.sy || 1), 1); }
+    const t = toon(a.id); t.root.visible = true; t.draw(a); t.place(a.x, a.z, camera, a.y || 0); if (a.roll) t.root.rotateZ(a.roll * Math.PI / 180); const k = a.scale || 1; t.root.scale.set(k * (a.sx || 1), k * (a.sy || 1), 1); }   // roll: whole body in the picture plane (slips, falls)
   for (const e of st.fx || []) { if ((e.k ?? 1) <= 0) continue; const o = fxo(e.key || e.kind, e.kind, e.size || 0.6, e.aspect || 1); o.root.visible = true; o.draw(e.k ?? 1, e.txt); o.me.userData.nd.uniforms.fd.value = focus; const P = e.on ? toon(e.on).spot(...e.at, camera).toArray() : e.cp ? camRel(...e.cp) : e.p; o.place(...P, camera, e.s ?? 1, e.roll || 0); }
   return { set, L, acts, focus };
 }
@@ -348,6 +349,7 @@ window.renderAt = (t) => { const sh = shotAt(t), st = stAt(sh, t); const mb = mo
 async function boot() {
   await fonts(); LOGO = await img('assets/logo_kilas.png'); LOG('fonts, logo');
   await preloadTex(); await loadAset(ASET_MODELS, ASET_TEX, ASET_HDRI, ['logo/bgn_2024.png']); LOG('textures, aset3d'); const t0 = performance.now(); SETS = { dapur: dapur(), kota: kota(), stadion: stadion() }; LOG('sets built in ' + ((performance.now() - t0) / 1000).toFixed(1) + 's');
+  if (SHOTMOD.augment) await SHOTMOD.augment(SETS);   // a shot file may add its own props / sets (shots_hero.js)
   for (const k in SETS) { SETS[k].visible = false; scene.add(SETS[k]); }
   hemi = new THREE.HemisphereLight('#ffffff', '#444444', 1); scene.add(hemi);
   scene.fog = new THREE.Fog('#c9b9a6', 22, 70);
