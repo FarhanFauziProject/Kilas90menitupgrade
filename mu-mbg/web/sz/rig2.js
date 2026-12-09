@@ -356,3 +356,28 @@ export function walk3(dist, D, o = {}) {
   const hands = { L: [-D.handX + 6, D.handY + 14 * Math.abs(arm), 8 + 70 * arm], R: [D.handX - 6, D.handY + 14 * Math.abs(arm), 8 - 70 * arm] };
   return { feet, hands, crouch: 26 * cc * run, sq: 1 - 0.03 * cc * run, torso: 0, head: 3 * Math.sin(2 * Math.PI * (f - 0.3)) * run, capLag: -8 * Math.sin(2 * Math.PI * (f - 0.42)) * run, f, arm };
 }
+
+// kitchen staff (generic, for the background of the MBG kitchen): white coat over a navy shirt, a blue hairnet dome, no cap
+const petFront = (g, s) => { inked(g, '#0f2347', 5, () => { g.beginPath(); g.moveTo(-34, 352); g.lineTo(0, 420); g.lineTo(34, 352); g.closePath(); });
+  for (const y of [470, 540, 600]) inked(g, '#d9dde2', 3, () => { g.beginPath(); g.arc(0, y, 7, 0, 7); }); inked(g, '#0f2347', 3, () => { g.beginPath(); g.roundRect(28, 430, 46, 12, 3); }); };
+const petBack = (g, s) => stitch(g, () => { g.beginPath(); g.moveTo(0, 380); g.lineTo(0, 700); }, 'rgba(90,100,120,.35)');
+const netLine = () => 18;
+export const PETUGAS = { ...UJANG, face: {},
+  torso: { ...UJANG.torso, col: '#f3f4f2', shade: 'rgba(40,60,90,.16)', front: petFront, back: petBack, side: petBack, over: null },
+  drawLeg(g, hip, kn, ank) { hose(g, hip, kn, ank, 44, '#2b3442'); inked(g, '#1d1f24', 5, () => { g.beginPath(); g.roundRect(ank[0] - 25, ank[1] - 22, 50, 22, 5); }); },
+  drawArm(g, sh, el, hd) { hose(g, sh, el, hd, 27, '#f3f4f2', 10); },
+  drawWrist(g, A, ang) { g.save(); g.translate(A.hd[0], A.hd[1]); g.rotate(ang); inked(g, '#cfd6dd', 4, () => { g.beginPath(); g.roundRect(-38, -15, 12, 30, 4); }); g.restore(); },
+  drawHeadBack() {},
+  drawHeadFront(g, H, s) { aboveLine(g, H, netLine, 1.05); g.fillStyle = '#bcd7f2'; g.fill(); g.lineWidth = 6 * LW; g.strokeStyle = INK; g.lineJoin = 'round'; g.stroke();
+    g.save(); aboveLine(g, H, netLine, 1.05); g.clip(); g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 2.5; for (let i = -6; i <= 6; i++) { g.beginPath(); g.moveTo(H.x + i * 22, H.y - H.R * 1.3); g.lineTo(H.x + i * 22 + 60, H.y); g.stroke(); } g.restore(); },
+};
+// a footballer in a plain red home kit (no badge, no name), forced into a hairnet: for the absurd poll option C
+const pemFront = (g, s) => { inked(g, '#ffffff', 4, () => { g.beginPath(); g.moveTo(-30, 352); g.lineTo(0, 386); g.lineTo(30, 352); g.lineTo(22, 348); g.lineTo(0, 372); g.lineTo(-22, 348); g.closePath(); }); };
+const pemBack = (g, s) => { g.fillStyle = '#ffffff'; g.font = '900 120px Montserrat'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(s.num || 7), 0, 500); };
+export const PEMAIN = { ...PETUGAS,
+  torso: { ...UJANG.torso, col: '#c4101c', shade: 'rgba(60,0,0,.22)', front: pemFront, back: pemBack, side: (g) => {}, over: null },
+  drawLeg(g, hip, kn, ank) { hose(g, hip, kn, ank, 44, '#f4f4f2'); hose(g, [(kn[0] + ank[0]) / 2, (kn[1] + ank[1]) / 2], [(kn[0] * 0.3 + ank[0] * 0.7), (kn[1] * 0.3 + ank[1] * 0.7)], ank, 40, '#141414', 0);
+    inked(g, '#111', 5, () => { g.beginPath(); g.roundRect(ank[0] - 25, ank[1] - 22, 50, 22, 5); }); },
+  drawArm(g, sh, el, hd) { hose(g, sh, el, hd, 27, '#c4101c', 10); },
+  drawWrist() {},
+};
