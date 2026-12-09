@@ -49,7 +49,11 @@ export function buildShots() {
         { id: 'petugasR1', x: -1.2, z: -3.4, scale: SC, face: 150, ex: 'neutral', headNod: 18, hands: { L: [-90, 470, 200], R: [90, 470, 200] }, hand: { L: 'grip', R: 'grip' } } ],
       fx: steam(0), subY: 1560 })),
     // H3 = S15: the crane has risen: 29.467 kitchens fill the fields to the hills, the first one (with its sign) in the foreground
-    S('H3', 1, () => ({ set: 'kota', props: { field: { n: 29467 }, hills: {} }, actors: [], mb: 0, cam: cam([16, 24, 52], [-14, 0, -320], 50), dof: { cinf: 0 }, shadow: { ext: 220, c: [-20, -60] }, subY: 430 })),
+    S('H3', 1, () => ({ set: 'kota', props: { kota2: { on: true }, field: { n: 29467 }, hills: {} }, mb: 0, vig: 0.45,
+      sun: [-120, 60, -400], sunI: 3.4, sunCol: '#ffc58a',
+      look: { skyCols: [[1.0, 0.74, 0.5], [0.36, 0.5, 0.78]], clouds: 0.45, fog: ['#e9c9a6', 250, 4200], hemi: ['#c9d4f0', '#6a5a40', 0.9], sat: 1.08, expo: 1.05, bloom: 0.45, curve: 0.18, lift: 0.02, liftCol: '#2a3550', gain: '#fff0dc' },
+      actors: [{ id: 'ujangR', x: -25.3, z: 40.6, y: 33.15, scale: SC, face: hd([-25.3, 40.6], [-24.5, 48]), cheat: 0.5, ex: 'happy', eyes: 'happy', look: [0, 0.6], hands: { L: [-260, 900, 40], R: [260, 900, 40] }, hand: { L: 'open', R: 'open' }, head: -10 }],
+      cam: cam([-25.0, 38.6, 55.5], [-24, -50, -400], 46), dof: { cinf: 0 }, shadow: { ext: 220, c: [-20, -60] }, subY: 430 })),
     // H4 = S19: from the lower stand: ompreng rain down on the red stadium and pile up on the pitch, red seats in front
     S('H4', 1, () => { const CP = [-51.5, 5.0, 5.6], CL = [-30, 14, -4], A = (d, x, y, rx, ry, rz) => [...lensAt(CP, CL, d, x, y), rx, ry, rz];
       return { set: 'stadion', props: { heap: { level: 1.1 }, rain: {}, hujanMid: {}, kursi: { p: [-49.4, 3.62, 1.5], ry: Math.PI / 2 },

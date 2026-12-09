@@ -114,7 +114,62 @@ export async function heroKota(S) { const P = S.userData.props;
   S.traverse((o) => { if (o.isMesh && Math.abs(o.position.x) < 0.1 && o.position.z < -30.3 && o.position.z > -30.7) o.visible = false; });
   S.userData.look.fog = ['#dfe4e8', 500, 4600];
   // the field's instance count grows during a shot: its bounding sphere (taken at count 1) would cull the whole field
-  S.traverse((o) => { if (o.isInstancedMesh) o.frustumCulled = false; }); }
+  S.traverse((o) => { if (o.isInstancedMesh) o.frustumCulled = false; });
+  // ---- H3 v2 (monumental): kampung-like clusters instead of a grid, no road grid, soft paddies, a smooth volcanic ridge, trees, door lamps
+  const fieldI = []; S.traverse((o) => { if (o.isInstancedMesh && o.parent === S) fieldI.push(o); });
+  const roads = []; S.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && o.geometry.parameters && o.geometry.parameters.width === 8 && Math.abs(o.position.y - 0.05) < 0.001) roads.push(o); });
+  const ground = S.children.find((o) => o.isMesh && o.geometry.parameters && o.geometry.parameters.width === 9000);
+  const R7 = rng(77), hash = (x, z) => { const s = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return s - Math.floor(s); };
+  const vn = (x, z) => { const xi = Math.floor(x), zi = Math.floor(z), xf = x - xi, zf = z - zi, u = xf * xf * (3 - 2 * xf), v = zf * zf * (3 - 2 * zf);
+    return (hash(xi, zi) * (1 - u) + hash(xi + 1, zi) * u) * (1 - v) + (hash(xi, zi + 1) * (1 - u) + hash(xi + 1, zi + 1) * u) * v; };
+  const dens = (x, z) => 0.65 * vn(x / 420, z / 420) + 0.35 * vn(x / 130 + 9, z / 130 + 4) + 0.5 * Math.exp(-Math.hypot(x, z) / 500);
+  const pts2 = []; { const SP = 36; for (let i = -150; i <= 150; i++) for (let j = -150; j <= 150; j++) { const x = i * SP + (R7() - 0.5) * 30, z = j * SP + (R7() - 0.5) * 30;
+      if (dens(x, z) < 0.42 || Math.abs(x - 140 * Math.sin(z / 600)) < 40 && z < -200) continue; pts2.push([x, z, Math.hypot(x, z) + R7() * 30, (R7() < 0.5 ? 0 : Math.PI / 2) + (R7() - 0.5) * 0.5]); } }
+  pts2.sort((a, b) => a[2] - b[2]); pts2[0] = [0, 0, 0, 0];
+  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), E1 = new THREE.Vector3(1, 1, 1), Y = new THREE.Vector3(0, 1, 0);
+  const layout = (which) => { const P0 = which ? pts2 : null; fieldI.forEach((I) => { if (!I.userData.m0) I.userData.m0 = I.instanceMatrix.array.slice();
+      if (!P0) { I.instanceMatrix.array.set(I.userData.m0); } else { for (let k = 0; k < I.instanceMatrix.count && k < P0.length; k++) { const [x, z, , ry] = P0[k]; I.setMatrixAt(k, k === 0 ? M.compose(V.set(0, -50, 0), Q, E1.clone().setScalar(0.001)) : M.compose(V.set(x, 0, z), Q.setFromAxisAngle(Y, ry), E1)); } }
+      I.instanceMatrix.needsUpdate = true; }); };
+  // the paddies: soft, irregular, golden-green; no rectangles
+  const padT = canvasTex(1024, 1024, (g, w, h) => { const q = rng(5); g.fillStyle = '#6d8a3c'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 900; i++) { const x = q() * w, y = q() * h, rr = 20 + q() * 90, gr = g.createRadialGradient(x, y, 0, x, y, rr); const c = ['#7d9a44', '#93a64e', '#5d7c34', '#a3a85a', '#6f8f3e', '#86924a'][Math.floor(q() * 6)];
+      gr.addColorStop(0, c); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.globalAlpha = 0.55; g.beginPath(); g.ellipse(x, y, rr, rr * (0.5 + q() * 0.5), q() * 3, 0, 7); g.fill(); }
+    g.globalAlpha = 0.18; g.strokeStyle = '#4a5a2a'; g.lineWidth = 1.5; for (let i = 0; i < 140; i++) { g.beginPath(); let x = q() * w, y = q() * h; g.moveTo(x, y); for (let k = 0; k < 6; k++) { x += (q() - 0.5) * 120; y += (q() - 0.5) * 120; g.lineTo(x, y); } g.stroke(); } g.globalAlpha = 1; }, { repeat: [14, 14] });
+  const groundMap0 = ground ? ground.material.map : null;
+  // a smooth volcanic ridge all round (sums of wide bumps, no facets), and the twin peaks of a volcano straight ahead
+  const ridge = new THREE.Group(); ridge.visible = false; S.add(ridge);
+  { const seg = 720, R0 = 5200, pos = [], idx = []; for (let i = 0; i <= seg; i++) { const a = (i / seg) * Math.PI * 2, x = Math.sin(a), z = Math.cos(a);
+      let hgt = 120 + 140 * vn(a * 3, 1) + 70 * vn(a * 11, 5); const dA = Math.atan2(Math.sin(a - Math.PI - 0.06), Math.cos(a - Math.PI - 0.06)); hgt += 520 * Math.exp(-(dA * dA) / 0.012) + 300 * Math.exp(-((dA - 0.22) ** 2) / 0.006);
+      pos.push(x * R0, -20, z * R0, x * R0, hgt, z * R0); if (i < seg) { const k = i * 2; idx.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); } }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+    const m = new THREE.MeshBasicMaterial({ color: '#b3a9b4', side: THREE.DoubleSide, fog: false }); const me = new THREE.Mesh(g, m); me.userData.ndSkip = true; ridge.add(me); }
+  // trees: dark green crowns in clumps between the kitchens
+  const trees = new THREE.Group(); trees.visible = false; S.add(trees);
+  { const n = 26000, geo = new THREE.IcosahedronGeometry(1, 1), I = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ roughness: 0.95 }), n), C = new THREE.Color(); let k = 0;
+    for (let t = 0; t < n * 4 && k < n; t++) { const x = (R7() - 0.5) * 9000, z = -R7() * 5200 + 400, d = dens(x, z); if (d < 0.3 || R7() > 0.6) continue; const cx = Math.round(x / 36) * 36, cz = Math.round(z / 36) * 36; if (Math.abs(x - cx) < 14 && Math.abs(z - cz) < 16) continue; if (Math.hypot(x, z - 10) < 40) continue;
+      const s = 2.4 + R7() * 2.6; I.setMatrixAt(k, M.compose(V.set(x, s * 0.8, z), Q.identity(), E1.clone().set(s, s * (0.8 + R7() * 0.4), s))); I.setColorAt(k, C.set(['#2f4a22', '#3a5626', '#26401d', '#44602a'][Math.floor(R7() * 4)])); k++; }
+    I.count = k; I.castShadow = true; I.receiveShadow = true; I.frustumCulled = false; trees.add(I); }
+  // door lamps: a warm dot in front of every kitchen, so the field reads as a settlement at dusk
+  const lamps = new THREE.Group(); lamps.visible = false; S.add(lamps);
+  { const n = Math.min(29467, pts2.length), I = new THREE.InstancedMesh(new THREE.SphereGeometry(0.6, 8, 6), new THREE.MeshStandardMaterial({ color: '#ffd9a0', emissive: '#ffb45a', emissiveIntensity: 2.0 }), n);
+    for (let k = 1; k < n; k++) { const [x, z, , ry] = pts2[k]; V.set(0, 3.0, 12.6).applyAxisAngle(Y, ry); I.setMatrixAt(k, M.compose(V.add(new THREE.Vector3(x, 0, z)), Q.identity(), E1.clone().setScalar(1))); }
+    I.setMatrixAt(0, M.compose(V.set(0, -50, 0), Q, E1.clone().setScalar(0.001))); I.frustumCulled = false; I.castShadow = false; lamps.add(I); lamps.userData.I = I; }
+  // a water tower beside the first kitchen: Ujang's lookout for the reveal (deck top at y = 33)
+  const tower = new THREE.Group(); tower.visible = false; tower.position.set(-25, 0, 40); S.add(tower);
+  { const st = mat('#8e949a', { metalness: 0.6, roughness: 0.45 }), tk = mat('#cfd3d7', { metalness: 0.5, roughness: 0.35 });
+    for (const [x, z] of [[-2, -2], [2, -2], [-2, 2], [2, 2]]) { const l = mesh(new THREE.CylinderGeometry(0.16, 0.2, 30, 8), st, x * 1.15, 15, z * 1.15); l.rotation.set(-z * 0.012, 0, x * 0.012); tower.add(l); }
+    for (let y = 4; y < 30; y += 6.5) for (const [a, b, rot] of [[0, -2.3, 0], [0, 2.3, 0], [-2.3, 0, 1], [2.3, 0, 1]]) { const br = mesh(new THREE.BoxGeometry(4.6, 0.12, 0.12), st, a, y, b); br.rotation.y = rot * Math.PI / 2; tower.add(br);
+      const x1 = mesh(new THREE.BoxGeometry(6.4, 0.08, 0.08), st, a, y + 3.2, b); x1.rotation.set(0, rot * Math.PI / 2, (rot ? 1 : -1) * 0.95); tower.add(x1); }
+    tower.add(mesh(new THREE.CylinderGeometry(2.6, 2.6, 3.0, 32), tk, 0, 31.5, 0)); tower.add(mesh(new THREE.CylinderGeometry(3.1, 3.1, 0.18, 32), st, 0, 33.05, 0));
+    for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; tower.add(mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.0, 6), st, Math.sin(a) * 3.0, 33.6, Math.cos(a) * 3.0)); }
+    const rail = mesh(new THREE.TorusGeometry(3.0, 0.04, 6, 48), st, 0, 34.1, 0); rail.rotation.x = Math.PI / 2; tower.add(rail);
+    const sgn = textPlane(4.2, 1.1, (g, w, h) => { g.fillStyle = '#0f2347'; g.fillRect(0, 0, w, h); g.fillStyle = '#ffffff'; g.font = `900 ${h * 0.5}px Montserrat, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('SPPG 001', w / 2, h * 0.55); }, { pw: 512 });
+    sgn.position.set(0, 31.5, 2.62); tower.add(sgn); }
+  const v2 = new THREE.Group(); S.add(v2); let on = null;
+  v2.userData.update = (p) => { const want = !!p.on; if (want !== on) { on = want; layout(want); roads.forEach((o) => (o.visible = !want)); ridge.visible = trees.visible = lamps.visible = tower.visible = want; { const rm = fieldI[1] && fieldI[1].material; if (rm) { rm.userData.mr0 ??= [rm.metalness, rm.roughness, rm.color.getHex()]; if (want) { rm.metalness = 0.15; rm.roughness = 0.75; rm.color.set('#9aa1a8'); } else { rm.metalness = rm.userData.mr0[0]; rm.roughness = rm.userData.mr0[1]; rm.color.setHex(rm.userData.mr0[2]); } } } P.hills.visible = !want;
+      if (ground) { ground.material.map = want ? padT : groundMap0; ground.material.needsUpdate = true; } }
+    if (want) { const n = Math.max(1, Math.min(pts2.length, Math.round(p.n ?? 29467))); lamps.userData.I.count = n; trees.children[0].count = Math.round(trees.children[0].userData.n0 ??= trees.children[0].count); } };
+  P.kota2 = v2; }
 
 // ---- H4 / H5: the stadium: ompreng raining onto the pitch, red seats in the foreground, the second stadium on scaffolding with a crane, Manchester terraces ----
 export async function heroStadion(S) { const P = S.userData.props; await loadAset(['kursi_stadion_merah'], ['factory_brick'], ['kloofendal_48d_partly_cloudy_puresky'], []);

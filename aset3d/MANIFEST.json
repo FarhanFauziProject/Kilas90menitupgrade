@@ -619,5 +619,23 @@
   "path": "aset3d/ph/plastic_jerrycan/plastic_jerrycan_1k.gltf",
   "untuk": "",
   "sumber": "Poly Haven"
+ },
+ "hdri_qwantani_sunset_puresky": {
+  "judul": "Qwantani Sunset (Pure Sky)",
+  "pembuat": "Greg Zaal, Jarod Guest",
+  "lisensi": "CC0",
+  "url": "https://polyhaven.com/a/qwantani_sunset_puresky",
+  "path": "aset3d/hdri/qwantani_sunset_puresky_2k.hdr",
+  "untuk": "",
+  "sumber": "Poly Haven"
+ },
+ "hdri_belfast_sunset_puresky": {
+  "judul": "Belfast Sunset (Pure Sky)",
+  "pembuat": "Greg Zaal, Dimitrios Savva, Jarod Guest",
+  "lisensi": "CC0",
+  "url": "https://polyhaven.com/a/belfast_sunset_puresky",
+  "path": "aset3d/hdri/belfast_sunset_puresky_2k.hdr",
+  "untuk": "",
+  "sumber": "Poly Haven"
  }
 }
