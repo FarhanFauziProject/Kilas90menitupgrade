@@ -1,5 +1,7 @@
 {
- "id": "",
- "job": "stop",
- "catatan": "SEMUA RENDER VIDEO PENUH DIHENTIKAN - tunggu approval hero frame"
+ "id": "mu-mbg-sfget-g3r-1",
+ "job": "sfget",
+ "proyek": ".",
+ "daftar": "aset3d/sf_mu_mbg_g3r.json",
+ "catatan": "Unduh Old Trafford + makanan (CC-BY) untuk perbaikan hero frame. BUKAN render video."
 }
