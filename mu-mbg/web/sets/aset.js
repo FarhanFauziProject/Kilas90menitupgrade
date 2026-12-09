@@ -9,9 +9,9 @@ import { GLTFLoader } from '../lib/GLTFLoader.js';
 import { HDRLoader } from '../lib/HDRLoader.js';
 
 const BASE = 'aset3d/';
-let MAN = null; const M = {}, T = {}, H = {};
+let MAN = null; const M = {}, T = {}, H = {}, IM = {};
 export const asetMan = () => MAN;
-export async function loadAset(models = [], texs = [], hdris = []) {
+export async function loadAset(models = [], texs = [], hdris = [], imgs = []) {
   MAN = MAN || await (await fetch(BASE + 'MANIFEST.json')).json();
   const gl = new GLTFLoader(), tl = new THREE.TextureLoader(), jobs = [];
   for (const k of models) if (!M[k]) { const e = MAN[k]; if (!e) { console.warn('aset: tidak ada di MANIFEST', k); continue; }
@@ -19,8 +19,10 @@ export async function loadAset(models = [], texs = [], hdris = []) {
   for (const id of texs) for (const k of ['diff', 'nor_gl', 'rough', 'ao']) if (!T[id + ':' + k])
     jobs.push(tl.loadAsync(`${BASE}pht/${id}/${id}_${k}_2k.jpg`).then((t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.userData.mimeType = 'image/jpeg'; if (k === 'diff') t.colorSpace = THREE.SRGBColorSpace; T[id + ':' + k] = t; }).catch(() => {}));
   for (const id of hdris) if (!H[id]) jobs.push(new HDRLoader().loadAsync(`${BASE}hdri/${id}_2k.hdr`).then((t) => { t.mapping = THREE.EquirectangularReflectionMapping; H[id] = t; }));
+  for (const id of imgs) if (!IM[id]) jobs.push(new Promise((ok) => { const im = new Image(); im.onload = () => { IM[id] = im; ok(); }; im.onerror = () => { console.warn('aset img ERR', id); ok(); }; im.src = BASE + id; }));
   await Promise.all(jobs);
 }
+export const img = (id) => IM[id];
 export const hdri = (id) => H[id];
 export const hasAset = (k) => !!M[k];
 

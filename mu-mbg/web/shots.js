@@ -205,7 +205,7 @@ export function buildShots() {
     // S14 the whiteboard writes the sum: US$7,2 M = Rp132,6 T; 1 dapur = Rp4,5 M = 29.467 dapur
     S('S14', (u, lf, t) => { const k = io(u); return { ...kit(t), actors: [], mb: 0.3, cam: cam(L([-1.5, 1.78, -2.7], [-1.58, 1.76, -3.0], k), BOARD, 50), dof: { cinf: 3 }, shadow: { ext: 4 } }; }),
     // S15 "Jadi... 29 ribu dapur!": out over the fields; kitchen buildings appear outward from the first one (low, rising)
-    S('S15', (u, lf, t) => { const k = io(u); return { ...out('kota', t), mb: 0.12, cam: cam(L([36, 28, 62], [50, 52, 96], k), L([0, 4, -20], [0, 0, -50], k), 52), dof: { cinf: 0 }, shadow: { ext: 160, c: [0, -40] }, subY: 1550 }; }),
+    S('S15', (u, lf, t) => { const k = io(u); return { ...out('kota', t), mb: 0.04, cam: cam(L([-7, 2.2, 36], [50, 52, 96], k), L([0, 4.2, 12], [0, 0, -50], k), L(48, 52, k)), dof: { cinf: 0 }, shadow: { ext: 160, c: [0, -40] }, subY: 1550 }; }),
     // S16 the billboard over the field: 29.467 DAPUR, the field to the horizon
     S('S16', (u, lf, t) => { const k = io(u); return { ...out('kota', t), mb: 0.12, cam: cam(L([34, 32, 48], [28, 33, 42], k), [0, 23, -30], 48), dof: { cinf: 0 }, shadow: { ext: 160, c: [0, -60] }, subY: 1600 }; }),
     // S17 "Wih...": the boss amazed, looking up (kitchen)

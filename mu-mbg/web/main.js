@@ -347,7 +347,7 @@ window.renderAt = (t) => { const sh = shotAt(t), st = stAt(sh, t); const mb = mo
 
 async function boot() {
   await fonts(); LOGO = await img('assets/logo_kilas.png'); LOG('fonts, logo');
-  await preloadTex(); await loadAset(ASET_MODELS, ASET_TEX, ASET_HDRI); LOG('textures, aset3d'); const t0 = performance.now(); SETS = { dapur: dapur(), kota: kota(), stadion: stadion() }; LOG('sets built in ' + ((performance.now() - t0) / 1000).toFixed(1) + 's');
+  await preloadTex(); await loadAset(ASET_MODELS, ASET_TEX, ASET_HDRI, ['logo/bgn_2024.png']); LOG('textures, aset3d'); const t0 = performance.now(); SETS = { dapur: dapur(), kota: kota(), stadion: stadion() }; LOG('sets built in ' + ((performance.now() - t0) / 1000).toFixed(1) + 's');
   for (const k in SETS) { SETS[k].visible = false; scene.add(SETS[k]); }
   hemi = new THREE.HemisphereLight('#ffffff', '#444444', 1); scene.add(hemi);
   scene.fog = new THREE.Fog('#c9b9a6', 22, 70);

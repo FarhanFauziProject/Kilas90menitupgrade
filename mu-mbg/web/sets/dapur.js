@@ -9,7 +9,7 @@ import * as THREE from '../lib/three.module.js';
 import { mat, mesh, canvasTex, textPlane, redraw, sun, rng } from './util.js';
 import { pbr, box, cyl } from './gang.js';
 import { omprengGeo, steelMat, riceGrains } from './ompreng.js';
-import { put, inst, pbrA, hasAset } from './aset.js';
+import { put, inst, pbrA, hasAset, img } from './aset.js';
 
 const SANS = (w, px) => `${w} ${Math.round(px)}px Manrope, sans-serif`, MONT = (w, px) => `${w} ${Math.round(px)}px Montserrat, sans-serif`;
 const fmt = (n) => Math.round(n).toLocaleString('id-ID');
@@ -89,19 +89,26 @@ export function boardDraw(p) { return (g, w, h) => { g.fillStyle = '#fbfbf8'; g.
 function calcDraw(p) { return (g, w, h) => { g.fillStyle = '#b9c4a8'; g.fillRect(0, 0, w, h); const s = String(p.v ?? '0'); g.fillStyle = '#20261c'; let fs = h * 0.6; g.font = `700 ${fs}px "Courier New", monospace`; const tw = g.measureText(s).width; if (tw > w * 0.92) { fs *= w * 0.92 / tw; g.font = `700 ${fs}px "Courier New", monospace`; } g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillText(s, w * 0.96, h * 0.56);
   g.font = `700 ${h * 0.16}px Manrope`; g.textAlign = 'left'; g.fillText(p.unit || '', w * 0.04, h * 0.16); }; }
 // the wall sign
-function signDraw(g, w, h) {   // SPPG-style signboard (navy + gold, like the real ones) with our own leaf emblem: no state emblem / Garuda
+// the SPPG signboard (navy + gold like the real ones) with the Badan Gizi Nasional logo (aset3d/logo, Wikimedia Commons, public domain insignia)
+function logoAt(g, cx, cy, R) { const im = img('logo/bgn_2024.png'); if (im) { g.drawImage(im, cx - R, cy - R * im.height / im.width, R * 2, R * 2 * im.height / im.width); return; }
+  g.fillStyle = '#cfe6ef'; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.fill(); }
+function signDraw(g, w, h) {
   g.fillStyle = '#0f2347'; g.fillRect(0, 0, w, h); g.strokeStyle = '#c9a24a'; g.lineWidth = h * 0.05; g.strokeRect(h * 0.05, h * 0.05, w - h * 0.1, h - h * 0.1);
-  const cx = h * 0.62, cy = h / 2, R = h * 0.36; g.fillStyle = '#cfe6ef'; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.fill(); g.lineWidth = h * 0.035; g.strokeStyle = '#c9a24a'; g.stroke();
-  g.fillStyle = '#0f2347'; g.beginPath(); g.arc(cx, cy, R * 0.74, 0, 7); g.fill();
-  g.fillStyle = '#c9a24a'; g.beginPath(); g.ellipse(cx, cy + R * 0.18, R * 0.46, R * 0.2, 0, 0, Math.PI); g.fill(); g.fillRect(cx - R * 0.5, cy + R * 0.14, R, R * 0.06);
-  for (const sd of [-1, 1]) { g.fillStyle = sd < 0 ? '#5fae3f' : '#7cc24f'; g.save(); g.translate(cx + sd * R * 0.06, cy + R * 0.08); g.rotate(sd * 0.7); g.beginPath(); g.ellipse(0, -R * 0.26, R * 0.13, R * 0.3, 0, 0, 7); g.fill(); g.restore(); }
+  logoAt(g, h * 0.62, h / 2, h * 0.37);
   const x0 = h * 1.12; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = '#ffffff'; g.font = MONT(900, h * 0.34); g.fillText('DAPUR MBG', x0, h * 0.34);
-  g.fillStyle = '#e3c06a'; g.font = SANS(800, h * 0.12); g.fillText('SATUAN PELAYANAN PEMENUHAN GIZI · BANDUNG', x0, h * 0.62);
-  g.fillStyle = '#cfe6ef'; g.font = SANS(700, h * 0.1); g.fillText('3.000 PORSI / HARI', x0, h * 0.8); }
+  g.fillStyle = '#e3c06a'; g.font = SANS(800, h * 0.11); g.fillText('SATUAN PELAYANAN PEMENUHAN GIZI · BANDUNG', x0, h * 0.62);
+  g.fillStyle = '#cfe6ef'; g.font = SANS(700, h * 0.1); g.fillText('BADAN GIZI NASIONAL · 3.000 PORSI / HARI', x0, h * 0.8); }
+// the big facade sign of an SPPG building (outside)
+export function sppgFacade(g, w, h) {
+  g.fillStyle = '#0f2347'; g.fillRect(0, 0, w, h); g.fillStyle = '#c9a24a'; g.fillRect(0, h * 0.9, w, h * 0.1); g.fillRect(0, 0, w, h * 0.04);
+  logoAt(g, h * 0.52, h * 0.47, h * 0.36);
+  const x0 = h * 1.0; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = '#ffffff'; g.font = MONT(900, h * 0.2); g.fillText('SATUAN PELAYANAN PEMENUHAN GIZI', x0, h * 0.3);
+  g.fillStyle = '#e3c06a'; g.font = MONT(900, h * 0.17); g.fillText('SPPG BANDUNG · DAPUR MBG', x0, h * 0.56);
+  g.fillStyle = '#cfe6ef'; g.font = SANS(800, h * 0.1); g.fillText('BADAN GIZI NASIONAL REPUBLIK INDONESIA', x0, h * 0.77); }
 
 // ================= the kitchen =================
-export const ASET_MODELS = ['lemari_stainless', 'kitchen_set_resto', 'pisang_scan', 'plastic_crate_01', 'plastic_crate_03', 'small_lpg_tank', 'steel_frame_shelves_03', 'plastic_container', 'industrial_storage_cart', 'metal_trash_can', 'WetFloorSign_01', 'pot_enamel_01', 'metal_jug'];
-export const ASET_TEX = ['anti_skid_tiles', 'long_white_tiles', 'white_plaster_02'];
+export const ASET_MODELS = ['rollershutter_door', 'exterior_aircon_unit', 'lemari_stainless', 'kitchen_set_resto', 'pisang_scan', 'plastic_crate_01', 'plastic_crate_03', 'small_lpg_tank', 'steel_frame_shelves_03', 'plastic_container', 'industrial_storage_cart', 'metal_trash_can', 'WetFloorSign_01', 'pot_enamel_01', 'metal_jug'];
+export const ASET_TEX = ['anti_skid_tiles', 'long_white_tiles', 'white_plaster_02', 'box_profile_metal_sheet', 'concrete_floor_01'];
 export const ASET_HDRI = ['newman_cafeteria', 'empty_warehouse_01'];
 export function dapur() {
   const S = new THREE.Group(); S.name = 'dapur'; const P = S.userData.props = {}; S.userData.tags = {};
@@ -205,6 +212,38 @@ export function dapur() {
 
 // ================= the field of kitchens (from the air) =================
 const N_DAPUR = 29467;
+const SIGN_G = (() => { const g = new THREE.BoxGeometry(14.2, 2.8, 0.4); g.translate(0, 5.6, 12.4); return g; })();
+// the first kitchen, close up (S15 opens on it): an SPPG building like the real ones: white walls, a navy fascia with the big sign, a zinc roof,
+// louvred windows, roller shutters at the loading bay, AC units, a delivery van, plants and a fence; front faces +z, 14 x 24 m
+function sppgBuilding() {
+  const G = new THREE.Group(), wall = pbrA('white_plaster_02', [5, 2], { color: '#f4f3ef', flat: true, ns: 0.6 }), wallS = pbrA('white_plaster_02', [8, 2], { color: '#f4f3ef', flat: true, ns: 0.6 });
+  const navy = mat('#0f2347', { roughness: 0.55 }), gold = mat('#c9a24a', { roughness: 0.4, metalness: 0.4 }), glass = new THREE.MeshStandardMaterial({ color: '#1b2a36', metalness: 0.2, roughness: 0.08 }), frame = mat('#e9ebee', { roughness: 0.4, metalness: 0.3 });
+  box(G, 14, 4.2, 24, wall, 0, 2.1, 0).material = [wallS, wallS, wall, wall, wall, wall];
+  box(G, 14.3, 0.35, 24.3, mat('#9a968e', { roughness: 0.9 }), 0, 0.17, 0);
+  const roof = mesh(new THREE.ExtrudeGeometry((() => { const sh = new THREE.Shape(); sh.moveTo(-7.6, 0); sh.lineTo(7.6, 0); sh.lineTo(0, 2.3); sh.closePath(); return sh; })(), { depth: 25, bevelEnabled: false }), pbrA('box_profile_metal_sheet', [4, 6], { color: '#c4c9ce', flat: true, metal: 0.4, rough: 0.55 }), 0, 4.2, -12.5); G.add(roof);
+  box(G, 14.4, 2.9, 0.4, wall, 0, 5.65, 12.75); box(G, 13.6, 2.3, 0.1, navy, 0, 5.6, 12.98); box(G, 13.6, 0.1, 0.14, gold, 0, 4.42, 13.0); box(G, 13.6, 0.1, 0.14, gold, 0, 6.78, 13.0);
+  const sg = textPlane(13.2, 2.1, sppgFacade, { pw: 2400, rough: 0.5 }); sg.position.set(0, 5.6, 13.04); G.add(sg);
+  // front: glass door with a canopy, windows; side: louvred windows; back corner: the loading bay with roller shutters
+  box(G, 2.4, 2.5, 0.08, glass, -3.2, 1.6, 12.02); box(G, 2.6, 0.1, 0.12, frame, -3.2, 2.88, 12.04); box(G, 0.06, 2.5, 0.12, frame, -3.2, 1.6, 12.04);
+  box(G, 3.4, 0.14, 1.6, navy, -3.2, 3.2, 12.8);
+  for (const x of [1.0, 4.4]) { box(G, 2.4, 1.3, 0.06, glass, x, 2.2, 12.02); box(G, 2.6, 0.08, 0.1, frame, x, 2.88, 12.04); box(G, 2.6, 0.08, 0.1, frame, x, 1.52, 12.04); for (let i = 0; i < 5; i++) box(G, 2.4, 0.04, 0.12, frame, x, 1.65 + i * 0.27, 12.06).rotation.x = 0.5; }
+  for (let z = -9; z <= 9; z += 4.5) { box(G, 0.06, 1.2, 2.4, glass, 7.02, 2.4, z); for (let i = 0; i < 5; i++) box(G, 0.12, 0.04, 2.4, frame, 7.05, 1.9 + i * 0.25, z).rotation.z = -0.5; }
+  if (hasAset('rollershutter_door')) for (const z of [-6, -9.4]) put(G, 'rollershutter_door', { w: 3.0, x: 7.05, z, ry: Math.PI / 2 });
+  if (hasAset('exterior_aircon_unit')) for (const [x, y] of [[5.6, 3.3], [2.6, 3.3]]) put(G, 'exterior_aircon_unit', { w: 1.6, x, y, z: 12.1 });
+  // forecourt: paving, a low fence with a gate, potted plants, the delivery van (white box van with the MBG livery)
+  const pave = mesh(new THREE.PlaneGeometry(20, 12), pbrA('concrete_floor_01', [5, 3], { color: '#ffffff', flat: true }), 0, 0.02, 18); pave.rotation.x = -Math.PI / 2; pave.castShadow = false; G.add(pave);
+  for (let x = -9.5; x <= 9.5; x += 0.25) if (Math.abs(x) > 2.2) box(G, 0.05, 1.1, 0.05, mat('#2a2d33', { metalness: 0.6, roughness: 0.4 }), x, 0.55, 24);
+  box(G, 19, 0.06, 0.06, mat('#2a2d33', { metalness: 0.6, roughness: 0.4 }), 0, 1.08, 24); box(G, 19, 0.4, 0.3, mat('#d8d4cc', { roughness: 0.9 }), 0, 0.2, 24);
+  const plant = (x, z) => { cyl(G, 0.3, 0.25, 0.5, mat('#3a3a3a', { roughness: 0.8 }), x, 0.25, z, 12); const r = rng(Math.round(x * 10 + z)); for (let i = 0; i < 7; i++) { const l = mesh(new THREE.SphereGeometry(0.28, 10, 8), mat(i % 2 ? '#2f6e2a' : '#3f8a34', { roughness: 0.7 }), x + (r() - 0.5) * 0.4, 0.75 + r() * 0.5, z + (r() - 0.5) * 0.4); l.scale.set(1, 1.3, 1); G.add(l); } };
+  for (const x of [-6.2, -0.4, 6.4]) plant(x, 12.9);
+  { const V = new THREE.Group(); V.position.set(4.2, 0, 18.5); V.rotation.y = -0.35; G.add(V); const white = mat('#f4f4f2', { roughness: 0.35, metalness: 0.1 }), dark = mat('#1a1c20', { roughness: 0.6 });
+    box(V, 2.0, 2.2, 3.6, white, 0, 1.5, -0.6); box(V, 1.9, 1.5, 1.5, white, 0, 1.15, 1.9); box(V, 1.8, 0.7, 0.05, glass, 0, 1.55, 2.66).rotation.x = -0.3;
+    for (const [x, z] of [[-0.85, 1.7], [0.85, 1.7], [-0.85, -1.7], [0.85, -1.7]]) cyl(V, 0.36, 0.36, 0.26, dark, x, 0.36, z, 16).rotation.z = Math.PI / 2;
+    for (const sd of [-1, 1]) { const lv = textPlane(3.2, 1.6, (g, w, h) => { g.fillStyle = '#f4f4f2'; g.fillRect(0, 0, w, h); g.fillStyle = '#0f2347'; g.fillRect(0, h * 0.72, w, h * 0.28); logoAt(g, h * 0.36, h * 0.36, h * 0.28);
+        g.fillStyle = '#0f2347'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.font = MONT(900, h * 0.22); g.fillText('MAKAN BERGIZI', h * 0.75, h * 0.26); g.fillText('GRATIS', h * 0.75, h * 0.5);
+        g.fillStyle = '#ffffff'; g.font = SANS(800, h * 0.12); g.fillText('SPPG BANDUNG · PENGANTARAN', w * 0.06, h * 0.86); }, { pw: 1000, rough: 0.4 });
+      lv.position.set(sd * 1.01, 1.55, -0.6); lv.rotation.y = sd * Math.PI / 2; G.add(lv); V.add(lv); } }
+  return G; }
 export function kota() {
   const S = new THREE.Group(); S.name = 'kota'; const P = S.userData.props = {};
   // terrain: rice fields and green, a procedural photo-ish texture, very large
@@ -219,9 +258,10 @@ export function kota() {
   const bandG = new THREE.BoxGeometry(14.05, 0.6, 24.05); bandG.translate(0, 3.2, 0);
   const pts = []; const r = rng(4), SP = 44, NN = Math.ceil(Math.sqrt(N_DAPUR) / 2) + 2;
   for (let i = -NN; i <= NN; i++) for (let j = -NN; j <= NN; j++) { const x = i * SP + (r() - 0.5) * 12, z = j * SP * 1.25 + (r() - 0.5) * 12; pts.push([x, z, Math.hypot(x, z * 0.9) + r() * 20, (r() - 0.5) * 0.25]); }
-  pts.sort((a, b) => a[2] - b[2]); const n = Math.min(N_DAPUR, pts.length);
-  const I = []; for (const [geo, m] of [[bodyG, mat('#eceae4', { roughness: 0.8 })], [roofG, new THREE.MeshStandardMaterial({ color: '#8d969e', metalness: 0.55, roughness: 0.45 })], [bandG, mat('#2f7a4a', { roughness: 0.6 })]]) {
-    const M = new THREE.InstancedMesh(geo, m, n); for (let k = 0; k < n; k++) { const [x, z, , ry] = pts[k]; M.setMatrixAt(k, M4(x, 0, z, ry, 1)); } M.castShadow = true; M.receiveShadow = true; M.count = 1; S.add(M); I.push(M); }
+  pts.sort((a, b) => a[2] - b[2]); pts[0] = [0, 0, 0, 0]; const n = Math.min(N_DAPUR, pts.length);
+  const I = []; for (const [geo, m] of [[bodyG, mat('#eceae4', { roughness: 0.8 })], [roofG, new THREE.MeshStandardMaterial({ color: '#8d969e', metalness: 0.55, roughness: 0.45 })], [bandG, mat('#0f2347', { roughness: 0.6 })], [SIGN_G, new THREE.MeshStandardMaterial({ map: canvasTex(1024, 256, sppgFacade), roughness: 0.6 })]]) {
+    const M = new THREE.InstancedMesh(geo, m, n); for (let k = 0; k < n; k++) { const [x, z, , ry] = pts[k]; M.setMatrixAt(k, k === 0 ? M4(0, -50, 0, 0, 0.001) : M4(x, 0, z, ry, 1)); } M.castShadow = true; M.receiveShadow = true; M.count = 1; S.add(M); I.push(M); }
+  S.add(sppgBuilding());
   // roads: a grey grid
   const roadM = mat('#6d6a64', { roughness: 0.95 }); for (let i = -NN; i <= NN; i++) { const a = mesh(new THREE.PlaneGeometry(8, NN * 2 * SP * 1.25), roadM, i * SP + SP / 2, 0.05, 0); a.rotation.x = -Math.PI / 2; a.castShadow = false; S.add(a); }
   // the counter billboard on a pylon near the first kitchen
