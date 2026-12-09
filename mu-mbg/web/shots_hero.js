@@ -12,7 +12,7 @@ const hd = (a, b) => Math.atan2(b[0] - a[0], b[1] - a[1]) * 180 / Math.PI;   // 
 const W = (i, ...words) => words.map((w, k) => [w, i + 0.05 + 0.05 * k, i + 0.95]);
 export const SUBC = [W(0, 'DIJUAL...'), W(2, 'TRILIUN'), W(3, '29.000', 'DAPUR!'), W(4, 'OMPRENG.'), W(5, 'HAMPIR', 'DUA MU...'), W(6, 'DAPUR', 'UJANG?')];   // (the TV frame, t = 1, has noSub)
 
-const KLOOK = { envI: 0.45, hemi: ['#a9bcd6', '#4a403a', 0.5], sat: 1.06, expo: 1.05, bloom: 0.38, curve: 0.22, lift: 0.03, liftCol: '#1d3640', gain: '#fff4e6', ao: 0.75, glow: 0.1 };
+export const KLOOK = { envI: 0.45, hemi: ['#a9bcd6', '#4a403a', 0.5], sat: 1.06, expo: 1.05, bloom: 0.38, curve: 0.22, lift: 0.03, liftCol: '#1d3640', gain: '#fff4e6', ao: 0.75, glow: 0.1 };
 const steam = (t) => [0, 1, 2].map((i) => ({ key: 'steam' + i, kind: 'steam', p: [[1.55, 1.25, -5.9], [2.6, 1.25, -5.9], [3.65, 1.25, -5.9]][i], size: 0.9, aspect: 0.7, k: (0.4 + i * 0.33) % 1, s: 1 }));
 
 export async function augment(SETS) { await heroDapur(SETS.dapur); await heroDapur2(SETS.dapur); await heroKota(SETS.kota); await heroStadion(SETS.stadion); heroLight(SETS.dapur); await heroChaos(SETS.dapur); }

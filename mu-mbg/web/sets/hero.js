@@ -93,7 +93,7 @@ export async function heroDapur2(S) {
     G.add(trays(m, { seed: 5, lod: 'mid' }));
     const al = mesh(new THREE.SphereGeometry(0.07, 16, 10), new THREE.MeshStandardMaterial({ color: '#ff2a1a', emissive: '#ff2a1a', emissiveIntensity: 1.2 }), 0.5, 3.55, -2.5); al.castShadow = false; G.add(al);
     const pl = new THREE.PointLight('#ff3a20', 1.5, 5, 1.8); pl.position.set(0.5, 3.3, -2.5); G.add(pl);
-    G.userData.update = () => {}; P.kacau = G; }
+    G.userData.update = (p) => { const on = p.t == null || Math.sin(p.t * 2 * Math.PI * 2.2) > -0.2; al.material.emissiveIntensity = on ? 1.2 : 0.05; pl.intensity = on ? 1.5 : 0; }; P.kacau = G; }
 }
 
 // ---- H3: the field of kitchens: rice terraces and hills toward the horizon (the procedural field stays underneath) ----
@@ -177,7 +177,7 @@ export async function heroChaos(S) { const P = S.userData.props;
   { const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), rr = rng(5); for (let i = 0; i < 220; i++) { const th = rr() * 6.28, ph = rr() * 1.3, d = 0.06 + rr() * 0.42, s = 0.006 + rr() * 0.01;
       const big = i < 26, sz = big ? 0.02 + rr() * 0.03 : s;   // a few clumps among the grains
       m4.compose(new THREE.Vector3(Math.cos(th) * Math.sin(ph) * d, 0.05 + Math.cos(ph) * d * 0.6, Math.sin(th) * Math.sin(ph) * d), q.setFromEuler(new THREE.Euler(rr() * 3, rr() * 3, 0)), new THREE.Vector3(sz * 1.6, sz, sz)); rice.setMatrixAt(i, m4); } }
-  fly.userData.update = (p) => { fly.position.set(...(p.p || [2.75, 2.0, -2.3])); fly.rotation.set(...(p.r || [0.7, 0.4, -0.5])); }; P.terbang = fly;
+  fly.userData.update = (p) => { fly.position.set(...(p.p || [2.75, 2.0, -2.3])); fly.rotation.set(...(p.r || [0.7, 0.4, -0.5])); const b = p.b ?? 1; rice.visible = b > 0.01; rice.scale.setScalar(Math.max(0.001, b)); }; P.terbang = fly;
   // a fried drumstick (placeholder until the scanned chicken arrives from the laptop): lathe body, crumb bump, bone end
   const dk = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#808080'; g.fillRect(0, 0, w, h); const rr = rng(8); for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(${rr() < 0.5 ? 255 : 0},${rr() < 0.5 ? 255 : 0},0,.35)`.replace(/,0,/, ',0,'); const v = Math.round(90 + rr() * 120); g.fillStyle = `rgb(${v},${v},${v})`; g.beginPath(); g.arc(rr() * w, rr() * h, 2 + rr() * 5, 0, 7); g.fill(); } });
   const prof = []; for (let i = 0; i <= 24; i++) { const y = i / 24; prof.push(new THREE.Vector2(y < 0.62 ? 0.045 * Math.sin(Math.PI * Math.min(1, (y + 0.08) / 0.75)) + 0.012 : 0.012 - 0.002 * (y - 0.62), y * 0.2)); }
