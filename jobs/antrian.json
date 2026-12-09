@@ -1,7 +1,7 @@
 {
- "id": "mu-mbg-sfget-g3r-3",
+ "id": "mu-mbg-sfget-makanan-1",
  "job": "sfget",
  "proyek": ".",
- "daftar": "aset3d/sf_mu_mbg_g3r.json",
- "catatan": "Unduh Old Trafford + makanan (CC-BY). Butuh token Sketchfab baru di Documents\\FortuneFolly\\sketchfab_token.txt. BUKAN render."
+ "daftar": "aset3d/sf_mu_mbg_makanan.json",
+ "catatan": "Unduh model makanan saja (ayam, tempe, sayur), tanpa Old Trafford. BUKAN render."
 }
