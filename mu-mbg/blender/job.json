@@ -2,6 +2,5 @@
  "shots": "shots_film",
  "audio": "mix.m4a",
  "fps": 30,
- "kecil_lebar": 1080,
- "catatan": "G7 FINAL: film penuh 1080x1920 30 fps (shots_film + mix.m4a). qa/mu-mbg-video_kecil.mp4 kali ini berukuran PENUH 1080 (kecil_lebar)."
+ "catatan": "G7 FINAL sudah diekspor (qa/mu-mbg-g7/MU-MBG_final_1080x1920.mp4). Render berikutnya: video kecil 540 seperti biasa."
 }

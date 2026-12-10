@@ -53,3 +53,8 @@ Semua shot lain dibangun baru dengan rig, set, dan prop yang sudah ada.
 - S21: langit malam agak gelap.
 
 Kualitas belum dinilai sendiri; menunggu persetujuan Farhan. Render final 1080×1920 baru dilakukan setelah draft ini disetujui.
+
+## FINAL (job mu-mbg-final-1)
+- `MU-MBG_final_1080x1920.mp4`: 1080×1920, 30 fps, 59,27 dtk, audio AAC (puncak −1,4 dB, tidak clipping)
+- `MU-MBG_preview_540.mp4`: preview ringan
+- Lembar kontak dari render final: `final_lembar_0-30.jpg`, `final_lembar_30-59.jpg`
