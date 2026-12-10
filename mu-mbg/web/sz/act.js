@@ -81,3 +81,50 @@ export const blinkAt = (t, times) => (times.some((b) => t > b && t < b + 0.1) ? 
 // the moments a foot lands (every stride along the path): scan a position function x(t) from t0 to t1
 export function footfalls(xf, t0, t1, stride = 0.36, step = 1 / 240) { const out = []; let prev = 0; const x0 = xf(t0);
   for (let t = t0; t <= t1; t += step) { const n = Math.floor(Math.abs(xf(t) - x0) / stride); if (n > prev) { out.push(+t.toFixed(3)); prev = n; } } return out; }
+
+// ================= G5 acting primitives (reusable) =================
+// Pose keyframes. keys = [[t, pose, ease], ...]: numbers and arrays interpolate (nested objects too: hands, feet, brows, look);
+// strings and booleans (ex, eyes, hand kinds, tool) switch early in a transition (at `sw`, 0.3 by default), so the face leads the body.
+// A key repeated with the same pose is a hold. No binary pose switching: every move has an ease and an in-between.
+export function mixPose(a, b, k, sw = 0.3) {
+  if (a === undefined) return b; if (b === undefined) return a;
+  if (typeof a === 'number' && typeof b === 'number') return a + (b - a) * k;
+  if (Array.isArray(a) && Array.isArray(b)) return a.map((v, i) => mixPose(v, b[i], k, sw));
+  if (a && b && typeof a === 'object' && typeof b === 'object') { const o = {}; for (const key of new Set([...Object.keys(a), ...Object.keys(b)])) o[key] = mixPose(a[key], b[key], k, sw); return o; }
+  return k < sw ? a : b; }
+export function P(t, keys, sw) {
+  if (t <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i++) { const [t1, p1, e] = keys[i]; if (t <= t1) { const [t0, p0] = keys[i - 1]; return mixPose(p0, p1, (E[e || 'io'])((t - t0) / Math.max(1e-6, t1 - t0)), sw); } }
+  return keys[keys.length - 1][1]; }
+// Anticipation -> action -> overshoot -> settle, as one curve: 0 at rest, dips to -dip just before t0 (the wind-up), springs to 1 after t0
+// with overshoot (f Hz, damping z). Drive any value with it: lerp(rest, goal, antic(...)).
+export function antic(t, t0, o = {}) { const pre = o.pre ?? 0.16, dip = o.dip ?? 0.22;
+  if (t <= t0 - pre) return 0; if (t < t0) { const k = (t - (t0 - pre)) / pre; return -dip * Math.sin(k * Math.PI * 0.5); }
+  const s = spring(t, t0, o.f ?? 3.0, o.z ?? 0.38), k = Math.min(1, (t - t0) / 0.05); return -dip * (1 - k) + s * k; }
+// Recoil: a hit at t0 knocks a value by amp, it comes back with a damped wobble (heads after a header, a body after a scare)
+export const recoil = (t, t0, amp = 1, f = 2.6, d = 4.5) => (t <= t0 ? 0 : amp * Math.exp(-(t - t0) * d) * Math.cos((t - t0) * f * 2 * Math.PI));
+// Delayed secondary motion: the same driver read late (and softened), for caps, hands, bellies, paper ends that follow the body
+export const late = (f, t, lag = 0.08, soft = 1) => soft * f(t - lag);
+// Eyes on a target: where `to` is from `from` as seen through the shot's camera (pos, look, fov; 9:16), as the rig's look [x, y] (-1..1, y down)
+export function lookAt(cam, from, to, gain = 6) { const pj = (q) => { const f = norm(sub(cam.look, cam.pos)), r = norm([-f[2], 0, f[0]]), u = cross(r, f), d = sub(q, cam.pos), z = dot(d, f), th = Math.tan((cam.fov || 40) * Math.PI / 360);
+    return [dot(d, r) / (z * th * 0.5625), dot(d, u) / (z * th)]; };
+  const a = pj(from), b = pj(to), dx = b[0] - a[0], dy = -(b[1] - a[1]), L = Math.hypot(dx, dy) || 1, m = Math.min(1, L * gain); return [dx / L * m, dy / L * m]; }
+const sub = (a, b) => a.map((v, i) => v - b[i]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], norm = (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l); },
+  cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+// Expression transitions: [[t, { ex, eyes, brows, mouth }], ...]; brows ease across, the rest switches, with a short blink at each change
+// (a face never pops from one state to the next). Returns the face fields to spread into the pose.
+export function face(t, keys, blinkDur = 0.07) { let i = 0; while (i + 1 < keys.length && t >= keys[i + 1][0]) i++;
+  const cur = keys[i][1], nxt = keys[i + 1], tr = nxt ? Math.max(0, Math.min(1, (t - (nxt[0] - 0.12)) / 0.12)) : 0, out = { ...cur };
+  if (nxt && tr > 0 && cur.brows && nxt[1].brows) out.brows = mixPose(cur.brows, nxt[1].brows, E.io(tr));
+  const since = t - keys[i][0]; if (i > 0 && since < blinkDur) out.blink = 1 - since / blinkDur; return out; }
+// Action -> reaction chains: beats([['kick', 56.05], ['hit', '+0.3'], ['flinch', 'hit+0.08']]) -> { kick: 56.05, hit: 56.35, flinch: 56.43 }
+// so a reaction is always timed from its cause, never from the clock
+export function beats(list) { const B = {}; let prev = 0; for (const [k, v] of list) { let t;
+    if (typeof v === 'number') t = v; else if (v[0] === '+') t = prev + parseFloat(v.slice(1)); else { const m = v.match(/^(\w+)([+-][\d.]+)?$/); t = B[m[1]] + (m[2] ? parseFloat(m[2]) : 0); }
+    B[k] = t; prev = t; } return B; }
+// Asymmetry: a pose never mirrors. Shifts one hand up and the other out, tilts the head and the torso a little (amt -1..1)
+export function asym(p, amt = 0.5) { const o = { ...p, head: (p.head || 0) + 7 * amt, torso: (p.torso || 0) - 4 * amt };
+  if (p.hands) o.hands = { L: p.hands.L && [p.hands.L[0] - 30 * amt, p.hands.L[1] + 60 * amt, p.hands.L[2]], R: p.hands.R && [p.hands.R[0] + 20 * amt, p.hands.R[1] - 40 * amt, p.hands.R[2] + 30 * amt] };
+  return o; }
+// Ballistic offset (metres) t seconds after a release with velocity v [x, y, z], gravity g: for props leaving a pinned contact point
+export const fly = (v, t, g = 9.8) => [v[0] * t, v[1] * t - 0.5 * g * t * t, v[2] * t];

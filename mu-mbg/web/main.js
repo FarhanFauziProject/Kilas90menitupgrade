@@ -18,6 +18,7 @@ const camera = new THREE.PerspectiveCamera(40, W / H, 0.1, 90000);
 const LOG = (m) => console.log('T: ' + m);
 async function fonts() { for (const [fam, file, w] of [['Montserrat', 'montserrat-latin-800-normal.woff2', '800'], ['Montserrat', 'montserrat-latin-900-normal.woff2', '900'], ['Manrope', 'manrope-800.ttf', '800']]) { const f = new FontFace(fam, `url(fonts/${file})`, { weight: w }); await f.load(); document.fonts.add(f); } }
 const img = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+const PINS = new Map();   // pinned contact points, see poseState
 const NOSUB = new URLSearchParams(location.search).has('nosub');   // readability check: the frame without subtitles
 let SETS = {}, hemi, sky, skyU, SHOTS = [], TOTAL = 0, LOGO = null;
 const SKY0 = [[0.83, 0.9, 0.98], [0.33, 0.56, 0.9]];
@@ -180,12 +181,22 @@ function poseState(st, f) {
   scene.fog.color.set(L.fog[0]); scene.fog.near = L.fog[1]; scene.fog.far = L.fog[2]; sky.visible = !!L.sky;
   const sc = L.skyCols || SKY0; skyU.a.value.set(...sc[0]); skyU.b.value.set(...sc[1]); skyU.cov.value = L.clouds ?? 1.0;
   const sl = set.userData.sun, sh0 = set.userData.sunHome; const c = st.cam;
+  // pinned contacts: a prop may need where a hand / shoe WAS at another moment (pin: [t, actor, mark]), e.g. a drumstick flying off the foot
+  // that kicked it at t. That moment is posed off-screen once (its own camera), cached, and the frame is posed afresh below
+  const pinList = []; for (const p of Object.values(st.props || {})) if (p) { if (p.pin) pinList.push(p.pin); if (p.arc) for (const e of [p.arc.a, p.arc.b]) if (e && typeof e[1] === 'string') pinList.push(e); }
+  for (const pin of pinList) if (!PINS.has(pin.join('|'))) { const p = { pin }; const [T, id, key] = p.pin, st2 = stAt(shotAt(T), T), a0 = (st2.actors || []).find((q) => q.id === id);
+    if (!a0) { PINS.set(p.pin.join('|'), null); continue; } setCamera(st2.cam, 0, null); const a = a0.face === undefined ? a0 : faceYaw(a0, camera), t = toon(id); t.draw(a);
+    t.place(a.x, a.z, camera, a.y || 0); if (a.roll) t.root.rotateZ(a.roll * Math.PI / 180); const k = a.scale || 1; t.root.scale.set(k * (a.sx || 1), k * (a.sy || 1), 1); t.root.updateMatrixWorld();
+    PINS.set(p.pin.join('|'), a._j && a._j[key] ? t.spotPx(...a._j[key]).toArray() : null); }
   setCamera(c, f, st.kick);
   const acts = st.actors || [];
   for (const a of acts) { const t = toon(a.id); t.place(a.x, a.z, camera, a.y || 0); }
   const focus = st.dof?.focus ?? autoFocus(st, acts);
   const offTags = tagsHidden(set, st); for (const [k, arr] of Object.entries(set.userData.tags || {})) for (const o of arr) o.visible = !offTags.includes(k);
-  for (const [k, o] of Object.entries(set.userData.props || {})) { const p = (st.props || {})[k]; o.visible = !!p; if (p) o.userData.update(p, camera); }
+  for (const [k, o] of Object.entries(set.userData.props || {})) { let p = (st.props || {})[k]; o.visible = !!p; if (p && p.pin) { const w = PINS.get(p.pin.join('|')), off = p.off || [0, 0, 0]; if (w) p = { ...p, p: [w[0] + off[0], w[1] + off[1], w[2] + off[2]] }; }
+      // arc: from a to b (each a world point or a pin [t, actor, mark]), k = 0..1 along it, h = peak height above the chord (a toss)
+      if (p && p.arc) { const at = (e) => (typeof e[1] === 'string' ? PINS.get(e.join('|')) : e), A = at(p.arc.a), B = at(p.arc.b), k = p.arc.k ?? 0, h = p.arc.h ?? 0.4, off = p.off || [0, 0, 0];
+        if (A && B) p = { ...p, p: [0, 1, 2].map((i) => A[i] + (B[i] - A[i]) * k + off[i] + (i === 1 ? 4 * h * k * (1 - k) : 0)) }; } if (p) o.userData.update(p, camera); }
   for (const [k, o] of Object.entries(set.userData.movers || {})) { const m = (st.move || {})[k.replace('mover_', '')] || {}, h = o.userData.home;   // moving tanks: offset along the zone axes
     o.position.set(h.p.x + (m.dx || 0), h.p.y + (m.dy || 0), h.p.z + (m.dz || 0)); o.rotation.set(m.drx || 0, h.ry + (m.dry || 0), m.drz || 0, 'YXZ');
     // road wheels, sprocket and idler (nodes named wheel_*) roll with the distance moved along the tank's own length
