@@ -213,7 +213,11 @@ function poseState(st, f) {
   // rig characters may give a world heading (face, deg: 0 = toward +z, 90 = toward +x): the drawn yaw is that heading seen from the camera
   // cheat (0..1): the head's drawn angle swings that much toward the camera (staging: a face stays readable while it looks past us);
   // cheatB: the same for the body
-  for (const a0 of acts) { const a = a0.face === undefined ? a0 : faceYaw(a0, camera);
+  // lookProp: the eyes follow where a prop was actually placed this frame (its rendered position on screen, not a guess): { lookProp: 'ayamBola', lookGain }
+  const lookProp = (a) => { const o = (set.userData.props || {})[a.lookProp]; if (!o || !o.visible) return a.look;
+    const P = o.getWorldPosition(new THREE.Vector3()).project(camera), H = new THREE.Vector3(a.x, (a.y || 0) + 1.72 * (a.scale || 1) * 0.74, a.z).project(camera);
+    const dx = (P.x - H.x) * camera.aspect, dy = -(P.y - H.y), L = Math.hypot(dx, dy) || 1, m = Math.min(1, L * (a.lookGain ?? 5)); return [dx / L * m, dy / L * m]; };
+  for (const a00 of acts) { const a0 = a00.lookProp ? Object.assign(a00, { look: lookProp(a00) }) : a00, a = a0.face === undefined ? a0 : faceYaw(a0, camera);
     const t = toon(a.id); t.root.visible = true; t.draw(a); a0._j = a._j; t.place(a.x, a.z, camera, a.y || 0); if (a.roll) t.root.rotateZ(a.roll * Math.PI / 180); const k = a.scale || 1; t.root.scale.set(k * (a.sx || 1), k * (a.sy || 1), 1); }   // roll: whole body in the picture plane (slips, falls)
   // contact: a prop with { on: actor id, at: 'footR' | 'handL' ..., off: [x, y, z] metres } sits where that hand or shoe was drawn this frame
   for (const [k, o] of Object.entries(set.userData.props || {})) { const p = (st.props || {})[k], a = p && p.on && acts.find((q) => q.id === p.on);

@@ -2,7 +2,7 @@
 // stick limbs, ball hands, costume shapes with stitching. Drawn on a canvas every frame, shown as a camera-facing
 // card that takes the scene light and casts a silhouette shadow. Effects / markers are unlit cards.
 import * as THREE from '../lib/three.module.js';
-import { drawRig, UJANG, BOS, PETUGAS, PEMAIN, STEWARD } from './rig2.js';
+import { drawRig, UJANG, BOS, PETUGAS, PEMAIN, drawPemain, STEWARD } from './rig2.js';
 
 export const DW = 1300, DH = 1000, OFF = 350;  // design units (character drawn centred at x = 300 + OFF; wide so big swings and flails never clip); soles at y = 975
 const RES = 1.6;                              // canvas px per design unit
@@ -95,7 +95,7 @@ export const CHARS = {
   ujangR(g, s) { drawRig(g, UJANG, s); },   // the 2.5D rig (turns, hand poses, visemes): sz/rig2.js
   bosR(g, s) { drawRig(g, BOS, s); },
   petugasR(g, s) { drawRig(g, PETUGAS, s); },   // generic kitchen staff (petugasR1, petugasR2 ...)
-  pemainR(g, s) { drawRig(g, PEMAIN, s); },
+  pemainR(g, s) { drawPemain(g, s); },
   satpamR(g, s) { drawRig(g, STEWARD, s); },   // stadium steward in a hi-vis vest (satpamR1 ...)   // footballer in a plain red kit + hairnet (pemainR1 ...)
   ujang(g, s) {   // mechanic: backwards red cap, navy coverall with name patch, oil smudge
     const cx = 300, hy = 230, R = 112, R_ = rig(g, s), c = R_.crouch;

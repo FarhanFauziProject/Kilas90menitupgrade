@@ -244,7 +244,10 @@ function rainFall(G, base, y0, y1, v0) { const P0 = [], R0 = [], sp = [], r = rn
 export async function heroStadion(S) { const P = S.userData.props; await loadAset(['kursi_stadion_merah'], ['factory_brick'], ['kloofendal_48d_partly_cloudy_puresky'], []);
   // H4: five hero ompreng (full food, fine geometry) tumbling close to the lens; p.list = [[x, y, z, rx, ry, rz], ...]
   { const G = new THREE.Group(); S.add(G); const one = []; for (let i = 0; i < 5; i++) { const g = new THREE.Group(); g.add(trays([new THREE.Matrix4()], { seed: 3 + i, lod: 'hero', rich: true })); G.add(g); one.push(g); }
-    G.userData.update = (p) => { one.forEach((g, i) => { const q = (p.list || [])[i]; g.visible = !!q; if (q) { g.position.set(q[0], q[1], q[2]); g.rotation.set(q[3], q[4], q[5]); } }); }; P.omprengHero = G; }
+    G.userData.update = (p) => { one.forEach((g, i) => { const q = (p.list || [])[i]; g.visible = !!q; if (q) { g.position.set(q[0], q[1], q[2]); g.rotation.set(q[3], q[4], q[5]); g.scale.setScalar(q[6] || 1); } }); }; P.omprengHero = G; }
+  // the main tray of the umbrella gag (A4 / H4): one hero tray, placed by p.p (or arc / pin in main.js), p.r, p.s
+  { const g = new THREE.Group(); S.add(g); g.add(trays([new THREE.Matrix4()], { seed: 21, lod: 'hero', rich: true }));
+    g.userData.update = (p) => { if (!p.p) return; g.position.set(...p.p); g.rotation.set(...(p.r || [0, 0, 0])); g.scale.setScalar(p.s || 1); }; P.ompreng3 = g; }
   // H4: a mid-distance rain (5 - 30 m from the low corner camera), real trays not confetti
   { const r = rng(44), m = []; for (let i = 0; i < 320; i++) m.push(new THREE.Matrix4().compose(new THREE.Vector3(-47 + r() * 30, 3 + r() * 24, -16 + r() * 34), new THREE.Quaternion().setFromEuler(new THREE.Euler(r() * 6, r() * 6, r() * 6)), new THREE.Vector3(1, 1, 1)));
     const G = new THREE.Group(); S.add(G); G.add(trays(m, { seed: 6, lod: 'mid', noShadow: true })); G.userData.update = rainFall(G, m, 3, 27, 7); P.hujanMid = G; }

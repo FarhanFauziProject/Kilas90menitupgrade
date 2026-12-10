@@ -195,8 +195,11 @@ export function drawRig(g, D, s) {
   const legs = ['L', 'R'].map((k) => { const sd = k === 'L' ? -1 : 1, f = (s.feet && s.feet[k]) || (D.stance && D.stance[k]) || [0, 0, 0, 0];
     const hip = pj(V, [sd * D.hipX, D.hipY - c, 0]), ank = pj(V, [sd * D.hipX + f[0], D.ankleY + f[1], f[2]]);
     return { k, sd, hip, ank, roll: f[3] || 0, depth: (hip[2] + ank[2]) / 2 }; }).sort((a, b) => a.depth - b.depth);
-  for (const L of legs) { const pref = fwd ? [fwd, 0] : [L.sd, 0.15], kn = bend(L.hip, L.ank, D.legL, pref);
-    D.drawLeg(g, L.hip, kn, L.ank, L, s); shoe(g, L.ank[0], L.ank[1] + D.shoeDrop, fwd || L.sd * 0.35, D.shoeCol, L.roll); mark(g, s, 'foot' + L.k, L.ank[0], L.ank[1] + D.shoeDrop); }
+  // a leg lifted high (a kick, a knee up) is drawn after the torso, so the thigh, knee, shin and boot are never hidden behind the body
+  const drawLegs = (Ls) => { for (const L of Ls) { const pref = fwd ? [fwd, 0] : [L.sd, 0.15], kn = bend(L.hip, L.ank, D.legL, pref);
+    D.drawLeg(g, L.hip, kn, L.ank, L, s); (D.boot || shoe)(g, L.ank[0], L.ank[1] + D.shoeDrop, fwd || L.sd * 0.35, D.shoeCol, L.roll); mark(g, s, 'foot' + L.k, L.ank[0], L.ank[1] + D.shoeDrop); } };
+  const lifted = legs.filter((L) => L.hip[1] - L.ank[1] > -(D.legL * 0.62) && (s.feet && s.feet[L.k] && s.feet[L.k][1] > 160));
+  drawLegs(legs.filter((L) => !lifted.includes(L)));
   // ----- upper body: tilts about the hips, sinks with the crouch -----
   const px = 300, py = 975 - (D.hipY - c); g.save(); g.translate(px, py); g.rotate((s.torso || 0) * D2R); g.translate(-px, -py);
   const arms = ['L', 'R'].map((k) => { const sd = k === 'L' ? -1 : 1, t = (s.hands && s.hands[k]) || [sd * D.handX, D.handY, 8];
@@ -215,6 +218,7 @@ export function drawRig(g, D, s) {
   for (const A of back) { drawArm(A); if (A.hd[2] < -10) drawHand(A); }
   if (D.drawNeck) D.drawNeck(g, V, c);
   drawTorso(g, D, V, s, c);
+  if (lifted.length) { g.save(); g.translate(px, py); g.rotate(-(s.torso || 0) * D2R); g.translate(-px, -py); drawLegs(lifted); g.restore(); }
   // ----- head: tilts about the neck; turns by yaw + headYaw -----
   const hy = wrap(yaw + (s.headYaw || 0)), HV = view(hy), hx = 300 + (s.headX || 0), hyy = 975 - (D.headY - c) + (s.headY || 0);
   const H = { x: hx, y: hyy, R: D.R, c: HV.c, s: HV.s, n: (s.headNod || 0) * D2R, yaw: hy };
@@ -374,16 +378,48 @@ export const PETUGAS = { ...UJANG, face: {},
   drawHeadFront(g, H, s) { aboveLine(g, H, netLine, 1.05); g.fillStyle = '#bcd7f2'; g.fill(); g.lineWidth = 6 * LW; g.strokeStyle = INK; g.lineJoin = 'round'; g.stroke();
     g.save(); aboveLine(g, H, netLine, 1.05); g.clip(); g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 2.5; for (let i = -6; i <= 6; i++) { g.beginPath(); g.moveTo(H.x + i * 22, H.y - H.R * 1.3); g.lineTo(H.x + i * 22 + 60, H.y); g.stroke(); } g.restore(); },
 };
-// a footballer in a plain red home kit (no badge, no name), forced into a hairnet: for the absurd poll option C
-const pemFront = (g, s) => { inked(g, '#ffffff', 4, () => { g.beginPath(); g.moveTo(-30, 352); g.lineTo(0, 386); g.lineTo(30, 352); g.lineTo(22, 348); g.lineTo(0, 372); g.lineTo(-22, 348); g.closePath(); }); };
-const pemBack = (g, s) => { g.fillStyle = '#ffffff'; g.font = '900 120px Montserrat'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(s.num || 7), 0, 500); };
-export const PEMAIN = { ...PETUGAS,
-  torso: { ...UJANG.torso, col: '#c4101c', shade: 'rgba(60,0,0,.22)', front: pemFront, back: pemBack, side: (g) => {}, over: null },
-  drawLeg(g, hip, kn, ank) { hose(g, hip, kn, ank, 44, '#f4f4f2'); hose(g, [(kn[0] + ank[0]) / 2, (kn[1] + ank[1]) / 2], [(kn[0] * 0.3 + ank[0] * 0.7), (kn[1] * 0.3 + ank[1] * 0.7)], ank, 40, '#141414', 0);
-    inked(g, '#111', 5, () => { g.beginPath(); g.roundRect(ank[0] - 25, ank[1] - 22, 50, 22, 5); }); },
-  drawArm(g, sh, el, hd) { hose(g, sh, el, hd, 27, '#c4101c', 10); },
-  drawWrist() {},
-};
+// footballers forced into hairnets (poll option C): a red home kit read as Manchester United's without the club's own artwork:
+// white-trimmed collar, short sleeves with black/white cuffs, a small shield crest (a red devil's trident on a yellow-edged
+// shield, our own simplified mark), white shorts, black socks with a red/white top band, black boots with a white sole.
+// Three builds so the three players read apart in silhouette: #10 slim, #9 stocky, #4 tall.
+const KIT = '#d3101f', KIT_D = 'rgba(70,0,0,.24)';
+const pemFront = (g, s) => { const T = (s._D || {}).torso || UJANG.torso, top = 975 - T.y1, sx = T.W / 192;
+  inked(g, '#1a1a1a', 4, () => { g.beginPath(); g.moveTo(-40, top - 6); g.lineTo(0, top + 40); g.lineTo(40, top - 6); g.lineTo(28, top - 12); g.lineTo(0, top + 22); g.lineTo(-28, top - 12); g.closePath(); });
+  inked(g, '#ffffff', 3, () => { g.beginPath(); g.moveTo(-28, top - 8); g.lineTo(0, top + 26); g.lineTo(28, top - 8); g.lineTo(22, top - 10); g.lineTo(0, top + 16); g.lineTo(-22, top - 10); g.closePath(); });
+  // crest on the left chest (screen right), number on the right chest
+  const cx = 46 * sx, cy = top + 62; inked(g, '#f4c430', 4, () => { g.beginPath(); g.moveTo(cx - 19, cy - 20); g.lineTo(cx + 19, cy - 20); g.lineTo(cx + 19, cy + 4); g.quadraticCurveTo(cx + 19, cy + 22, cx, cy + 28); g.quadraticCurveTo(cx - 19, cy + 22, cx - 19, cy + 4); g.closePath(); });
+  g.fillStyle = '#d3101f'; g.beginPath(); g.moveTo(cx - 14, cy - 15); g.lineTo(cx + 14, cy - 15); g.lineTo(cx + 14, cy + 3); g.quadraticCurveTo(cx + 14, cy + 17, cx, cy + 22); g.quadraticCurveTo(cx - 14, cy + 17, cx - 14, cy + 3); g.closePath(); g.fill();
+  g.strokeStyle = '#1a1a1a'; g.lineWidth = 3.5; g.lineCap = 'round'; g.beginPath(); g.moveTo(cx, cy - 11); g.lineTo(cx, cy + 16); g.moveTo(cx - 8, cy - 10); g.lineTo(cx - 8, cy - 2); g.quadraticCurveTo(cx, cy + 4, cx + 8, cy - 2); g.lineTo(cx + 8, cy - 10); g.stroke();
+  g.font = '900 40px Montserrat'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 6; g.strokeStyle = '#1a1a1a'; g.strokeText(String(s.num || 7), -48 * sx, top + 66); g.fillStyle = '#ffffff'; g.fillText(String(s.num || 7), -48 * sx, top + 66);
+  g.fillStyle = 'rgba(0,0,0,.16)'; g.fillRect(-T.W / 2, 975 - T.y0 - 26, T.W, 26); };
+const pemBack = (g, s) => { const T = (s._D || {}).torso || UJANG.torso, top = 975 - T.y1; g.scale(-1, 1); g.font = '900 120px Montserrat'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.lineWidth = 10; g.strokeStyle = '#1a1a1a'; g.strokeText(String(s.num || 7), 0, top + 150); g.fillStyle = '#ffffff'; g.fillText(String(s.num || 7), 0, top + 150); };
+const pemSide = (g, s, sd) => { const T = (s._D || {}).torso || UJANG.torso; g.fillStyle = '#1a1a1a'; g.fillRect(-10, 975 - T.y1 + 40, 20, T.y1 - T.y0 - 60); g.fillStyle = '#ffffff'; g.fillRect(-3, 975 - T.y1 + 40, 6, T.y1 - T.y0 - 60); };
+const along = (a, k, b, u) => { const v = 1 - u; return [v * v * a[0] + 2 * v * u * k[0] + u * u * b[0], v * v * a[1] + 2 * v * u * k[1] + u * u * b[1]]; };
+function pemLeg(g, hip, kn, ank) {
+  const p = (u) => along(hip, kn, ank, u), kp = p(0.5);
+  hose(g, hip, kn, ank, 40, SKIN);                                                                // bare leg: thigh and knee in skin
+  hose(g, p(0.58), p(0.79), ank, 42, '#141414', 10);                                              // sock from below the knee
+  hose(g, p(0.58), p(0.62), p(0.66), 44, '#d3101f', 0); hose(g, p(0.63), p(0.645), p(0.66), 44, '#ffffff', 0);   // red / white top band
+  g.strokeStyle = 'rgba(120,70,50,.45)'; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); g.arc(kp[0], kp[1], 9, 0.2, 2.6); g.stroke();   // knee crease
+  hose(g, hip, p(0.12), p(0.25), 62, '#f6f6f3', 10); }                                           // shorts leg over the thigh top
+function pemBoot(g, x, y, fwd, col, roll = 0) {
+  const L = 44 + 22 * Math.abs(fwd), off = 12 * fwd; g.save(); if (roll) { g.translate(x, y - 9); g.rotate(roll * Math.sign(fwd || 1)); g.translate(-x, -(y - 9)); }
+  inked(g, '#111111', 6, () => { g.beginPath(); g.roundRect(x - L / 2 + off, y - 24, L, 24, fwd > 0.3 ? [8, 18, 4, 4] : fwd < -0.3 ? [18, 8, 4, 4] : [14, 14, 4, 4]); });
+  g.fillStyle = '#f2f2f2'; g.fillRect(x - L / 2 + off + 4, y - 6, L - 8, 5);
+  g.fillStyle = '#9a9a9a'; for (const k of [-0.3, 0, 0.3]) { g.fillRect(x + off + k * L - 3, y - 1, 6, 6); } g.restore(); }
+const pemArm = (g, sh, el, hd) => { hose(g, sh, el, hd, 26, SKIN, 10); const s1 = along(sh, el, hd, 0.4), s0 = along(sh, el, hd, 0.2);
+  hose(g, sh, s0, s1, 42, KIT, 12); const c0 = along(sh, el, hd, 0.33); hose(g, c0, along(sh, el, hd, 0.365), s1, 43, '#151515', 0); };   // short red sleeve, black cuff
+const PEM0 = { ...PETUGAS, shoeCol: '#111', boot: pemBoot,
+  torso: { ...UJANG.torso, col: KIT, shade: KIT_D, front: pemFront, back: pemBack, side: pemSide, over: null },
+  drawLeg: pemLeg, drawArm: pemArm, drawWrist() {},
+  drawNeck(g, V, c) { inked(g, SKIN, 6, () => { g.beginPath(); g.roundRect(300 - 24, 975 - (650 - c), 48, 50, 10); }); } };
+// builds: rise = height added above the hips (and to the legs), w = torso width
+const build = ({ w = 192, dp = 158, rise = 0, leg = 0, R = 112 }) => ({ ...PEM0, R, hipY: 329 + leg, legL: 290 + leg, headY: 732 + leg + rise, shoulderY: 578 + leg + rise, shoulderX: 84 + (w - 192) / 2,
+  torso: { ...PEM0.torso, W: w, Dp: dp, y0: 313 + leg, y1: 615 + leg + rise } });
+export const PEMAIN = build({});
+export const PEMAIN_BY = { 10: build({ w: 168, dp: 140, leg: 22, rise: 6, R: 106 }), 9: build({ w: 226, dp: 176, leg: -26, rise: -8, R: 116 }), 4: build({ w: 204, dp: 164, leg: 40, rise: 18, R: 110 }) };
+export function drawPemain(g, s) { const D = PEMAIN_BY[s.num] || PEMAIN; s._D = D; drawRig(g, D, s); }
 
 // a stadium steward: hi-vis yellow vest with silver bands over a navy jacket, dark trousers, a navy beanie
 const stwFront = (g, s) => { g.fillStyle = '#c9ced4'; for (const y of [520, 600]) { g.fillRect(-120, y, 240, 22); } inked(g, '#0f2347', 4, () => { g.beginPath(); g.moveTo(-30, 352); g.lineTo(0, 400); g.lineTo(30, 352); g.closePath(); });
