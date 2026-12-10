@@ -319,11 +319,15 @@ function hairLine(az) { const a = Math.abs(az);
   if (a < 62) return 30 + 9 * Math.cos(az * D2R * 2.2) * (az > 0 ? 1 : 0.55) - (az < -18 && az > -44 ? 6 : 0);   // fringe swept to his left, part at -30
   if (a < 100) return 30 - 38 * (a - 62) / 38;                                                                   // temples down to the sideburns
   return -8 - 30 * clamp((a - 100) / 50); }
+// the boss's red supporter scarf (s.scarf: on; s.scarfDrop 0..1: it slides down his chest and off)
+const bosScarf = (g, s) => { if (!s.scarf) return; const d = (s.scarfDrop || 0) * 260; g.save(); g.globalAlpha = 1 - Math.max(0, (s.scarfDrop || 0) - 0.85) / 0.15;
+  inked(g, '#c8101e', 6, () => { g.beginPath(); g.roundRect(-74, 336 + d, 148, 44, 20); }); inked(g, '#c8101e', 6, () => { g.beginPath(); g.roundRect(18, 356 + d, 46, 170 - d * 0.3, 10); });
+  g.fillStyle = '#ffffff'; for (const y of [470, 500]) g.fillRect(20, y + d * 0.7, 42, 9); g.restore(); };
 export const BOS = {
   R: 110, headY: 734, hipY: 285, hipX: 33, stance: { L: [-6, 0, 22, 0], R: [6, 0, -22, 0] }, legL: 252, ankleY: 38, shoeDrop: 38, shoeCol: '#1d1a1a', shoulderX: 86, shoulderY: 582, armL: 250, handX: 104, handY: 365, handR: 25, nose: true,
   face: { mouthEl: -26, mustache: (g, R, s) => { if ((s.ex || 'smug') === 'shock') return; g.fillStyle = '#1e1716'; g.beginPath(); g.moveTo(-R * 0.28, R * 0.06); g.quadraticCurveTo(0, -R * 0.07, R * 0.3, R * 0.03); g.quadraticCurveTo(0, R * 0.01, -R * 0.28, R * 0.06); g.fill(); } },
   ex: 'smug',
-  torso: { W: 196, Dp: 162, y0: 263, y1: 619, col: '#e9dcc0', shade: 'rgba(60,40,10,.22)', taper: 8, front: bosFront, back: bosBack, side: bosSide },
+  torso: { W: 196, Dp: 162, y0: 263, y1: 619, col: '#e9dcc0', shade: 'rgba(60,40,10,.22)', taper: 8, front: bosFront, back: bosBack, side: bosSide, over: bosScarf },
   drawLeg(g, hip, kn, ank) { hose(g, hip, kn, ank, 38, '#4a3b33', 10); inked(g, '#3e3129', 4.5, () => { g.beginPath(); g.roundRect(ank[0] - 21, ank[1] - 16, 42, 16, 4); }); },
   drawArm(g, sh, el, hd) { hose(g, sh, el, hd, 28, '#e9dcc0', 10); },
   drawWrist(g, A, ang) { g.save(); g.translate(A.hd[0], A.hd[1]); g.rotate(ang); inked(g, '#ffffff', 4, () => { g.beginPath(); g.roundRect(-38, -15, 12, 30, 4); });
@@ -432,4 +436,13 @@ export const STEWARD = { ...PETUGAS,
   drawWrist() {},
   drawHeadFront(g, H, s) { const el = s.capEl ?? 4; aboveLine(g, H, () => el, 1.06); g.fillStyle = '#1c2a4a'; g.fill(); g.lineWidth = 6 * LW; g.strokeStyle = INK; g.lineJoin = 'round'; g.stroke();
     g.save(); aboveLine(g, H, () => el, 1.06); g.clip(); g.strokeStyle = 'rgba(255,255,255,.14)'; g.lineWidth = 3; for (let i = -8; i <= 8; i++) { g.beginPath(); g.moveTo(H.x + i * 18, H.y - H.R * 1.3); g.lineTo(H.x + i * 18, H.y); g.stroke(); } g.restore(); },
+};
+
+// a schoolkid (S20): white shirt with a red-white badge, red shorts, short black hair (the boss's hair shape); drawn at scale ~0.75
+const anakFront = (g) => { inked(g, '#c8231a', 4, () => { g.beginPath(); g.roundRect(-70, 430, 34, 22, 4); }); g.fillStyle = '#fff'; g.fillRect(-70, 441, 34, 11); };
+export const ANAK = { ...PETUGAS, face: {},
+  torso: { ...PETUGAS.torso, col: '#fbfbf8', shade: 'rgba(40,60,90,.14)', front: anakFront, back: (g) => {}, side: (g) => {}, over: null },
+  drawLeg(g, hip, kn, ank) { hose(g, hip, kn, ank, 42, '#c8231a'); inked(g, '#1d1f24', 5, () => { g.beginPath(); g.roundRect(ank[0] - 24, ank[1] - 20, 48, 20, 5); }); },
+  drawArm(g, sh, el, hd) { hose(g, sh, el, hd, 26, '#fbfbf8', 10); },
+  drawWrist() {}, drawHeadFront: BOS.drawHeadFront,
 };

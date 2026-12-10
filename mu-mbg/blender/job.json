@@ -1,5 +1,5 @@
 {
- "shots": "shots_tes3",
- "audio": "tes3.m4a",
- "catatan": "G6a-final tes animasi A1+A4+A6 (10,6 dtk). Hapus file ini setelah tes disetujui agar render berikutnya kembali ke shots.js + mix.m4a."
+ "shots": "shots_film",
+ "audio": "mix.m4a",
+ "catatan": "G7 draft film penuh 59 dtk (shots_film.js: A1/A4/A6 terkunci + S03-S28 baru) dengan VO+musik+SFX asli."
 }

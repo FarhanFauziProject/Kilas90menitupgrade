@@ -21,7 +21,8 @@ const ramp = (t, a, b, f = E.io) => f(clamp((t - a) / (b - a)));
 
 const WIN = [['A1', 0, 4.86], ['A4', 32.65, 34.5], ['A6', 55.0, 58.9]];
 let o = 0; const OFF = WIN.map(([id, a, b]) => { const r = { id, a, b, o }; o += b - a; return r; });
-const tt = (id, f) => { const w = OFF.find((r) => r.id === id); return f - w.a + w.o; };   // film time -> this test's timeline (pins are posed on the timeline)
+let tt = (id, f) => { const w = OFF.find((r) => r.id === id); return f - w.a + w.o; };
+export const useFilmTime = () => { tt = (id, f) => f; };   // shots_film.js places these shots at their film times: pins are posed in film time   // film time -> this test's timeline (pins are posed on the timeline)
 export const SUBC = SUBC_FILM.map((ch) => { const w0 = ch[0][1]; const win = OFF.find((r) => w0 >= r.a - 0.05 && w0 < r.b); return win ? ch.map(([w, s, e]) => [w, s - win.a + win.o, Math.min(e, win.b) - win.a + win.o]) : null; }).filter(Boolean);
 
 const SPK = {}; for (const k in VO) { const w = VO[k].words; SPK[k] = { ...VO[k], lip: lipsync(w), span: [w[0].s - 0.06, w[w.length - 1].e + 0.1] }; }
