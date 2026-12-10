@@ -93,7 +93,31 @@ export async function heroDapur2(S) {
     // the heap in front of the lens: loose loops of paper piled on the floor
     { const pts = []; for (let i = 0; i <= 64; i++) { const a = i * 0.42, r = 0.22 + 0.12 * Math.sin(i * 0.9); pts.push([2.95 + r * Math.cos(a) + i * 0.004, 0.004 + 0.07 * Math.abs(Math.sin(i * 0.37)), 2.05 + r * 0.8 * Math.sin(a)]); }
       const h = struk(pts, { w: 0.08 }); h.name = 'tumpuk'; G.add(h); }
-    const me = G.children[0], nI = me.geometry.index.count; G.userData.update = (p) => { const k = p.k ?? 1; me.geometry.setDrawRange(0, Math.max(0, Math.floor(nI * k / 6) * 6)); G.children[1].visible = k > 0.85; }; P.struk2 = G; }
+    const me = G.children[0], nI = me.geometry.index.count; G.userData.update = (p) => { const k = p.only ? 0 : p.k ?? 1; me.geometry.setDrawRange(0, Math.max(0, Math.floor(nI * k / 6) * 6)); G.children[1].visible = p.only === 'tumpuk' || k > 0.85; }; P.struk2 = G; }
+  // ---- H2 (G5): the receipt as a live path through the boss's fist (p.a: from the calculator to the hand, p.b: from the hand on; the grip point
+  // comes from the rig's contact mark: on 'bosR', at 'handL'), the boss's chair tipping back, his coffee cup, and the spit-take
+  { const G = new THREE.Group(); S.add(G); let key = '', me = null;
+    G.userData.update = (p) => { const via = p.p ? [p.p] : (p.grip ? [p.grip] : []), k = JSON.stringify([p.a, via, p.b, p.w]); if (k !== key) { key = k;
+        if (me) { G.remove(me); me.geometry.dispose(); } me = struk([...(p.a || []), ...via, ...(p.b || [])], { w: p.w || 0.08 }); G.add(me); } };
+    P.struk3 = G; }
+  { const G = new THREE.Group(); S.add(G); await loadAset(['plastic_monobloc_chair_01']); const tip = new THREE.Group(); G.add(tip);
+    put(tip, 'plastic_monobloc_chair_01', { h: 0.82, x: 0, y: 0, z: 0, ry: 0 });
+    // p.p = [x, z] under the seat, p.ry = which way the seat faces (rad), p.tip = backward tilt (rad), pivoting on the back legs
+    G.userData.update = (p) => { G.position.set(p.p[0], 0, p.p[1]); G.rotation.y = p.ry || 0; tip.position.set(0, 0, -0.22); tip.children.forEach((c) => (c.position.z = 0.22)); tip.rotation.x = -(p.tip || 0); }; P.kursiBos = G; }
+  { const G = new THREE.Group(); S.add(G); const cup = mat('#f2f0ea', { roughness: 0.35 });
+    G.add(mesh(new THREE.CylinderGeometry(0.042, 0.036, 0.095, 24, 1, true), new THREE.MeshStandardMaterial({ color: '#f2f0ea', roughness: 0.35, side: THREE.DoubleSide }), 0, 0, 0));
+    G.add(mesh(new THREE.CircleGeometry(0.036, 24), cup, 0, -0.047, 0)).rotation.x = Math.PI / 2;
+    const cof = mesh(new THREE.CircleGeometry(0.039, 24), mat('#3b2212', { roughness: 0.15 }), 0, 0.03, 0); cof.rotation.x = -Math.PI / 2; G.add(cof);
+    const hd = mesh(new THREE.TorusGeometry(0.025, 0.007, 8, 16), cup, 0.05, 0.005, 0); G.add(hd); G.children.forEach((c) => (c.castShadow = true));
+    G.userData.update = (p) => { G.position.set(...(p.p || [0, 1, 0])); G.rotation.set(...(p.r || [0, 0, 0])); }; P.cangkir = G; }
+  { const G = new THREE.Group(); S.add(G); const N = 420, I = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), new THREE.MeshStandardMaterial({ color: '#4a2a12', roughness: 0.12, metalness: 0.0 }), N);
+    I.castShadow = false; I.frustumCulled = false; G.add(I); const M = new THREE.Matrix4(), V = new THREE.Vector3(), Q = new THREE.Quaternion(), Sc = new THREE.Vector3(), D = new THREE.Vector3(), U = new THREE.Vector3(0, 1, 0);
+    // the spit-take: p.p = the mouth (contact mark), p.dir = [x, y, z] where it sprays, p.k = 0..1 how far the spray has flown
+    G.userData.update = (p) => { if (!p.p) { I.count = 0; return; } const r = rng(77), k = p.k ?? 0.6; D.set(...(p.dir || [0, 0.2, 1])).normalize(); const side = new THREE.Vector3().crossVectors(D, U).normalize(), up = new THREE.Vector3().crossVectors(side, D);
+      for (let i = 0; i < N; i++) { const u = Math.pow(r(), 0.7) * k, sp = 0.06 + u * 0.45, a = r() * 6.28, rad = Math.sqrt(r()) * sp * 0.5, big = i < 30;
+        V.set(...p.p).addScaledVector(D, u * 1.5).addScaledVector(side, Math.cos(a) * rad).addScaledVector(up, Math.sin(a) * rad - 0.9 * u * u);
+        const sz = (big ? 0.01 + r() * 0.008 : 0.004 + r() * 0.006) * (1 - 0.4 * u); I.setMatrixAt(i, M.compose(V, Q, Sc.set(sz * (1 + 1.5 * u), sz, sz))); } I.count = N; I.instanceMatrix.needsUpdate = true; };
+    P.semburan = G; }
   // H6: the kitchen in chaos (C: "MU-nya disuruh masak"): burnt rice in the woks, trays and chicken on the floor, a red alarm light
   { const G = new THREE.Group(); S.add(G); const burnt = mat('#1b1512', { roughness: 0.9 });
     for (const x of [1.55, 2.6, 3.65]) { const d = mesh(new THREE.CircleGeometry(0.34, 24), burnt, x, 1.0, -5.9); d.rotation.x = -Math.PI / 2; G.add(d); }
@@ -122,37 +146,74 @@ export async function heroKota(S) { const P = S.userData.props;
   const R7 = rng(77), hash = (x, z) => { const s = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return s - Math.floor(s); };
   const vn = (x, z) => { const xi = Math.floor(x), zi = Math.floor(z), xf = x - xi, zf = z - zi, u = xf * xf * (3 - 2 * xf), v = zf * zf * (3 - 2 * zf);
     return (hash(xi, zi) * (1 - u) + hash(xi + 1, zi) * u) * (1 - v) + (hash(xi, zi + 1) * (1 - u) + hash(xi + 1, zi + 1) * u) * v; };
-  const dens = (x, z) => 0.65 * vn(x / 420, z / 420) + 0.35 * vn(x / 130 + 9, z / 130 + 4) + 0.5 * Math.exp(-Math.hypot(x, z) / 500);
-  const pts2 = []; { const SP = 36; for (let i = -150; i <= 150; i++) for (let j = -150; j <= 150; j++) { const x = i * SP + (R7() - 0.5) * 30, z = j * SP + (R7() - 0.5) * 30;
-      if (dens(x, z) < 0.42 || Math.abs(x - 140 * Math.sin(z / 600)) < 40 && z < -200) continue; pts2.push([x, z, Math.hypot(x, z) + R7() * 30, (R7() < 0.5 ? 0 : Math.PI / 2) + (R7() - 0.5) * 0.5]); } }
-  pts2.sort((a, b) => a[2] - b[2]); pts2[0] = [0, 0, 0, 0];
+  const dens = (x, z) => 0.65 * vn(x / 420, z / 420) + 0.35 * vn(x / 130 + 9, z / 130 + 4);
+  // H3 (G5): rolling ground beyond the first kilometre (flat around the tower so the near kitchens sit right)
+  const ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const Hh = (x, z) => ss(450, 1800, Math.hypot(x, z)) * (70 * (vn(x / 1300 + 2, z / 1300) - 0.5) + 22 * (vn(x / 340, z / 340 + 7) - 0.5));
+  // roads: meandering lanes fanning out from the first kitchen, a few crossing them; kitchens in rows along both sides (facing the road)
+  const lanes = []; { const L0 = (x, z, a, len, wig) => { const pts = []; let px = x, pz = z; for (let d = 0; d <= len; d += 30) { const aa = a + wig * Math.sin(d / 420 + lanes.length * 1.7) + 0.5 * wig * Math.sin(d / 130 + lanes.length); pts.push([px, pz]); px += Math.sin(aa) * 30; pz += Math.cos(aa) * 30; } lanes.push(pts); };
+    for (let i = 0; i < 20; i++) { const a = Math.PI + (i / 20 - 0.5) * 2.6 + (R7() - 0.5) * 0.1; L0((R7() - 0.5) * 60, (R7() - 0.5) * 60, a, 2600 + R7() * 3200, 0.35); }
+    for (let i = 0; i < 16; i++) { const z = -200 - i * 260 - R7() * 120, x0 = -3200 - R7() * 400; L0(x0, z, Math.PI / 2 + (R7() - 0.5) * 0.3, 6400, 0.22); } }
+  const pts2 = [[0, 0, 0, 0, 1]], occ = new Set(), cell = (x, z) => Math.round(x / 34) + ',' + Math.round(z / 34);
+  const free = (x, z) => { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (occ.has((Math.round(x / 34) + a) + ',' + (Math.round(z / 34) + b)) && (a === 0 && b === 0)) return false; return !occ.has(cell(x, z)); };
+  for (const pts of lanes) for (let i = 1; i < pts.length - 1; i++) { const [x, z] = pts[i], dx = pts[i + 1][0] - pts[i - 1][0], dz = pts[i + 1][1] - pts[i - 1][1], L = Math.hypot(dx, dz), nx = dz / L, nz = -dx / L;
+    if (Math.hypot(x, z) < 70 || i % 3 === 1) continue; const rows = dens(x, z) > 0.66 ? 2 : 1;
+    for (const sd of [-1, 1]) for (let r = 0; r < rows; r++) { if (R7() < 0.18) continue; const off = 17 + r * 32 + R7() * 5, X = x + sd * nx * off + (R7() - 0.5) * 6, Z = z + sd * nz * off + (R7() - 0.5) * 6; if (!free(X, Z)) continue; occ.add(cell(X, Z));
+      pts2.push([X, Z, Math.hypot(X, Z) + R7() * 25, Math.atan2(-sd * nx, -sd * nz) + (R7() - 0.5) * 0.12, 0.8 + R7() * 0.45]); } }
+  pts2.sort((a, b) => a[2] - b[2]); console.log('H3 kitchens', pts2.length);
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), E1 = new THREE.Vector3(1, 1, 1), Y = new THREE.Vector3(0, 1, 0);
-  const layout = (which) => { const P0 = which ? pts2 : null; fieldI.forEach((I) => { if (!I.userData.m0) I.userData.m0 = I.instanceMatrix.array.slice();
-      if (!P0) { I.instanceMatrix.array.set(I.userData.m0); } else { for (let k = 0; k < I.instanceMatrix.count && k < P0.length; k++) { const [x, z, , ry] = P0[k]; I.setMatrixAt(k, k === 0 ? M.compose(V.set(0, -50, 0), Q, E1.clone().setScalar(0.001)) : M.compose(V.set(x, 0, z), Q.setFromAxisAngle(Y, ry), E1)); } }
+  const roofC = ['#ffffff', '#cfdced', '#efd9c6', '#b7bec6', '#d8e4d0'].map((c) => new THREE.Color(c));
+  const layout = (which) => { const P0 = which ? pts2 : null; fieldI.forEach((I, ii) => { if (!I.userData.m0) I.userData.m0 = I.instanceMatrix.array.slice();
+      if (!P0) { I.instanceMatrix.array.set(I.userData.m0); } else { for (let k = 0; k < I.instanceMatrix.count && k < P0.length; k++) { const [x, z, , ry, sc] = P0[k];
+          I.setMatrixAt(k, k === 0 ? M.compose(V.set(0, -50, 0), Q, E1.clone().setScalar(0.001)) : M.compose(V.set(x, Hh(x, z), z), Q.setFromAxisAngle(Y, ry), E1.clone().set(sc, 0.9 + 0.2 * ((k * 7) % 5) / 4, 0.75 + sc * 0.3)));
+          if (ii === 1) I.setColorAt(k, roofC[(k * 13) % roofC.length]); } for (let k = P0.length; k < I.instanceMatrix.count; k++) I.setMatrixAt(k, M.compose(V.set(0, -50, 0), Q.identity(), E1.clone().setScalar(0.001))); if (ii === 1 && I.instanceColor) I.instanceColor.needsUpdate = true; }
       I.instanceMatrix.needsUpdate = true; }); };
-  // the paddies: soft, irregular, golden-green; no rectangles
-  const padT = canvasTex(1024, 1024, (g, w, h) => { const q = rng(5); g.fillStyle = '#6d8a3c'; g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 900; i++) { const x = q() * w, y = q() * h, rr = 20 + q() * 90, gr = g.createRadialGradient(x, y, 0, x, y, rr); const c = ['#7d9a44', '#93a64e', '#5d7c34', '#a3a85a', '#6f8f3e', '#86924a'][Math.floor(q() * 6)];
-      gr.addColorStop(0, c); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.globalAlpha = 0.55; g.beginPath(); g.ellipse(x, y, rr, rr * (0.5 + q() * 0.5), q() * 3, 0, 7); g.fill(); }
-    g.globalAlpha = 0.18; g.strokeStyle = '#4a5a2a'; g.lineWidth = 1.5; for (let i = 0; i < 140; i++) { g.beginPath(); let x = q() * w, y = q() * h; g.moveTo(x, y); for (let k = 0; k < 6; k++) { x += (q() - 0.5) * 120; y += (q() - 0.5) * 120; g.lineTo(x, y); } g.stroke(); } g.globalAlpha = 1; }, { repeat: [14, 14] });
+  // the paddies: irregular fields (bright young rice, golden ripe, flooded ones that catch the sky) split by thin dykes
+  const padT = canvasTex(2048, 2048, (g, w, h) => { const q = rng(5); g.fillStyle = '#7d9440'; g.fillRect(0, 0, w, h);
+    const cells = []; for (let i = 0; i < 260; i++) cells.push([q() * w, q() * h]);
+    const cols = ['#86a53e', '#9db44a', '#6f9334', '#b9b257', '#c8b860', '#8fa9a6', '#7a9a3a', '#a6bf55'];
+    const img = g.getImageData(0, 0, w, h), d = img.data, cc = cells.map((_, i) => { const c = new THREE.Color(cols[Math.floor(q() * cols.length)]); return [c.r * 255, c.g * 255, c.b * 255]; });
+    for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) { let b1 = 1e9, b2 = 1e9, bi = 0; for (let i = 0; i < cells.length; i++) { const dx = Math.min(Math.abs(cells[i][0] - x), w - Math.abs(cells[i][0] - x)), dy = Math.min(Math.abs(cells[i][1] - y), h - Math.abs(cells[i][1] - y)), dd = dx * dx * 1.6 + dy * dy; if (dd < b1) { b2 = b1; b1 = dd; bi = i; } else if (dd < b2) b2 = dd; }
+      const edge = Math.sqrt(b2) - Math.sqrt(b1) < 3.5, c = cc[bi], n = 0.92 + 0.08 * ((x * 7 + y * 13) % 17) / 17;
+      for (const [ox, oy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const o = ((y + oy) * w + x + ox) * 4; d[o] = edge ? 96 : c[0] * n; d[o + 1] = edge ? 104 : c[1] * n; d[o + 2] = edge ? 60 : c[2] * n; d[o + 3] = 255; } }
+    g.putImageData(img, 0, 0); }, { repeat: [10, 10] });
   const groundMap0 = ground ? ground.material.map : null;
-  // a smooth volcanic ridge all round (sums of wide bumps, no facets), and the twin peaks of a volcano straight ahead
+  // terrain mesh (replaces the flat plane while H3 v3 is on)
+  const terr = new THREE.Group(); terr.visible = false; S.add(terr);
+  { const g = new THREE.PlaneGeometry(10000, 10000, 260, 260); g.rotateX(-Math.PI / 2); const P_ = g.attributes.position; for (let i = 0; i < P_.count; i++) P_.setY(i, Hh(P_.getX(i), P_.getZ(i)) - 0.05); g.computeVertexNormals();
+    const me = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: padT, roughness: 0.85, metalness: 0.0 })); me.receiveShadow = true; terr.add(me);
+    // the lanes as asphalt ribbons on the ground
+    const pos = [], idx = []; let base = 0; for (const pts of lanes) { for (let i = 0; i < pts.length; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz) || 1, nx = dz / L * 3.2, nz = -dx / L * 3.2, [x, z] = pts[i], y = Hh(x, z) + 0.12;
+        pos.push(x - nx, y, z - nz, x + nx, y, z + nz); if (i < pts.length - 1) { const k = base + i * 2; idx.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); } } base += pts.length * 2; }
+    const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); rg.setIndex(idx); rg.computeVertexNormals();
+    const rm = new THREE.Mesh(rg, mat('#7a766e', { roughness: 0.92 })); rm.receiveShadow = true; terr.add(rm); }
+  // a smooth volcanic ridge all round (sums of wide bumps, no facets), the volcano straight ahead, hazed into the sky
   const ridge = new THREE.Group(); ridge.visible = false; S.add(ridge);
   { const seg = 720, R0 = 5200, pos = [], idx = []; for (let i = 0; i <= seg; i++) { const a = (i / seg) * Math.PI * 2, x = Math.sin(a), z = Math.cos(a);
-      let hgt = 120 + 140 * vn(a * 3, 1) + 70 * vn(a * 11, 5); const dA = Math.atan2(Math.sin(a - Math.PI - 0.06), Math.cos(a - Math.PI - 0.06)); hgt += 520 * Math.exp(-(dA * dA) / 0.012) + 300 * Math.exp(-((dA - 0.22) ** 2) / 0.006);
+      let hgt = 90 + 110 * vn(a * 3, 1) + 45 * vn(a * 11, 5) + 15 * vn(a * 40, 2); const dA = Math.atan2(Math.sin(a - Math.PI - 0.06), Math.cos(a - Math.PI - 0.06)); hgt += 430 * Math.exp(-(dA * dA) / 0.03) + 200 * Math.exp(-((dA - 0.3) ** 2) / 0.01);
       pos.push(x * R0, -20, z * R0, x * R0, hgt, z * R0); if (i < seg) { const k = i * 2; idx.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
-    const m = new THREE.MeshBasicMaterial({ color: '#b3a9b4', side: THREE.DoubleSide, fog: false }); const me = new THREE.Mesh(g, m); me.userData.ndSkip = true; ridge.add(me); }
-  // trees: dark green crowns in clumps between the kitchens
+    const m = new THREE.MeshBasicMaterial({ color: '#b9abb0', side: THREE.DoubleSide, fog: false }); const me = new THREE.Mesh(g, m); me.userData.ndSkip = true; ridge.add(me); }
+  // vegetation: coconut palms and broadleaf clumps (three blobs each, varied), bunched along the lanes and in groves; no lone balls on a grid
   const trees = new THREE.Group(); trees.visible = false; S.add(trees);
-  { const n = 26000, geo = new THREE.IcosahedronGeometry(1, 1), I = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ roughness: 0.95 }), n), C = new THREE.Color(); let k = 0;
-    for (let t = 0; t < n * 4 && k < n; t++) { const x = (R7() - 0.5) * 9000, z = -R7() * 5200 + 400, d = dens(x, z); if (d < 0.3 || R7() > 0.6) continue; const cx = Math.round(x / 36) * 36, cz = Math.round(z / 36) * 36; if (Math.abs(x - cx) < 14 && Math.abs(z - cz) < 16) continue; if (Math.hypot(x, z - 10) < 40) continue;
-      const s = 2.4 + R7() * 2.6; I.setMatrixAt(k, M.compose(V.set(x, s * 0.8, z), Q.identity(), E1.clone().set(s, s * (0.8 + R7() * 0.4), s))); I.setColorAt(k, C.set(['#2f4a22', '#3a5626', '#26401d', '#44602a'][Math.floor(R7() * 4)])); k++; }
-    I.count = k; I.castShadow = true; I.receiveShadow = true; I.frustumCulled = false; trees.add(I); }
+  { const crownG = (() => { const parts = [[0, 0, 0, 1], [0.7, -0.2, 0.3, 0.75], [-0.6, -0.1, -0.4, 0.8], [0.1, 0.45, -0.2, 0.6]].map(([x, y, z, r]) => { const g = new THREE.IcosahedronGeometry(r, 1); const P_ = g.attributes.position; for (let i = 0; i < P_.count; i++) { const k = 1 + 0.12 * Math.sin(P_.getX(i) * 9 + P_.getY(i) * 7); P_.setXYZ(i, P_.getX(i) * k + x, P_.getY(i) * k * 0.85 + y, P_.getZ(i) * k + z); } return g.toNonIndexed(); });
+      const pos = []; parts.forEach((g) => pos.push(...g.attributes.position.array)); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); return g; })();
+    const palmG = (() => { const pos = []; for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2, c = Math.cos(a), s_ = Math.sin(a); const tip = [c * 2.4, -0.9, s_ * 2.4], mid = [c * 1.2, 0.25, s_ * 1.2], sd = [-s_ * 0.35, 0, c * 0.35];
+        pos.push(0, 0, 0, mid[0] + sd[0], mid[1], mid[2] + sd[2], ...tip, 0, 0, 0, ...tip, mid[0] - sd[0], mid[1], mid[2] - sd[2]); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); return g; })();
+    const nB = 16000, nP = 7000, IB = new THREE.InstancedMesh(crownG, new THREE.MeshStandardMaterial({ roughness: 0.95 }), nB), IP = new THREE.InstancedMesh(palmG, new THREE.MeshStandardMaterial({ roughness: 0.9, side: THREE.DoubleSide }), nP);
+    const IT = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.14, 0.22, 1, 5), mat('#6b5a45', { roughness: 0.9 }), nP), C = new THREE.Color(); let kb = 0, kp = 0;
+    const plant = (x, z, palm) => { const y = Hh(x, z); if (palm && kp < nP) { const h = 7 + R7() * 6, lean = (R7() - 0.5) * 0.25; IT.setMatrixAt(kp, M.compose(V.set(x, y + h / 2, z), Q.setFromEuler(new THREE.Euler(lean, 0, lean * 0.6)), E1.clone().set(1, h, 1)));
+        IP.setMatrixAt(kp, M.compose(V.set(x + lean * h * 0.6, y + h, z - lean * h * 0.3), Q.setFromEuler(new THREE.Euler((R7() - 0.5) * 0.3, R7() * 6, (R7() - 0.5) * 0.3)), E1.clone().setScalar(0.9 + R7() * 0.4))); IP.setColorAt(kp, C.set(['#4f6b2a', '#5d7a30', '#46602a'][kp % 3])); kp++; }
+      else if (!palm && kb < nB) { const s = 2.2 + R7() * 3.2; IB.setMatrixAt(kb, M.compose(V.set(x, y + s * 0.9, z), Q.setFromEuler(new THREE.Euler(0, R7() * 6, 0)), E1.clone().set(s * (0.9 + R7() * 0.3), s * (0.7 + R7() * 0.4), s * (0.9 + R7() * 0.3)))); IB.setColorAt(kb, C.set(['#2f4a22', '#3a5626', '#2a4520', '#44602a', '#55692e'][kb % 5])); kb++; } };
+    for (const pts of lanes) for (let i = 2; i < pts.length - 1; i += 1) { if (R7() < 0.45) continue; const [x, z] = pts[i], sd = R7() < 0.5 ? -1 : 1, dx = pts[i + 1][0] - pts[i - 1][0], dz = pts[i + 1][1] - pts[i - 1][1], L = Math.hypot(dx, dz), o = 7 + R7() * 3;
+      const X = x + sd * dz / L * o, Z = z - sd * dx / L * o; if (Math.hypot(X + 25, Z - 40) < 15) continue; plant(X, Z, R7() < 0.55); }
+    for (let gr = 0; gr < 700; gr++) { const cx = (R7() - 0.5) * 9000, cz = 300 - R7() * 5400; if (Math.hypot(cx + 25, cz - 40) < 60) continue; const n = 6 + Math.floor(R7() * 24), palm = R7() < 0.4;
+      for (let i = 0; i < n; i++) plant(cx + (R7() - 0.5) * 70, cz + (R7() - 0.5) * 70, palm ? R7() < 0.85 : R7() < 0.1); }
+    for (const I of [IB, IP, IT]) { I.castShadow = true; I.receiveShadow = true; I.frustumCulled = false; trees.add(I); } IB.count = kb; IP.count = IT.count = kp; }
   // door lamps: a warm dot in front of every kitchen, so the field reads as a settlement at dusk
   const lamps = new THREE.Group(); lamps.visible = false; S.add(lamps);
   { const n = Math.min(29467, pts2.length), I = new THREE.InstancedMesh(new THREE.SphereGeometry(0.6, 8, 6), new THREE.MeshStandardMaterial({ color: '#ffd9a0', emissive: '#ffb45a', emissiveIntensity: 2.0 }), n);
-    for (let k = 1; k < n; k++) { const [x, z, , ry] = pts2[k]; V.set(0, 3.0, 12.6).applyAxisAngle(Y, ry); I.setMatrixAt(k, M.compose(V.add(new THREE.Vector3(x, 0, z)), Q.identity(), E1.clone().setScalar(1))); }
+    for (let k = 1; k < n; k++) { const [x, z, , ry] = pts2[k]; V.set(0, 3.0, 12.6).applyAxisAngle(Y, ry); I.setMatrixAt(k, M.compose(V.add(new THREE.Vector3(x, Hh(x, z), z)), Q.identity(), E1.clone().setScalar(1))); }
     I.setMatrixAt(0, M.compose(V.set(0, -50, 0), Q, E1.clone().setScalar(0.001))); I.frustumCulled = false; I.castShadow = false; lamps.add(I); lamps.userData.I = I; }
   // a water tower beside the first kitchen: Ujang's lookout for the reveal (deck top at y = 33)
   const tower = new THREE.Group(); tower.visible = false; tower.position.set(-25, 0, 40); S.add(tower);
@@ -166,7 +227,7 @@ export async function heroKota(S) { const P = S.userData.props;
     const sgn = textPlane(4.2, 1.1, (g, w, h) => { g.fillStyle = '#0f2347'; g.fillRect(0, 0, w, h); g.fillStyle = '#ffffff'; g.font = `900 ${h * 0.5}px Montserrat, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('SPPG 001', w / 2, h * 0.55); }, { pw: 512 });
     sgn.position.set(0, 31.5, 2.62); tower.add(sgn); }
   const v2 = new THREE.Group(); S.add(v2); let on = null;
-  v2.userData.update = (p) => { const want = !!p.on; if (want !== on) { on = want; layout(want); roads.forEach((o) => (o.visible = !want)); ridge.visible = trees.visible = lamps.visible = tower.visible = want; { const rm = fieldI[1] && fieldI[1].material; if (rm) { rm.userData.mr0 ??= [rm.metalness, rm.roughness, rm.color.getHex()]; if (want) { rm.metalness = 0.15; rm.roughness = 0.75; rm.color.set('#9aa1a8'); } else { rm.metalness = rm.userData.mr0[0]; rm.roughness = rm.userData.mr0[1]; rm.color.setHex(rm.userData.mr0[2]); } } } P.hills.visible = !want;
+  v2.userData.update = (p) => { const want = !!p.on; if (want !== on) { on = want; layout(want); roads.forEach((o) => (o.visible = !want)); ridge.visible = trees.visible = lamps.visible = tower.visible = terr.visible = want; if (ground) ground.visible = !want; { const rm = fieldI[1] && fieldI[1].material; if (rm) { rm.userData.mr0 ??= [rm.metalness, rm.roughness, rm.color.getHex()]; if (want) { rm.metalness = 0.15; rm.roughness = 0.75; rm.color.set('#9aa1a8'); } else { rm.metalness = rm.userData.mr0[0]; rm.roughness = rm.userData.mr0[1]; rm.color.setHex(rm.userData.mr0[2]); } } } P.hills.visible = !want;
       if (ground) { ground.material.map = want ? padT : groundMap0; ground.material.needsUpdate = true; } }
     if (want) { const n = Math.max(1, Math.min(pts2.length, Math.round(p.n ?? 29467))); lamps.userData.I.count = n; trees.children[0].count = Math.round(trees.children[0].userData.n0 ??= trees.children[0].count); } };
   P.kota2 = v2; }

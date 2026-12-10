@@ -221,6 +221,7 @@ export function drawRig(g, D, s) {
   g.save(); const ny = hyy + D.R; g.translate(hx, ny); g.rotate((s.head || 0) * D2R); g.translate(-hx, -ny);
   if (D.drawHeadBack) D.drawHeadBack(g, H, s);
   ball(g, H);
+  { const E0 = D.face || {}; mark(g, s, 'mouth', H.x + faceX(H, 1), sph({ x: H.x, y: H.y, R: H.R, c: 1, s: 0, n: H.n }, 0, E0.mouthEl ?? -24)[1]); mark(g, s, 'head', H.x, H.y); }
   if (Math.abs(hy) < 100) { g.save(); g.beginPath(); g.ellipse(H.x, H.y, H.R - 2, H.R * 0.97 - 2, 0, 0, 7); g.clip(); face(g, H, D, s); g.restore(); if (D.nose) nose(g, H); }
   if (D.drawHeadFront) D.drawHeadFront(g, H, s);
   g.restore();

@@ -44,19 +44,29 @@ export function buildShots() {
         fx: steam(0), subY: 1720 }; }),
     // TV: the live broadcast picture for the boss's phone (cropped 16:9 from the middle of this frame into tex/hp_stadion.jpg)
     S('TV', 1, () => ({ set: 'stadion', props: { players: {} }, actors: [], mb: 0, cam: cam([-58, 24, 6], [6, 2, -2], 30), dof: { cinf: 0 }, shadow: { ext: 110, c: [0, 0] }, ov: { noSub: true, noLogo: true } })),
-    // H2 = S10: low on the floor: the receipt runs past the boss's shoes and out of the bright door; Ujang at the calculator behind
-    S('H2', 1, () => ({ set: 'dapur', sun: [-30, 22, 6], sunI: 3.2, sunCol: '#ffd6a0', mb: 0, look: KLOOK, vig: 0.5,
-      cam: cam([3.4, 0.5, 3.1], [2.05, 0.85, -0.6], 62), dof: { cinf: 10, focus: 2.65, cmax: 8 },
-      props: { struk2: {}, calc: { v: '132.602.400.000.000', unit: 'Rp' }, beams: {} },
-      actors: [
-        { id: 'bosR', x: 2.6, z: 0.6, scale: SC, face: hd([2.6, 0.6], [3.9, 2.2]), cheat: 0.3, ex: 'shock', eyes: 'wide', sweat: true, headNod: 24, look: [0, 0.85], brows: { tilt: -0.4, raise: 1 },
-          leanF: 10, hands: { L: [-170, 505, 190], R: [170, 510, 190] }, hand: { L: 'grip', R: 'grip' } },
-        { id: 'ujangR', x: 0.45, z: -1.85, scale: SC, face: hd([0.45, -1.85], [3.4, 3.1]) + 15, cheat: 0.4, ex: 'smug', eyes: 'half', hands: { L: [-60, 520, 220], R: [80, 540, 230] }, hand: { L: 'poke', R: 'poke' }, headNod: 12 },
-        { id: 'petugasR1', x: -1.2, z: -3.4, scale: SC, face: 150, ex: 'neutral', headNod: 18, hands: { L: [-90, 470, 200], R: [90, 470, 200] }, hand: { L: 'grip', R: 'grip' } } ],
-      fx: steam(0), subY: 1560 })),
+    // H2 = S10 (G5): low on the floor behind the paper heap. At 'TRILIUN' the boss, on a plastic chair, chokes: coffee sprays out of his mouth,
+    // the chair tips back on two legs, his feet kick up, one fist clamps the receipt; the paper runs from the heap at the lens up to that fist and on
+    // back to the calculator, where Ujang stands, arms folded, pleased
+    S('H2', 1, () => { const B = [2.85, 0.7], C = [3.45, 0.32, 3.7], hB = hd(B, [C[0], C[2]]) + 58;
+      return { set: 'dapur', sun: [-30, 22, 6], sunI: 3.0, sunCol: '#fff1de', mb: 0, look: KLOOK_CLEAN, vig: 0.48,
+        cam: cam(C, [2.0, 0.82, -0.6], 60), dof: { cinf: 9, focus: 2.75, cmax: 8 },
+        props: { struk2: { only: 'tumpuk' }, calc: { v: '132.602.400.000.000', unit: 'Rp' }, beams: {},
+          struk3: { on: 'bosR', at: 'handL', a: [[0.85, 0.96, -1.1], [1.0, 0.95, -0.95], [1.1, 0.55, -0.85], [1.25, 0.003, -0.6], [1.9, 0.003, -0.75], [2.2, 0.003, -0.3], [1.6, 0.003, -0.1], [1.75, 0.003, 0.35], [2.2, 0.003, 0.65], [2.45, 0.4, 0.95]],
+            b: [[2.75, 0.5, 1.3], [2.85, 0.003, 1.6], [3.1, 0.003, 1.95], [2.9, 0.003, 2.3], [3.3, 0.003, 2.7], [3.8, 0.003, 3.9]] },
+          kursiBos: { p: [B[0] + 0.05, B[1] - 0.12], ry: hB * Math.PI / 180, tip: 0.38 },
+          cangkir: { on: 'bosR', at: 'handR', off: [0, 0.05, 0], r: [0.2, 0, -0.9] },
+          semburan: { on: 'bosR', at: 'mouth', off: [-0.03, 0, 0.02], dir: [-0.45, 0.62, 0.65], k: 0.85 } },
+        actors: [
+          { id: 'bosR', x: B[0], z: B[1], y: 0.08, scale: SC, face: hB, cheat: 0.55, roll: 9, ex: 'shock', eyes: 'wide', brows: { tilt: -0.6, raise: 1 }, mouth: 'O2', sweat: true, look: [0.2, -0.3],
+            crouch: 250, leanF: -22, torso: -12, head: 14, feet: { L: [-60, 210, 260, -30], R: [60, 300, 300, -40] },
+            hands: { L: [-260, 560, 300], R: [330, 760, 80] }, hand: { L: 'fist', R: 'grip' } },
+          { id: 'ujangR', x: 0.45, z: -1.85, scale: SC, face: hd([0.45, -1.85], [C[0], C[2]]) + 15, cheat: 0.4, ex: 'smug', eyes: 'half', brows: { tilt: 0, raise: 0.1, one: 0.8 }, headNod: 10, head: 6,
+            hands: { L: [90, 560, 140], R: [-90, 580, 150] }, hand: { L: 'fist', R: 'fist' } },
+          { id: 'petugasR1', x: -1.2, z: -3.4, scale: SC, face: 150, ex: 'shock', eyes: 'wide', headNod: 4, hands: { L: [-90, 470, 200], R: [90, 470, 200] }, hand: { L: 'grip', R: 'grip' } } ],
+        fx: steam(0), subY: 1560 }; }),
     // H3 = S15: the crane has risen: 29.467 kitchens fill the fields to the hills, the first one (with its sign) in the foreground
     S('H3', 1, () => ({ set: 'kota', props: { kota2: { on: true }, field: { n: 29467 }, hills: {} }, mb: 0, vig: 0.45,
-      sun: [-120, 60, -400], sunI: 3.4, sunCol: '#ffc58a',
+      sun: [-420, 110, -60], sunI: 3.6, sunCol: '#ffc58a',
       look: { skyCols: [[1.0, 0.74, 0.5], [0.36, 0.5, 0.78]], clouds: 0.45, fog: ['#e9c9a6', 250, 4200], hemi: ['#c9d4f0', '#6a5a40', 0.9], sat: 1.08, expo: 1.05, bloom: 0.45, curve: 0.18, lift: 0.02, liftCol: '#2a3550', gain: '#fff0dc' },
       actors: [{ id: 'ujangR', x: -25.3, z: 40.6, y: 33.15, scale: SC, face: hd([-25.3, 40.6], [-24.5, 48]), cheat: 0.5, ex: 'happy', eyes: 'happy', look: [0, 0.6], hands: { L: [-260, 900, 40], R: [260, 900, 40] }, hand: { L: 'open', R: 'open' }, head: -10 }],
       cam: cam([-25.0, 38.6, 55.5], [-24, -50, -400], 46), dof: { cinf: 0 }, shadow: { ext: 220, c: [-20, -60] }, subY: 430 })),
