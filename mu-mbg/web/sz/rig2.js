@@ -23,6 +23,8 @@ function inked(g, fill, lw, path) { path(); if (fill) { g.fillStyle = fill; g.fi
 function stitch(g, path, col = 'rgba(255,255,255,.55)', lw = 3) { g.save(); g.setLineDash([11, 8]); g.lineWidth = lw; g.strokeStyle = col; path(); g.stroke(); g.restore(); }
 function drop(g, x, y, s) { inked(g, '#8fd3ff', 4, () => { g.beginPath(); g.moveTo(x, y - s * 1.4); g.quadraticCurveTo(x + s, y, x, y + s * 0.7); g.quadraticCurveTo(x - s, y, x, y - s * 1.4); }); }
 
+// contact points: where a hand or a shoe was actually drawn (canvas pixels, after lean / squash), for props that must touch them (main.js: props with on / at)
+function mark(g, s, key, x, y) { const p = g.getTransform().transformPoint(new DOMPoint(x, y)); (s._j || (s._j = {}))[key] = [p.x, p.y]; }
 // ---------- projection ----------
 const view = (yaw) => { const r = yaw * D2R; return { c: Math.cos(r), s: Math.sin(r), yaw }; };
 const pj = (V, [x, y, z]) => [300 + x * V.c + z * V.s, 975 - y, -x * V.s + z * V.c];   // screen x, screen y, depth (+ toward the camera)
@@ -194,7 +196,7 @@ export function drawRig(g, D, s) {
     const hip = pj(V, [sd * D.hipX, D.hipY - c, 0]), ank = pj(V, [sd * D.hipX + f[0], D.ankleY + f[1], f[2]]);
     return { k, sd, hip, ank, roll: f[3] || 0, depth: (hip[2] + ank[2]) / 2 }; }).sort((a, b) => a.depth - b.depth);
   for (const L of legs) { const pref = fwd ? [fwd, 0] : [L.sd, 0.15], kn = bend(L.hip, L.ank, D.legL, pref);
-    D.drawLeg(g, L.hip, kn, L.ank, L, s); shoe(g, L.ank[0], L.ank[1] + D.shoeDrop, fwd || L.sd * 0.35, D.shoeCol, L.roll); }
+    D.drawLeg(g, L.hip, kn, L.ank, L, s); shoe(g, L.ank[0], L.ank[1] + D.shoeDrop, fwd || L.sd * 0.35, D.shoeCol, L.roll); mark(g, s, 'foot' + L.k, L.ank[0], L.ank[1] + D.shoeDrop); }
   // ----- upper body: tilts about the hips, sinks with the crouch -----
   const px = 300, py = 975 - (D.hipY - c); g.save(); g.translate(px, py); g.rotate((s.torso || 0) * D2R); g.translate(-px, -py);
   const arms = ['L', 'R'].map((k) => { const sd = k === 'L' ? -1 : 1, t = (s.hands && s.hands[k]) || [sd * D.handX, D.handY, 8];
@@ -208,7 +210,7 @@ export function drawRig(g, D, s) {
     // a tool in the fist: toolRel turns it from the forearm's line (pi/2 = carries straight on past the fist), toolAng is absolute
     if (s.tool && (s.toolHand || 'R') === A.k) { if (s.trail) s.trail.forEach(([x, y, a], i) => { g.save(); g.globalAlpha = 0.12 + 0.22 * (i + 1) / s.trail.length; drawTool(g, s.tool, [x, y], a, true); g.restore(); }); g.save(); g.translate(A.hd[0], A.hd[1]); g.scale(s.toolScale || 1, s.toolScale || 1); drawTool(g, s.tool, [0, 0], s.toolRel !== undefined ? hang + s.toolRel : (s.toolAng ?? -0.6)); g.restore(); }
     let kind = A.pose; if (kind === 'point' && !(s.handDir && s.handDir[A.k] !== undefined)) { const fl = Math.hypot(A.hd[0] - A.sh[0], A.hd[1] - A.sh[1]), dz = A.hd[2] - A.sh[2]; if (dz > 1.25 * fl) kind = 'poke'; else if (-dz > 1.25 * fl) kind = 'fist'; }
-    hand(g, kind, A.hd[0], A.hd[1], hang, A.sd < 0 ? Math.cos(hang) > 0 : Math.cos(hang) < 0, D.handR, A.sd); if (D.drawWrist) D.drawWrist(g, A, hang); };
+    mark(g, s, 'hand' + A.k, A.hd[0], A.hd[1]); hand(g, kind, A.hd[0], A.hd[1], hang, A.sd < 0 ? Math.cos(hang) > 0 : Math.cos(hang) < 0, D.handR, A.sd); if (D.drawWrist) D.drawWrist(g, A, hang); };
   const back = arms.filter((A) => A.depth <= 14).sort((a, b) => a.depth - b.depth), front = arms.filter((A) => A.depth > 14).sort((a, b) => a.depth - b.depth);
   for (const A of back) { drawArm(A); if (A.hd[2] < -10) drawHand(A); }
   if (D.drawNeck) D.drawNeck(g, V, c);
@@ -380,4 +382,17 @@ export const PEMAIN = { ...PETUGAS,
     inked(g, '#111', 5, () => { g.beginPath(); g.roundRect(ank[0] - 25, ank[1] - 22, 50, 22, 5); }); },
   drawArm(g, sh, el, hd) { hose(g, sh, el, hd, 27, '#c4101c', 10); },
   drawWrist() {},
+};
+
+// a stadium steward: hi-vis yellow vest with silver bands over a navy jacket, dark trousers, a navy beanie
+const stwFront = (g, s) => { g.fillStyle = '#c9ced4'; for (const y of [520, 600]) { g.fillRect(-120, y, 240, 22); } inked(g, '#0f2347', 4, () => { g.beginPath(); g.moveTo(-30, 352); g.lineTo(0, 400); g.lineTo(30, 352); g.closePath(); });
+  g.fillStyle = '#1a1a1a'; g.font = '900 34px Montserrat'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('STEWARD', 0, 466); };
+const stwBack = (g, s) => { g.fillStyle = '#c9ced4'; for (const y of [520, 600]) g.fillRect(-120, y, 240, 22); g.fillStyle = '#1a1a1a'; g.font = '900 40px Montserrat'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('STEWARD', 0, 440); };
+export const STEWARD = { ...PETUGAS,
+  torso: { ...UJANG.torso, col: '#e4ef3a', shade: 'rgba(80,90,0,.2)', front: stwFront, back: stwBack, side: (g) => {}, over: null },
+  drawLeg(g, hip, kn, ank) { hose(g, hip, kn, ank, 44, '#1f2633'); inked(g, '#111', 5, () => { g.beginPath(); g.roundRect(ank[0] - 25, ank[1] - 22, 50, 22, 5); }); },
+  drawArm(g, sh, el, hd) { hose(g, sh, el, hd, 27, '#1c2a4a', 10); },
+  drawWrist() {},
+  drawHeadFront(g, H, s) { aboveLine(g, H, () => 4, 1.06); g.fillStyle = '#1c2a4a'; g.fill(); g.lineWidth = 6 * LW; g.strokeStyle = INK; g.lineJoin = 'round'; g.stroke();
+    g.save(); aboveLine(g, H, () => 4, 1.06); g.clip(); g.strokeStyle = 'rgba(255,255,255,.14)'; g.lineWidth = 3; for (let i = -8; i <= 8; i++) { g.beginPath(); g.moveTo(H.x + i * 18, H.y - H.R * 1.3); g.lineTo(H.x + i * 18, H.y); g.stroke(); } g.restore(); },
 };

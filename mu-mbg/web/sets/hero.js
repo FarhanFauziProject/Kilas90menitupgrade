@@ -180,7 +180,47 @@ export async function heroStadion(S) { const P = S.userData.props; await loadAse
   { const r = rng(44), m = []; for (let i = 0; i < 320; i++) m.push(new THREE.Matrix4().compose(new THREE.Vector3(-47 + r() * 30, 3 + r() * 24, -16 + r() * 34), new THREE.Quaternion().setFromEuler(new THREE.Euler(r() * 6, r() * 6, r() * 6)), new THREE.Vector3(1, 1, 1)));
     const G = new THREE.Group(); S.add(G); G.add(trays(m, { seed: 6, lod: 'mid', noShadow: true })); G.userData.update = () => {}; P.hujanMid = G; }
   { const r = rng(31), m = []; for (let i = 0; i < 1400; i++) m.push(new THREE.Matrix4().compose(new THREE.Vector3((r() - 0.5) * 70, 2 + r() * 34, (r() - 0.5) * 100), new THREE.Quaternion().setFromEuler(new THREE.Euler(r() * 6, r() * 6, r() * 6)), new THREE.Vector3(1, 1, 1)));
-    const G = new THREE.Group(); S.add(G); G.add(trays(m, { seed: 9, lod: 'lo', noShadow: true })); G.userData.update = () => {}; P.rain = G; }
+    const G = new THREE.Group(); S.add(G); G.add(trays(m, { seed: 9, lod: 'lo', noShadow: true }));
+    // p.n thins the far rain (fewer specks that read as confetti)
+    G.userData.update = (p) => { const n = Math.min(m.length, p.n ?? m.length); G.traverse((o) => { if (o.isInstancedMesh) o.count = n; }); }; P.rain = G; }
+  // ---- H4 (G5): the pitch-level layers. Trays that have landed near the lens (flat, tilted, in little stacks), trays bouncing just off the grass,
+  // rice splashes at the impacts, and a steward's golf umbrella (3D) for trays to clang off
+  { const G = new THREE.Group(); S.add(G); const r = rng(91), ms = [], E = new THREE.Euler(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1);
+    const at = (x, y, z, rx, ry, rz) => ms.push(new THREE.Matrix4().compose(V.set(x, y, z).clone(), Q.setFromEuler(E.set(rx, ry, rz)).clone(), ONE));
+    for (let i = 0; i < 110; i++) { const x = -31 + r() * 13, z = 5 + r() * 15; at(x, 0.01, z, (r() - 0.5) * 0.25, r() * 6.3, (r() - 0.5) * 0.25); }
+    for (let k = 0; k < 10; k++) { const x = -30 + r() * 11, z = 7 + r() * 12, n = 2 + Math.floor(r() * 5); for (let j = 0; j < n; j++) at(x + (r() - 0.5) * 0.12, 0.01 + j * 0.034, z + (r() - 0.5) * 0.1, (r() - 0.5) * 0.3, r() * 6.3, (r() - 0.5) * 0.3); }
+    G.add(trays(ms, { seed: 21, lod: 'mid' })); G.userData.update = () => {}; P.h4lantai = G; }
+  { const G = new THREE.Group(); S.add(G); const N = 420, I = new THREE.InstancedMesh(new THREE.SphereGeometry(0.007, 6, 4), new THREE.MeshStandardMaterial({ color: '#f6f2e8', roughness: 0.6 }), N);
+    I.castShadow = false; I.frustumCulled = false; G.add(I); const M = new THREE.Matrix4(), V = new THREE.Vector3(), Q = new THREE.Quaternion(), Sc = new THREE.Vector3();
+    // p.list = [[x, y, z, k(0..1 burst age), size], ...]: a crown of grains thrown up and out from each impact
+    G.userData.update = (p) => { const L = p.list || []; let i = 0; L.forEach(([x, y, z, k, sz = 1], j) => { const r = rng(300 + j); for (let q = 0; q < 70 && i < N; q++, i++) { const a = r() * 6.28, sp = (0.5 + r()) * sz, up = (0.6 + r() * 1.2) * sz;
+          V.set(x + Math.cos(a) * sp * k, y + Math.max(0, up * k - 2.2 * k * k * sz), z + Math.sin(a) * sp * k); I.setMatrixAt(i, M.compose(V, Q, Sc.setScalar(0.8 + r() * 1.4))); } }); I.count = i; I.instanceMatrix.needsUpdate = true; };
+    P.cipratan = G; }
+  { const G = new THREE.Group(); S.add(G); const segs = 8, R = 0.72, cols = ['#1c2a4a', '#f4f4f2'];
+    for (let i = 0; i < segs; i++) { const a0 = i / segs * Math.PI * 2, a1 = (i + 1) / segs * Math.PI * 2, g = new THREE.BufferGeometry(), pos = [];
+      const rim = (a) => [Math.cos(a) * R, -0.24, Math.sin(a) * R], mid = [Math.cos((a0 + a1) / 2) * R * 0.93, -0.2, Math.sin((a0 + a1) / 2) * R * 0.93];
+      pos.push(0, 0, 0, ...rim(a0), ...mid, 0, 0, 0, ...mid, ...rim(a1)); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals();
+      const m = mesh(g, new THREE.MeshStandardMaterial({ color: cols[i % 2], roughness: 0.55, side: THREE.DoubleSide }), 0, 0, 0); G.add(m); }
+    const st = mat('#2a2a2c', { metalness: 0.6, roughness: 0.4 }); G.add(mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.95, 8), st, 0, -0.47, 0)); G.add(mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.06, 8), st, 0, 0.03, 0));
+    const hk = mesh(new THREE.TorusGeometry(0.035, 0.009, 6, 12, Math.PI), mat('#111'), 0.035, -0.95, 0); hk.rotation.z = Math.PI; G.add(hk);
+    for (let i = 0; i < segs; i++) { const a = i / segs * Math.PI * 2; G.add(mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.05, 6), st, Math.cos(a) * R, -0.24, Math.sin(a) * R)); }
+    // p.p = the handle's grip (world), p.r = [rx, ry, rz] tilt of the shaft
+    G.userData.update = (p) => { G.visible = !!p.p; if (!p.p) return; G.rotation.set(...(p.r || [0, 0, 0])); G.position.set(...p.p); G.updateMatrix(); G.position.add(new THREE.Vector3(0, 0.95, 0).applyEuler(G.rotation)); };
+    G.visible = false; P.payung = G; }
+  // H4 (G5): grass that holds up at pitch level: a mown-stripe map with fine noise on the pitch, and instanced blades around the lens (p.c = centre, p.r = radius)
+  { const pitch = []; S.traverse((o) => { if (o.isMesh && o.geometry.parameters && o.geometry.parameters.width === 76 && o.geometry.parameters.height === 114) pitch.push(o); });
+    const gT = canvasTex(1024, 1024, (g, w, h) => { const q = rng(8); for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#2f6e2c' : '#377a31'; g.fillRect(0, i * h / 8, w, h / 8); }
+      for (let i = 0; i < 90000; i++) { const x = q() * w, y = q() * h, v = q(); g.fillStyle = v < 0.33 ? 'rgba(20,50,15,.35)' : v < 0.66 ? 'rgba(120,170,80,.22)' : 'rgba(60,110,40,.3)'; g.fillRect(x, y, 1 + q() * 2, 3 + q() * 5); } }, { repeat: [6, 9] });
+    const gm0 = pitch.map((o) => o.material);
+    const N = 70000, bl = new THREE.BufferGeometry(); bl.setAttribute('position', new THREE.Float32BufferAttribute([-0.006, 0, 0, 0.006, 0, 0, 0.001, 1, 0], 3)); bl.computeVertexNormals();
+    const I = new THREE.InstancedMesh(bl, new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.85, side: THREE.DoubleSide }), N), C = new THREE.Color(), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), Sc = new THREE.Vector3(), E = new THREE.Euler();
+    I.castShadow = false; I.receiveShadow = true; I.frustumCulled = false; const G = new THREE.Group(); G.add(I); S.add(G); G.visible = false; let key = '';
+    G.userData.update = (p) => { const on = !!p.c; G.visible = on; pitch.forEach((o, i) => { o.material = on ? (o.userData.gm ??= new THREE.MeshStandardMaterial({ map: gT, roughness: 0.95 })) : gm0[i]; });
+      if (!on) return; const k = JSON.stringify(p); if (k === key) return; key = k; const r = rng(5);
+      for (let i = 0; i < N; i++) { const a = r() * 6.283, d = Math.sqrt(r()) * (p.r || 10), h = 0.035 + r() * 0.05; V.set(p.c[0] + Math.cos(a) * d, 0, p.c[1] + Math.sin(a) * d);
+        I.setMatrixAt(i, M.compose(V, Q.setFromEuler(E.set((r() - 0.5) * 0.6, r() * 6.3, (r() - 0.5) * 0.6)), Sc.set(1 + r(), h, 1)));
+        I.setColorAt(i, C.setHSL(0.27 + r() * 0.05, 0.45 + r() * 0.2, 0.18 + r() * 0.16)); } I.instanceMatrix.needsUpdate = true; I.instanceColor.needsUpdate = true; };
+    P.rumput = G; }
   { const G = new THREE.Group(); S.add(G); const ms = []; for (let row = 0; row < 3; row++) for (let i = 0; i < 9; i++) ms.push(new THREE.Matrix4().compose(new THREE.Vector3(-2 + i * 0.55, row * 0.42, row * 0.85), new THREE.Quaternion(), new THREE.Vector3(1, 1, 1)));
     inst(G, 'kursi_stadion_merah', ms, { h: 0.85 }); G.userData.update = (p) => { G.position.set(...(p.p || [0, 0, 0])); G.rotation.y = p.ry || 0; }; P.kursi = G; }
   // scaffolding + a tower crane on the second stadium (x = 170): poles on the unfinished top rim
@@ -252,10 +292,10 @@ export async function heroChaos(S) { const P = S.userData.props;
   const prof = []; for (let i = 0; i <= 24; i++) { const y = i / 24; prof.push(new THREE.Vector2(y < 0.62 ? 0.045 * Math.sin(Math.PI * Math.min(1, (y + 0.08) / 0.75)) + 0.012 : 0.012 - 0.002 * (y - 0.62), y * 0.2)); }
   const leg = new THREE.Group(), body = new THREE.Mesh(new THREE.LatheGeometry(prof, 24), new THREE.MeshStandardMaterial({ color: '#b5642a', roughness: 0.75, bumpMap: dk, bumpScale: 3 })); body.castShadow = true; leg.add(body);
   const bone = new THREE.Mesh(new THREE.SphereGeometry(0.016, 12, 8), new THREE.MeshStandardMaterial({ color: '#f2ead8', roughness: 0.5 })); bone.position.y = 0.205; leg.add(bone); S.add(leg);
-  leg.userData.update = (p) => { leg.position.set(...(p.p || [0.5, 0.6, -0.3])); leg.rotation.set(...(p.r || [0.3, 0, 2.2])); }; P.ayamBola = leg;
+  leg.userData.update = (p) => { leg.position.set(...(p.p || [0.5, 0.6, -0.3])); leg.rotation.set(...(p.r || [0.3, 0, 2.2])); leg.scale.setScalar(p.s || 1); }; P.ayamBola = leg;
   // set dressing for the chaos
   const ru = new THREE.Group(); S.add(ru);
-  put(ru, 'plastic_monobloc_chair_01', { h: 0.82, x: 3.85, y: 0.42, z: 0.4, rx: 0, ry: 0.6, rz: Math.PI / 2 * 0.98 });
+  put(ru, 'plastic_monobloc_chair_01', { h: 0.82, x: 1.05, y: 0.42, z: -0.6, rx: 0, ry: 0.6, rz: Math.PI / 2 * 0.98 });
   put(ru, 'plastic_broom', { h: 1.3, x: 2.0, y: 0.03, z: 1.3, rx: Math.PI / 2, ry: 0.4 });
   put(ru, 'WetFloorSign_01', { h: 0.62, x: 3.65, z: -3.25, ry: -0.5 });
   put(ru, 'fire_alarm', { h: 0.18, x: 0.5, y: 2.75, z: -6.36 });

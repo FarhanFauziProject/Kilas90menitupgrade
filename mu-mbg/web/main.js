@@ -18,6 +18,7 @@ const camera = new THREE.PerspectiveCamera(40, W / H, 0.1, 90000);
 const LOG = (m) => console.log('T: ' + m);
 async function fonts() { for (const [fam, file, w] of [['Montserrat', 'montserrat-latin-800-normal.woff2', '800'], ['Montserrat', 'montserrat-latin-900-normal.woff2', '900'], ['Manrope', 'manrope-800.ttf', '800']]) { const f = new FontFace(fam, `url(fonts/${file})`, { weight: w }); await f.load(); document.fonts.add(f); } }
 const img = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+const NOSUB = new URLSearchParams(location.search).has('nosub');   // readability check: the frame without subtitles
 let SETS = {}, hemi, sky, skyU, SHOTS = [], TOTAL = 0, LOGO = null;
 const SKY0 = [[0.83, 0.9, 0.98], [0.33, 0.56, 0.9]];
 // ---------- normal+depth pass (ink edges, SSAO, DOF) ----------
@@ -202,8 +203,12 @@ function poseState(st, f) {
   // cheat (0..1): the head's drawn angle swings that much toward the camera (staging: a face stays readable while it looks past us);
   // cheatB: the same for the body
   for (const a0 of acts) { const a = a0.face === undefined ? a0 : faceYaw(a0, camera);
-    const t = toon(a.id); t.root.visible = true; t.draw(a); t.place(a.x, a.z, camera, a.y || 0); if (a.roll) t.root.rotateZ(a.roll * Math.PI / 180); const k = a.scale || 1; t.root.scale.set(k * (a.sx || 1), k * (a.sy || 1), 1); }   // roll: whole body in the picture plane (slips, falls)
-  for (const e of st.fx || []) { if ((e.k ?? 1) <= 0) continue; const o = fxo(e.key || e.kind, e.kind, e.size || 0.6, e.aspect || 1); o.root.visible = true; o.draw(e.k ?? 1, e.txt); o.me.userData.nd.uniforms.fd.value = focus; const P = e.on ? toon(e.on).spot(...e.at, camera).toArray() : e.cp ? camRel(...e.cp) : e.p; o.place(...P, camera, e.s ?? 1, e.roll || 0); }
+    const t = toon(a.id); t.root.visible = true; t.draw(a); a0._j = a._j; t.place(a.x, a.z, camera, a.y || 0); if (a.roll) t.root.rotateZ(a.roll * Math.PI / 180); const k = a.scale || 1; t.root.scale.set(k * (a.sx || 1), k * (a.sy || 1), 1); }   // roll: whole body in the picture plane (slips, falls)
+  // contact: a prop with { on: actor id, at: 'footR' | 'handL' ..., off: [x, y, z] metres } sits where that hand or shoe was drawn this frame
+  for (const [k, o] of Object.entries(set.userData.props || {})) { const p = (st.props || {})[k], a = p && p.on && acts.find((q) => q.id === p.on);
+    if (a && a._j && a._j[p.at]) { const w = toon(a.id).spotPx(...a._j[p.at]), off = p.off || [0, 0, 0]; o.userData.update({ ...p, p: [w.x + off[0], w.y + off[1], w.z + off[2]] }, camera); } }
+  for (const e of st.fx || []) { if ((e.k ?? 1) <= 0) continue; const o = fxo(e.key || e.kind, e.kind, e.size || 0.6, e.aspect || 1); o.root.visible = true; o.me.material.depthTest = !!e.depth;   // depth: smoke that stays behind the people in front of it
+    o.draw(e.k ?? 1, e.txt); o.me.userData.nd.uniforms.fd.value = focus; const P = e.on ? toon(e.on).spot(...e.at, camera).toArray() : e.cp ? camRel(...e.cp) : e.p; o.place(...P, camera, e.s ?? 1, e.roll || 0); }
   return { set, L, acts, focus };
 }
 function renderState(st, f, mbv) {
@@ -273,7 +278,7 @@ function paintOverlay(st, t, forBl) {
   g.clearRect(0, 0, W, H);
   if (LAYER !== 'full') { g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, 0, 360, 70); g.fillStyle = '#ffd84a'; g.font = '700 40px Manrope'; g.textBaseline = 'alphabetic'; g.fillText('LAYER: ' + LAYER.toUpperCase(), 18, 50); }
   else { if (forBl && st.flash) { g.fillStyle = `rgba(255,255,255,${Math.min(1, st.flash)})`; g.fillRect(0, 0, W, H); }   // impact flash (the web render flashes in the ink pass; Blender gets it from the overlay)
-    if (!(st.ov || {}).noSub) subtitle(t, st.subY); if ((st.ov || {}).end !== undefined) endCard(st.ov.end);
+    if (!(st.ov || {}).noSub && !NOSUB) subtitle(t, st.subY); if ((st.ov || {}).end !== undefined) endCard(st.ov.end);
     if (LOGO && !(st.ov || {}).noLogo) { g.save(); g.globalAlpha = 0.9; const s = 128; g.drawImage(LOGO, 96 - s / 2, 240 - s * LOGO.height / LOGO.width / 2, s, s * LOGO.height / LOGO.width); g.restore(); }
     if ((st.ov || {}).poll !== undefined) pollCard(st.ov.poll); }
 }
