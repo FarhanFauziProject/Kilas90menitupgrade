@@ -101,7 +101,7 @@ export function buildShots() {
         actors: [{ id: 'satpamR1', x: ST[0], z: ST[1], scale: 1.12, face: hd(ST, [CP[0], CP[2]]) + 15, cheat: 0.4, ...fc, sweat: true, look: lookS, crouch: cr.crouch, leanF: -12 - 6 * hitU, head: 10 + 6 * hitU,
           hands: { L: lerp([-210, 700, 120], [-170, 820, 160], clamp(cr.crouch / 90, 0, 1)), R: [120, 820 - 40 * clamp(cr.crouch / 90, 0, 1), 60] }, hand: { L: 'open', R: 'grip' }, handDir: { L: -150 } }],
         mb: 0.5, look: { hdri: 'kloofendal_48d_partly_cloudy_puresky', envI: 1.15, bloom: 0.35, curve: 0.2, sat: 1.06 }, vig: 0.45,
-        cam: cam(CPm, CLm, FOV, { roll: 0.6 * buzz(t, b.land1, 1, 14, 8) }), dof: { cinf: 3, focus: 5.0, cmax: 6 }, shadow: { ext: 40, c: [-26, 12] }, subY: 1500 }; }),
+        cam: cam(CPm, CLm, FOV, { roll: 0.6 * buzz(t, b.land1, 1, 14, 8) }), dof: { cinf: 3, focus: 5.0, cmax: 6 }, shadow: { ext: 40, c: [-26, 12] }, subY: 1500 + 260 * pin }; }),
 
     // ---- A6 (film 55.0 - 58.0, "C... MU-nya disuruh masak di dapur Ujang?"). One chain, each beat caused by the last:
     // #10 keeps the drumstick up (three touches, cocky, eyes on it) -> overhits it (big wind-up) -> it sails into the wok -> the wok flares ->
@@ -113,21 +113,23 @@ export function buildShots() {
       // the drumstick: in from above to the first touch, arcs between the real foot positions at each touch, then off the big kick into the wok
       let ayam = null; if (t < b.k1) ayam = { arc: { a: [55.0, 'pemainR2', 'handL'], b: pin(b.k1), k: E.in(clamp((t - 55.0) / (b.k1 - 55.0))), h: 0.05 } };
       else if (t < b.over) { const i = KS.findIndex((k, j) => t >= k && t < KS[j + 1]); ayam = { arc: { a: pin(KS[i]), b: pin(KS[i + 1]), k: (t - KS[i]) / (KS[i + 1] - KS[i]), h: 0.6 } }; }
-      else if (t < b.inWok) ayam = { arc: { a: pin(b.over), b: WOK, k: (t - b.over) / (b.inWok - b.over), h: 1.3 } };
-      if (ayam) Object.assign(ayam, { off: [0.07, 0.05, 0.03], r: [0.25 + t * 7, 0.3, 1.45 + t * 3], s: 1.5 });
+      else if (t < b.inWok) ayam = { arc: { a: pin(b.over), b: WOK, k: (t - b.over) / (b.inWok - b.over), h: 2.3 } };
+      if (ayam) Object.assign(ayam, { off: [0.07, 0.05, 0.03], r: [0.25 + t * 7, 0.3, 1.45 + t * 3], s: t > b.over ? 1.9 : 1.5 });
       // #10's left foot: up to meet each touch (wind-up dip before, follow-through after); the over-kick swings high
       const footKeys = [[55.0, 250]]; for (const k of [b.k1, b.k2, b.k3]) footKeys.push([k - 0.13, 230, 'io'], [k, 360, 'snap'], [k + 0.12, 300, 'out']);
       footKeys.push([b.over - 0.2, 150, 'io'], [b.over, 470, 'snap'], [b.over + 0.25, 380, 'out'], [b.inWok + 0.1, 0, 'io']);
       const lift = P(t, footKeys.map(([tt, v, e]) => [tt, { v }, e])).v;
       const jy = ayam ? clamp(4 * ((t - KS.find((k, j) => t >= k && (!KS[j + 1] || t < KS[j + 1])) || t) / 0.38) * (1 - 0)) : 0;
       const f10 = face(t, [[55.0, { ex: 'smug', eyes: 'half', brows: { tilt: 0, raise: 0.3, one: 0.6 } }], [b.over - 0.2, { ex: 'effort', eyes: 'squint', brows: { tilt: 0.6, raise: 0 } }],
-        [b.inWok, { ex: 'shock', eyes: 'wide', brows: { tilt: -0.5, raise: 1 } }], [b.jump + 0.3, { ex: 'scared', eyes: 'wide', brows: { tilt: -1, raise: 1 } }], [b.shame, { ex: 'sad', eyes: 'sad', mouth: 'wavy', brows: { tilt: -1, raise: 0.4 } }]]);
+        [b.over + 0.22, { ex: 'shock', eyes: 'wide', brows: { tilt: -0.5, raise: 1 } }], [b.jump + 0.3, { ex: 'scared', eyes: 'wide', brows: { tilt: -1, raise: 1 } }], [b.shame, { ex: 'sad', eyes: 'sad', mouth: 'wavy', brows: { tilt: -1, raise: 0.4 } }]]);
       const look10 = t < b.over + 0.1 ? [0.35, lerp(0.95, 0.2, Math.sin(Math.PI * clamp(((t - 55.0) % 0.38) / 0.38)))] : t < b.inWok + 0.4 ? lookAt(cam(C, LK, 56), [P10[0], 1.9, P10[1]], WOK) : t < b.rice ? lookAt(cam(C, LK, 56), [P10[0], 1.9, P10[1]], [P9[0], 2.2, P9[1]]) : [0.1, 0.9];
-      const body10 = P(t, [[55.0, { torso: 8, crouch: 30, headNod: 26, hands: { L: [-250, 900, -80], R: [330, 560, -20] } }], [b.over - 0.2, { torso: 14, crouch: 60, headNod: 30, hands: { L: [-300, 700, -80], R: [360, 760, -20] } }],
-        [b.over, { torso: -6, crouch: 10, headNod: 10, hands: { L: [-200, 960, -60], R: [380, 520, 0] } }, 'snap'], [b.inWok + 0.05, { torso: -4, crouch: 20, headNod: 0, hands: { L: [-200, 900, -60], R: [360, 600, 0] } }],
-        [b.jump + 0.3, { torso: 0, crouch: 50, headNod: 4, hands: { L: [-150, 940, 80], R: [160, 960, 80] } }, 'back'], [b.shame, { torso: 6, crouch: 70, headNod: 24, hands: { L: [-120, 980, 60], R: [300, 560, 40] } }, 'io'], [58.0, { torso: 6, crouch: 72, headNod: 26, hands: { L: [-110, 990, 60], R: [300, 560, 40] } }]]);
+      const bal = 40 * Math.sin(t * 8.3);   // the balancing arm keeps moving while he juggles
+      const body10 = P(t, [[55.0, { torso: 8, crouch: 30, headNod: 26, hands: { L: [-360, 700, -60], R: [330, 560, -20] } }], [b.over - 0.2, { torso: 14, crouch: 60, headNod: 30, hands: { L: [-330, 620, -80], R: [360, 700, -20] } }],
+        [b.over, { torso: -6, crouch: 10, headNod: 10, hands: { L: [-300, 820, -60], R: [380, 520, 0] } }, 'snap'], [b.over + 0.3, { torso: -4, crouch: 20, headNod: 0, hands: { L: [-260, 760, -60], R: [360, 600, 0] } }],
+        [b.jump + 0.3, { torso: 0, crouch: 50, headNod: 4, hands: { L: [-130, 930, 80], R: [150, 950, 80] } }, 'back'], [b.shame, { torso: 6, crouch: 70, headNod: 24, hands: { L: [-120, 900, 60], R: [300, 560, 40] } }, 'io'], [58.0, { torso: 6, crouch: 72, headNod: 26, hands: { L: [-110, 905, 60], R: [300, 560, 40] } }]]);
+      if (t < b.over) body10.hands = { ...body10.hands, L: [body10.hands.L[0], body10.hands.L[1] + bal, body10.hands.L[2]] };
       const p10 = { id: 'pemainR2', x: P10[0], z: P10[1], scale: SC, face: 35, cheat: 0.55, num: 10, ...body10, ...f10, look: look10, head: -8 + 4 * wobble(t, b.shame, 1, 2, 3), sweat: t > b.jump,
-        feet: { L: [-320, lift, 80, 45 * clamp(lift / 300)], R: [30, 0, -20, 0] }, hand: { L: t > b.shame ? 'open' : 'open', R: 'open' }, handDir: { L: t > b.jump + 0.2 ? -60 : -120, R: 15 } };
+        feet: { L: [-320, lift, 80, 45 * clamp(lift / 300)], R: [30, 0, -20, 0] }, hand: { L: t > b.shame ? 'open' : 'open', R: 'open' }, handDir: { L: t > b.jump + 0.2 ? -60 : t < b.over + 0.3 ? -20 : -90, R: 15 } };
       // the wok: a cooking flame, a flare when the drumstick lands, then it burns on bigger; smoke grows from it
       const fl = t < b.inWok ? 0.55 : 1.25 + 0.75 * Math.exp(-(t - b.inWok) * 3.5);
       // #4: stirring, focused -> the flare throws him back (recoil, no wind-up: surprise) -> panic, sodet up, waving
