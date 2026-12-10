@@ -81,7 +81,7 @@ export function buildShots() {
       return { set: 'stadion', props: { heap: { level: 0 }, rain: { n: 160 }, hujanMid: {}, h4lantai: {}, rumput: { c: [-30, 17], r: 9, sat: 0.86 },
         omprengHero: { list: [A(1.5, -0.2, -0.62, 0.5, 0.5, 0.1), [bounce[0], 0.2, bounce[2], 0.55, 1.1, -0.35], A(6.0, -0.9, 1.1, -0.5, 1.6, 0.9)] },
         cipratan: { list: [[bounce[0], 0.05, bounce[2], 0.55, 0.55], [ST[0] + 0.18, 2.62, ST[1] + 0.62, 0.45, 0.5]] },
-        payung: { on: 'satpamR1', at: 'handR', off: [0, 0, 0], r: [0.12, 0, -0.62] }, ompreng3: { onProp: 'payung', anchor: 'top', off: [0.08, 0.27, 0.02], r: [0.35, 0.5, 1.05], s: 1.6 } },
+        payung: { on: 'satpamR1', at: 'handR', off: [0, 0, 0], r: [0.12, 0, -0.62] }, ompreng3: { onProp: 'payung', anchor: 'top', off: [0.08, 0.34, 0.02], r: [0.35, 0.5, 1.35], s: 1.6 } },
       actors: [{ id: 'satpamR1', x: ST[0], z: ST[1], scale: 1.12, face: hd(ST, [CP[0], CP[2]]) + 15, cheat: 0.4, ex: 'scared', eyes: 'squint', brows: { tilt: -1, raise: 0.4 }, sweat: true,
         look: [0, 0.4], crouch: 108, headNod: 28, leanF: 2, head: -8, hands: { L: [-170, 740, 240], R: [190, 820, 60] }, hand: { L: 'open', R: 'grip' }, handDir: { L: -150 }, capEl: 12 }],
       mb: 0, look: { hdri: 'kloofendal_48d_partly_cloudy_puresky', envI: 1.15, bloom: 0.32, curve: 0.2, sat: 0.95 }, vig: 0.45,
