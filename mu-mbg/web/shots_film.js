@@ -2,7 +2,7 @@
 // The locked animation tests are placed at their film times: A1 (S01-S02, 0 - 4.86), A4 (S19, 32.65 - 34.50), A6 (S29-S30, 55.0 - 58.9),
 // taken from shots_tes3.js with their pins in film time (useFilmTime). Every other shot follows the storyboard with the same rigs,
 // acting primitives (sz/act.js), sets and hero props. Render: SHOTS=shots_film python render.py video --gpu --fps 60
-import { heroDapur, heroDapur2, heroKota, heroStadion, heroLight, heroChaos, heroFilm } from './sets/hero.js';
+import { heroDapur, heroDapur2, heroKota, heroStadion, heroLight, heroChaos, heroFilm, STRUK_PATH } from './sets/hero.js';
 import { E, clamp, lerp, idle, blinkAt, hop, spring, wobble, buzz, P, antic, recoil, face, lookAt, beats } from './sz/act.js';
 import { lipsync } from './sz/rig2.js';
 import { VO } from './vo.js';
@@ -46,6 +46,11 @@ const MON = { kal: [-0.45, 2.1, -6.36] };
 const typed = (t) => { const a = wt('l04', 3), k = clamp((t - a) / 1.3), s = '7.200.000.000'; return t < a ? { v: '0', unit: 'US$' } : t < wt('l04', 9) - 0.1 ? { v: s.slice(0, Math.max(1, Math.round(k * 13))), unit: 'US$' } : { v: '132.602.400.000.000', unit: 'Rp' }; };
 const STRUK = { a: wt('l04', 3) + 0.2, b: wt('l04', 14, 1) };
 const GROW = { a: wt('l06', 8) - 0.35, b: wt('l06', 12) + 0.05 };
+// the receipt's leading edge at k (0..1 of its length): a point on the polyline of STRUK_PATH and the direction it runs
+const SEGL = STRUK_PATH.slice(1).map((q, i) => Math.hypot(...q.map((v, j) => v - STRUK_PATH[i][j]))), SLEN = SEGL.reduce((a, b) => a + b, 0);
+const edge = (k) => { let d = clamp(k) * SLEN, i = 0; while (i < SEGL.length - 1 && d > SEGL[i]) { d -= SEGL[i]; i++; } const a = STRUK_PATH[i], b = STRUK_PATH[i + 1], f = clamp(d / SEGL[i]);
+  const dir = b.map((v, j) => (v - a[j]) / SEGL[i]); return { p: a.map((v, j) => L(v, b[j], f)), dir }; };
+const QCAM = cam([-0.45, 1.85, -2.55], [-0.45, 1.95, -6.35], 54), QBOARD = [-0.45, 2.55, -6.3], QCAL = [0.95, 2.35, -6.36], QB = [-0.05, -5.3], QU = [-1.1, -5.65];
 const POLL = { A: wt('l11', 2), B: wt('l11', 5), C: wt('l11', 12) };
 
 export async function augment(SETS) { await heroDapur(SETS.dapur); await heroDapur2(SETS.dapur); await heroKota(SETS.kota); await heroStadion(SETS.stadion); heroLight(SETS.dapur); await heroChaos(SETS.dapur); await heroFilm(SETS); }
@@ -79,7 +84,7 @@ export function buildShots() {
     // S05 "Tulis di komentar!": low close, his finger stabs down at the comments while the tower sways over him; behind, a cook writes her guess on her palm
     S('S05', 8.6, 9.6, (t) => { const wob = 0.06 * Math.sin((t - 7.7) * 7), dn = antic(t, wt('l02', 10), { pre: 0.12, dip: 0.25, f: 3, z: 0.4 });
       return KIT(t, { cam: cam([0.6, 1.2, 0.15], [0.48, 1.62, -1.95], 40), dof: { cinf: 6, focus: 2.1, cmax: 6 },
-        props: { stack: { p: [0.2, 0.93, -1.5], n: 40, r: [0, 0.2, wob], lean: wob * 40 } },
+        props: { stack: { p: [-0.4, 0.93, -1.5], n: 40, r: [0, 0.2, wob], lean: wob * 40 } },
         actors: [ujang(t, { x: U1[0], z: U1[1], face: hd(U1, [0.6, 0.15]), cheat: 0.6, cheatB: 0.4, ex: 'happy', eyes: 'dot', brows: { tilt: -0.3, raise: 0.8 }, look: [0.1, 0.6],
             hands: { L: [-240, 760, 120], R: L([160, 620, 250], [150, 330, 330], clamp(dn, 0, 1.1)) }, hand: { L: 'open', R: 'point' }, handDir: { L: -120, R: 90 }, headNod: 8 * clamp(dn, 0, 1), sweat: true }),
           worker(t, 'petugasR1', -0.7, -3.75, 170, 2, { ex: 'effort', eyes: 'squint', headNod: 26, hands: { L: [-40, 540, 200], R: [60, 560, 230 + 20 * Math.sin(t * 22)] }, hand: { L: 'open', R: 'point' }, handDir: { L: 0, R: -60 } })] }); }),
@@ -99,11 +104,11 @@ export function buildShots() {
       let kr = null; if (t < up) kr = { on: 'bosR', at: 'handR', off: [0, 0.04, 0], r: [0.3, 0, 0] };
       else if (t < hit) kr = { arc: { a: [up, 'bosR', 'handR'], b: [hit, 'bosR', 'head'], k: ramp(t, up, hit, (x) => x), h: 0.45 }, off: [0, 0.16, 0.06], r: [t * 9, 0, t * 5] };
       else kr = { arc: { a: [hit, 'bosR', 'head'], b: [3.6, 0.02, 1.1], k: ramp(t, hit, hit + 0.55, (x) => x), h: 0.35 }, off: [0, 0.16, 0.06], r: [t * 9, 0, t * 5] };
-      const bump = recoil(t, hit, 1, 3, 6);
+      const bump = recoil(t, hit, 1, 3, 6), hold = t > hit && t < hit + 0.75;
       return KIT(t, { cam: { ...cam([2.05, 1.35, -0.25], [2.85, 1.2, 0.75], 40), roll: 0.6 * buzz(t, hit, 1, 14, 8) }, dof: { cinf: 9, focus: 1.0, cmax: 9 },
-        props: { kerupuk: kr, kursiBos: { p: [CHAIR[0] + 0.05, CHAIR[1] + 0.12], ry: hd(CHAIR, Uo) * Math.PI / 180, tip: 0.1 } },
-        actors: [bos(t, { x: CHAIR[0], z: CHAIR[1], y: 0.1, face: hd(CHAIR, Uo), cheat: 0.6, cheatB: 0.3, ex: 'smug', eyes: t > hit && t < hit + 0.33 ? 'squint' : 'half', brows: { tilt: 0.4, raise: 0.25, one: 0.8 },
-          crouch: 250, leanF: -14, headNod: -10 - 10 * bump, head: 4 * bump, feet: { L: [-40, 260, 300, -20], R: [40, 300, 320, -30] }, mouth: t > up && t < hit + 0.1 ? 'O2' : 'smirk', lookProp: t < hit ? 'kerupuk' : undefined, look: t >= hit ? [-0.5, 0] : undefined, lookGain: 4,
+        props: { kerupuk: { ...kr, s: 2.6 }, kursiBos: { p: [CHAIR[0] + 0.05, CHAIR[1] + 0.12], ry: hd(CHAIR, Uo) * Math.PI / 180, tip: 0.1 } },
+        actors: [bos(t, { x: CHAIR[0], z: CHAIR[1], y: 0.1, face: hd(CHAIR, Uo), cheat: 0.6, cheatB: 0.3, ex: 'smug', eyes: hold ? 'squint' : 'half', brows: hold ? { tilt: -0.6, raise: 0.9 } : { tilt: 0.4, raise: 0.25, one: 0.8 },
+          crouch: 250, leanF: -14 - 8 * bump, headNod: -10 - 28 * bump, head: 12 * bump, feet: { L: [-40, 260, 300, -20], R: [40, 300, 320, -30] }, mouth: t > up && t < hit + 0.1 ? 'O2' : hold ? 'wavy' : 'smirk', lookProp: t < hit ? 'kerupuk' : undefined, look: t >= hit ? [-0.5, 0] : undefined, lookGain: 4,
           hands: { L: [-150, 520, 120], R: P(t, [[12.3, [230, 560, 80]], [up - 0.12, [220, 520, 90]], [up, [240, 760, 90], 'snap'], [up + 0.3, [230, 600, 80]]]) }, hand: { L: 'mitten', R: 'open' } })] }); }),
 
     // S08 "Forbes taksir MU": Ujang slams the receipt calculator on table 1, the trays jump; he starts typing
@@ -116,14 +121,18 @@ export function buildShots() {
 
     // S09 "tujuh koma dua miliar dolar,": insert from above, the finger types, the display fills, the paper starts to come out
     S('S09', 14.9, 16.55, (t) => { const tap = Math.abs(Math.sin(t * 16)), k = 0.03 * ramp(t, STRUK.a, 16.55, (x) => x);
-      return KIT(t, { mb: 0.2, cam: cam([0.93, 1.42, -0.62], [0.85, 0.95, -1.06], 30), dof: { cinf: 12, focus: 0.5, cmax: 9 }, props: { calc: typed(t), struk: { k } },
+      return KIT(t, { mb: 0.2, cam: cam([0.93, 1.42, -0.62], [0.85, 0.95, -1.06], 30), dof: { cinf: 12, focus: 0.5, cmax: 9 }, props: { calc: typed(t), strukW: { k } },
         actors: [ujang(t, { x: 0.75, z: -1.75, face: 0, cheat: 0, ex: 'effort', headNod: 30, hands: { L: [-90, 450, 330], R: [60, 460 + 30 * tap, 360] }, hand: { L: 'open', R: 'point' }, handDir: { R: 70 } })] }); }),
 
     // S10 "Bos. Seratus tiga puluh dua triliun rupiah.": low, following the paper as it runs off the table, along the floor, past the boss's
     // shoes (his feet come down off the table, his eyes follow it) and out of the door; the display ends on Rp132.602.400.000.000
     S('S10', 16.55, 19.6, (t, u) => { const k = L(0.03, 1, ramp(t, 16.55, 19.3, (x) => x)), down = ramp(t, 17.6, 17.95), Uo = [1.35, -0.2], f = E.io(u);
-      return KIT(t, { cam: cam(L([3.9, 1.25, 2.9], [4.4, 1.0, 3.1], f), L([1.4, 0.55, -1.0], [2.0, 0.4, 0.0], f), 56), dof: { cinf: 6, focus: L(1.6, 2.5, f), cmax: 6 },
-        props: { calc: typed(t), struk: { k }, kursiBos: { p: [CHAIR[0] + 0.05, CHAIR[1] + 0.12], ry: hd(CHAIR, Uo) * Math.PI / 180, tip: 0.1 * (1 - down) } },
+      const e = edge(clamp(k, 0.1, 0.5)), side = [e.dir[2], 0, -e.dir[0]];
+      const fp = [e.p[0] - e.dir[0] * 1.2 - side[0] * 0.55, 0.62, e.p[2] - e.dir[2] * 1.2 - side[2] * 0.55], fl = [e.p[0] + e.dir[0] * 0.35, 0.05, e.p[2] + e.dir[2] * 0.35];
+      const w = ramp(t, 17.8, 18.3), rf = ramp(t, 17.8, 19.6);
+      const pre = ramp(t, 16.8, 17.15), fp2 = L([1.75, 0.75, 0.55], fp, pre), fl2 = L([1.05, 0.55, -0.92], fl, pre);
+      return KIT(t, { cam: cam(L(fp2, L([3.9, 1.1, 2.9], [4.3, 0.95, 3.1], rf), w), L(fl2, L([2.0, 0.5, -0.3], [2.2, 0.35, 0.2], rf), w), L(50, 56, w)), dof: { cinf: 4, focus: L(1.4, 2.2, w), cmax: 4 }, mb: 0,
+        props: { calc: typed(t), strukW: { k }, kursiBos: { p: [CHAIR[0] + 0.05, CHAIR[1] + 0.12], ry: hd(CHAIR, Uo) * Math.PI / 180, tip: 0.1 * (1 - down) } },
         actors: [bos(t, { x: CHAIR[0], z: CHAIR[1], y: 0.1 * (1 - down), face: hd(CHAIR, Uo), cheat: 0.5, cheatB: 0.3, ex: down > 0.5 ? 'confused' : 'smug', eyes: down > 0.5 ? 'wide' : 'half',
           crouch: 250 - 110 * down, leanF: L(-14, 20, down), feet: { L: L([-40, 260, 300, -20], [-30, 0, 40, 0], down), R: L([40, 300, 320, -30], [30, 0, -20, 0], down) }, headNod: L(-6, 30, down), look: [0.6, 0.8 * down],
           hands: { L: [-150, 520, 120], R: [150, 520, 120] }, hand: { L: 'mitten', R: 'mitten' } }),
@@ -134,7 +143,7 @@ export function buildShots() {
       const fall = clamp((tip - 0.05) / 1.4), sip = ramp(t, 19.62, 19.85) * (1 - ramp(t, tr + 0.3, tr + 0.5));
       return KIT(t, { cam: { ...cam([4.2, 1.35, 2.65], [2.6, 1.0, 0.45], 48), roll: 1.2 * buzz(t, tr + 0.5, 1, 14, 7) }, kick: kick(tr + 0.5, 0.03), dof: { cinf: 6, focus: 2.7, cmax: 6 },
         props: { kursiBos: { p: [CHAIR[0] + 0.05, CHAIR[1] + 0.12], ry: hd(CHAIR, Uo) * Math.PI / 180, tip }, cangkir: { on: 'bosR', at: 'handR', off: [0, 0.05, 0], r: [0.2 + 0.6 * sp, 0, -0.9 - 0.6 * sp] },
-          ...(sp > 0 && t < tr + 1.4 ? { semburan: { on: 'bosR', at: 'mouth', off: [-0.03, 0, 0.02], dir: [-0.6, 0.45, 0.55], k: 0.25 + 0.75 * sp } } : {}), calc: typed(t) },
+          strukW: { k: 1 }, ...(sp > 0 && t < tr + 1.4 ? { semburan: { on: 'bosR', at: 'mouth', off: [-0.03, 0, 0.02], dir: [-0.6, 0.45, 0.55], k: 0.25 + 0.75 * sp } } : {}), calc: typed(t) },
         actors: [bos(t, { x: CHAIR[0] - 0.25 * fall, z: CHAIR[1] + 0.15 * fall, y: 0.1 + 0.05 * fall, roll: 75 * fall, face: hd(CHAIR, Uo), cheat: 0.7, cheatB: 0.4, ex: t < tr ? 'smug' : 'shock', eyes: t < tr ? 'half' : 'wide',
           brows: t < tr ? { tilt: 0.3, raise: 0.2 } : { tilt: -0.6, raise: 1 }, mouth: t > tr ? 'O2' : undefined, sweat: t > tr, crouch: 250, leanF: -14 - 20 * fall, feet: { L: [-60, 210 + 120 * fall, 260, -30], R: [60, 300 + 120 * fall, 300, -40] },
           hands: { L: L([-150, 520, 120], [-300, 640, 200], sp), R: L([120, 640, 280], [330, 760, 80], sp) }, hand: { L: sp > 0.5 ? 'open' : 'mitten', R: 'grip' }, headNod: -10 * sip }),
@@ -186,13 +195,13 @@ export function buildShots() {
     // S18 "Atau langsung jadi makanan:": Ujang slides a full tray down table 1 like a bartender; the cooks along the line lift their hands
     // out of its way one by one; it shoots off the end toward the door (match cut to the stadium)
     S('S18', 30.99, 32.65, (t, u) => { const go = wt('l08', 1) - 0.05, k = ramp(t, go, 32.25, (x) => x * (2 - x)), out = ramp(t, 32.25, 32.65, (x) => x), x = L(-1.05, 1.55, k);
-      const tr = t < 32.25 ? [x, 0.955, -1.35] : [L(1.55, 4.9, out), 0.955 + 0.5 * Math.sin(out * Math.PI) - 0.1 * out, L(-1.35, 1.35, out)];
+      const tr = t < 32.25 ? [x, 0.955, -1.35] : [L(1.55, 1.05, out), 0.955 + 0.4 * out + 0.25 * Math.sin(out * Math.PI), L(-1.35, 0.75, out * out * (3 - 2 * out))];
       const dodge = (x0) => ramp(t, go + (x0 + 1.05) / 2.6 * (32.25 - go) - 0.25, go + (x0 + 1.05) / 2.6 * (32.25 - go), E.out) * (1 - ramp(t, go + (x0 + 1.05) / 2.6 * (32.25 - go) + 0.35, go + (x0 + 1.05) / 2.6 * (32.25 - go) + 0.6));
       const push = antic(t, go, { pre: 0.15, dip: 0.3, f: 3, z: 0.4 });
-      return KIT(t, { mb: 0.6, cam: cam([L(-0.2, 1.0, E.io(ramp(t, go, 32.4))), 1.45, 1.3], [L(-0.2, 1.6, E.io(ramp(t, go, 32.5))), 1.0, -1.5], 54), dof: { cinf: 4, focus: 2.1, cmax: 4 },
-        props: { slide: { p: tr, r: [0, t * (t > 32.25 ? 9 : 0), 0] } },
+      return KIT(t, { mb: 0.6, cam: cam([L(-0.2, 1.0, E.io(ramp(t, go, 32.4))), 1.45, 1.3], [L(-0.2, 1.6, E.io(ramp(t, go, 32.5))), 1.0, -1.5], 54), dof: { cinf: 4, focus: t > 32.25 ? L(2.1, 0.6, out) : 2.1, cmax: 4 },
+        props: { slide: { p: tr, r: [t > 32.25 ? 1.25 * out : 0, t > 32.25 ? 0.6 * out : 0, t > 32.25 ? 0.4 * Math.sin(out * 9) : 0] }, stack: { p: [0.95, 0.93, -1.62], n: 2 + Math.round(16 * ramp(t, 30.99, 32.2, (x) => x)), r: [0, 0.3, 0] } },
         actors: [ujang(t, { x: -1.5, z: -1.95, face: 120, cheat: 0.5, cheatB: 0.3, ex: 'smug', eyes: 'half', brows: { tilt: 0, raise: 0.3, one: 0.8 }, hands: { L: [-110, 400, 80], R: L([150, 470, 200], [250, 470, 360], clamp(push, 0, 1)) }, hand: { L: 'mitten', R: 'open' }, leanF: 10 * clamp(push, 0, 1) }),
-          ...[[-0.2, 'petugasR1', 2], [0.65, 'petugasR2', 4], [1.35, 'petugasR3', 3]].map(([x0, id, sd]) => { const dg = dodge(x0); return worker(t, id, x0, -2.15, 0, sd, dg > 0.02 ? { ex: 'scared', eyes: 'wide', hands: { L: L([-90, 470, 200], [-160, 820, 160], dg), R: L([90, 470, 200], [160, 840, 160], dg) }, hand: { L: 'open', R: 'open' }, leanF: -10 * dg } : {}); })] }); }),
+          ...[[-0.2, 'petugasR1', 2], [0.65, 'petugasR2', 4], [1.35, 'petugasR3', 3]].map(([x0, id, sd]) => { const dg = dodge(x0); return worker(t, id, x0, -2.15, 25 - 30 * (x0 > 0.5), sd, dg > 0.02 ? { ex: 'scared', eyes: 'wide', hands: { L: L([-90, 470, 200], [-160, 820, 160], dg), R: L([90, 470, 200], [160, 840, 160], dg) }, hand: { L: 'open', R: 'open' }, leanF: -10 * dg } : {}); })] }); }),
 
     tes.A4,   // S19 (32.65 - 34.50)
 
@@ -212,9 +221,9 @@ export function buildShots() {
     // refilled, the big screen counts the days 0 -> 189
     S('S21', 36.7, 38.45, (t, u) => { const ph = u * 6, day = 0.5 + 0.5 * Math.cos(ph * 2 * Math.PI), lvl = 1.6 + 1.2 * Math.sin(ph * 2 * Math.PI + 1);
       return { set: 'stadion', props: { heap: { level: lvl }, screen: { n: 13260240000, days: Math.round(189 * clamp(u * 1.05)) } }, mb: 0, vig: 0.45,
-        sun: [Math.cos(ph * 2 * Math.PI) * 300, 40 + 280 * day, Math.sin(ph * 2 * Math.PI) * 300], sunI: 0.3 + 3 * day, sunCol: '#fff1de',
-        look: { skyCols: [[L(0.05, 0.86, day), L(0.07, 0.9, day), L(0.18, 0.96, day)], [L(0.02, 0.36, day), L(0.03, 0.58, day), L(0.12, 0.9, day)]], clouds: 0.5, hemi: ['#dbe6ff', '#555a6a', 0.3 + 0.9 * day], expo: L(0.55, 1.1, day), sat: 1.0, bloom: 0.3 },
-        cam: cam([-8, 11, 30], [-22, 16, -40], 56), dof: { cinf: 0 }, shadow: { ext: 90, c: [-10, -20] }, actors: [], subY: 1550 }; }),
+        sun: [Math.cos(ph * 2 * Math.PI) * 300, 40 + 280 * day, Math.sin(ph * 2 * Math.PI) * 300], sunI: 1.0 + 2.4 * day, sunCol: '#fff1de',
+        look: { skyCols: [[L(0.05, 0.86, day), L(0.07, 0.9, day), L(0.18, 0.96, day)], [L(0.02, 0.36, day), L(0.03, 0.58, day), L(0.12, 0.9, day)]], clouds: 0.5, hemi: ['#dbe6ff', '#555a6a', 0.7 + 0.5 * day], expo: L(0.85, 1.1, day), sat: 1.0, bloom: 0.3 },
+        cam: cam([-9, 25, -8], [-29, 24, -70], 46), dof: { cinf: 0 }, shadow: { ext: 90, c: [-10, -20] }, actors: [], subY: 1550 }; }),
 
     // S22 "Berarti MU lebih kaya dari MBG dong?": back in the kitchen, the boss gets up beside his toppled chair, brushes the coffee off,
     // winds his red scarf on and kisses it on "MBG dong"
@@ -228,9 +237,9 @@ export function buildShots() {
 
     // S23 "Belum, Bos.": close on Ujang, cool light; one finger goes up, slowly
     S('S23', 41.9, 43.3, (t) => { const f = ramp(t, wt('l10', 0) - 0.05, wt('l10', 0) + 0.35, E.out);
-      return KIT(t, { look: { ...KLOOK_CLEAN, gain: '#eef4ff', hemi: ['#b9cbe6', '#3f4652', 0.6] }, vig: 0.5, cam: cam([0.8, 1.6, -0.95], [0.55, 1.58, -1.95], 30), dof: { cinf: 9, focus: 1.0, cmax: 9 },
+      return KIT(t, { look: { ...KLOOK_CLEAN, gain: '#eef4ff', hemi: ['#b9cbe6', '#3f4652', 0.6] }, vig: 0.5, cam: cam([0.85, 1.6, -0.45], [0.6, 1.68, -1.95], 40), dof: { cinf: 7, focus: 1.5, cmax: 7 },
         actors: [ujang(t, { x: U1[0], z: U1[1], face: hd(U1, [0.8, -0.95]), cheat: 0.6, cheatB: 0.4, ex: 'smug', eyes: 'half', brows: { tilt: 0.2, raise: 0.3, one: 0.9 }, mouth: 'smirk', exTalk: 'talk',
-          hands: { L: [-110, 400, 80], R: L([120, 420, 120], [150, 780, 220], f) }, hand: { L: 'mitten', R: f > 0.4 ? 'point' : 'mitten' }, handDir: { R: -90 }, head: 6 })] }); }),
+          hands: { L: [-110, 400, 80], R: L([120, 420, 120], [190, 700, 260], f) }, hand: { L: 'mitten', R: f > 0.4 ? 'point' : 'mitten' }, handDir: { R: -90 }, head: 6 })] }); }),
 
     // S24 "Anggaran MBG tahun depan dua ratus empat puluh triliun.": Ujang hits "="; the second receipt shoots out like a fire hose and winds
     // round the boss up to his scarf on "triliun": a paper mummy, only his eyes
@@ -244,37 +253,39 @@ export function buildShots() {
     // S25 "Itu hampir dua MU...": over the Manchester roofs: a second stadium rises out of the ground beside the first on "dua", stops at 80 %
     // under scaffolding and a crane ("hampir")
     S('S25', 46.6, 48.4, (t, u) => { const k = 0.8 * ramp(t, wt('l10', 13) - 0.15, wt('l10', 14, 1), E.out), f = E.io(u);
-      return { set: 'stadion', props: { twin: { k }, scaffold: {}, rumah: {} }, actors: [], mb: 0, vig: 0.4, cam: { ...cam(L([70, 55, 340], [70, 80, 340], f), [100, L(8, 14, f), 0], 36), roll: 0.4 * buzz(t, wt('l10', 14, 1), 1, 10, 6) },
+      return { set: 'stadion', props: { twin: { k }, scaffold: {}, rumah: {} }, actors: [], mb: 0, vig: 0.4, cam: { ...cam(L([-230, 120, 150], [-250, 150, 170], f), [80, L(0, 10, f), 0], 52), roll: 0.4 * buzz(t, wt('l10', 14, 1), 1, 10, 6) },
         dof: { cinf: 0 }, shadow: { ext: 260, c: [90, 40] }, subY: 430 }; }),
 
     // S26 "habis setahun.": the boss deflates; behind him the calendar flips through twelve months in a second; his scarf slides down and away
     S('S26', 48.4, 49.47, (t, u) => { const B = [-0.75, -5.0];
-      return KIT(t, { cam: cam([-0.62, 1.55, -2.55], [-0.68, 1.5, -5.6], 40), dof: { cinf: 6, focus: 2.45, cmax: 6 },
-        props: { kalender: { p: MON.kal, m: 12 * ramp(t, 48.45, 49.35, (x) => x) } },
+      return KIT(t, { cam: cam([-0.55, 1.65, -2.4], [-0.5, 1.75, -5.6], 44), dof: { cinf: 6, focus: 2.6, cmax: 6 },
+        props: { kalender: { p: [-0.25, 2.12, -6.36], s: 1.7, m: 12 * ramp(t, 48.45, 49.35, (x) => x) } },
         actors: [bos(t, { x: B[0], z: B[1], face: 5, cheat: 0.8, cheatB: 0.5, ex: 'sad', eyes: 'half', mouth: 'wavy', brows: { tilt: -1, raise: 0.4 }, scarf: true, scarfDrop: ramp(t, 48.6, 49.4, E.in),
           crouch: L(0, 60, ramp(t, 48.45, 49.2)), headNod: L(0, 22, ramp(t, 48.45, 49.2)), hands: { L: [-110, 380, 40], R: [110, 380, 40] }, hand: { L: 'mitten', R: 'mitten' }, sweat: true })] }); }),
 
-    // S27 "Menurut kalian: A, beli MU.": the boss turns quiz-show host at the whiteboard, a ladle for a microphone; on "A" he holds up his phone;
-    // behind him Ujang facepalms
-    S('S27', 49.47, 52.5, (t) => { const a = ramp(t, POLL.A - 0.1, POLL.A + 0.12, E.out), fp = ramp(t, 50.2, 50.5);
-      return KIT(t, { cam: cam([-0.15, 1.5, -2.45], [-0.25, 1.45, -5.6], 44), dof: { cinf: 5, focus: 2.9, cmax: 5 },
-        props: { board: { mode: 'poll', n: t < POLL.A ? 0 : 1, pick: t < POLL.A ? -1 : 0 }, kalender: { p: MON.kal, m: 11 } },
-        actors: [bos(t, { x: BB[0], z: BB[1], face: 0, cheat: 0.8, cheatB: 0.6, ex: 'happy', eyes: 'dot', brows: { tilt: -0.2, raise: 0.7 }, scarf: false,
-          hands: { L: [-120, 700, 260], R: L([150, 560, 200], [230, 860, 120], a) }, hand: { L: 'grip', R: 'grip' }, tool: a > 0.5 ? 'phone' : 'sutil', toolHand: a > 0.5 ? 'R' : 'L', toolAng: a > 0.5 ? 0 : 0.35, handDir: { R: -90 } }),
-          ujang(t, { x: 0.8, z: -4.6, face: -20, cheat: 0.5, cheatB: 0.3, ex: 'sad', eyes: 'squint', mouth: 'wavy', hands: { L: L([-110, 400, 80], [-40, 700, 230], fp), R: [110, 400, 80] }, hand: { L: 'open', R: 'mitten' }, headNod: 14 * fp })] }); }),
+    // S27 "Menurut kalian: A, beli MU.": the boss turns quiz-show host under the poll board (moved up into the frame), a ladle for a microphone;
+    // he presents the board, on "A" he holds up his phone and taps "buy"; Ujang, at the side, facepalms
+    S('S27', 49.47, 52.5, (t) => { const a = ramp(t, POLL.A - 0.1, POLL.A + 0.12, E.out), tap = t > 51.25 ? Math.abs(Math.sin((t - 51.25) * 9)) : 0, fp = ramp(t, 51.0, 51.3), pres = ramp(t, 49.5, 49.8, E.out);
+      return KIT(t, { cam: QCAM, dof: { cinf: 5, focus: 3.0, cmax: 5 },
+        props: { board: { mode: 'poll', n: t < POLL.A ? 0 : 1, pick: t < POLL.A ? -1 : 0, p: QBOARD }, kalender: { p: QCAL, m: 11 } },
+        actors: [bos(t, { x: QB[0], z: QB[1], face: 0, cheat: 0.8, cheatB: 0.6, ex: 'happy', eyes: 'dot', brows: { tilt: -0.2, raise: 0.7 }, scarf: false, head: a < 0.5 ? -8 * pres : 4,
+          hands: a < 0.5 ? { L: L([-110, 420, 80], [-300, 880, 160], pres), R: [90, 720, 300] } : { L: [-60, 700 - 30 * tap, 300], R: L([150, 560, 200], [140, 760, 260], a) },
+          hand: { L: a < 0.5 ? 'point' : 'point', R: 'grip' }, handDir: { L: a < 0.5 ? 140 : 60, R: -90 }, tool: a > 0.5 ? 'phone' : 'sutil', toolHand: 'R', toolAng: a > 0.5 ? 0 : 0.35 }),
+          ujang(t, { x: QU[0], z: QU[1], face: 30, cheat: 0.5, cheatB: 0.3, ex: fp > 0.5 ? 'sad' : 'neutral', eyes: fp > 0.5 ? 'squint' : 'dot', mouth: fp > 0.5 ? 'wavy' : undefined, look: [0.6, 0.1],
+            hands: { L: [-110, 400, 80], R: L([110, 400, 80], [40, 720, 230], fp) }, hand: { L: 'mitten', R: 'open' }, headNod: 16 * fp })] }); }),
 
-    // S28 "B, bangun dua puluh sembilan ribu dapur.": the same quiz framing; a tiny SPPG model in his palm; on "B" he blows on it and it multiplies
-    // into rows of little kitchens floating over his hand; Ujang peeks, interested
-    S('S28', 52.5, 55.0, (t) => { const blow = pulse(t, POLL.B + 0.05, 0.12), k = ramp(t, POLL.B + 0.05, wt('l11', 11, 1), (x) => x);
-      return KIT(t, { cam: cam([-0.15, 1.5, -2.45], [-0.25, 1.45, -5.6], 44), dof: { cinf: 5, focus: 2.9, cmax: 5 },
-        props: { board: { mode: 'poll', n: 2, pick: 1 }, kalender: { p: MON.kal, m: 11 }, maket: { on: 'bosR', at: 'handR', off: [0, 0.04, 0.05], n: 1 + Math.round(23 * k), k: 1, spread: 1.1 * k, s: 1.5 } },
-        actors: [bos(t, { x: BB[0], z: BB[1], face: 0, cheat: 0.8, cheatB: 0.6, ex: 'smug', eyes: 'dot', brows: { tilt: -0.2, raise: 0.6 }, mouth: blow > 0.3 ? 'O2' : undefined,
-          hands: { L: [-120, 520, 160], R: [110, 560, 320] }, hand: { L: 'mitten', R: 'open' }, handDir: { R: -100 }, leanF: 8 * blow }),
-          ujang(t, { x: 0.75, z: -4.6, face: -40, cheat: 0.5, cheatB: 0.3, ex: 'happy', eyes: 'wide', brows: { tilt: -0.3, raise: 0.8 }, leanF: 12 * ramp(t, 53.2, 53.6), look: [-0.6, 0.2], hands: { L: [-110, 400, 80], R: [110, 400, 80] }, hand: { L: 'mitten', R: 'mitten' } })] }); }),
+    // S28 "B, bangun dua puluh sembilan ribu dapur.": the same framing; on "B" he shows an open palm to the board, then a tiny SPPG kitchen
+    // sits in his hand; on "bangun" he blows on it and it multiplies into rows of little kitchens; Ujang leans in, interested
+    S('S28', 52.5, 55.0, (t) => { const bw = wt('l11', 6), blow = pulse(t, bw + 0.05, 0.14), k = ramp(t, bw + 0.08, wt('l11', 11, 1), (x) => x), show = ramp(t, 52.8, 53.05, E.out), b = ramp(t, POLL.B - 0.05, POLL.B + 0.15, E.out) * (1 - show);
+      return KIT(t, { cam: QCAM, dof: { cinf: 5, focus: 3.0, cmax: 5 },
+        props: { board: { mode: 'poll', n: 2, pick: 1, p: QBOARD }, kalender: { p: QCAL, m: 11 }, ...(show > 0.05 ? { maket: { on: 'bosR', at: 'handR', off: [0, 0.03, 0.04], n: 1 + Math.round(23 * k), k: 1, spread: 1.3 * k, s: 1.25 * show } } : {}) },
+        actors: [bos(t, { x: QB[0], z: QB[1], face: 0, cheat: 0.8, cheatB: 0.6, ex: 'smug', eyes: 'dot', brows: { tilt: -0.2, raise: 0.6 }, mouth: blow > 0.3 ? 'O2' : undefined, scarf: false,
+          hands: { L: L([-120, 520, 160], [-320, 820, 200], b), R: L([150, 470, 200], [120, 560, 330], show) }, hand: { L: b > 0.3 ? 'open' : 'mitten', R: 'open' }, handDir: { R: -100 }, leanF: 10 * blow, headNod: 10 * blow }),
+          ujang(t, { x: QU[0], z: QU[1], face: 40, cheat: 0.5, cheatB: 0.3, ex: 'happy', eyes: 'wide', brows: { tilt: -0.3, raise: 0.8 }, leanF: 14 * ramp(t, 53.5, 53.9), look: [0.7, 0.0], hands: { L: [-110, 400, 80], R: [110, 400, 80] }, hand: { L: 'mitten', R: 'mitten' } })] }); }),
 
     tes.A6,   // S29 - S30 (55.0 - 58.9)
 
     // the last beat: the frame holds while the poll card comes up (loops to the cover)
-    { id: 'S30b', dur: T.end - 58.9, fn: (u) => ({ ...tes.A6.fn(1), mb: 0, ov: { poll: clamp(u * 2.5), noSub: true } }) },
+    { id: 'S30b', dur: T.end - 58.9, fn: (u) => ({ ...tes.A6.fn(1), mb: 0, ov: { poll: clamp(0.5 + u * 3), noSub: true } }) },
   ];
 }

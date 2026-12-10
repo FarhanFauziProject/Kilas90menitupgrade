@@ -2,7 +2,7 @@
 // the kerupuk jar. Added to the dapur set by shots_hero.js (augment); every prop is placed relative to the camera or the world by its update.
 import * as THREE from '../lib/three.module.js';
 import { mat, mesh, textPlane, canvasTex, rng, redraw } from './util.js';
-import { trays } from './dapur.js';
+import { trays, sppgBuilding } from './dapur.js';
 import { loadAset, put, inst, pbrA } from './aset.js';
 
 const INK = '#1c1517', SKIN = '#fbf7f0', SUIT = '#e9dcc0';
@@ -53,6 +53,8 @@ export async function heroDapur(S) {
 }
 
 // ---- the receipt (thermal paper, 57 mm) from the desk calculator, snaking over the table edge, across the floor and out of the door ----
+export const STRUK_PATH = [[0.85, 0.96, -1.1], [0.95, 0.96, -0.95], [1.05, 0.9, -0.95], [1.1, 0.45, -0.88], [1.2, 0.003, -0.7], [1.45, 0.003, -0.35],
+  [1.9, 0.003, -0.05], [2.25, 0.003, 0.35], [2.7, 0.003, 0.55], [3.2, 0.003, 0.75], [3.6, 0.003, 1.1], [4.1, 0.003, 1.25], [4.6, 0.003, 1.42], [5.4, 0.003, 1.45]];
 function struk(path, o = {}) {
   const curve = new THREE.CatmullRomCurve3(path.map((p) => new THREE.Vector3(...p)), false, 'centripetal', 0.4), N = Math.max(40, Math.round(curve.getLength() * 40)), W = o.w || 0.057;
   const pos = [], uv = [], idx = [], L = curve.getLength(), up = new THREE.Vector3(0, 1, 0);
@@ -82,8 +84,7 @@ export async function heroDapur2(S) {
   // move the wet-floor sign off the receipt's path (it stood at 2.3, 1.6 and blocked the low H2 view)
   S.traverse((o) => { if (o !== S && Math.abs(o.position.x - 2.3) < 0.01 && Math.abs(o.position.z - 1.6) < 0.01) o.position.set(-3.6, o.position.y, 2.1); });
   // H2: the receipt from the calculator on table 1 to the door
-  { const G = new THREE.Group(); S.add(G); G.add(struk([[0.85, 0.96, -1.1], [0.95, 0.96, -0.95], [1.05, 0.9, -0.95], [1.1, 0.45, -0.88], [1.2, 0.003, -0.7], [1.45, 0.003, -0.35],
-    [1.9, 0.003, -0.05], [2.25, 0.003, 0.35], [2.7, 0.003, 0.55], [3.2, 0.003, 0.75], [3.6, 0.003, 1.1], [4.1, 0.003, 1.25], [4.6, 0.003, 1.42], [5.4, 0.003, 1.45]]));
+  { const G = new THREE.Group(); S.add(G); G.add(struk(STRUK_PATH));
     // k 0..1: how much of the paper has run out of the calculator (default: all of it)
     const me = G.children[0], nI = me.geometry.index.count; G.userData.update = (p) => { const k = p.k ?? 1; me.geometry.setDrawRange(0, Math.max(0, Math.floor(nI * k / 6) * 6)); }; P.struk = G; }
   // H2 v2: the absurd receipt: out of the calculator, coiling on the floor, up through the boss's hands (he reads it), down again and out of the door
@@ -384,28 +385,30 @@ export async function heroChaos(S) { const P = S.userData.props;
 // kota: P.label {p, sw} the giant price tag hanging off the first kitchen's corner, swinging.
 export async function heroFilm(SETS) { const D = SETS.dapur.userData.props, K = SETS.kota.userData.props;
   { const G = new THREE.Group(); SETS.dapur.add(G); const k = mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.01, 18), mat('#f4e2b0', { roughness: 0.7 }), 0, 0, 0); G.add(k);
-    G.userData.update = (p) => { if (!p.p) return; G.position.set(...p.p); G.rotation.set(...(p.r || [0, 0, 0])); }; D.kerupuk = G; }
+    G.userData.update = (p) => { if (!p.p) return; G.position.set(...p.p); G.rotation.set(...(p.r || [0, 0, 0])); G.scale.setScalar(p.s || 1); }; D.kerupuk = G; }
   { const G = new THREE.Group(); SETS.dapur.add(G); const N = 40, one = [];
     for (let i = 0; i < N; i++) { const g = new THREE.Group(); g.add(trays([new THREE.Matrix4()], { seed: 40 + (i % 5), lod: 'mid' })); g.position.y = i * 0.032; g.rotation.y = (i % 3 - 1) * 0.06; G.add(g); one.push(g); }
     G.userData.update = (p) => { if (!p.p) return; const n = Math.round(p.n ?? 1); one.forEach((g, i) => { g.visible = i < n; g.position.x = Math.sin(i * 0.5) * 0.004 + (p.lean || 0) * i * i * 0.0006; });
       G.position.set(...p.p); G.rotation.set(...(p.r || [0, 0, 0])); G.scale.setScalar(p.s || 1); }; D.stack = G; }
-  { const G = new THREE.Group(); SETS.dapur.add(G); const N = 24, one = [], wall = mat('#f4f3ef', { roughness: 0.8 }), navy = mat('#0f2347', { roughness: 0.5 }), roofM = mat('#9aa3ab', { metalness: 0.4, roughness: 0.4 });
-    for (let i = 0; i < N; i++) { const g = new THREE.Group(); g.add(mesh(new THREE.BoxGeometry(0.07, 0.04, 0.11), wall, 0, 0.02, 0)); g.add(mesh(new THREE.BoxGeometry(0.072, 0.014, 0.004), navy, 0, 0.034, 0.056));
-      const r = mesh(new THREE.CylinderGeometry(0.0, 0.05, 0.03, 4, 1), roofM, 0, 0.055, 0); r.rotation.y = Math.PI / 4; r.scale.set(1, 1, 1.5); g.add(r); G.add(g); one.push(g); }
+  { const G = new THREE.Group(); SETS.dapur.add(G); const N = 24, one = [], src = sppgBuilding(); src.traverse((o) => { if (o.isMesh) o.castShadow = false; });
+    for (let i = 0; i < N; i++) { const g = new THREE.Group(), b = src.clone(); b.scale.setScalar(0.011); g.add(b); G.add(g); one.push(g); }
     G.userData.update = (p) => { if (!p.p) return; const n = Math.round(p.n ?? 1), sp = p.spread ?? 0; G.position.set(...p.p); G.rotation.set(0, p.ry || 0, 0);
-      one.forEach((g, i) => { const col = i % 8, row = Math.floor(i / 8), pop = Math.min(1, Math.max(0, (p.k ?? 1) * N - i)); g.visible = i < n && pop > 0;
-        g.position.set(i === 0 ? 0 : (col - 3.5) * 0.11 * sp, 0, i === 0 ? 0 : -row * 0.15 * sp); g.scale.setScalar((p.s || 1) * (0.2 + 0.8 * pop + 0.15 * Math.sin(pop * Math.PI))); }); }; D.maket = G; }
+      one.forEach((g, i) => { const col = i % 6, row = Math.floor(i / 6), pop = Math.min(1, Math.max(0, (p.k ?? 1) * N - i)); g.visible = i < n && pop > 0;
+        g.position.set(i === 0 ? 0 : (col - 2.5) * 0.19 * sp, i === 0 ? 0 : 0.08 * row * sp, i === 0 ? 0 : -row * 0.2 * sp); g.scale.setScalar((p.s || 1) * (0.2 + 0.8 * pop + 0.15 * Math.sin(pop * Math.PI))); }); }; D.maket = G; }
+  // the receipt for S09 - S10, wide enough to read on a phone (same path as the H2 receipt)
+  { const G = new THREE.Group(); SETS.dapur.add(G); G.add(struk(STRUK_PATH, { w: 0.15 })); const me = G.children[0], nI = me.geometry.index.count;
+    G.userData.update = (p) => { me.geometry.setDrawRange(0, Math.max(0, Math.floor(nI * (p.k ?? 1) / 6) * 6)); }; D.strukW = G; }
   { const MON = ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES'];
     const cal = textPlane(0.42, 0.56, () => {}, { pw: 420, rough: 0.7 }); cal.position.set(-1.0, 2.05, -6.38); SETS.dapur.add(cal); let last = -1;
-    cal.userData.update = (p) => { const m = Math.max(0, Math.min(11, Math.floor(p.m ?? 0))); if (p.p) cal.position.set(...p.p); if (m === last) return; last = m;
+    cal.userData.update = (p) => { const m = Math.max(0, Math.min(11, Math.floor(p.m ?? 0))); if (p.p) cal.position.set(...p.p); cal.scale.setScalar(p.s || 1); if (m === last) return; last = m;
       redraw(cal, (g, w, h) => { g.fillStyle = '#fbfaf6'; g.fillRect(0, 0, w, h); g.fillStyle = '#c8231a'; g.fillRect(0, 0, w, h * 0.26); g.fillStyle = '#fff'; g.font = `900 ${h * 0.15}px Montserrat`; g.textAlign = 'center'; g.textBaseline = 'middle';
         g.fillText(MON[m] + ' 2027', w / 2, h * 0.13); g.fillStyle = '#333'; g.font = `700 ${h * 0.05}px Montserrat`; for (let d = 0; d < 30; d++) g.fillText(String(d + 1), w * (0.1 + (d % 7) * 0.13), h * (0.36 + Math.floor(d / 7) * 0.12));
         g.strokeStyle = '#1c1517'; g.lineWidth = 6; g.strokeRect(3, 3, w - 6, h - 6); }); };
     D.kalender = cal; }
   { const G = new THREE.Group(); SETS.dapur.add(G); let key = '', me = null, nI = 0;
     G.userData.update = (p) => { if (!p.c) return; const k = JSON.stringify(p.c); if (k !== key) { key = k; if (me) { G.remove(me); me.geometry.dispose(); }
-        const pts = [[0.85, 0.96, -1.1], [1.0, 1.0, -0.9]]; const [cx, cz] = p.c; for (let i = 0; i <= 90; i++) { const a = i * 0.55, y = 0.15 + i * 0.0175; pts.push([cx + 0.34 * Math.cos(a), y, cz + 0.28 * Math.sin(a)]); }
-        me = struk(pts, { w: 0.1 }); G.add(me); nI = me.geometry.index.count; }
+        const pts = [[0.85, 0.96, -1.1], [1.0, 1.0, -0.9]]; const [cx, cz] = p.c; for (let i = 0; i <= 64; i++) { const a = i * 0.55, y = 0.2 + i * 0.0172; pts.push([cx + 0.36 * Math.cos(a), y, cz + 0.3 * Math.sin(a)]); }
+        me = struk(pts, { w: 0.24 }); G.add(me); nI = me.geometry.index.count; }
       me.geometry.setDrawRange(0, Math.max(0, Math.floor(nI * (p.k ?? 1) / 6) * 6)); }; D.mumi = G; }
   { const g = new THREE.Group(); SETS.dapur.add(g); g.add(trays([new THREE.Matrix4()], { seed: 12, lod: 'hero', rich: true }));
     g.userData.update = (p) => { if (!p.p) return; g.position.set(...p.p); g.rotation.set(...(p.r || [0, 0, 0])); }; D.slide = g; }

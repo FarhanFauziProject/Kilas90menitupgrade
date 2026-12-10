@@ -1,5 +1,7 @@
 {
  "shots": "shots_film",
  "audio": "mix.m4a",
- "catatan": "G7 draft film penuh 59 dtk (shots_film.js: A1/A4/A6 terkunci + S03-S28 baru) dengan VO+musik+SFX asli."
+ "fps": 30,
+ "kecil_lebar": 1080,
+ "catatan": "G7 FINAL: film penuh 1080x1920 30 fps (shots_film + mix.m4a). qa/mu-mbg-video_kecil.mp4 kali ini berukuran PENUH 1080 (kecil_lebar)."
 }

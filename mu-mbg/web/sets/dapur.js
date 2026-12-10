@@ -194,7 +194,7 @@ export function dapur() {
   // ---- the whiteboard on the back wall (prop 'board') and the green sign above it ----
   { const G = new THREE.Group(); G.position.set(-1.6, 1.75, Z0 + 0.03); S.add(G); box(G, 1.86, 1.16, 0.03, mat('#9aa0a6', { metalness: 0.5, roughness: 0.35 }), 0, 0, 0);
     const b = textPlane(1.8, 1.1, () => {}, { pw: 1400, rough: 0.25 }); b.position.z = 0.02; G.add(b); box(G, 1.6, 0.03, 0.08, mat('#9aa0a6'), 0, -0.6, 0.05);
-    let bk = ''; G.userData.update = (p) => { const key = JSON.stringify(p); if (key !== bk) { bk = key; redraw(b, boardDraw(p)); } }; G.userData.update({ mode: 'hook' }); P.board = G; }
+    let bk = ''; const G0 = G.position.clone(); G.userData.update = (p) => { if (p.p) G.position.set(...p.p); else G.position.copy(G0); G.scale.setScalar(p.s || 1); const key = JSON.stringify({ ...p, p: 0, s: 0 }); if (key !== bk) { bk = key; redraw(b, boardDraw(p)); } }; G.userData.update({ mode: 'hook' }); P.board = G; }
   { const sg = textPlane(2.6, 0.62, signDraw, { pw: 1600, rough: 0.5 }); sg.position.set(-1.6, 2.95, Z0 + 0.03); S.add(sg); }
   // ---- the desk calculator on table 1 (prop 'calc') ----
   { const G = new THREE.Group(); G.position.set(0.85, 0.92, -1.05); G.rotation.y = -0.35; S.add(G); const body = mat('#2a2c30', { roughness: 0.45 });
@@ -215,7 +215,7 @@ const N_DAPUR = 29467;
 const SIGN_G = (() => { const g = new THREE.BoxGeometry(14.2, 2.8, 0.4); g.translate(0, 5.6, 12.4); return g; })();
 // the first kitchen, close up (S15 opens on it): an SPPG building like the real ones: white walls, a navy fascia with the big sign, a zinc roof,
 // louvred windows, roller shutters at the loading bay, AC units, a delivery van, plants and a fence; front faces +z, 14 x 24 m
-function sppgBuilding() {
+export function sppgBuilding() {
   const G = new THREE.Group(), wall = pbrA('white_plaster_02', [5, 2], { color: '#f4f3ef', flat: true, ns: 0.6 }), wallS = pbrA('white_plaster_02', [8, 2], { color: '#f4f3ef', flat: true, ns: 0.6 });
   const navy = mat('#0f2347', { roughness: 0.55 }), gold = mat('#c9a24a', { roughness: 0.4, metalness: 0.4 }), glass = new THREE.MeshStandardMaterial({ color: '#1b2a36', metalness: 0.2, roughness: 0.08 }), frame = mat('#e9ebee', { roughness: 0.4, metalness: 0.3 });
   box(G, 14, 4.2, 24, wall, 0, 2.1, 0).material = [wallS, wallS, wall, wall, wall, wall];

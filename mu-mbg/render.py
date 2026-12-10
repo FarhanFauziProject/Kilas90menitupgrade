@@ -19,6 +19,7 @@ if JOBW.get('shots') and not os.environ.get('SHOTS'): os.environ['SHOTS'] = JOBW
 GPU = '--gpu' in ARGS
 if GPU and not os.environ.get('SS'): os.environ['SS'] = '3'   # quality: 3x supersampling on the laptop GPU (cloud CPU stays at 2)
 FPS = int(ARGS[ARGS.index('--fps') + 1]) if '--fps' in ARGS else 30
+if JOBW.get('fps'): FPS = int(JOBW['fps'])   # the job can pin the frame rate (the final MU-MBG export stays at 30 fps)
 ARGS = [a for i, a in enumerate(ARGS) if a not in ('--gpu', '--fps') and not (i > 0 and ARGS[i - 1] == '--fps')]
 MODE = ARGS[0] if ARGS else 'sheet'
 ONLY = set(sys.argv[sys.argv.index('--only') + 1].split(',')) if '--only' in sys.argv else None
