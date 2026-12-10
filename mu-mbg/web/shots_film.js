@@ -122,7 +122,7 @@ export function buildShots() {
     // S10 "Bos. Seratus tiga puluh dua triliun rupiah.": low, following the paper as it runs off the table, along the floor, past the boss's
     // shoes (his feet come down off the table, his eyes follow it) and out of the door; the display ends on Rp132.602.400.000.000
     S('S10', 16.55, 19.6, (t, u) => { const k = L(0.03, 1, ramp(t, 16.55, 19.3, (x) => x)), down = ramp(t, 17.6, 17.95), Uo = [1.35, -0.2], f = E.io(u);
-      return KIT(t, { cam: cam(L([0.7, 0.42, 1.25], [2.0, 0.5, 2.9], f), L([1.6, 0.1, -0.3], [4.8, 0.45, 1.4], f), L(54, 46, f)), dof: { cinf: 6, focus: L(1.6, 2.5, f), cmax: 6 },
+      return KIT(t, { cam: cam(L([3.9, 1.25, 2.9], [4.4, 1.0, 3.1], f), L([1.4, 0.55, -1.0], [2.0, 0.4, 0.0], f), 56), dof: { cinf: 6, focus: L(1.6, 2.5, f), cmax: 6 },
         props: { calc: typed(t), struk: { k }, kursiBos: { p: [CHAIR[0] + 0.05, CHAIR[1] + 0.12], ry: hd(CHAIR, Uo) * Math.PI / 180, tip: 0.1 * (1 - down) } },
         actors: [bos(t, { x: CHAIR[0], z: CHAIR[1], y: 0.1 * (1 - down), face: hd(CHAIR, Uo), cheat: 0.5, cheatB: 0.3, ex: down > 0.5 ? 'confused' : 'smug', eyes: down > 0.5 ? 'wide' : 'half',
           crouch: 250 - 110 * down, leanF: L(-14, 20, down), feet: { L: L([-40, 260, 300, -20], [-30, 0, 40, 0], down), R: L([40, 300, 320, -30], [30, 0, -20, 0], down) }, headNod: L(-6, 30, down), look: [0.6, 0.8 * down],
@@ -189,10 +189,10 @@ export function buildShots() {
       const tr = t < 32.25 ? [x, 0.955, -1.35] : [L(1.55, 4.9, out), 0.955 + 0.5 * Math.sin(out * Math.PI) - 0.1 * out, L(-1.35, 1.35, out)];
       const dodge = (x0) => ramp(t, go + (x0 + 1.05) / 2.6 * (32.25 - go) - 0.25, go + (x0 + 1.05) / 2.6 * (32.25 - go), E.out) * (1 - ramp(t, go + (x0 + 1.05) / 2.6 * (32.25 - go) + 0.35, go + (x0 + 1.05) / 2.6 * (32.25 - go) + 0.6));
       const push = antic(t, go, { pre: 0.15, dip: 0.3, f: 3, z: 0.4 });
-      return KIT(t, { mb: 0.6, cam: cam([L(-0.6, 1.3, E.io(ramp(t, go, 32.4))), 1.3, 0.65], [L(-0.6, 2.4, E.io(ramp(t, go, 32.5))), 1.0, -1.6], 44), dof: { cinf: 4, focus: 2.1, cmax: 4 },
+      return KIT(t, { mb: 0.6, cam: cam([L(-0.2, 1.0, E.io(ramp(t, go, 32.4))), 1.45, 1.3], [L(-0.2, 1.6, E.io(ramp(t, go, 32.5))), 1.0, -1.5], 54), dof: { cinf: 4, focus: 2.1, cmax: 4 },
         props: { slide: { p: tr, r: [0, t * (t > 32.25 ? 9 : 0), 0] } },
         actors: [ujang(t, { x: -1.5, z: -1.95, face: 120, cheat: 0.5, cheatB: 0.3, ex: 'smug', eyes: 'half', brows: { tilt: 0, raise: 0.3, one: 0.8 }, hands: { L: [-110, 400, 80], R: L([150, 470, 200], [250, 470, 360], clamp(push, 0, 1)) }, hand: { L: 'mitten', R: 'open' }, leanF: 10 * clamp(push, 0, 1) }),
-          ...[[-0.2, 'petugasR1', 2], [0.65, 'petugasR2', 4], [1.35, 'petugasR3', 3]].map(([x0, id, sd]) => { const dg = dodge(x0); return worker(t, id, x0, -2.15, 180, sd, dg > 0.02 ? { ex: 'scared', eyes: 'wide', hands: { L: L([-90, 470, 200], [-160, 820, 160], dg), R: L([90, 470, 200], [160, 840, 160], dg) }, hand: { L: 'open', R: 'open' }, leanF: -10 * dg } : {}); })] }); }),
+          ...[[-0.2, 'petugasR1', 2], [0.65, 'petugasR2', 4], [1.35, 'petugasR3', 3]].map(([x0, id, sd]) => { const dg = dodge(x0); return worker(t, id, x0, -2.15, 0, sd, dg > 0.02 ? { ex: 'scared', eyes: 'wide', hands: { L: L([-90, 470, 200], [-160, 820, 160], dg), R: L([90, 470, 200], [160, 840, 160], dg) }, hand: { L: 'open', R: 'open' }, leanF: -10 * dg } : {}); })] }); }),
 
     tes.A4,   // S19 (32.65 - 34.50)
 
