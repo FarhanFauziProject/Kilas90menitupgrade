@@ -1,7 +1,6 @@
 {
- "id": "mu-mbg-sfget-makanan-1",
- "job": "sfget",
- "proyek": ".",
- "daftar": "aset3d/sf_mu_mbg_makanan.json",
- "catatan": "Unduh model makanan saja (ayam, tempe, sayur), tanpa Old Trafford. BUKAN render."
+ "id": "mu-mbg-tes3-1",
+ "job": "full",
+ "proyek": "mu-mbg",
+ "catatan": "BUKAN video penuh: tes animasi G5c A1 (hook) + A4 (hujan ompreng) + A6 (dapur kacau), 9,7 dtk, lewat mu-mbg/blender/job.json (shots_tes3 + tes3.m4a). Hasil: qa/mu-mbg-video_kecil.mp4"
 }
