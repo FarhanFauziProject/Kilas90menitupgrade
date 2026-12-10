@@ -1,0 +1,20 @@
+[
+ {
+  "nama": "ayam_goreng_krispy",
+  "uid": "486c17037e7e41aa95044411bb77887c",
+  "untuk": "MU-MBG: ayam goreng di ompreng",
+  "teks": 1024
+ },
+ {
+  "nama": "tempe_goreng",
+  "uid": "da4c55409f0348a48b49ac6ec70ad5d1",
+  "untuk": "MU-MBG: tempe di ompreng",
+  "teks": 1024
+ },
+ {
+  "nama": "sayur_campur",
+  "uid": "2f7a01f17d9a44cfbc03fa0a111f3a05",
+  "untuk": "MU-MBG: sayur di ompreng",
+  "teks": 1024
+ }
+]
