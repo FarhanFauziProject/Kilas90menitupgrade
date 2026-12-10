@@ -1,6 +1,6 @@
 {
- "id": "mu-mbg-film-2",
+ "id": "mu-mbg-final-1",
  "job": "full",
  "proyek": "mu-mbg",
- "catatan": "G7 DRAFT film penuh 59 dtk lewat mu-mbg/blender/job.json (shots_film + mix.m4a). Hasil: qa/mu-mbg-video_kecil.mp4 (540x960 + audio)."
+ "catatan": "G7 FINAL film penuh 1080x1920 30 fps (blender/job.json: shots_film + mix.m4a, kecil_lebar 1080). Hasil: qa/mu-mbg-video_kecil.mp4 = versi PENUH 1080."
 }
