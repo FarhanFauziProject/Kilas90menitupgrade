@@ -277,7 +277,8 @@ export async function heroStadion(S) { const P = S.userData.props; await loadAse
     const hk = mesh(new THREE.TorusGeometry(0.035, 0.009, 6, 12, Math.PI), mat('#111'), 0.035, -0.95, 0); hk.rotation.z = Math.PI; G.add(hk);
     for (let i = 0; i < segs; i++) { const a = i / segs * Math.PI * 2; G.add(mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.05, 6), st, Math.cos(a) * R, -0.24, Math.sin(a) * R)); }
     // p.p = the handle's grip (world), p.r = [rx, ry, rz] tilt of the shaft
-    G.userData.update = (p) => { G.visible = !!p.p; if (!p.p) return; G.rotation.set(...(p.r || [0, 0, 0])); G.position.set(...p.p); G.updateMatrix(); G.position.add(new THREE.Vector3(0, 0.95, 0).applyEuler(G.rotation)); };
+    G.userData.update = (p) => { G.visible = !!p.p; if (!p.p) return; G.rotation.set(...(p.r || [0, 0, 0])); G.position.set(...p.p); G.updateMatrix(); G.position.add(new THREE.Vector3(0, 0.95, 0).applyEuler(G.rotation));
+      G.userData.anchor = { top: G.position.clone(), up: new THREE.Vector3(0, 1, 0).applyEuler(G.rotation) }; };   // top: the canopy's apex, up: its normal there
     G.visible = false; P.payung = G; }
   // H4 (G5): grass that holds up at pitch level: a mown-stripe map with fine noise on the pitch, and instanced blades around the lens (p.c = centre, p.r = radius)
   { const pitch = []; S.traverse((o) => { if (o.isMesh && o.geometry.parameters && o.geometry.parameters.width === 76 && o.geometry.parameters.height === 114) pitch.push(o); });
@@ -291,7 +292,7 @@ export async function heroStadion(S) { const P = S.userData.props; await loadAse
       if (!on) return; const k = JSON.stringify(p); if (k === key) return; key = k; const r = rng(5);
       for (let i = 0; i < N; i++) { const a = r() * 6.283, d = Math.sqrt(r()) * (p.r || 10), h = 0.035 + r() * 0.05; V.set(p.c[0] + Math.cos(a) * d, 0, p.c[1] + Math.sin(a) * d);
         I.setMatrixAt(i, M.compose(V, Q.setFromEuler(E.set((r() - 0.5) * 0.6, r() * 6.3, (r() - 0.5) * 0.6)), Sc.set(1 + r(), h, 1)));
-        I.setColorAt(i, C.setHSL(0.27 + r() * 0.05, 0.45 + r() * 0.2, 0.18 + r() * 0.16)); } I.instanceMatrix.needsUpdate = true; I.instanceColor.needsUpdate = true; };
+        I.setColorAt(i, C.setHSL(0.27 + r() * 0.05, (0.45 + r() * 0.2) * (p.sat ?? 1), 0.18 + r() * 0.16)); } I.instanceMatrix.needsUpdate = true; I.instanceColor.needsUpdate = true; };
     P.rumput = G; }
   { const G = new THREE.Group(); S.add(G); const ms = []; for (let row = 0; row < 3; row++) for (let i = 0; i < 9; i++) ms.push(new THREE.Matrix4().compose(new THREE.Vector3(-2 + i * 0.55, row * 0.42, row * 0.85), new THREE.Quaternion(), new THREE.Vector3(1, 1, 1)));
     inst(G, 'kursi_stadion_merah', ms, { h: 0.85 }); G.userData.update = (p) => { G.position.set(...(p.p || [0, 0, 0])); G.rotation.y = p.ry || 0; }; P.kursi = G; }
@@ -350,8 +351,9 @@ export async function heroChaos(S) { const P = S.userData.props;
   const foam = new THREE.Group(); S.add(foam); const fmM = new THREE.MeshStandardMaterial({ color: '#f7f7f3', roughness: 0.9 }), bG = new THREE.IcosahedronGeometry(1, 2);
   const r = rng(31), fMs = []; for (let i = 0; i < 160; i++) { const u = r(), s = 0.03 + 0.06 * u + 0.03 * r(); fMs.push([u, (r() - 0.5) * 0.25 * u, (r() - 0.5) * 0.2 * u, s]); }
   const fI = new THREE.InstancedMesh(bG, fmM, fMs.length); fI.castShadow = true; foam.add(fI);
-  foam.userData.update = (p) => { const a = new THREE.Vector3(...(p.a || [2.05, 1.45, -5.05])), b = new THREE.Vector3(...(p.b || [2.6, 1.08, -5.85])), m4 = new THREE.Matrix4(), k = p.k ?? 1;
-    fMs.forEach(([u, dx, dz, s], i) => { const uu = u * k, q = a.clone().lerp(b, uu); q.y += Math.sin(uu * Math.PI) * 0.12; m4.compose(q.add(new THREE.Vector3(dx, dx * 0.6, dz)), new THREE.Quaternion(), new THREE.Vector3(s, s * 0.8, s)); fI.setMatrixAt(i, m4); }); fI.instanceMatrix.needsUpdate = true; }; P.busa = foam;
+  // p.p (the nozzle as drawn, via on / at) or p.a: where the jet leaves; p.b: the wok; p.sz: blob scale; the jet is narrow at the nozzle and fans out
+  foam.userData.update = (p) => { const a = new THREE.Vector3(...(p.p || p.a || [2.05, 1.45, -5.05])), b = new THREE.Vector3(...(p.b || [2.6, 1.08, -5.85])), m4 = new THREE.Matrix4(), k = p.k ?? 1, z = p.sz ?? 1;
+    fMs.forEach(([u, dx, dz, s], i) => { const uu = u * k, q = a.clone().lerp(b, uu), w = 0.25 + 0.75 * u; q.y += Math.sin(uu * Math.PI) * 0.12; m4.compose(q.add(new THREE.Vector3(dx * w, dx * 0.6 * w, dz * w)), new THREE.Quaternion(), new THREE.Vector3(s * z * (0.5 + 0.5 * u), s * z * 0.8 * (0.5 + 0.5 * u), s * z * (0.5 + 0.5 * u))); fI.setMatrixAt(i, m4); }); fI.instanceMatrix.needsUpdate = true; }; P.busa = foam;
   // the flying ompreng and its rice burst
   const fly = new THREE.Group(); S.add(fly); const tray = trays([new THREE.Matrix4()], { seed: 9, lod: 'hero', rich: true }); fly.add(tray);
   const rice = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), new THREE.MeshStandardMaterial({ color: '#fbfaf3', roughness: 0.6 }), 220); rice.castShadow = false; fly.add(rice);

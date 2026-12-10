@@ -191,7 +191,7 @@ function hose(g, a, k, b, w, col) { for (const [lw, c] of [[w + 11, INK], [w, co
 function arm(g, sh, hd, side, bend) { const d = Math.hypot(hd[0] - sh[0], hd[1] - sh[1]), L = 250, bow = (d < L ? Math.sqrt(L * L - d * d) / 2 : 0) * (bend ?? 1) + 14;
   const mx = (sh[0] + hd[0]) / 2, my = (sh[1] + hd[1]) / 2, nx = (hd[1] - sh[1]) / (d || 1), ny = -(hd[0] - sh[0]) / (d || 1), sg = (nx * side >= 0 ? 1 : -1);
   limb(g, sh, hd, [mx + nx * bow * sg, my + ny * bow * sg], 10); }
-export function tool(g, kind, at, ang, ghost) {
+export function tool(g, kind, at, ang, ghost, st) {
   if (!kind) return; g.save(); g.translate(at[0], at[1]); g.rotate(ang);
   if (ghost) { g.fillStyle = '#e8e4dc'; g.beginPath(); g.roundRect(-46, -200, 92, 40, 8); g.fill(); g.fillStyle = '#b08a60'; g.fillRect(-7, -165, 14, 120); g.restore(); return; }
   if (kind === 'wrench') { inked(g, '#b9c0c8', 5, () => { g.beginPath(); g.roundRect(-9, -150, 18, 150, 8); }); inked(g, '#b9c0c8', 5, () => { g.beginPath(); g.arc(0, -158, 26, 0.35 * Math.PI, 2.65 * Math.PI); g.lineTo(0, -150); g.closePath(); });
@@ -233,7 +233,9 @@ export function tool(g, kind, at, ang, ghost) {
     inked(g, '#f1f1ee', 3, () => { g.beginPath(); g.roundRect(-24, 82, 48, 44, 4); }); g.fillStyle = '#d0231c'; g.font = '900 14px sans-serif'; g.textAlign = 'center'; g.fillText('APAR', 0, 110);
     inked(g, '#2a2a2c', 5, () => { g.beginPath(); g.roundRect(-14, -4, 28, 26, 5); }); inked(g, '#7a7f86', 4, () => { g.beginPath(); g.roundRect(-34, -14, 60, 12, 5); });
     g.strokeStyle = '#1c1c1e'; g.lineWidth = 11; g.lineCap = 'round'; g.beginPath(); g.moveTo(10, 4); g.bezierCurveTo(60, 30, 70, -60, 20, -120); g.stroke();
-    inked(g, '#1c1c1e', 4, () => { g.beginPath(); g.moveTo(10, -112); g.lineTo(30, -128); g.lineTo(22, -160); g.lineTo(8, -158); g.closePath(); }); }
+    inked(g, '#1c1c1e', 4, () => { g.beginPath(); g.moveTo(10, -112); g.lineTo(30, -128); g.lineTo(22, -160); g.lineTo(8, -158); g.closePath(); });
+    // contact marks for the foam: the nozzle's mouth and a point further along its aim (canvas pixels, like the rig's hand / foot marks)
+    if (st) { const T = g.getTransform(), m = (x, y) => { const q = T.transformPoint(new DOMPoint(x, y)); return [q.x, q.y]; }; (st._j || (st._j = {})).nozzle = m(15, -160); st._j.nozzleAim = m(10, -260); } }
   if (kind === 'sutil') {   // a long wok spatula (sodet)
     inked(g, '#8a5a32', 5, () => { g.beginPath(); g.roundRect(-8, -120, 16, 120, 6); }); inked(g, '#c3c8ce', 5, () => { g.beginPath(); g.roundRect(-30, -200, 60, 80, 10); }); }
   if (kind === 'phone') { inked(g, '#2b2b30', 5, () => { g.beginPath(); g.roundRect(-20, -70, 40, 70, 8); }); g.fillStyle = '#6fb6ff'; g.fillRect(-13, -62, 26, 50); }

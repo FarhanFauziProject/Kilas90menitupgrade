@@ -94,35 +94,37 @@ export function buildShots() {
       // the umbrella: tilt (rad about the view axis) and a dip of the hand on the hit, both springing back
       const hitU = recoil(t, b.clang, 1, 2.6, 4.2), tilt = 0.32 * clamp(hitU, -0.4, 1);
       // tray 3 (the main one, 30 % bigger): falls onto the top of the canopy (the grip, as drawn at the hit, plus the shaft), then flips away right
-      const topOff = [0.3, 0.98, 0.12], up = [tt('A4', b.clang), 'satpamR1', 'handR'], dt3 = t - b.clang;
-      const tr3p = dt3 < 0 ? { arc: { a: [ST[0] + 0.05 - 0.4, 6.5, ST[1] - 0.6], b: up, k: E.in(clamp((t - (b.clang - 0.62)) / 0.62)), h: 0 }, off: topOff }
-        : { arc: { a: up, b: [ST[0] + 0.3, 0.05, ST[1] + 2.3], k: clamp(dt3 / 0.75), h: 1.0 }, off: topOff };
-      const tr3r = dt3 < 0 ? [0.35, 0.4, -0.55] : [0.35 + dt3 * 9, 0.4, -0.55 + dt3 * 6];
+      // G6a polish: placed relative to the canopy apex as RENDERED this frame (onProp payung / top), so it touches the cloth, not a guess
+      // from the hand: falls in, rests on the apex for 0.14 s (the umbrella gives under it), then slides off the low side and drops
+      const dt3 = t - b.clang, REST = [0.08, 0.27, 0.02], kIn = E.in(clamp((t - (b.clang - 0.62)) / 0.62)), kOut = clamp((dt3 - 0.14) / 0.7);
+      const tr3off = dt3 < 0 ? lerp([-0.45, 4.2, -0.7], REST, kIn) : dt3 < 0.14 ? REST : [0.5 * kOut, 0.05 + 0.5 * kOut - 3.1 * kOut * kOut, 1.8 * kOut];
+      const tr3p = { onProp: 'payung', anchor: 'top', off: tr3off };
+      const tr3r = dt3 < 0 ? [0.35 + 0.4 * (1 - kIn), 0.5, 1.05 - 1.4 * (1 - kIn)] : dt3 < 0.14 ? [0.35, 0.5, 1.05 - tilt] : [0.35 + kOut * 7, 0.5, 1.05 - tilt + kOut * 5];
       const dt4 = t - b.land2, G4 = [ST[0] + 0.55, 0.02, ST[1] - 0.6], tr4 = [G4[0], dt4 < 0 ? 0.02 + 4.9 * dt4 * dt4 * 1.3 : 0.02 + Math.abs(Math.sin(dt4 * 10)) * 0.15 * Math.exp(-dt4 * 5), G4[2], dt4 < 0 ? 1 + dt4 * 3 : 0.1, 1.2, 0.3, 1.15];
       const tr2 = A(2.6 + lt * 0.4, -0.42 - lt * 0.1, 0.9 - lt * 2.4, -1.05 + lt * 3, -0.6, -0.5 + lt * 2);
       // body: rest -> anticipation (sees it) -> hit (gives) -> hold, hunched -> peek (leans out from under it) -> the jump at his feet
       const body = P(t, [[32.65, { crouch: 20, headNod: 0, leanF: -10, head: 4, hands: { L: [-210, 700, 120], R: [140, 860, 60] } }],
         [b.see, { crouch: 20, headNod: 0, leanF: -10, head: 4, hands: { L: [-210, 700, 120], R: [140, 860, 60] } }],
-        [b.see + 0.16, { crouch: 70, headNod: 22, leanF: -4, head: 0, hands: { L: [-240, 790, 140], R: [150, 880, 60] } }, 'out'],   // shoulders up (both hands on the shaft), knees bend, head in
-        [b.clang - 0.02, { crouch: 76, headNod: 24, leanF: -4, head: 0, hands: { L: [-240, 790, 140], R: [150, 872, 60] } }],
-        [b.clang + 0.1, { crouch: 110, headNod: 30, leanF: 2, head: -8, hands: { L: [-240, 790, 140], R: [190, 820, 60] } }, 'snap'],   // the hit pushes the arms and the body down
-        [b.peek, { crouch: 92, headNod: 18, leanF: 0, head: -4, hands: { L: [-240, 790, 140], R: [165, 850, 60] } }, 'out'],
-        [b.peek + 0.15, { crouch: 86, headNod: 10, leanF: -2, head: 22, lean: 9, hands: { L: [-240, 790, 140], R: [160, 855, 60] } }, 'io'],   // peeks out sideways
-        [34.5, { crouch: 80, headNod: 12, leanF: -2, head: 20, lean: 8, hands: { L: [-240, 790, 140], R: [160, 856, 60] } }]]);
+        [b.see + 0.16, { crouch: 70, headNod: 22, leanF: -4, head: 0, hands: { L: [-170, 700, 230], R: [150, 880, 60] } }, 'out'],   // shoulders up, knees bend, head in, the free forearm comes up beside his head
+        [b.clang - 0.02, { crouch: 76, headNod: 24, leanF: -4, head: 0, hands: { L: [-170, 730, 240], R: [150, 872, 60] } }],
+        [b.clang + 0.1, { crouch: 110, headNod: 30, leanF: 2, head: -8, hands: { L: [-170, 740, 240], R: [190, 820, 60] } }, 'snap'],   // the hit pushes the arms and the body down
+        [b.peek, { crouch: 92, headNod: 18, leanF: 0, head: -4, hands: { L: [-170, 730, 240], R: [165, 850, 60] } }, 'out'],
+        [b.peek + 0.15, { crouch: 86, headNod: 10, leanF: -2, head: 22, lean: 9, hands: { L: [-150, 640, 220], R: [160, 855, 60] } }, 'io'],   // peeks out sideways
+        [34.5, { crouch: 80, headNod: 12, leanF: -2, head: 20, lean: 8, hands: { L: [-150, 640, 220], R: [160, 856, 60] } }]]);
       const jump = hop(t, b.land2 + 0.02, { h: 0.12, pre: 0.02, dur: 0.28 });
       const fc = face(t, [[32.65, { ex: 'scared', eyes: 'dot', brows: { tilt: -0.6, raise: 0.6 } }], [b.see, { ex: 'scared', eyes: 'wide', brows: { tilt: -1, raise: 1 } }],
         [b.clang, { ex: 'scared', eyes: 'squint', brows: { tilt: -1, raise: 0.4 } }], [b.peek, { ex: 'scared', eyes: 'wide', brows: { tilt: -1, raise: 1 } }], [b.land2 + 0.02, { ex: 'shock', eyes: 'wide', brows: { tilt: -0.6, raise: 1 } }]]);
-      const spl = []; if (dt1 > 0) spl.push([G1[0], 0.04, G1[2], clamp(dt1 / 0.45), 0.55]); if (dt4 > 0) spl.push([G4[0], 0.04, G4[2], clamp(dt4 / 0.4), 0.5]);
-      const props = { heap: { level: 0 }, rain: { n: 220, t: lt }, hujanMid: { t: lt }, h4lantai: {}, rumput: { c: [-30, 17], r: 9 },
+      const spl = []; if (dt3 > 0 && dt3 < 0.9) spl.push([ST[0] + 0.18, 2.62, ST[1] + 0.62, clamp(dt3 / 0.5), 0.5]); if (dt1 > 0) spl.push([G1[0], 0.04, G1[2], clamp(dt1 / 0.45), 0.55]); if (dt4 > 0) spl.push([G4[0], 0.04, G4[2], clamp(dt4 / 0.4), 0.5]);
+      const props = { heap: { level: 0 }, rain: { n: 220, t: lt }, hujanMid: { t: lt }, h4lantai: {}, rumput: { c: [-30, 17], r: 9, sat: 0.86 },
         omprengHero: { list: [tr1, tr2, null, A(6.0, -0.9, 1.1 + 2 - lt * 5, -0.5 + lt, 1.6, 0.9 + lt * 2), tr4] }, cipratan: { list: spl },
         payung: { on: 'satpamR1', at: 'handR', off: [0, 0, 0], r: [0.12, 0, -0.3 - tilt] }, ompreng3: { ...tr3p, r: tr3r, s: 1.6 } };
       return { set: 'stadion', props,
         actors: [{ id: 'satpamR1', x: ST[0], z: ST[1], y: jump.y, scale: 1.12, face: hd(ST, [CP[0], CP[2]]) + 15, cheat: 0.4, ...fc, sweat: true, ...body,
           lookProp: t < b.clang + 0.05 ? 'ompreng3' : undefined, look: t >= b.clang + 0.05 && t < b.peek + 0.1 ? [0, 0.4] : lookAt(CAM, [ST[0], 1.9, ST[1]], G4, 4), lookGain: 4,
-          hand: { L: 'open', R: 'grip' }, handDir: { L: -140 } }],
+          hand: { L: 'open', R: 'grip' }, handDir: { L: -150 }, capEl: 12 }],
         mb: 0.5, look: { hdri: 'kloofendal_48d_partly_cloudy_puresky', envI: 1.15, bloom: 0.32, curve: 0.2, sat: 0.95 }, vig: 0.45,
         cam: { ...CAM, roll: 0.6 * buzz(t, b.land1, 1, 14, 8) + 0.5 * buzz(t, b.clang, 1, 12, 7) }, dof: { cinf: 1.6, focus: 5.0, cmax: 3.5 }, shadow: { ext: 40, c: [-26, 12] }, subY: 1500 + 260 * pin,
-        fx: dt3 > 0 && dt3 < 0.6 ? [{ key: 'klang', kind: 'smoke', p: [ST[0] + 0.3, 2.62, ST[1] + 0.12], size: 0.35 + dt3, k: clamp(dt3 / 0.6), depth: true }] : [] }; }),
+        fx: [] }; }),
 
     // ---- A6 (G6, film 55.0 - 58.9). Layout of H6: wok right of centre, #10 on the left side-on (out of the camera-to-wok line), #4 at the
     // wok's right, #9 on the right. One chain, every beat caused by the one before:
@@ -131,7 +133,7 @@ export function buildShots() {
     // tray off the counter (56.95) -> #9 heads it (57.45) -> it lands upside down on #10's head, rice spilling (57.8) -> #10 slumps,
     // embarrassed. 58.0: Ujang storms in with the extinguisher, "BOS!" (58.10), and foams the wok.
     // Eyes follow the rendered drumstick / tray (lookProp), not a guess.
-    S('A6', 3.9, (u) => { const t = 55.0 + u * 3.9, C = [2.45, 1.3, 3.3], LK = [2.0, 1.15, -5.5], P10 = [1.92, -0.32], P9 = [2.25, -3.1], P4 = [3.3, -5.25], WOK = [2.6, 1.1, -5.9];
+    S('A6', 3.9, (u) => { const t = 55.0 + u * 3.9, C = [2.45, 1.3, 3.3], LK = [2.0, 1.15, -5.5], P10 = [1.92, -0.32], P9 = [3.35, -2.3], P4 = [3.05, -5.35], WOK = [2.6, 1.1, -5.9];
       const b = beats([['k1', 55.15], ['k2', 55.65], ['wind', 56.0], ['over', 56.3], ['inWok', wt('l11', 15)], ['jump', 'inWok+0.06'], ['elbow', 'inWok+0.18'], ['header', 57.45], ['hat', 57.8], ['ujang', 58.0], ['bos', wt('l12', 0)]]);
       const pin = (k, m = 'footL') => [tt('A6', k), 'pemainR2', m];
       // the drumstick: from his hand to touch 1, touch 1 -> touch 2 (rises to the chest), touch 2 -> back down onto the foot for the big kick,
@@ -141,7 +143,7 @@ export function buildShots() {
       else if (t < b.k2) ayam = { arc: { a: pin(b.k1), b: pin(b.k2), k: (t - b.k1) / (b.k2 - b.k1), h: 0.72 } };
       else if (t < b.over) ayam = { arc: { a: pin(b.k2), b: pin(b.over), k: (t - b.k2) / (b.over - b.k2), h: 0.95 } };
       else if (t < b.inWok) ayam = { arc: { a: pin(b.over), b: WOK, k: (t - b.over) / (b.inWok - b.over), h: 2.2 } };
-      if (ayam) Object.assign(ayam, { off: [0.1, 0.14, 0.02], r: [0.6 + t * 6, 0.3, 2.2 + t * 4], s: 1.9 });
+      if (ayam) Object.assign(ayam, { off: [0.05, 0.13, 0.02], r: [0.6 + t * 6, 0.3, 2.2 + t * 4], s: 1.9 });
       // #10's near (left) foot: dips before each touch, snaps up to meet it, follows through; the wind-up draws it back; the over-kick swings high
       const F = (lift, dz, roll = 0) => ({ L: [-30, lift, dz, roll] });
       const feet = P(t, [[55.0, F(0, 40)], [b.k1 - 0.14, F(90, -40, -10), 'io'], [b.k1, F(310, 170, 25), 'snap'], [b.k1 + 0.16, F(240, 140, 15), 'out'],
@@ -150,13 +152,13 @@ export function buildShots() {
         [b.inWok - 0.05, F(60, 120, 0), 'io'], [b.inWok + 0.05, F(0, 60, 0), 'out'], [58.9, F(0, 60, 0)]]).L;
       // balance: after the over-kick he hops back on the standing foot and windmills (roll of the whole figure), settles by "masak"
       const tip = t > b.over ? 9 * Math.exp(-(t - b.over) * 2.2) * Math.sin(Math.min(Math.PI, (t - b.over) * 7)) : 0, hopB = t > b.over && t < b.over + 0.45 ? 0.05 * Math.sin((t - b.over) / 0.45 * Math.PI) : 0;
-      const body10 = P(t, [[55.0, { torso: 4, crouch: 26, headNod: 22, hands: { L: [-60, 700, -250], R: [80, 620, 230] } }],
-        [b.k1, { torso: 6, crouch: 40, headNod: 26, hands: { L: [-80, 760, -300], R: [60, 640, 240] } }], [b.k2, { torso: 6, crouch: 40, headNod: 24, hands: { L: [-70, 780, -300], R: [70, 650, 250] } }],
+      const body10 = P(t, [[55.0, { torso: 4, crouch: 26, headNod: 22, hands: { L: [-60, 690, -190], R: [80, 620, 230] } }],
+        [b.k1, { torso: 6, crouch: 40, headNod: 26, hands: { L: [-70, 740, -210], R: [60, 640, 240] } }], [b.k2, { torso: 6, crouch: 40, headNod: 24, hands: { L: [-70, 760, -210], R: [70, 650, 250] } }],
         [b.over - 0.04, { torso: 14, crouch: 46, headNod: 20, hands: { L: [-40, 620, 220], R: [60, 600, -240] } }, 'io'],   // wind-up: arms swing the other way
-        [b.over + 0.12, { torso: -16, crouch: 16, headNod: -12, hands: { L: [-80, 860, -300], R: [80, 640, 230] } }, 'snap'],
-        [b.inWok, { torso: -6, crouch: 20, headNod: -14, hands: { L: [-90, 760, -200], R: [90, 720, 200] } }, 'io'],
-        [b.jump + 0.15, { torso: -4, crouch: 22, headNod: -6, hands: { L: [-60, 640, -300], R: [60, 660, 300] } }, 'back'],   // 'whoa': arms out wide at shoulder height (not above his head, not over his face)
-        [b.hat - 0.05, { torso: -2, crouch: 24, headNod: -24, hands: { L: [-60, 600, -280], R: [60, 620, 280] } }],
+        [b.over + 0.12, { torso: -16, crouch: 16, headNod: -12, hands: { L: [-70, 820, -200], R: [80, 640, 230] } }, 'snap'],
+        [b.inWok, { torso: -6, crouch: 20, headNod: -14, hands: { L: [-80, 740, -190], R: [90, 720, 200] } }, 'io'],
+        [b.jump + 0.15, { torso: -4, crouch: 22, headNod: -6, hands: { L: [-60, 640, -210], R: [60, 660, 300] } }, 'back'],   // 'whoa': arms out wide at shoulder height (not above his head, not over his face)
+        [b.hat - 0.05, { torso: -2, crouch: 24, headNod: -24, hands: { L: [-60, 600, -200], R: [60, 620, 280] } }],
         [b.hat + 0.3, { torso: 10, crouch: 70, headNod: 26, hands: { L: [-90, 430, 40], R: [90, 420, 60] } }, 'io'],   // slump: hands drop, shoulders down
         [58.9, { torso: 12, crouch: 74, headNod: 28, hands: { L: [-90, 420, 40], R: [90, 415, 60] } }]]);
       const f10 = face(t, [[55.0, { ex: 'smug', eyes: 'half', brows: { tilt: 0, raise: 0.3, one: 0.6 } }], [b.wind, { ex: 'effort', eyes: 'squint', brows: { tilt: 0.7, raise: 0 } }],
@@ -170,7 +172,7 @@ export function buildShots() {
       // #4: stirring with his back half to us -> the flare throws him back (no wind-up: surprise), his elbow sweeps the tray off -> panic, sodet up
       const j4 = spring(t, b.jump, 3, 0.35), f4 = face(t, [[55.0, { ex: 'effort', eyes: 'squint', brows: { tilt: 0.4, raise: 0 } }], [b.jump, { ex: 'scared', eyes: 'wide', brows: { tilt: -1, raise: 1 } }]]);
       const stir = t < b.jump ? Math.sin(t * 9) : 0, wave4 = t > b.elbow + 0.2 ? Math.sin((t - b.elbow) * 14) : 0;
-      const p4 = { id: 'pemainR1', x: P4[0] + 0.12 * j4, z: P4[1] + 0.35 * j4, scale: SC, face: lerp(-120, 30, ramp(t, b.jump, b.jump + 0.2, E.out)), cheat: 0.7, cheatB: 0.5, num: 4, ...f4, sweat: t > b.jump,
+      const p4 = { id: 'pemainR1', x: P4[0] - 0.04 * j4, z: P4[1] + 0.35 * j4, scale: SC, face: lerp(-120, 30, ramp(t, b.jump, b.jump + 0.2, E.out)), cheat: 0.7, cheatB: 0.5, num: 4, ...f4, sweat: t > b.jump,
         leanF: lerp(12, -14, j4), torso: -8 * j4, lookProp: t > b.jump && t < b.header ? 'terbang' : undefined, look: t < b.jump ? [-0.4, 0.7] : [-0.6, -0.3],
         hands: { L: lerp([-140, 520, 160], [-300, 620, -60], j4), R: lerp([150 + 40 * stir, 540, 200], [210 + 50 * wave4, 860, 120], j4) },
         hand: { L: 'open', R: 'grip' }, tool: 'sutil', toolHand: 'R', toolAng: t < b.jump ? 0.9 + 0.3 * stir : -0.3 + 0.5 * wave4 };
@@ -186,16 +188,16 @@ export function buildShots() {
       const p9 = { id: 'pemainR3', x: P9[0], z: P9[1], y: J.y, sq: J.sq, crouch: J.crouch, scale: SC, face: lerp(20, 140, ramp(t, b.elbow, b.elbow + 0.25)), cheat: 0.7, num: 9, ...f9,
         lookProp: t < b.inWok ? 'ayamBola' : t < b.header + 0.1 ? (t < b.elbow ? undefined : 'terbang') : undefined, look: t >= b.header + 0.1 ? [0.2, -0.3] : t < b.elbow && t >= b.inWok ? [0.6, -0.2] : undefined,
         headNod: t < b.header ? -14 + 30 * ramp(t, b.header - 0.08, b.header) : 16 - 30 * recoil(t, b.header, 1, 2.4, 4), head: 10 * wobble(t, b.header + 0.1, 1, 2.5, 3), leanF: -8 + 14 * clamp(J.y * 6),
-        hands: { L: [-260, 600, 80], R: [240, 620, 60] }, hand: { L: 'fist', R: 'fist' } };
+        hands: { L: [-210, 440, 80], R: [200, 450, 60] }, hand: { L: 'fist', R: 'fist' } };
       // Ujang: storms in from the right edge with the extinguisher, "BOS!", foams the wok
       const acts = [p10, p9, p4];
       if (t >= b.ujang) { const run = E.out(clamp((t - b.ujang) / 0.25)), sp = speech('l12', t) || {};
-        acts.push({ id: 'ujangR', x: lerp(4.0, 2.95, run), z: -0.8, scale: SC, face: -60, cheat: 0.6, ex: 'angry', eyes: 'angry', brows: { tilt: 1, raise: -0.1 }, ...(sp.ex ? { talk: sp.talk, mouthOpen: sp.mouthOpen } : { mouth: 'O2' }),
-          leanF: 14 - 10 * run, crouch: 30, look: [-0.8, -0.1], hands: { L: [-160, 560, 200], R: [-60, 640, 260] }, hand: { L: 'grip', R: 'grip' }, tool: 'apar', toolHand: 'R', toolAng: -1.9 + 0.08 * Math.sin(t * 40) * foam }); }
+        acts.push({ id: 'ujangR', x: lerp(4.3, 3.3, run), z: -0.8, scale: SC, face: -60, cheat: 0.6, ex: 'angry', eyes: 'angry', brows: { tilt: 1, raise: -0.1 }, ...(sp.ex ? { talk: sp.talk, mouthOpen: sp.mouthOpen } : { mouth: 'O2' }),
+          leanF: 14 - 10 * run, crouch: 30, look: [-0.8, -0.1], hands: { L: [-160, 560, 200], R: [-60, 640, 260] }, hand: { L: 'grip', R: 'grip' }, tool: 'apar', toolHand: 'R', toolAng: -0.95 + 0.06 * Math.sin(t * 40) * foam }); }
       const kick = buzz(t, b.inWok, 0.025, 16, 7) + buzz(t, b.bos, 0.02, 14, 6);
       return { set: 'dapur', sun: [-30, 22, 6], sunI: 1.4, sunCol: '#ffe2c0', mb: 0.5, look: { ...KLOOK_CLEAN, hemi: ['#a9bcd8', '#3e3a3a', 0.45], envI: 0.42, bloom: 0.5 }, vig: 0.5,
         cam: cam([C[0] + kick, C[1] + kick * 0.5, C[2]], LK, 56), dof: { cinf: 5, focus: 3.75, cmax: 5 },
-        props: { kacau: { t: t > b.inWok ? t : 0 }, rusuh: {}, api: { k: fl, t }, ...(ayam ? { ayamBola: ayam } : {}), terbang: tray, ...(foam > 0 ? { busa: { a: [2.75, 1.25, -0.85], b: [2.6, 1.1, -5.85], k: foam } } : {}) },
+        props: { kacau: { t: t > b.inWok ? t : 0 }, rusuh: {}, api: { k: fl, t }, ...(ayam ? { ayamBola: ayam } : {}), terbang: tray, ...(foam > 0 ? { busa: { on: 'ujangR', at: 'nozzle', b: [2.6, 1.15, -5.85], k: foam, sz: 1.7 } } : {}) },
         actors: acts,
         fx: [{ key: 'smoke1', kind: 'smoke', p: [2.6, 1.9, -5.9], size: 1.0 + 0.4 * (fl - 0.55), k: (t * 0.3) % 1, depth: true }, { key: 'smoke2', kind: 'smoke', p: [2.3, 2.85, -6.0], size: 1.4 + 0.5 * (fl - 0.55), k: (t * 0.25 + 0.5) % 1, depth: true }], subY: 1600 }; }),
   ];

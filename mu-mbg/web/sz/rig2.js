@@ -211,7 +211,7 @@ export function drawRig(g, D, s) {
   const drawHand = (A) => { const el = bend(A.sh, A.hd, D.armL, elbowPref(A)), ang = Math.atan2(A.hd[1] - el[1], A.hd[0] - el[0]) + A.rot;
     const hang = s.handDir && s.handDir[A.k] !== undefined ? s.handDir[A.k] * D2R : ang;   // an explicit direction also keeps a pointing finger drawn as given
     // a tool in the fist: toolRel turns it from the forearm's line (pi/2 = carries straight on past the fist), toolAng is absolute
-    if (s.tool && (s.toolHand || 'R') === A.k) { if (s.trail) s.trail.forEach(([x, y, a], i) => { g.save(); g.globalAlpha = 0.12 + 0.22 * (i + 1) / s.trail.length; drawTool(g, s.tool, [x, y], a, true); g.restore(); }); g.save(); g.translate(A.hd[0], A.hd[1]); g.scale(s.toolScale || 1, s.toolScale || 1); drawTool(g, s.tool, [0, 0], s.toolRel !== undefined ? hang + s.toolRel : (s.toolAng ?? -0.6)); g.restore(); }
+    if (s.tool && (s.toolHand || 'R') === A.k) { if (s.trail) s.trail.forEach(([x, y, a], i) => { g.save(); g.globalAlpha = 0.12 + 0.22 * (i + 1) / s.trail.length; drawTool(g, s.tool, [x, y], a, true); g.restore(); }); g.save(); g.translate(A.hd[0], A.hd[1]); g.scale(s.toolScale || 1, s.toolScale || 1); drawTool(g, s.tool, [0, 0], s.toolRel !== undefined ? hang + s.toolRel : (s.toolAng ?? -0.6), false, s); g.restore(); }
     let kind = A.pose; if (kind === 'point' && !(s.handDir && s.handDir[A.k] !== undefined)) { const fl = Math.hypot(A.hd[0] - A.sh[0], A.hd[1] - A.sh[1]), dz = A.hd[2] - A.sh[2]; if (dz > 1.25 * fl) kind = 'poke'; else if (-dz > 1.25 * fl) kind = 'fist'; }
     mark(g, s, 'hand' + A.k, A.hd[0], A.hd[1]); hand(g, kind, A.hd[0], A.hd[1], hang, A.sd < 0 ? Math.cos(hang) > 0 : Math.cos(hang) < 0, D.handR, A.sd); if (D.drawWrist) D.drawWrist(g, A, hang); };
   const back = arms.filter((A) => A.depth <= 14).sort((a, b) => a.depth - b.depth), front = arms.filter((A) => A.depth > 14).sort((a, b) => a.depth - b.depth);
@@ -430,6 +430,6 @@ export const STEWARD = { ...PETUGAS,
   drawLeg(g, hip, kn, ank) { hose(g, hip, kn, ank, 44, '#1f2633'); inked(g, '#111', 5, () => { g.beginPath(); g.roundRect(ank[0] - 25, ank[1] - 22, 50, 22, 5); }); },
   drawArm(g, sh, el, hd) { hose(g, sh, el, hd, 27, '#1c2a4a', 10); },
   drawWrist() {},
-  drawHeadFront(g, H, s) { aboveLine(g, H, () => 4, 1.06); g.fillStyle = '#1c2a4a'; g.fill(); g.lineWidth = 6 * LW; g.strokeStyle = INK; g.lineJoin = 'round'; g.stroke();
-    g.save(); aboveLine(g, H, () => 4, 1.06); g.clip(); g.strokeStyle = 'rgba(255,255,255,.14)'; g.lineWidth = 3; for (let i = -8; i <= 8; i++) { g.beginPath(); g.moveTo(H.x + i * 18, H.y - H.R * 1.3); g.lineTo(H.x + i * 18, H.y); g.stroke(); } g.restore(); },
+  drawHeadFront(g, H, s) { const el = s.capEl ?? 4; aboveLine(g, H, () => el, 1.06); g.fillStyle = '#1c2a4a'; g.fill(); g.lineWidth = 6 * LW; g.strokeStyle = INK; g.lineJoin = 'round'; g.stroke();
+    g.save(); aboveLine(g, H, () => el, 1.06); g.clip(); g.strokeStyle = 'rgba(255,255,255,.14)'; g.lineWidth = 3; for (let i = -8; i <= 8; i++) { g.beginPath(); g.moveTo(H.x + i * 18, H.y - H.R * 1.3); g.lineTo(H.x + i * 18, H.y); g.stroke(); } g.restore(); },
 };

@@ -222,6 +222,9 @@ function poseState(st, f) {
   // contact: a prop with { on: actor id, at: 'footR' | 'handL' ..., off: [x, y, z] metres } sits where that hand or shoe was drawn this frame
   for (const [k, o] of Object.entries(set.userData.props || {})) { const p = (st.props || {})[k], a = p && p.on && acts.find((q) => q.id === p.on);
     if (a && a._j && a._j[p.at]) { const w = toon(a.id).spotPx(...a._j[p.at]), off = p.off || [0, 0, 0]; o.userData.update({ ...p, p: [w.x + off[0], w.y + off[1], w.z + off[2]] }, camera); } }
+  // contact with another prop as it was placed this frame: { onProp: 'payung', anchor: 'top', off } (e.g. a tray landing on the rendered canopy)
+  for (const [k, o] of Object.entries(set.userData.props || {})) { const p = (st.props || {})[k], q = p && p.onProp && set.userData.props[p.onProp];
+    if (q) { q.updateMatrixWorld(true); const w = q.userData.anchor?.[p.anchor] || q.getWorldPosition(new THREE.Vector3()), off = p.off || [0, 0, 0]; o.userData.update({ ...p, p: [w.x + off[0], w.y + off[1], w.z + off[2]] }, camera); } }
   for (const e of st.fx || []) { if ((e.k ?? 1) <= 0) continue; const o = fxo(e.key || e.kind, e.kind, e.size || 0.6, e.aspect || 1); o.root.visible = true; o.me.material.depthTest = !!e.depth;   // depth: smoke that stays behind the people in front of it
     o.draw(e.k ?? 1, e.txt); o.me.userData.nd.uniforms.fd.value = focus; const P = e.on ? toon(e.on).spot(...e.at, camera).toArray() : e.cp ? camRel(...e.cp) : e.p; o.place(...P, camera, e.s ?? 1, e.roll || 0); }
   return { set, L, acts, focus };

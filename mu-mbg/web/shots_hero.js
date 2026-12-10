@@ -78,14 +78,14 @@ export function buildShots() {
     // his rendered hand (contact mark), the free hand flinches up, knees bent, head pulled in, eyes squeezed.
     S('H4', 1, () => { const CP = [-33, 0.62, 20], CL0 = [-8, 5.0, 9], CL = lerp(CL0, [-26.3, 2.1, 16.7], 0.55), A = (d, x, y, rx, ry, rz, sc) => [...lensAt(CP, CL, d, x, y), rx, ry, rz, sc];
       const ST = [-26.6, 17.2], bounce = lensAt(CP, CL, 3.0, 0.3, -0.62);
-      return { set: 'stadion', props: { heap: { level: 0 }, rain: { n: 220 }, hujanMid: {}, h4lantai: {}, rumput: { c: [-30, 17], r: 9 },
+      return { set: 'stadion', props: { heap: { level: 0 }, rain: { n: 160 }, hujanMid: {}, h4lantai: {}, rumput: { c: [-30, 17], r: 9, sat: 0.86 },
         omprengHero: { list: [A(1.5, -0.2, -0.62, 0.5, 0.5, 0.1), [bounce[0], 0.2, bounce[2], 0.55, 1.1, -0.35], A(6.0, -0.9, 1.1, -0.5, 1.6, 0.9)] },
-        cipratan: { list: [[bounce[0], 0.05, bounce[2], 0.55, 0.55], [ST[0] + 0.36, 2.72, ST[1] + 0.2, 0.35, 0.45]] },
-        payung: { on: 'satpamR1', at: 'handR', off: [0, 0, 0], r: [0.12, 0, -0.62] }, ompreng3: { on: 'satpamR1', at: 'handR', off: [0.36, 1.06, 0.1], r: [0.35, 0.5, 1.05], s: 1.6 } },
+        cipratan: { list: [[bounce[0], 0.05, bounce[2], 0.55, 0.55], [ST[0] + 0.18, 2.62, ST[1] + 0.62, 0.45, 0.5]] },
+        payung: { on: 'satpamR1', at: 'handR', off: [0, 0, 0], r: [0.12, 0, -0.62] }, ompreng3: { onProp: 'payung', anchor: 'top', off: [0.08, 0.27, 0.02], r: [0.35, 0.5, 1.05], s: 1.6 } },
       actors: [{ id: 'satpamR1', x: ST[0], z: ST[1], scale: 1.12, face: hd(ST, [CP[0], CP[2]]) + 15, cheat: 0.4, ex: 'scared', eyes: 'squint', brows: { tilt: -1, raise: 0.4 }, sweat: true,
-        look: [0, 0.4], crouch: 108, headNod: 28, leanF: 2, head: -8, hands: { L: [-240, 790, 140], R: [190, 820, 60] }, hand: { L: 'open', R: 'grip' }, handDir: { L: -140 } }],
+        look: [0, 0.4], crouch: 108, headNod: 28, leanF: 2, head: -8, hands: { L: [-170, 740, 240], R: [190, 820, 60] }, hand: { L: 'open', R: 'grip' }, handDir: { L: -150 }, capEl: 12 }],
       mb: 0, look: { hdri: 'kloofendal_48d_partly_cloudy_puresky', envI: 1.15, bloom: 0.32, curve: 0.2, sat: 0.95 }, vig: 0.45,
-      fx: [{ key: 'klang', kind: 'smoke', p: [ST[0] + 0.3, 2.62, ST[1] + 0.12], size: 0.45, k: 0.2, depth: true }],
+      fx: [],
       cam: cam(CP, CL, 46), dof: { cinf: 1.6, focus: 5.0, cmax: 3.5 }, shadow: { ext: 40, c: [-26, 12] }, subY: 1500 }; }),
     // H5 = S25: over the Manchester terraces: the red stadium and, beside it, the second one at 80 % on scaffolding with a tower crane
     S('H5', 1, () => ({ set: 'stadion', props: { twin: { k: 0.8 }, scaffold: {}, rumah: {} }, actors: [], mb: 0, cam: cam([70, 75, 340], [100, 12, 0], 36), dof: { cinf: 0 }, shadow: { ext: 260, c: [90, 40] }, subY: 430 })),
@@ -98,14 +98,14 @@ export function buildShots() {
     // H6 (G6): the over-kick. The camera turns so the wok sits right of centre and #10 is on the left, smaller (about a quarter) and out
     // of the camera-to-wok line; the drumstick is at the top of its flight, above every head, on its way into the flaring wok;
     // #10 is thrown back by his own kick (side-on: thigh, knee, shin and boot read), #4 at the wok and #9 in the middle look up at it.
-    S('H6', 1, () => { const P10 = [1.92, -0.32], P9 = [3.5, -2.45], P4 = [3.3, -5.25], C = [2.45, 1.3, 3.3], LK = [2.0, 1.15, -5.5];
+    S('H6', 1, () => { const P10 = [1.92, -0.32], P9 = [3.35, -2.3], P4 = [3.05, -5.35], C = [2.45, 1.3, 3.3], LK = [2.0, 1.15, -5.5];
       return { set: 'dapur', sun: [-30, 22, 6], sunI: 1.4, sunCol: '#ffe2c0', mb: 0, look: { ...KLOOK_CLEAN, hemi: ['#a9bcd8', '#3e3a3a', 0.45], envI: 0.42, bloom: 0.5 }, vig: 0.5,
         cam: cam(C, LK, 56), dof: { cinf: 5, focus: 3.75, cmax: 5 },
         props: { kacau: {}, rusuh: {}, api: { k: 1.0, t: 0.3 }, terbang: { p: [2.25, 1.02, -4.95], r: [0, 0.3, 0], b: 0 },
           ayamBola: { p: [2.32, 2.62, -1.7], r: [1.1, 0.4, 2.6], s: 2.0 } },
         actors: [
           { id: 'pemainR2', x: P10[0], z: P10[1], scale: SC, face: 70, cheat: 0.6, num: 10, ex: 'shock', eyes: 'wide', brows: { tilt: -0.5, raise: 1 }, mouth: 'O2', lookProp: 'ayamBola', headNod: -12, head: 10,
-            feet: { L: [-30, 470, 330, 60], R: [20, 0, -60, -10] }, crouch: 16, torso: -16, hands: { L: [-80, 860, -300], R: [80, 620, 220] }, hand: { L: 'open', R: 'open' }, handDir: { L: -150, R: -20 } },
+            feet: { L: [-30, 470, 330, 60], R: [20, 0, -60, -10] }, crouch: 16, torso: -16, hands: { L: [-70, 800, -190], R: [80, 620, 220] }, hand: { L: 'open', R: 'open' }, handDir: { L: -150, R: -20 } },
           { id: 'pemainR3', x: P9[0], z: P9[1], scale: SC, face: -30, cheat: 0.6, num: 9, ex: 'shock', eyes: 'wide', brows: { tilt: -0.4, raise: 1 }, lookProp: 'ayamBola', headNod: -16, leanF: -6,
             hands: { L: [-200, 500, 80], R: [210, 520, 60] }, hand: { L: 'open', R: 'open' } },
           { id: 'pemainR1', x: P4[0], z: P4[1], scale: SC, face: 30, cheat: 0.7, cheatB: 0.6, num: 4, ex: 'scared', eyes: 'wide', brows: { tilt: -1, raise: 1 }, sweat: true, lookProp: 'ayamBola', leanF: -10, torso: -6,
