@@ -1,6 +1,17 @@
-# Tugas aktif: (tidak ada)
+# Tugas aktif: POSTING "Klub MU = Berapa Dapur MBG?" (folder `mu-mbg`)
 
-Belum ada video yang menunggu diposting. Jangan posting apa pun sampai Farhan bilang "posting" untuk video tertentu.
+Farhan sudah bilang posting untuk video ini (11 Des 2026: "posting"). Keempat platform: Facebook, YouTube, Instagram, TikTok.
+
+1. `git pull` dulu. File video: `mu-mbg\out\video.mp4` (1080x1920, 30 fps, hasil agen `mu-mbg-final-1` 10 Des 21.28 WIB, VO + musik + SFX).
+   Cek dulu: durasi ±59,3 dtk dan ada suara. Kalau tidak ada atau durasinya beda, pakai `qa\mu-mbg-g7\MU-MBG_final_1080x1920.mp4` (file yang sama, 1080x1920 30 fps); kalau dua-duanya tidak ada, berhenti dan lapor.
+   JANGAN pakai `qa\mu-mbg-g7\MU-MBG_preview_540.mp4` atau `qa\mu-mbg-video_kecil.mp4`.
+2. Jadwal: slot tetap 09.00, 14.00, 19.00 WIB. Cek dulu postingan terjadwal di kedua akun Zernio (zernio1 dan zernio2), lalu pakai slot
+   kosong berikutnya. Satu slot untuk satu video, keempat platform di slot yang sama. Kalau bentrok atau ragu, laporkan dulu.
+3. Upload video ke media Zernio: minta presigned URL, PUT file, lalu pakai publicUrl.
+4. MCP **zernio2**: Facebook fanspage Kilas90Menit + YouTube Shorts. Caption FB serta judul dan deskripsi YT diambil persis dari
+   `mu-mbg\caption.md`: HANYA teks di dalam kotak ```text``` (judul YT ke kolom judul, deskripsi ke kolom deskripsi). Label/judul bagian jangan ikut.
+5. MCP **zernio1**: Instagram + TikTok. Caption diambil persis dari `mu-mbg\caption.md`: HANYA teks di dalam kotak ```text```.
+6. Selesai: tampilkan ID/link jadwal keempat postingan. Kalau gagal, tulis error-nya, jangan diulang berkali-kali.
 
 ---
 ## Arsip (tugas lama, jangan dijalankan kecuali Farhan minta lagi)
