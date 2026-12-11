@@ -1,12 +1,15 @@
 # Tugas aktif: POSTING "Klub MU = Berapa Dapur MBG?" (folder `mu-mbg`)
 
-Farhan sudah bilang posting untuk video ini (11 Des 2026: "posting"). Keempat platform: Facebook, YouTube, Instagram, TikTok.
+Farhan sudah bilang posting untuk video ini (11 Des 2026: "posting", lalu "gas aja", lalu "jam 07.00 wib semua"). Keempat platform: Facebook, YouTube, Instagram, TikTok.
 
 1. `git pull` dulu. File video: `mu-mbg\out\video.mp4` (1080x1920, 30 fps, hasil agen `mu-mbg-final-1` 10 Des 21.28 WIB, VO + musik + SFX).
    Cek dulu: durasi ±59,3 dtk dan ada suara. Kalau tidak ada atau durasinya beda, pakai `qa\mu-mbg-g7\MU-MBG_final_1080x1920.mp4` (file yang sama, 1080x1920 30 fps); kalau dua-duanya tidak ada, berhenti dan lapor.
    JANGAN pakai `qa\mu-mbg-g7\MU-MBG_preview_540.mp4` atau `qa\mu-mbg-video_kecil.mp4`.
-2. Jadwal: slot tetap 09.00, 14.00, 19.00 WIB. Cek dulu postingan terjadwal di kedua akun Zernio (zernio1 dan zernio2), lalu pakai slot
-   kosong berikutnya. Satu slot untuk satu video, keempat platform di slot yang sama. Kalau bentrok atau ragu, laporkan dulu.
+2. Jadwal: Farhan minta keempat platform tayang **Sabtu 12 Des 2026 jam 07.00 WIB** (= 00.00 UTC, zona Asia/Jakarta), bukan slot 09/14/19.
+   Cek dulu postingan terjadwal di kedua akun Zernio (zernio1 dan zernio2):
+   - Kalau video MU-MBG ini SUDAH terjadwal (oleh job `mu-mbg-posting-1`) di jam lain, UBAH jadwal keempat postingan itu ke 07.00 WIB. JANGAN buat postingan baru (jangan dobel).
+   - Kalau belum ada, buat keempatnya terjadwal 07.00 WIB.
+   - Kalau ada video lain di 07.00 WIB 12 Des, laporkan dulu.
 3. Upload video ke media Zernio: minta presigned URL, PUT file, lalu pakai publicUrl.
 4. MCP **zernio2**: Facebook fanspage Kilas90Menit + YouTube Shorts. Caption FB serta judul dan deskripsi YT diambil persis dari
    `mu-mbg\caption.md`: HANYA teks di dalam kotak ```text``` (judul YT ke kolom judul, deskripsi ke kolom deskripsi). Label/judul bagian jangan ikut.
